@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import SiteHeader from '@/components/SiteHeader';
 import RouteThemeGuard from '@/components/RouteThemeGuard';
-import SuggestionFab from '@/components/SuggestionFab';
+import FeedbackSwitch from '@/components/FeedbackSwitch';
 import SiteFooter from '@/components/SiteFooter';
 import JsonLd from '@/components/JsonLd';
 import { SITE_NAME, SITE_URL, DEFAULT_DESCRIPTION, organizationLd, websiteLd } from '@/lib/seo';
@@ -87,10 +87,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="w-full px-4 py-6 sm:px-6">{children}</main>
         {/* Chân trang: liên kết nội bộ tới các trang trụ cột (xem SiteFooter). */}
         <SiteFooter />
-        {/* Nút 🏛️ Ban điều hành AI — bản React (thay vanilla chèn qua nginx).
+        {/* Hộp góp ý: Feedback Hub khi server bật (FEEDBACK_HUB_*), không thì nút 🏛️ Ban điều hành AI cũ.
             Suspense vì component đọc useSearchParams (?domain=). */}
         <Suspense fallback={null}>
-          <SuggestionFab />
+          <FeedbackSwitch />
         </Suspense>
       </body>
     </html>

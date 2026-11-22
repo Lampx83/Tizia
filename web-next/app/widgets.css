@@ -304,3 +304,6 @@ textarea.sgf-in { resize: vertical; min-height: 150px; }
 .sgf-target-x{cursor:pointer;border:0;background:rgba(255,255,255,.14);color:inherit;
   border-radius:8px;width:26px;height:26px;font-size:13px;flex:none}
 .sgf-target-x:hover{background:rgba(255,255,255,.28)}
+
+/* Feedback Hub widget (xem components/FeedbackSwitch.tsx): cùng màu chàm với nút 🏛️ cũ để không đổi diện mạo. */
+:root { --fh-primary: #4f46e5; --fh-primary-text: #ffffff; }

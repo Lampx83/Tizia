@@ -18,6 +18,7 @@ import { attachAiBoardInbox } from './contexts/ai-agent/inbox-api.js';
 import { attachAppProxies } from './app-proxy.js';
 import { attachScoreUpWebhook } from './contexts/integration/scoreup-webhook.js';
 import { attachCodelabWebhook } from './contexts/integration/codelab-webhook.js';
+import { attachFeedbackHub, attachFeedbackHubWebhook } from './contexts/feedback-hub/index.js';
 import * as scoreup from './integrations/scoreup.js';
 import * as codelab from './integrations/codelab.js';
 import { getContestProblemSlugs, getContestName, hasContestMapping } from './integrations/codelab-contests.js';
@@ -342,6 +343,9 @@ attachScoreUpWebhook(app);
 // Codelab webhook receiver — POST /api/webhooks/codelab. Cùng yêu cầu raw bytes
 // + cùng whitelist '/api/webhooks/'. Fire khi Judge0 chấm xong submission Tizia.
 attachCodelabWebhook(app);
+// Feedback Hub webhook (hub → Tizia: có phản hồi/đổi trạng thái → chuông). Cũng cần byte gốc để kiểm HMAC,
+// và nằm trong whitelist '/api/webhooks/'. Tắt hẳn (404) khi chưa cấu hình FEEDBACK_HUB_*.
+attachFeedbackHubWebhook(app);
 
 // user-state đồng bộ nhiều khoá cùng lúc nên lớn hơn request thường; mỗi giá trị vẫn bị giới hạn 32KB ở putUserState.
 // Trước đây vượt 64KB là 413 ở tầng parser và client thử lại mãi, tiến độ không lưu được lên server.
@@ -388,6 +392,8 @@ attachAdminDb(r);
 // Hộp thư Ban điều hành AI (đọc-chỉ, auth bằng header x-ai-board-key). Chỉ được
 // mount khi env AI_BOARD_KEY đủ mạnh — không set thì không có route nào thêm.
 attachAiBoardInbox(r);
+// Feedback Hub: /api/feedback-config (công khai) + /api/feedback-token (đăng nhập). Tắt khi thiếu FEEDBACK_HUB_*.
+attachFeedbackHub(r, { requireAuth });
 attachCampusLayout(r, requireAdmin, requireSchoolAccess);
 // Portal Apps — Developer cài SPA theo chuẩn AI Portal (manifest + zip).
 attachPortalApps(r, { requireAuth, requireAdmin, basePath: BASE_PATH });

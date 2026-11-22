@@ -291,6 +291,9 @@ const PUBLIC_PATH_PREFIXES = [
 ];
 const PUBLIC_PATH_EXACT = new Set([
   '/login.html', '/register.html', '/login', '/register',
+  // Giao diện hỏi "Feedback Hub có bật không?" trước khi quyết định hiện nút góp ý nào. Chỉ trả
+  // {enabled, hub, project} — không có khoá; token (/api/feedback-token) vẫn đòi đăng nhập.
+  '/api/feedback-config',
   // SEO: trang công khai crawlable cho Googlebot (xem contexts/seo).
   '/welcome', '/robots.txt', '/sitemap.xml',
   // CHẾ ĐỘ KHÁCH (không đăng nhập): được xem trang chủ + chợ app + trang trường
