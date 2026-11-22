@@ -11,6 +11,11 @@ test('hubConfig: đủ ba biến mới bật, bỏ dấu / cuối địa chỉ',
   assert.equal(c.enabled, true);
   assert.equal(c.url, 'https://hub.example.com/feedbackhub');
 });
+test('hubConfig: không đặt mã dự án thì mặc định "tizia" (như Limio)', () => {
+  const { FEEDBACK_HUB_PROJECT, ...noProject } = ENV;
+  assert.equal(hubConfig(noProject).project, 'tizia');
+  assert.equal(hubConfig(noProject).enabled, true);
+});
 test('hubConfig: thiếu khoá / khoá quá ngắn / mã dự án sai / địa chỉ không phải http(s) thì tắt', () => {
   assert.equal(hubConfig({ ...ENV, FEEDBACK_HUB_SECRET: '' }).enabled, false);
   assert.equal(hubConfig({ ...ENV, FEEDBACK_HUB_SECRET: 'ngan' }).enabled, false);

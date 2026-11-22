@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import ThemeToggle from './ThemeToggle';
 import NotificationsBell from './NotificationsBell';
+import FeedbackMenuItem from './FeedbackMenuItem';
 
 type Me = {
   id: number;
@@ -162,6 +163,7 @@ export default function SiteHeader() {
                       {me.role === 'admin' && (
                         <a href="/admin.html" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5">🛠️ Quản trị</a>
                       )}
+                      <FeedbackMenuItem onClick={() => setOpen(false)} />
                       <button
                         type="button"
                         onClick={logout}

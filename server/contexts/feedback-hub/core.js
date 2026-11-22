@@ -8,7 +8,7 @@ const PROJECT_RE = /^[a-z0-9][a-z0-9-]{1,40}$/;
 /** Đọc cấu hình từ env. enabled=false khi thiếu/sai bất kỳ mục nào. */
 export function hubConfig(env = process.env) {
   const url = String(env.FEEDBACK_HUB_URL || '').trim().replace(/\/+$/, '');
-  const project = String(env.FEEDBACK_HUB_PROJECT || '').trim();
+  const project = String(env.FEEDBACK_HUB_PROJECT || '').trim() || 'tizia';
   const secret = String(env.FEEDBACK_HUB_SECRET || '');
   const enabled = /^https?:\/\/[^\s]+$/.test(url) && PROJECT_RE.test(project) && secret.length >= 16;
   return { enabled, url, project, secret };

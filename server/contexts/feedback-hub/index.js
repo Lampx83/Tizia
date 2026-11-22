@@ -6,9 +6,9 @@
 //   2. GET  /api/feedback-token         — ký token HS256 (10 phút) từ PHIÊN đăng nhập để widget nói chuyện với hub
 //   3. POST /api/webhooks/feedback-hub  — hub báo "có phản hồi / đổi trạng thái" → tạo thông báo (chuông) cho người gửi
 //
-// BẬT/TẮT bằng biến môi trường — thiếu một trong ba thì TẮT HẲN và Tizia chạy hộp góp ý cũ y như trước:
+// BẬT/TẮT bằng biến môi trường — thiếu URL hoặc khoá thì TẮT HẲN và Tizia chạy hộp góp ý cũ y như trước:
 //   FEEDBACK_HUB_URL      địa chỉ hub, kèm tiền tố nếu có (vd https://fit.neu.edu.vn/feedbackhub)
-//   FEEDBACK_HUB_PROJECT  mã dự án trên hub (vd tizia)
+//   FEEDBACK_HUB_PROJECT  mã dự án trên hub (mặc định "tizia")
 //   FEEDBACK_HUB_SECRET   khoá ký của dự án (hub → Dự án → Khoá & nhúng). CHỈ để ở .env của máy chủ:
 //                         repo này công khai, tuyệt đối không commit khoá.
 // Quay lại hộp góp ý cũ khi có sự cố: bỏ FEEDBACK_HUB_SECRET rồi restart (bảng requests cũ còn nguyên).
@@ -107,7 +107,7 @@ export function attachFeedbackHub(r, { requireAuth }, env = process.env) {
   const cfg0 = hubConfig(env);
   console.log(cfg0.enabled
     ? `[feedback-hub] BẬT — dự án "${cfg0.project}" @ ${cfg0.url}`
-    : '[feedback-hub] tắt (thiếu FEEDBACK_HUB_URL/PROJECT/SECRET) — dùng hộp góp ý cũ');
+    : '[feedback-hub] tắt (thiếu FEEDBACK_HUB_URL/SECRET) — dùng hộp góp ý cũ');
 
   r.get('/api/feedback-config', (_req, res) => {
     const cfg = hubConfig(env);

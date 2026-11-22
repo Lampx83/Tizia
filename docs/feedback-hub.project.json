@@ -1,8 +1,9 @@
 {
-  "name": "Tizia",
+  "slug": "tizia",
+  "name": "Tizia (tizia.vn)",
   "allowedOrigins": ["https://tizia.vn", "https://www.tizia.vn"],
-  "adminRoles": ["admin"],
   "submitRoles": [],
+  "adminRoles": ["admin"],
   "anonymousSubmit": false,
   "mode": "collect",
   "deliver": "branch",
@@ -16,11 +17,15 @@
     { "id": "other", "label": "💬 Góp ý khác", "kind": "other" }
   ],
   "features": {
-    "attachments": true,
-    "screenshot": "optional",
+    "scopePicker": true,
     "elementPicker": true,
-    "textSelection": false,
-    "requireApproval": false
+    "voice": false,
+    "attachments": true,
+    "planApproval": false,
+    "successCriteria": false,
+    "screenshot": "default",
+    "models": []
   },
+  "theme": { "primary": "#4f46e5", "primaryText": "#ffffff", "position": "bottom-left", "label": "Góp ý", "locale": "vi" },
   "webhookUrl": "https://tizia.vn/api/webhooks/feedback-hub"
 }
