@@ -65,6 +65,7 @@ const ABOUT: Array<[string, string]> = [
   ['/marketplace', 'Chợ bài giảng cộng đồng'],
   ['/dev', 'Dành cho lập trình viên'],
   ['/register', 'Đăng ký miễn phí'],
+  ['/chinh-sach-bao-mat', 'Chính sách riêng tư'],
 ];
 
 function Column({ title, links }: { title: string; links: Array<[string, string]> }) {

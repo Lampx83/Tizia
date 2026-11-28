@@ -26,6 +26,7 @@ const CORE: Entry[] = [
   { path: '/nang-luc', priority: 0.8, freq: 'monthly' },
   { path: '/tinh-nang.html', priority: 0.7, freq: 'monthly' },
   { path: '/dev', priority: 0.6, freq: 'monthly' },
+  { path: '/chinh-sach-bao-mat', priority: 0.3, freq: 'yearly' },
   { path: '/marketplace', priority: 0.6, freq: 'weekly' },
   { path: '/league', priority: 0.5, freq: 'weekly' },
   { path: '/bang-phong-than', priority: 0.5, freq: 'daily' },

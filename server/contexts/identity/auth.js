@@ -395,6 +395,8 @@ const PUBLIC_PATH_EXTRA = new Set([
   '/kham-pha', '/tinh-nang', '/marketplace', '/league', '/leaderboard',
   '/bao-che-hub', '/bao-che-hub.html',
   '/dev', '/welcome',
+  // Chính sách riêng tư — công khai (Google yêu cầu bot đọc được khi duyệt màn hình đồng ý OAuth).
+  '/chinh-sach-bao-mat',
   // Thư viện ôn tập công khai (/on-tap/...) — trang nội dung chính cho SEO.
   '/on-tap',
   // SEO endpoint do Next phục vụ, nhưng nếu gọi thẳng Express vẫn phải mở.

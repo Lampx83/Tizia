@@ -87,6 +87,12 @@ function RegisterForm() {
 
             {err && <p className="rounded-md bg-destructive/15 px-3 py-2 text-sm text-destructive">{err}</p>}
 
+            <p className="text-xs text-muted-foreground">
+              Bằng việc tạo tài khoản, bạn xác nhận đã đọc{' '}
+              <Link href="/chinh-sach-bao-mat" className="text-primary hover:underline">Chính sách riêng tư</Link>. Nếu bạn dưới
+              16 tuổi, hãy đăng ký khi đã được cha mẹ hoặc người giám hộ đồng ý.
+            </p>
+
             <Button type="submit" className="w-full" disabled={busy}>
               <UserPlus className="mr-2 h-4 w-4" /> {busy ? 'Đang tạo…' : 'Tạo tài khoản'}
             </Button>
