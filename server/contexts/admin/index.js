@@ -10,13 +10,18 @@
 // ============================================================
 
 import { scryptSync, randomBytes } from 'node:crypto';
-import { db, createNotification, addRequestMessage, setUserPlan, createUser, getUserById, getUserByUsername, updateUserEditable, isSchoolAdmin } from '../../db.js';
+import { db, DATA_DIR, createNotification, addRequestMessage, setUserPlan, createUser, getUserById, getUserByUsername, updateUserEditable, isSchoolAdmin } from '../../db.js';
 import { VALID_USER_PLANS, expiresAtFor } from '../billing/user-plans.js';
 import { listAiPrompts, listAiPromptsForUser } from '../../ai-quota.js';
 import { attachBackup, scheduleAutoBackup } from './backup.js';
 import { attachAdminDb } from './db-admin.js';
 import { getPageviewStats } from '../analytics/index.js';
 import { startImpersonation } from '../identity/auth.js';
+import { eraseUserData } from './erase-user.js';
+import path from 'node:path';
+
+// Cùng thư mục với server/index.js (DATA_DIR/uploads/requests) — nơi lưu tệp đính kèm của yêu cầu.
+const REQUEST_UPLOADS_DIR = path.resolve(DATA_DIR, 'uploads', 'requests');
 
 // Scrypt hash — đồng bộ format với contexts/identity/auth.js (scrypt$salt$hash)
 function hashPassword(password) {
@@ -738,7 +743,7 @@ export function attachAdmin(r) {
     res.json({ ok: true, message: 'password đã đổi, đã invalidate mọi session' });
   });
 
-  // DELETE /api/admin/users/:id — xoá user (cascade sessions + oauth_identities)
+  // DELETE /api/admin/users/:id — xoá user + toàn bộ dữ liệu cá nhân (cascade + bảng khoá theo tên/user_id + tệp đính kèm)
   // Bảo vệ: không cho admin tự xoá; không cho xoá admin cuối cùng.
   r.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
     const id = Number(req.params.id);
@@ -749,20 +754,11 @@ export function attachAdmin(r) {
       const adminCount = (await db.prepare(`SELECT COUNT(*) c FROM users WHERE role='admin'`).get()).c;
       if (adminCount <= 1) return res.status(400).json({ error: 'last_admin', message: 'không thể xoá admin cuối cùng' });
     }
-    const tx = db.transaction(async (uid, displayName) => {
-      await db.prepare(`DELETE FROM sessions WHERE user_id = ?`).run(uid);
-      if (await tableExists('oauth_identities')) await db.prepare(`DELETE FROM oauth_identities WHERE user_id = ?`).run(uid);
-      // notifications dùng user_display_name (chuỗi), không user_id — xoá theo display_name
-      if (await tableExists('notifications') && displayName) {
-        await db.prepare(`DELETE FROM notifications WHERE user_display_name = ?`).run(displayName);
-      }
-      // subscriptions là user-level — xoá theo user.
-      if (await tableExists('subscriptions')) await db.prepare(`DELETE FROM subscriptions WHERE user_id = ?`).run(uid);
-      // attempts/achievements link bằng player_name=display_name, để lại làm thống kê lịch sử.
-      await db.prepare(`DELETE FROM users WHERE id = ?`).run(uid);
-    });
-    try { await tx(id, u.display_name); res.json({ ok: true, deleted: u.username }); }
-    catch (e) { res.status(500).json({ error: 'delete_failed', detail: String(e.message) }); }
+    // Xoá sạch dữ liệu cá nhân (xem erase-user.js) — không chỉ dòng users.
+    try {
+      const erased = await eraseUserData({ db, user: u, uploadsDir: REQUEST_UPLOADS_DIR, tableExists });
+      res.json({ ok: true, deleted: u.username, erased });
+    } catch (e) { res.status(500).json({ error: 'delete_failed', detail: String(e.message) }); }
   });
 
   // ─────────────────────────────────────────────────────────────

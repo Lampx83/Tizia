@@ -149,6 +149,9 @@ export default function PrivacyPolicyPage() {
           <li>Phiên đăng nhập tự hết hạn sau 30 ngày.</li>
           <li>Tizia có bản sao lưu định kỳ trên máy chủ để phòng sự cố. Dữ liệu đã xoá có thể còn nằm trong các bản sao
             lưu này một thời gian ngắn cho tới khi bản sao lưu cũ bị thay thế.</li>
+          <li>Khi tài khoản bị xoá, Tizia xoá hồ sơ, tiến độ học, điểm, thông báo, yêu cầu góp ý (kèm tệp đính kèm) và các
+            lịch sử gắn với tài khoản. Với các bài thực hành nghiên cứu (như Nhà thuốc), chúng tôi gỡ liên kết với tài khoản;
+            nếu bạn cũng muốn xoá cả tên hay mã sinh viên đã tự gõ trong bài, hãy nêu rõ trong email yêu cầu ở mục 8.</li>
           <li>Kết nối tới Tizia dùng HTTPS. Mật khẩu được mã hoá một chiều. Chỉ quản trị viên được giao quyền, và giáo
             viên đối với học sinh trong lớp của mình, mới xem được dữ liệu người dùng; các thao tác quản trị có ghi nhật ký.</li>
         </UL>
