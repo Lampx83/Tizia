@@ -141,14 +141,14 @@ Script [scripts/deploy-prod.sh](scripts/deploy-prod.sh) làm các bước:
 
 Script **không đụng** `.env`, `docker-compose.yml`, `Dockerfile`, `node_modules`, `web-next/.env.local` hay dữ liệu.
 Tuỳ chọn: `--only tizia|next`, `--delete` (dọn file đã xoá khỏi git), `--yes`, `--help`.
-Cần SSH alias `tizia-prod` trong `~/.ssh/config` (hoặc đặt `PROD_HOST`).
+Cần SSH alias `232` trong `~/.ssh/config` (hoặc đặt `PROD_HOST`).
 
 ### Bẫy cần nhớ
 
 - **Thay đổi cấu trúc bảng (DDL)**: chạy trên container `tizia-postgres` **trước** khi deploy. Script chỉ nhắc khi thấy `db.js`/`pg.js`/schema đổi.
 - **`docker cp` vào container là tạm thời**: có hiệu lực ngay nhưng mất ở lần rebuild sau. Muốn giữ lâu thì file phải nằm trong `tizia-dev`, tức là đi qua script.
 - **Đừng chép đè** `docker-compose.yml` từ máy local lên prod: bản trên prod có cấu hình riêng (IP cố định, network `126_default`, volume ngoài).
-- Xem bản đang chạy là commit nào: `node scripts/check-deployed-build.mjs`, hoặc `ssh tizia-prod cat /home/codelab/tizia-dev/.last-deploy`.
+- Xem bản đang chạy là commit nào: `node scripts/check-deployed-build.mjs`, hoặc `ssh 232 cat /home/codelab/tizia-dev/.last-deploy`.
 
 ### Chạy trên máy khác (không phải tizia.vn)
 

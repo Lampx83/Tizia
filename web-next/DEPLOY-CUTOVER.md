@@ -11,7 +11,7 @@ Mô hình sau cutover: **Next (`tizia-next:3200`) làm cửa trước**; `/api/*
 
 ## B0. Chuẩn bị (an toàn, chưa đổi traffic)
 ```bash
-ssh tizia-prod
+ssh 232
 cd /home/codelab/tizia-dev
 git fetch origin
 git checkout feat/postgres-migration && git pull      # tới ff141a9 (release-candidate)

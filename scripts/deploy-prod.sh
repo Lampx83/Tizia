@@ -38,18 +38,18 @@
 #   --any-branch     cho deploy từ nhánh khác nhánh prod
 #   --skip-verify    bỏ bước 6
 #
-# Biến môi trường: PROD_HOST (mặc định tizia-prod — alias trong ~/.ssh/config),
+# Biến môi trường: PROD_HOST (mặc định 232 — alias trong ~/.ssh/config),
 # PROD_DIR, PROD_BRANCH, PROD_URL.
 #
 # QUAY LẠI BẢN TRƯỚC: script in sẵn lệnh ở cuối, dạng
-#   ssh tizia-prod 'cd /home/codelab/tizia-dev && cp -a .bak-deploy-<giờ>/. . \
+#   ssh 232 'cd /home/codelab/tizia-dev && cp -a .bak-deploy-<giờ>/. . \
 #     && rm -f DEPLOY-INFO && docker compose up -d --build tizia tizia-next'
 # Lệnh này trả lại các file bị ghi đè/xoá; file MỚI thêm trong lần deploy đó vẫn
 # nằm lại (thường vô hại vì code cũ không gọi tới).
 # ============================================================
 set -euo pipefail
 
-PROD_HOST="${PROD_HOST:-tizia-prod}"
+PROD_HOST="${PROD_HOST:-232}"
 PROD_DIR="${PROD_DIR:-/home/codelab/tizia-dev}"
 PROD_BRANCH="${PROD_BRANCH:-feat/postgres-migration}"
 PROD_URL="${PROD_URL:-https://tizia.vn}"

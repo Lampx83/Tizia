@@ -5,13 +5,13 @@
 #   npm run db:tunnel:stop    # đóng
 #   bash scripts/proddb-tunnel.sh status
 #
-# Env override được: PROD_DB_LOCAL_PORT (mặc định 5544), PROD_SSH_HOST (tizia-prod),
+# Env override được: PROD_DB_LOCAL_PORT (mặc định 5544), PROD_SSH_HOST (232),
 # PROD_PG_CONTAINER_IP (172.31.24.50 — IP của tizia-postgres trên 126_default).
 set -euo pipefail
 LOCAL_PORT="${PROD_DB_LOCAL_PORT:-5544}"
 PG_IP="${PROD_PG_CONTAINER_IP:-172.31.24.50}"
 REMOTE="${PG_IP}:5432"
-SSH_HOST="${PROD_SSH_HOST:-tizia-prod}"
+SSH_HOST="${PROD_SSH_HOST:-232}"
 MATCH="${LOCAL_PORT}:${REMOTE}"
 
 is_up() { lsof -iTCP:"${LOCAL_PORT}" -sTCP:LISTEN -t >/dev/null 2>&1; }

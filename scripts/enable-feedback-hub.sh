@@ -14,7 +14,7 @@ set -euo pipefail
 
 HUB_URL="${HUB_URL:-https://fit.neu.edu.vn/feedbackhub}"
 HUB_REPO="${HUB_REPO:-$HOME/Documents/Code/FeedbackHub}"
-SSH_HOST="${SSH_HOST:-tizia-prod}"
+SSH_HOST="${SSH_HOST:-232}"
 PROD_DIR="${PROD_DIR:-/home/codelab/tizia-dev}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
