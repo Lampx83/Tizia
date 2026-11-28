@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { loginRequest, type Provider } from '@/lib/auth-client';
+import { loginRequest } from '@/lib/auth-client';
+import OAuthButtons from '@/components/OAuthButtons';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 
 function LoginForm() {
@@ -19,15 +20,6 @@ function LoginForm() {
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [providers, setProviders] = useState<Provider[]>([]);
-
-  useEffect(() => {
-    fetch('/api/auth/providers')
-      .then((r) => (r.ok ? r.json() : { providers: [] }))
-      .then((d) => setProviders(d.providers || []))
-      .catch(() => {});
-  }, []);
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(''); setBusy(true);
@@ -83,20 +75,7 @@ function LoginForm() {
             </Button>
           </form>
 
-          {providers.length > 0 && (
-            <div className="mt-4 space-y-2">
-              <div className="relative py-1 text-center text-xs text-muted-foreground">
-                <span className="bg-card px-2">hoặc</span>
-                <span className="absolute inset-x-0 top-1/2 -z-10 border-t" />
-              </div>
-              {providers.map((p) => (
-                <a key={p.id} href={`/api/auth/oauth/${p.id}/start${retQuery}`}
-                   className="flex items-center justify-center rounded-md border px-3 py-2 text-sm font-medium transition hover:bg-secondary">
-                  Đăng nhập với {p.label}
-                </a>
-              ))}
-            </div>
-          )}
+          <div className="mt-4"><OAuthButtons retQuery={retQuery} /></div>
 
           <p className="mt-5 text-center text-sm text-muted-foreground">
             Chưa có tài khoản?{' '}

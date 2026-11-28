@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { registerRequest } from '@/lib/auth-client';
 import { UserPlus } from 'lucide-react';
+import OAuthButtons from '@/components/OAuthButtons';
 
 const ROLES = [
   { id: 'pupil', label: '🎒 Học sinh (K-12)' },
@@ -90,6 +91,8 @@ function RegisterForm() {
               <UserPlus className="mr-2 h-4 w-4" /> {busy ? 'Đang tạo…' : 'Tạo tài khoản'}
             </Button>
           </form>
+
+          <div className="mt-4"><OAuthButtons retQuery={retQuery} verb="Đăng ký" /></div>
 
           <p className="mt-5 text-center text-sm text-muted-foreground">
             Đã có tài khoản?{' '}

@@ -24,6 +24,8 @@ const selectCls = 'flex h-10 w-full rounded-md border border-input bg-background
 export default function CompleteProfile() {
   const [me, setMe] = useState<any>(null);
   const [f, setF] = useState({ grade: '', major: '', cohort: '', schoolName: '' });
+  const [roleSel, setRoleSel] = useState('student');
+  const [age, setAge] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -35,6 +37,7 @@ export default function CompleteProfile() {
         if (!u) { window.location.replace('/login'); return; }
         if (u.profile_complete) { window.location.replace(u.default_route || '/'); return; }
         setMe(u);
+        setRoleSel(u.role === 'pupil' ? 'pupil' : 'student');
         setF((p) => ({
           ...p,
           grade: u.grade != null ? String(u.grade) : '',
@@ -45,13 +48,21 @@ export default function CompleteProfile() {
   }, []);
 
   if (!me) return <div className="py-16 text-center text-muted-foreground">Đang tải…</div>;
-  const role = me.role || 'student';
+  // Người mới vào bằng Google chưa khai tuổi/vai trò → hỏi ở đây (đăng ký bằng mật khẩu thì có sẵn từ form).
+  // Chỉ học sinh/sinh viên; giáo viên không tự chọn được.
+  const onboarding = me.age == null && (me.role === 'pupil' || me.role === 'student');
+  const role = onboarding ? roleSel : (me.role || 'student');
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(''); setBusy(true);
     const payload: Record<string, unknown> = {};
+    if (onboarding) {
+      const n = Number(age);
+      if (!Number.isFinite(n) || n < 3 || n > 100) { setErr('Vui lòng nhập tuổi (từ 3 đến 100)'); setBusy(false); return; }
+      payload.age = n; payload.role = roleSel;
+    }
     if (role === 'pupil') { payload.grade = Number(f.grade) || 0; if (f.schoolName) payload.schoolName = f.schoolName; }
     else if (role === 'student') {
       if (!f.major) { setErr('Vui lòng chọn ngành học'); setBusy(false); return; }
@@ -69,12 +80,30 @@ export default function CompleteProfile() {
         <CardHeader>
           <CardTitle className="text-xl">Khai bổ sung thông tin</CardTitle>
           <CardDescription>
-            Để Tizia dẫn bạn vào đúng trường &amp; lộ trình — bạn là{' '}
-            <span className="font-medium text-primary">{ROLE_LABEL[role] || role}</span> và đang ở đâu.
+            {onboarding ? (
+              <>Chào {me.display_name}! Cho Tizia biết một chút để dẫn bạn vào đúng trường &amp; lộ trình.</>
+            ) : (
+              <>Để Tizia dẫn bạn vào đúng trường &amp; lộ trình — bạn là{' '}
+              <span className="font-medium text-primary">{ROLE_LABEL[role] || role}</span> và đang ở đâu.</>
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
+            {onboarding && (
+              <>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['pupil', 'student'] as const).map((r) => (
+                    <button key={r} type="button" onClick={() => setRoleSel(r)}
+                            className={'rounded-md border px-3 py-2 text-sm font-medium transition ' +
+                              (roleSel === r ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground')}>
+                      {r === 'pupil' ? '🎒 Học sinh (K-12)' : '🎓 Sinh viên'}
+                    </button>
+                  ))}
+                </div>
+                <Field label="Tuổi" ph="3–100" v={age} on={setAge} />
+              </>
+            )}
             {role === 'pupil' && (
               <>
                 <div className="space-y-1.5">

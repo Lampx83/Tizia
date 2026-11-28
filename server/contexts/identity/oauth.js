@@ -4,10 +4,13 @@
 // Không thêm thư viện ngoài: dùng `fetch` global của Node 20+.
 
 import { randomBytes, createHash } from 'node:crypto';
-import {
-  findUserByOAuth, linkOAuth, createUser, updateUserProfile, isUsernameTaken,
-  createSession,
-} from '../../db.js';
+import { isProfileComplete, defaultRouteForUser } from './profile.js';
+
+// DB nạp muộn (lần gọi đầu) để file này — và test của nó — không phải kéo Postgres khi chỉ cần logic.
+let realDbPromise;
+const loadRealDb = () => (realDbPromise ||= import('../../db.js'));
+const DB_FNS = ['findUserByOAuth', 'linkOAuth', 'createUser', 'updateUserProfile', 'isUsernameTaken',
+  'createSession', 'getUserById', 'touchLogin'];
 
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const STATE_TTL_MS = 10 * 60 * 1000;     // 10 phút cho luồng login
@@ -152,7 +155,7 @@ function slugify(s) {
     .toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9_.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'user';
 }
-async function uniqueUsername(base) {
+async function uniqueUsername(base, isUsernameTaken) {
   let u = slugify(base);
   if (!await isUsernameTaken(u)) return u;
   for (let i = 1; i < 1000; i++) {
@@ -173,7 +176,12 @@ function computeRedirectUri(req, basePath, providerId) {
 }
 
 // ── Routes ──
-export function attachOAuth(r, { basePath = '' } = {}) {
+// `deps` chỉ để test thay DB/fetch bằng bản giả; chạy thật dùng mặc định.
+export function attachOAuth(r, { basePath = '', deps = {} } = {}) {
+  const getDb = async () => (DB_FNS.every((k) => deps[k]) ? deps : { ...(await loadRealDb()), ...deps });
+  const doFetch = deps.fetch || fetch;
+  const loginUrl = `${basePath || ''}/login`;
+  const failPage = (msg) => `${msg} <a href="${loginUrl}">Quay lại đăng nhập</a>.`;
   // List providers đã bật — UI dùng để render nút.
   r.get('/api/auth/providers', (_req, res) => {
     res.json({
@@ -188,7 +196,8 @@ export function attachOAuth(r, { basePath = '' } = {}) {
 
     const state = randomBytes(16).toString('hex');
     const { verifier, challenge } = makePkce();
-    const returnTo = String(req.query.return || basePath + '/').slice(0, 300);
+    // Chỉ nhớ ?return= khi có; không có thì sau đăng nhập đi theo vai trò/lớp/ngành (như đăng nhập bằng mật khẩu).
+    const returnTo = req.query.return ? String(req.query.return).slice(0, 300) : '';
     const redirect_uri = computeRedirectUri(req, basePath, p.id);
 
     // Lưu state + verifier + returnTo trong cookie ngắn hạn (10 phút).
@@ -219,22 +228,28 @@ export function attachOAuth(r, { basePath = '' } = {}) {
     appendSetCookie(res, `${STATE_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
 
     if (!parsed || parsed.p !== p.id) {
-      return res.status(400).send('OAuth state lỗi hoặc hết hạn. <a href="login.html">Quay lại đăng nhập</a>.');
+      return res.status(400).send(failPage('OAuth state lỗi hoặc hết hạn.'));
     }
     if (Date.now() - parsed.t > STATE_TTL_MS) {
-      return res.status(400).send('OAuth state hết hạn. <a href="login.html">Đăng nhập lại</a>.');
+      return res.status(400).send(failPage('OAuth state hết hạn.'));
     }
     if (String(req.query.state || '') !== parsed.s) {
-      return res.status(400).send('OAuth state không khớp (CSRF?). <a href="login.html">Đăng nhập lại</a>.');
+      return res.status(400).send(failPage('OAuth state không khớp.'));
     }
+    // Người dùng bấm "Hủy" ở màn hình cho phép của Google (?error=access_denied) → về trang đăng nhập, không báo lỗi.
+    if (req.query.error) return res.redirect(loginUrl);
     const code = String(req.query.code || '');
-    if (!code) return res.status(400).send('thiếu authorization code');
+    if (!code) return res.status(400).send(failPage('Thiếu authorization code.'));
 
     const redirect_uri = computeRedirectUri(req, basePath, p.id);
 
     try {
+      const {
+        findUserByOAuth, linkOAuth, createUser, updateUserProfile, isUsernameTaken,
+        createSession, getUserById, touchLogin,
+      } = await getDb();
       // Đổi code → token
-      const tokenResp = await fetch(p.token_url, {
+      const tokenResp = await doFetch(p.token_url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -258,7 +273,7 @@ export function attachOAuth(r, { basePath = '' } = {}) {
       if (!accessToken) return res.status(502).send('provider không trả access_token');
 
       // Fetch userinfo
-      const userResp = await fetch(p.userinfo_url, {
+      const userResp = await doFetch(p.userinfo_url, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           Accept: 'application/json',
@@ -271,6 +286,8 @@ export function attachOAuth(r, { basePath = '' } = {}) {
       }
       const userJson = await userResp.json();
       const profile = p.profile(userJson);
+      // Email chưa xác minh thì không lưu (tránh gán nhầm email người khác vào hồ sơ).
+      if (!profile.email_verified) profile.email = null;
       if (!profile.subject) return res.status(502).send('provider không trả định danh ổn định (subject)');
 
       // GitHub có thể không trả email trong /user nếu user ẩn email → lấy thêm /user/emails.
@@ -292,7 +309,7 @@ export function attachOAuth(r, { basePath = '' } = {}) {
       } else {
         // Sinh username duy nhất từ email local-part hoặc display_name.
         const base = profile.email ? profile.email.split('@')[0] : profile.display_name;
-        const username = await uniqueUsername(base || p.id + '_user');
+        const username = await uniqueUsername(base || p.id + '_user', isUsernameTaken);
         const created = await createUser({
           username,
           display_name: profile.display_name || username,
@@ -305,18 +322,22 @@ export function attachOAuth(r, { basePath = '' } = {}) {
       }
 
       // Cấp session + cookie httpOnly y như password login.
+      await touchLogin(userId);
       const sessionToken = randomBytes(32).toString('hex');
       await createSession({ token: sessionToken, user_id: userId, ttlMs: SESSION_TTL_MS });
       appendSetCookie(res, setCookie(res, SESSION_COOKIE, sessionToken, { maxAge: SESSION_TTL_MS }));
 
-      // Redirect về returnTo (đã lưu trong state cookie).
-      let returnTo = parsed.r || (basePath + '/');
-      // Chống open-redirect: chỉ cho phép URL nội bộ.
-      if (!/^\/(?!\/)/.test(returnTo)) returnTo = (basePath || '') + '/';
-      return res.redirect(returnTo);
+      // Hồ sơ chưa đủ (người mới đăng nhập Google chưa chọn vai trò/tuổi/lớp/ngành) → màn hoàn thiện hồ sơ.
+      const full = await getUserById(userId);
+      if (!isProfileComplete(full)) return res.redirect(`${basePath || ''}/complete-profile`);
+
+      // Có ?return= nội bộ thì về đó, không thì về trường phù hợp. Chống open-redirect: chỉ đường dẫn nội bộ.
+      const ret = parsed.r || '';
+      if (/^\/(?![\/\\])/.test(ret)) return res.redirect(ret);
+      return res.redirect(`${basePath || ''}${defaultRouteForUser(full)}`);
     } catch (err) {
       console.error('[oauth] callback failed:', err);
-      return res.status(500).send('Lỗi máy chủ khi xử lý OAuth. <a href="login.html">Thử lại</a>');
+      return res.status(500).send(failPage('Lỗi máy chủ khi xử lý OAuth.'));
     }
   });
 }

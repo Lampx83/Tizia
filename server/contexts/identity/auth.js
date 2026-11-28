@@ -3,7 +3,7 @@
 
 import { scryptSync, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
-  createUser, getUserByUsername, getUserById, touchLogin, updateDisplayName, updateUserEditable,
+  createUser, getUserByUsername, getUserById, touchLogin, updateDisplayName, updateUserEditable, setOnboardingRole,
   createSession, getSession, deleteSession,
   getBestParentPlanForChild,
   getEnrolledDomain, setEnrolledDomain,
@@ -11,6 +11,8 @@ import {
 } from '../../db.js';
 import { effectivePlan, effectivePlanWithFamily, meetsPlan, USER_PLANS } from '../billing/user-plans.js';
 import { loginGuard, LOGIN_LOCKED_MESSAGE } from '../security/login-guard.js';
+import { VALID_STUDENT_MAJORS, isProfileComplete, defaultRouteForUser } from './profile.js';
+export { isProfileComplete, defaultRouteForUser };
 
 const COOKIE_NAME = 'tizia_sid';
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 ngày
@@ -427,16 +429,8 @@ export function makeAuthGate({ basePath = '' } = {}) {
 }
 
 // ── Helpers cho phân biệt HS/SV ──
-// Valid major IDs cho SV — phải khớp DOMAIN_META trong public/js/engine/domain.js
-// (chỉ cho phép trường ĐH/CĐ, không cho 'preschool'/'primary'/… vốn dành HS).
-// 'driving' (Trường Lái xe) là trường dạy nghề/người lớn — không phải ngành ĐH
-// nhưng vẫn cho SV/người lớn chọn để enroll & học, nên xếp chung ở đây.
-const VALID_STUDENT_MAJORS = new Set([
-  'pharmacy', 'it', 'economics', 'business', 'finance', 'medicine', 'nursing',
-  'law', 'education', 'engineering', 'architecture', 'languages', 'agriculture',
-  'tourism', 'arts', 'media', 'social-sciences', 'natural-sciences',
-  'logistics', 'public-admin', 'driving',
-]);
+// VALID_STUDENT_MAJORS, isProfileComplete, defaultRouteForUser: xem ./profile.js (tách ra để OAuth và test dùng chung, không kéo DB).
+
 
 // Mỗi tài khoản 1 trường tại 1 thời điểm. Union HS-K12 + ĐH (= VALID_STUDENT_MAJORS).
 // FE đọc cùng danh sách qua DOMAIN_META (public/js/engine/domain.js). Nếu thêm
@@ -452,33 +446,6 @@ export const ENROLLABLE_DOMAINS = new Set([
 export const STREAK_DOMAINS = new Set(['preschool', 'primary', 'secondary', 'highschool']);
 export function isStreakEnabledForDomain(domain) {
   return !domain || STREAK_DOMAINS.has(domain);
-}
-
-/** Profile đã đủ thông tin để vào app chưa? Teacher luôn đủ; pupil cần grade;
- *  student cần major. school_name + cohort là tuỳ chọn (không chặn). */
-export function isProfileComplete(user) {
-  if (!user) return false;
-  if (user.role === 'teacher') return true;
-  if (user.role === 'pupil') return Number.isFinite(user.grade) && user.grade >= 1 && user.grade <= 12;
-  if (user.role === 'student') return !!user.major && VALID_STUDENT_MAJORS.has(user.major);
-  return true; // role lạ → để qua, không chặn
-}
-
-/** Quyết định URL HS/SV/GV được điều hướng tới sau login. Trả relative path. */
-export function defaultRouteForUser(user) {
-  if (!user) return '/';
-  if (user.role === 'teacher') return '/dashboard.html';
-  if (user.role === 'pupil') {
-    const g = Number(user.grade);
-    if (g >= 1 && g <= 5) return '/school.html?domain=primary';
-    if (g >= 6 && g <= 9) return '/school.html?domain=secondary';
-    if (g >= 10 && g <= 12) return '/school.html?domain=highschool';
-    return '/school.html?domain=preschool'; // chưa khai grade → coi như Mầm non
-  }
-  if (user.role === 'student' && user.major && VALID_STUDENT_MAJORS.has(user.major)) {
-    return `/school.html?domain=${encodeURIComponent(user.major)}`;
-  }
-  return '/'; // fallback: trang chủ có school selector
 }
 
 // ── Routes ──
@@ -719,19 +686,35 @@ export function attachAuth(r) {
     const cohort = String(b.cohort || '').trim().slice(0, 20) || null;
     const school_name = String(b.schoolName || b.school_name || '').trim().slice(0, 120) || null;
 
-    if (cur.role === 'pupil') {
+    // Người mới vào bằng Google chưa có tuổi/vai trò (đăng ký bằng mật khẩu thì có ngay từ form) → hỏi ở đây.
+    // Chỉ áp cho học sinh/sinh viên chưa khai tuổi; giáo viên/admin không bao giờ đổi vai trò qua đường này.
+    let role = cur.role;
+    let age = cur.age;
+    const onboarding = cur.age == null && (cur.role === 'pupil' || cur.role === 'student');
+    if (onboarding) {
+      const ageRaw = Number(b.age);
+      age = Number.isFinite(ageRaw) ? Math.floor(ageRaw) : null;
+      if (age == null || age < 3 || age > 100) {
+        return res.status(400).json({ error: 'Vui lòng nhập tuổi (từ 3 đến 100)' });
+      }
+      const roleRaw = String(b.role || cur.role).toLowerCase();
+      role = ['pupil', 'student'].includes(roleRaw) ? roleRaw : cur.role;
+    }
+
+    if (role === 'pupil') {
       if (!Number.isFinite(grade) || grade < 1 || grade > 12) {
         return res.status(400).json({ error: 'Vui lòng chọn lớp (1–12)' });
       }
-    } else if (cur.role === 'student') {
+    } else if (role === 'student') {
       if (!major || !VALID_STUDENT_MAJORS.has(major)) {
         return res.status(400).json({ error: 'Vui lòng chọn ngành học' });
       }
     }
     // teacher: cho qua, không bắt buộc.
 
+    if (onboarding && role !== cur.role) await setOnboardingRole(cur.id, role);
     await updateUserEditable(cur.id, {
-      display_name: cur.display_name, age: cur.age, email: cur.email,
+      display_name: cur.display_name, age, email: cur.email,
       grade, major, cohort, school_name,
     });
     const full = await getUserById(cur.id);

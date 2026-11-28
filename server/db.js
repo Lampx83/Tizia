@@ -720,6 +720,12 @@ const updateUserProfileStmt = db.prepare(`
 `);
 const countUsernameStmt = db.prepare(`SELECT COUNT(*) AS n FROM users WHERE username = ? COLLATE NOCASE`);
 
+// Người mới vào bằng Google chọn vai trò ở bước hoàn thiện hồ sơ — chỉ học sinh/sinh viên, KHÔNG BAO GIỜ giáo viên/admin.
+const setOnboardingRoleStmt = db.prepare(`UPDATE users SET role = @role WHERE id = @id AND role IN ('pupil','student')`);
+export async function setOnboardingRole(id, role) {
+  if (role !== 'pupil' && role !== 'student') return;
+  await setOnboardingRoleStmt.run({ id: Number(id), role });
+}
 export async function findUserByOAuth(provider, subject) {
   return (await findOAuthStmt.get(String(provider), String(subject))) || null;
 }
