@@ -4,20 +4,6 @@ Thứ tự: luật tất định rẻ trước (lexicon chung server/ai-board/gu
 allowlist, vô nghĩa) → trúng reject/critical thì dừng luôn, không gửi model. Còn lại mới hỏi LLM
 (gate1_model, prompts/intake_guard.md, tập nhãn đóng). LLM chỉ được NÂNG verdict tới needs_info/
 human_review, không tự reject và không bao giờ tự duyệt: model lỗi/hết budget/JSON sai → human_review.
-
-CHƯA nối vào đâu — lead nối. Lời gọi đề xuất, ở main.run_gate khi number == 1, TRƯỚC brainstorm.run
-(phủ cả main.run_once lẫn worker.HarnessPlanner vì planner gọi run_gate(1, ...)):
-
-    guard = intake_guard.run(request.get("subject") or "", request.get("body") or "", deps, budget,
-                             db_path=db_path, proposal_id=proposal_id)
-    state["intake"] = guard
-    if guard["verdict"] != "allow":
-        return {"gate": 1, "blocked": True, "reason": guard["internal_reason"], "plan": None,
-                "signals": guard["labels"], "public_message": guard["public_message"],
-                "outcome": f"intake_{guard['verdict']}"}
-
-Worker (HarnessPlanner) biến blocked thành PlanBlockedError → event plan_blocked; lead cần cho worker
-dùng result["public_message"] thay câu cố định, và verdict critical thì mở ai_alerts (store chưa có đường này).
 """
 from __future__ import annotations
 
