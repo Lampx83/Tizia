@@ -159,7 +159,10 @@ services:
   # Cần docker.sock của host để build/push: quyền tương đương root trên host, nên chỉ service một lần này mount nó.
   # GUEST_BUILD=pinned: bỏ qua build, dùng nguyên digest ghim trong file policy của repo. Warm cache: đặt docker-data.tar.gz vào volume sandbox-guest-warm.
   guest-builder:
-    image: docker:27-cli
+    build:
+      context: .
+      dockerfile: ai-board/sandbox-runner/bootstrap/guest-builder.Dockerfile
+    image: tizia-guest-builder:dev
     container_name: aiboard-guest-builder
     profiles: [ai-board]
     restart: "no"
@@ -173,7 +176,6 @@ services:
     network_mode: none
     logging: *logging
     volumes:
-      - .:/src:ro
       - /var/run/docker.sock:/var/run/docker.sock
       - sandbox-guest-policy:/out
       - sandbox-guest-warm:/warm:ro

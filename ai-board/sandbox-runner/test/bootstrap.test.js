@@ -102,7 +102,7 @@ test('guest builder runs once before the runner, is the only docker.sock user an
   assert.equal(builder.restart, 'no');
   assert.equal(depends(builder)['image-registry']?.condition, 'service_healthy');
   assert.ok(builder.volumes.includes('/var/run/docker.sock:/var/run/docker.sock'));
-  assert.ok(builder.volumes.includes('.:/src:ro'), 'repo is read-only for the builder');
+  assert.equal(builder.build.dockerfile, 'ai-board/sandbox-runner/bootstrap/guest-builder.Dockerfile', 'sources baked in, not bind-mounted');
   assert.ok(builder.volumes.includes('sandbox-guest-policy:/out'));
   const holders = FILES.flatMap((f) => Object.entries(compose(f).services)
     .filter(([, s]) => (s.volumes ?? []).some((v) => String(v).includes('docker.sock'))).map(([n]) => n));
@@ -114,6 +114,14 @@ test('guest builder runs once before the runner, is the only docker.sock user an
   assert.ok(runner.volumes.includes('sandbox-guest-policy:/etc/sandbox/generated:ro'), 'runner cannot rewrite its policy');
   assert.ok(!runner.volumes.some((v) => v.startsWith('./ai-board/sandbox-runner/sandbox-policy')), 'tracked policy is not mounted over the generated one');
   assert.ok(Object.values(ai.services).filter((s) => s !== builder).every((s) => !(s.volumes ?? []).some((v) => v.startsWith('sandbox-guest-policy:') && !v.endsWith(':ro'))));
+});
+
+test('Portainer stacks bind-mount nothing relative to the repo: Git-deployed stacks have no checkout on the host', () => {
+  for (const file of ['docker-compose.dev.ai.yml', 'docker-compose.dev.web.yml']) {
+    for (const [name, svc] of Object.entries(compose(file).services)) {
+      for (const v of svc.volumes ?? []) assert.doesNotMatch(String(v.source ?? v), /^\./, `${file} ${name}: ${v.source ?? v}`);
+    }
+  }
 });
 
 test('local stack turns on the new services and keeps container names and volumes', () => {
@@ -129,7 +137,7 @@ test('local stack turns on the new services and keeps container names and volume
 test('the tracked policy files stay unedited by the stack: builder only reads them', () => {
   const script = fs.readFileSync(BOOT('guest-builder.sh'), 'utf8');
   assert.doesNotMatch(script, /sed -i|>\s*"?\$policy"?\s*$/m);
-  assert.ok(ai.services['guest-builder'].volumes.includes('.:/src:ro'));
+  assert.ok(!ai.services['guest-builder'].volumes.some((v) => String(v).includes(':/src')), 'sources come from the image copy');
 });
 
 shTest('shell scripts parse', () => {
