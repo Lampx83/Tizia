@@ -10,7 +10,7 @@ FROM python:3.12-slim-bookworm@sha256:6a0e06f5ba0b373d051aabd3fffb9b873f27f9a2a3
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     apt-get update && apt-get install -y --no-install-recommends \
-      bash ca-certificates curl git iptables tini procps fonts-inter
+      bash ca-certificates curl git iptables libatomic1 tini procps fonts-inter  # libatomic1: Playwright driver node links it
 COPY --from=docker /usr/local/bin/ /usr/local/bin/
 COPY --from=docker /usr/local/libexec/docker/ /usr/local/libexec/docker/
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
