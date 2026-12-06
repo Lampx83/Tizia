@@ -1314,7 +1314,8 @@
   #edututor-fab.has-label .lbl{display:none}
   #edututor-fab.has-label span:first-child{font-size:26px !important}
   /* bảng Kiểm tủ: gọn + gập được */
-  .m1-checklist{width:min(260px,calc(100vw - 16px)) !important;max-height:36vh !important;padding:6px 8px !important;font-size:.9em}
+  .m1-checklist{width:min(260px,calc(100vw - 16px)) !important;max-height:36vh !important;padding:6px 8px !important;font-size:.9em;top:calc(var(--ev-hdr,0px) + 6px) !important}
+  .m1-checklist button{min-height:34px;padding:6px 12px !important}
   .m1-checklist h5{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
   .m1-checklist h5::after{content:'▾';font-size:.9em;opacity:.7}
   .m1-checklist.m1-min{max-height:none !important;overflow:hidden}
