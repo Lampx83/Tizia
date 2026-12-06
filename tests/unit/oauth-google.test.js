@@ -87,12 +87,12 @@ test('start: chuyển sang Google với client_id, redirect_uri theo OAUTH_BASE_
   assert.match(sc, /HttpOnly/); assert.match(sc, /Secure/); assert.match(sc, /SameSite=Lax/);
 });
 
-test('người mới: tạo tài khoản + liên kết Google, cấp phiên, đưa tới /complete-profile (chưa chọn vai trò/lớp/ngành)', async () => {
+test('người mới: tạo tài khoản + liên kết Google, cấp phiên, vào thẳng trang chủ (không bắt khai thêm vai trò/lớp/ngành)', async () => {
   const db = makeDb(); const r = makeRouter();
   attachOAuth(r, { deps: { ...db, fetch: googleFetch({ sub: 'g-1', email: 'an.nguyen@gmail.com', email_verified: true, name: 'An Nguyễn', picture: 'https://p/x.png' }) } });
   const { url, cookie } = await startFlow(r);
   const res = await callback(r, { cookie, state: url.searchParams.get('state') });
-  assert.equal(res.location, '/complete-profile');
+  assert.equal(res.location, '/');
   assert.equal(db.links.length, 1);
   assert.deepEqual([db.links[0].provider, db.links[0].subject], ['google', 'g-1']);
   const u = [...db.users.values()][0];

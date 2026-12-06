@@ -3148,13 +3148,6 @@ function renderThuSub(){
 function renderM1Checklist(){
   const panel = document.getElementById('m1Checklist');
   if(!panel) return;
-  // Điện thoại: bấm tiêu đề thẻ để thu gọn/mở (thẻ che các ngăn tủ trên cùng). Gắn 1 lần, giữ trạng thái qua các lần vẽ lại.
-  if(!panel.dataset.tg){
-    panel.dataset.tg = '1';
-    panel.addEventListener('click', e => {
-      if(e.target.closest('h5') && window.matchMedia('(max-width:767px)').matches) panel.classList.toggle('collapsed');
-    });
-  }
   const st = getM1State();
   // req #169 (phản hồi): "Hàng mới về" (thùng hàng + đơn) là nghiệp vụ RIÊNG
   // của nhiệm vụ 3 (Bảo quản — sắp xếp) — hiện cùng lúc với checklist nhiệm
@@ -4226,3 +4219,9 @@ applyLocks();
   new MutationObserver(set).observe(document.body, { childList: true });   // thanh đầu trang được chèn sau khi tải xong
   setTimeout(set, 1500);
 })();
+
+// Điện thoại: bấm tiêu đề bảng "Kiểm tủ" để gập/mở (CSS .m1-min); bảng được vẽ lại nhiều lần nhưng phần tử #m1Checklist giữ nguyên nên trạng thái gập còn nguyên.
+document.addEventListener('click', (e) => {
+  const h = e.target.closest && e.target.closest('.m1-checklist h5');
+  if (h) h.parentElement.classList.toggle('m1-min');
+});
