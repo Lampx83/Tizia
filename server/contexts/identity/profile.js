@@ -11,14 +11,11 @@ export const VALID_STUDENT_MAJORS = new Set([
   'logistics', 'public-admin', 'driving',
 ]);
 
-/** Profile đã đủ thông tin để vào app chưa? Teacher luôn đủ; pupil cần grade;
- *  student cần major. school_name + cohort là tuỳ chọn (không chặn). */
+/** Hồ sơ có bắt buộc khai bổ sung không? KHÔNG — thầy chốt 06/12/2026: không bắt người dùng kê khai thêm (vai trò, tuổi, lớp, ngành).
+ *  Đăng nhập xong là vào thẳng; ai cần thì tự điền ở "Chỉnh sửa" trong hồ sơ. defaultRouteForUser vẫn đưa về trường hợp lý
+ *  khi có dữ liệu, thiếu thì về trang chủ (có chọn trường). Trước đây: pupil cần grade, student cần major → ép sang /complete-profile. */
 export function isProfileComplete(user) {
-  if (!user) return false;
-  if (user.role === 'teacher') return true;
-  if (user.role === 'pupil') return Number.isFinite(user.grade) && user.grade >= 1 && user.grade <= 12;
-  if (user.role === 'student') return !!user.major && VALID_STUDENT_MAJORS.has(user.major);
-  return true; // role lạ → để qua, không chặn
+  return !!user;
 }
 
 /** Quyết định URL HS/SV/GV được điều hướng tới sau login. Trả relative path. */
