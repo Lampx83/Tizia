@@ -4219,3 +4219,9 @@ applyLocks();
   new MutationObserver(set).observe(document.body, { childList: true });   // thanh đầu trang được chèn sau khi tải xong
   setTimeout(set, 1500);
 })();
+
+// Điện thoại: bấm tiêu đề bảng "Kiểm tủ" để gập/mở (CSS .m1-min); bảng được vẽ lại nhiều lần nhưng phần tử #m1Checklist giữ nguyên nên trạng thái gập còn nguyên.
+document.addEventListener('click', (e) => {
+  const h = e.target.closest && e.target.closest('.m1-checklist h5');
+  if (h) h.parentElement.classList.toggle('m1-min');
+});
