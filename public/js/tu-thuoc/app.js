@@ -3799,6 +3799,13 @@ pMap.addEventListener('click', e=>{
 
 function earnKey(){ hasKey = true; localStorage.setItem('tu-thuoc-mo-phong:key','1'); applyLocks(); }
 document.getElementById('mapKey')?.addEventListener('click', () => { if(!hasKey) openDoorPw(); });
+// Giảng viên không cần chìa khóa / mật khẩu cửa. Chỉ giữ trong bộ nhớ (KHÔNG ghi localStorage) để không để lại chìa khóa
+// cho người dùng khác trên cùng trình duyệt. tt-access.js phát 'tt:open' ngay sau khi biết danh tính (đăng nhập hoặc phiên cũ).
+window.addEventListener('tt:open', () => {
+  try{
+    if(!hasKey && window.TT && window.TT.identity && window.TT.identity.kind === 'teacher'){ hasKey = true; applyLocks(); }
+  }catch(e){}
+});
 
 /* req #152 (ThS Hương Lý) — mở khóa cửa nhà thuốc bằng mật khẩu giảng viên.
    Bình thường sinh viên phải đạt danh hiệu "Dược sĩ thực tập" (25⭐) mới có chìa
