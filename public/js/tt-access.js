@@ -175,8 +175,14 @@
       const menu = $('mhMenu');
       if (menu && !$('ttSwitch')) {
         const b = document.createElement('button'); b.type = 'button'; b.id = 'ttSwitch'; b.textContent = '👤 Đổi người dùng';
-        b.addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} location.reload(); });
+        b.addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} location.href = location.pathname + '?dangnhap=1'; });
         menu.appendChild(b);
+      }
+      // Giảng viên quản lý có lối vào trang quản lý ngay trong menu (hộp đăng nhập không còn hiện để chứa liên kết này).
+      if (menu && ident && ident.kind === 'teacher' && !$('ttManage')) {
+        const a = document.createElement('a'); a.id = 'ttManage'; a.href = '/tt-quan-ly.html'; a.textContent = '📋 Quản lý Nhà thuốc';
+        a.style.cssText = 'display:block;text-decoration:none;color:inherit;padding:8px 12px;font-weight:700';
+        menu.appendChild(a);
       }
     } catch {}
     if (!window.__ttHooked) { window.__ttHooked = true; hook(); }
@@ -187,7 +193,20 @@
     if (s && s.id && Date.now() - s.at < 11 * 3600000) {
       try { const d = await J('/api/tt/me?sessionId=' + encodeURIComponent(s.id)); start(s.id, d.identity, d.open); return; } catch (e) { if (e.status !== 401) { /* mạng lỗi: vẫn chặn, báo rõ */ } }
     }
-    try { showLogin(await J('/api/tt/config')); }
+    try {
+      const cfg = await J('/api/tt/config');   // 401 = chưa đăng nhập Tizia → nhánh catch bên dưới
+      // Đã đăng nhập Tizia thì vào thẳng bằng tài khoản đó, không hiện hộp mã SV/lớp.
+      // Muốn đăng nhập kiểu khác (thử nghiệm, nhập mã SV) thì mở trang với ?dangnhap=1 (nút "Đổi người dùng").
+      if (!/[?&]dangnhap=1\b/.test(location.search)) {
+        try {
+          const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'account' }) });
+          sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity);
+          start(d.sessionId, d.identity, d.open);
+          return;
+        } catch (e2) { /* máy chủ cũ chưa có chế độ này hoặc lỗi → hiện hộp đăng nhập như trước */ }
+      }
+      showLogin(cfg);
+    }
     catch (e) {
       document.body.classList.add('tt-locked');
       const b = document.createElement('div'); b.id = 'ttLogin';

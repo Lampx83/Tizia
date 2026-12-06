@@ -14,8 +14,8 @@ set -euo pipefail
 
 HUB_URL="${HUB_URL:-https://fit.neu.edu.vn/feedbackhub}"
 HUB_REPO="${HUB_REPO:-$HOME/Documents/Code/FeedbackHub}"
-SSH_HOST="${SSH_HOST:-232}"
-PROD_DIR="${PROD_DIR:-/home/codelab/tizia-dev}"
+SSH_HOST="${SSH_HOST:?đặt SSH_HOST = alias ssh của máy chủ (trong ~/.ssh/config)}"
+PROD_DIR="${PROD_DIR:?đặt PROD_DIR = thư mục mã nguồn trên máy chủ (nơi có .env)}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 
 [ -f "$HUB_REPO/scripts/setup-project.mjs" ] || { echo "Không thấy $HUB_REPO/scripts/setup-project.mjs (đặt HUB_REPO=…)"; exit 1; }

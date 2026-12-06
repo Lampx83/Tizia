@@ -10,7 +10,7 @@ Tizia dùng **Feedback Hub** (https://github.com/Lampx83/FeedbackHub) làm hộp
      node scripts/setup-project.mjs docs/feedback-hub.project.json --print-secret
    ```
    (script nằm trong repo Feedback Hub). Lệnh in **khoá ký token** — lưu vào kho bí mật. Repo Tizia công khai: không commit khoá.
-2. Thêm vào `/home/codelab/tizia-dev/.env` (container `tizia` đọc `.env` qua `env_file`):
+2. Thêm vào file `.env` trên máy chủ (thư mục mã nguồn; container `tizia` đọc `.env` qua `env_file`):
    ```
    FEEDBACK_HUB_URL=https://fit.neu.edu.vn/feedbackhub
    FEEDBACK_HUB_SECRET=<khoá ký token>

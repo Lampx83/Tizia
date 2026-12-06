@@ -208,7 +208,35 @@ export async function applyViewOnlyGate(domain) {
   if (!document.querySelector('.tizia-view-banner')) {
     const b = document.createElement('div');
     b.className = 'tizia-view-banner';
-    b.innerHTML = `👀 Bạn đang tham quan trường khác. <a href="/school.html?domain=${encodeURIComponent(me.enrolled_domain)}">Về trường của bạn ↩</a>`;
+    const target = DOMAIN_META.find((d) => d.id === domain);
+    const targetName = target ? target.name : 'trường này';
+    const hasSchool = !!me.enrolled_domain;
+    // Nút phải có data-tizia-view-allowed, nếu không CSS view-only sẽ làm mờ và chặn bấm.
+    const actBtn = target
+      ? `<button type="button" data-tizia-view-allowed data-act="${hasSchool ? 'switch' : 'enroll'}"
+           style="margin-left:6px;background:#fef9c3;color:#92400e;border:0;border-radius:999px;padding:4px 12px;font:inherit;font-weight:800;cursor:pointer">${hasSchool ? `Chuyển sang ${targetName}` : `Vào ${targetName}`}</button>`
+      : '';
+    b.innerHTML = hasSchool
+      ? `👀 Bạn đang tham quan trường khác. <a href="/school.html?domain=${encodeURIComponent(me.enrolled_domain)}">Về trường của bạn ↩</a> ${actBtn}`
+      : `👋 Bạn chưa chọn trường. ${actBtn}`;
+    b.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn || !target) return;
+      const isSwitch = btn.dataset.act === 'switch';
+      if (isSwitch && !window.confirm(
+        `Chuyển sang ${targetName}?\n\nXP, coin, level và kỹ năng tính riêng theo từng trường, nên ở trường mới bạn bắt đầu lại từ đầu. Tiến trình ở trường hiện tại vẫn được lưu (ẩn) và sẽ hiện lại nếu bạn quay về.`)) return;
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = '⏳ Đang lưu…';
+      try {
+        await (isSwitch ? switchSchool(domain) : enroll(domain));
+        window.location.reload();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = oldText;
+        window.alert(err.body?.message || err.message || 'Không chọn được trường, thử lại sau.');
+      }
+    });
     document.body.appendChild(b);
   }
 

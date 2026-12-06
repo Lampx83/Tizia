@@ -19,18 +19,25 @@ import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { db } from './db.js';
 import { gradeMission, TIER_RULE } from './tt-grade.js';
+import { isTtManager } from './tt-manager.js';
 
 const now = () => Date.now();
 const safeJson = (s) => { try { return JSON.parse(s); } catch { return null; } };
 const clean = (v, max = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
 const TEST_PASSWORDS = (process.env.TT_TEST_PASSWORDS || '123456,12345@').split(',').map((s) => s.trim()).filter(Boolean);
-const MANAGERS = (process.env.TT_MANAGER_USERS || 'huongly').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
 const TEST_CODE = 'TEST', TEACHER_CODE = 'GV_QL';
 const SESSION_MS = 12 * 60 * 60 * 1000;
 
-const isManager = (req) => !!req.user && (req.user.role === 'admin' || MANAGERS.includes(String(req.user.username || '').toLowerCase()));
-const requireManager = (req, res, next) => isManager(req) ? next() : res.status(403).json({ error: 'Cần quyền giảng viên quản lý.' });
+// Quyền quản lý: admin | tên đăng nhập trong TT_MANAGER_USERS | email Google đã xác minh trong TT_MANAGER_EMAILS (xem tt-manager.js).
+const lookupVerifiedEmails = async (uid) =>
+  (await db.prepare(`SELECT email FROM oauth_identities WHERE user_id = ? AND provider = 'google' AND email IS NOT NULL`).all(uid)).map((r) => r.email);
+async function isManager(req) {
+  if (!req.user) return false;
+  if (req._ttMgr === undefined) req._ttMgr = await isTtManager(req.user, { lookupVerifiedEmails }).catch(() => false);
+  return req._ttMgr;
+}
+const requireManager = async (req, res, next) => (await isManager(req)) ? next() : res.status(403).json({ error: 'Cần quyền giảng viên quản lý.' });
 const userRef = (req) => req.user?.player_name || req.user?.username || null;
 
 const getSess = db.prepare(`SELECT * FROM tt_session WHERE id = ?`);
@@ -94,7 +101,7 @@ export function attachTtAccess(r) {
     try {
       const n = Number((await rosterCount.get())?.n || 0);
       const classes = n ? (await db.prepare(`SELECT class_name c FROM tt_roster GROUP BY class_name ORDER BY class_name`).all()).map((x) => x.c) : [];
-      res.json({ rosterOn: n > 0, classes, isManager: isManager(req) });
+      res.json({ rosterOn: n > 0, classes, isManager: await isManager(req) });
     } catch (e) { console.error('[tt] config:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
 
@@ -105,8 +112,17 @@ export function attachTtAccess(r) {
       if (tooMany(ip)) return res.status(429).json({ error: 'Nhập sai quá nhiều lần, vui lòng thử lại sau ít phút.' });
       let who;
       if (b.mode === 'teacher') {
-        if (!isManager(req)) return res.status(403).json({ error: 'Tài khoản này không phải giảng viên quản lý.' });
+        if (!(await isManager(req))) return res.status(403).json({ error: 'Tài khoản này không phải giảng viên quản lý.' });
         who = { code: TEACHER_CODE, name: clean(req.user.display_name || req.user.username, 120), cls: 'Giảng viên', kind: 'teacher' };
+      } else if (b.mode === 'account') {
+        // Đã đăng nhập Tizia thì vào thẳng, không hỏi mã SV/lớp và không đối chiếu danh sách lớp.
+        // Giảng viên quản lý vào với quyền giảng viên; người khác ghi nhật ký theo tài khoản Tizia.
+        if (!req.user) return res.status(401).json({ error: 'Cần đăng nhập Tizia.' });
+        const uname = clean(req.user.username, 40);
+        const dname = clean(req.user.display_name || req.user.username, 120);
+        who = (await isManager(req))
+          ? { code: TEACHER_CODE, name: dname, cls: 'Giảng viên', kind: 'teacher' }
+          : { code: ('TK_' + uname).toUpperCase().replace(/\s+/g, '').slice(0, 40), name: dname, cls: 'Tài khoản Tizia', kind: 'account' };
       } else if (b.mode === 'test') {
         const okUser = clean(b.username, 40).toLowerCase() === 'test';
         if (!okUser || !TEST_PASSWORDS.includes(String(b.password ?? ''))) { noteFail(ip); return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu.' }); }

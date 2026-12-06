@@ -1120,7 +1120,7 @@ CREATE TABLE IF NOT EXISTS tt_session (
   student_code  text   NOT NULL,           -- mã SV | TEST | GV_QL (giảng viên quản lý)
   full_name     text,
   class_name    text,
-  kind          text   NOT NULL,           -- student | test | teacher
+  kind          text   NOT NULL,           -- student | test | teacher | account (vào thẳng bằng tài khoản Tizia)
   user_ref      text,                      -- tài khoản Tizia đang đăng nhập (đối soát)
   created_at    bigint NOT NULL,
   last_seen_at  bigint NOT NULL
