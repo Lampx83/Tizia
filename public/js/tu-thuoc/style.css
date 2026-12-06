@@ -1323,3 +1323,28 @@
   .m1-checklist.m1-min h5::after{content:'▸'}
   .m1-checklist.m1-min > :not(h5){display:none !important}
 }
+
+/* ===== Điện thoại (≤980px): "Hướng dẫn luyện tập" và "Tiến độ nhiệm vụ" chỉ còn ICON dưới sơ đồ =====
+   Bấm icon → bảng mở thành tấm trượt dưới đáy (nút ✕ hoặc bấm ra ngoài để đóng). Máy tính giữ cách cũ. */
+.side-x{display:none}
+@media (max-width:980px){
+  .map-stage{display:grid !important;grid-template-columns:1fr 1fr;justify-items:center;align-items:start;gap:12px 14px !important;height:auto !important}
+  .map-stage .pharmacy-map.iso,.map-stage .map-hud{grid-column:1 / -1}
+  .map-stage .map-guide{justify-self:end;grid-column:1}.map-stage .map-legend{justify-self:start;grid-column:2}
+  .map-guide,.map-legend{order:3;width:auto !important;max-width:none !important;max-height:none;padding:0 !important;background:transparent !important;border:0 !important;box-shadow:none !important;overflow:visible}
+  .map-guide>*:not(.side-ico):not(.side-x),.map-legend>*:not(.side-ico):not(.side-x){display:none !important}
+  .map-guide .side-ico,.map-legend .side-ico{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid #2f7fd8;box-shadow:0 3px 0 #15508c,0 6px 14px rgba(0,0,0,.2);cursor:pointer;padding:0}
+  .map-guide .side-ico b,.map-legend .side-ico b{font-size:26px;line-height:1}
+  .map-guide .side-ico small,.map-legend .side-ico small{display:none}
+  /* mở: tấm trượt dưới đáy */
+  .map-guide.open,.map-legend.open{position:fixed;left:8px;right:8px;bottom:8px;top:auto;z-index:620;max-height:78vh;overflow:auto;padding:12px 14px 14px !important;
+    background:#f8fbff !important;border:2px solid #b9d3e6 !important;border-radius:16px;box-shadow:0 -4px 0 #b9d3e6,0 14px 34px rgba(40,80,120,.45) !important}
+  .map-guide.open>*:not(.side-ico):not(.side-x),.map-legend.open>*:not(.side-ico):not(.side-x){display:revert !important}
+  .map-guide.open>.mg-top,.map-guide.open>.mg-tip,.map-legend.open>.ml-top{display:flex !important}
+  .map-guide.open>.mg-card{display:block !important}
+  .map-guide.open>.side-ico,.map-legend.open>.side-ico{display:none}
+  .map-guide.open>.side-x,.map-legend.open>.side-x{display:flex;position:sticky;top:0;align-self:flex-end;flex:none;z-index:2;width:34px;height:34px;min-width:34px;margin:-4px -4px 4px auto;padding:0;border:0;border-radius:50%;background:#0f2f5c;color:#fff;font-size:16px;align-items:center;justify-content:center;cursor:pointer}
+  body.side-open #ttBar,body.side-open #edututor-fab,body.side-open .mh-gear,body.side-open .mh-fullscreen,body.side-open #sgf-fab{display:none !important}
+}
+/* máy tính: nút ✕ của tấm trượt điện thoại không bao giờ hiện (thắng quy tắc revert của hover/open ở trên) */
+@media (min-width:981px){ body .map-stage .map-guide>.side-x, body .map-stage .map-legend>.side-x{display:none !important} }

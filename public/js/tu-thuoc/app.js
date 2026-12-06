@@ -1452,12 +1452,21 @@ const LEGEND_BG = { 'z-rx':'#2f7fd8','z-otc':'#2e9b53','z-nondrug':'#8b5cf6','z-
   });
   document.addEventListener('fullscreenchange', updateFsBtn);
   document.addEventListener('webkitfullscreenchange', updateFsBtn);
-  /* req #246: màn cảm ứng không có "rê chuột" — bấm icon để mở/đóng bảng bên */
+  /* req #246: màn cảm ứng không có "rê chuột" — bấm icon để mở/đóng bảng bên.
+     Điện thoại (≤980px): bảng mở ra thành tấm trượt dưới đáy màn hình; nút ✕ + bấm ra ngoài để đóng; khi đang mở thì ẩn các nút nổi cho khỏi đè. */
+  const sideBoxes = () => document.querySelectorAll('#mapGuide,#mapLegend');
+  const syncSideOpen = () => document.body.classList.toggle('side-open', !!document.querySelector('#mapGuide.open,#mapLegend.open'));
+  sideBoxes().forEach(box => {
+    if(box.querySelector('.side-x')) return;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'side-x'; x.setAttribute('aria-label', 'Đóng'); x.textContent = '✕';
+    x.addEventListener('click', e => { e.stopPropagation(); box.classList.remove('open'); syncSideOpen(); });
+    box.insertBefore(x, box.firstChild);
+  });
   document.querySelectorAll('#mapGuide .side-ico,#mapLegend .side-ico').forEach(ic => ic.addEventListener('click', e => {
     e.stopPropagation(); const box = ic.parentElement; const was = box.classList.contains('open');
-    document.querySelectorAll('#mapGuide,#mapLegend').forEach(x => x.classList.remove('open')); if(!was) box.classList.add('open');
+    sideBoxes().forEach(x => x.classList.remove('open')); if(!was) box.classList.add('open'); syncSideOpen();
   }));
-  document.addEventListener('click', e => { if(!e.target.closest('#mapGuide,#mapLegend')) document.querySelectorAll('#mapGuide,#mapLegend').forEach(x => x.classList.remove('open')); });
+  document.addEventListener('click', e => { if(!e.target.closest('#mapGuide,#mapLegend')){ sideBoxes().forEach(x => x.classList.remove('open')); syncSideOpen(); } });
 })();
 
 /* =====================================================================
