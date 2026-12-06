@@ -262,6 +262,8 @@ function esc(s) {
 }
 
 function planPill(planId) {
+  // Gói miễn phí/khách là mặc định → không hiện nhãn "Miễn phí"; chỉ hiện khi có gói trả phí.
+  if (planId === 'free' || planId === 'guest') return '';
   const b = PLAN_BADGES[planId] || PLAN_BADGES.free;
   return `<span class="ev-plan-pill" style="background:${b.bg};color:${b.color}" title="Gói cước hiện tại">${b.label}</span>`;
 }
@@ -450,8 +452,6 @@ function render(host, user) {
     : initials(user.display_name);
   const emailRow = user.email
     ? `<div class="pf-row"><span class="k">Email</span><span class="v">${esc(user.email)}</span></div>` : '';
-  const ageRow = user.age != null
-    ? `<div class="pf-row"><span class="k">Tuổi</span><span class="v">${user.age}</span></div>` : '';
   // Trục 1+3: hiển thị Lớp/Ngành/Khoá/Trường tuỳ role
   const gradeRow = (user.role === 'pupil' && user.grade != null)
     ? `<div class="pf-row"><span class="k">Lớp</span><span class="v">${user.grade === 0 ? 'Mầm non' : 'Lớp ' + user.grade}</span></div>` : '';
@@ -463,7 +463,8 @@ function render(host, user) {
     ? `<div class="pf-row"><span class="k">Trường</span><span class="v">${esc(user.school_name)}</span></div>` : '';
   const planId = effectivePlanId(user);
   const planDef = USER_PLANS[planId];
-  const planRow = `<div class="pf-row"><span class="k">Gói cước</span><span class="v">${planPill(planId)}</span></div>`;
+  const planRow = (planId !== 'free' && planId !== 'guest')
+    ? `<div class="pf-row"><span class="k">Gói cước</span><span class="v">${planPill(planId)}</span></div>` : '';
   const expireRow = (planId !== 'free' && planId !== 'guest' && user.plan_expires_at)
     ? `<div class="pf-row"><span class="k">Hết hạn</span><span class="v">${fmtExpire(user.plan_expires_at)}</span></div>` : '';
   // CTA gói cước: giữ trung tính — không sparkle, không màu nổi, dòng nhỏ.
@@ -505,7 +506,6 @@ function render(host, user) {
             ${majorRow}
             ${cohortRow}
             ${schoolRow}
-            ${ageRow}
             ${emailRow}
             ${planRow}
             ${expireRow}
