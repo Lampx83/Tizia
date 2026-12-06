@@ -202,13 +202,36 @@ export function attachTtAccess(r) {
     res.json({ ok: true });
   });
 
+  // Giảng viên xem trang Nhà thuốc "với tư cách" một sinh viên (để hỗ trợ/kiểm tra những gì sinh viên đó thấy).
+  // Phiên loại 'student_view': thấy đúng như sinh viên (tên, lớp → nhiệm vụ mở theo lớp, cửa vẫn khoá) nhưng nhật ký ghi dưới mã GV_QL của
+  // giảng viên, KHÔNG ghi vào mã của sinh viên → không làm sai số liệu phân tích của sinh viên đó.
+  r.post('/api/tt/manage/impersonate', requireManager, J, async (req, res) => {
+    try {
+      const code = clean(req.body?.code, 40).toUpperCase().replace(/\s+/g, '');
+      if (!code || [TEST_CODE, TEACHER_CODE].includes(code)) return res.status(400).json({ error: 'Chọn một sinh viên cụ thể.' });
+      let st = await rosterByCode.get(code);
+      if (st) st = { name: st.full_name, cls: st.class_name };
+      else {
+        const old = await db.prepare(`SELECT full_name name, class_name cls FROM tt_session WHERE student_code = ? AND kind = 'student' ORDER BY created_at DESC LIMIT 1`).get(code);
+        if (old) st = old;
+      }
+      if (!st) return res.status(404).json({ error: 'Không tìm thấy sinh viên này trong danh sách lớp hay trong lịch sử đăng nhập.' });
+      const id = randomUUID();
+      const name = clean(st.name, 120) || code, cls = clean(st.cls, 60);
+      await insSess.run({ id, code: TEACHER_CODE, name, cls, kind: 'student_view', ref: userRef(req), t: now() });
+      await insAct.run(id, TEACHER_CODE, 'login', JSON.stringify({ kind: 'student_view', as: code }), now());
+      res.json({ sessionId: id, identity: { code: TEACHER_CODE, name, className: cls, kind: 'student_view', viewAs: code },
+        open: await openMissions({ kind: 'student_view', class_name: cls }) });
+    } catch (e) { console.error('[tt] impersonate:', e.message); res.status(500).json({ error: 'Không đăng nhập với tư cách sinh viên được.' }); }
+  });
+
   // Bảng phân tích: mỗi người học 1 dòng. Thời gian hoạt động = tổng các khoảng cách giữa 2 thao tác liên tiếp < 5 phút.
   r.get('/api/tt/manage/summary', requireManager, async (_req, res) => {
     try {
       const acts = await db.prepare(`SELECT a.student_code code, a.kind, a.created_at t, a.session_id sid,
           CASE WHEN a.kind IN ('mission_done','mission_result') THEN a.detail END detail
         FROM tt_activity a ORDER BY a.student_code, a.created_at`).all();
-      const sess = await db.prepare(`SELECT student_code code, full_name name, class_name cls, kind FROM tt_session ORDER BY created_at DESC`).all();
+      const sess = await db.prepare(`SELECT student_code code, full_name name, class_name cls, kind FROM tt_session WHERE kind <> 'student_view' ORDER BY created_at DESC`).all();
       const info = new Map(); for (const s of sess) if (!info.has(s.code)) info.set(s.code, s);
       const by = new Map();
       for (const a of acts) {

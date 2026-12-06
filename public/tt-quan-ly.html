@@ -69,6 +69,17 @@
     <div class="scroll"><table><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Số lần vào</th><th>Số thao tác</th><th>Thời gian hoạt động</th><th>Bậc NV1</th><th>Bậc NV2</th><th>Bậc NV3</th><th>Nhiệm vụ hoàn thành</th><th>Lần báo lỗi</th><th>Câu hỏi trợ lý</th><th>Mở phần mềm</th><th>Lần cuối</th></tr></thead><tbody id="tb"></tbody></table></div>
     <div id="sumMsg" class="msg mut"></div>
   </div>
+
+  <div class="card">
+    <h2>4) Đăng nhập với tư cách sinh viên</h2>
+    <p class="mut">Chọn một sinh viên để mở trang luyện tập <b>đúng như sinh viên đó thấy</b> (tên, lớp, nhiệm vụ đã mở theo lớp, cửa vẫn khoá). Thao tác của cô trong lúc xem được ghi dưới mã giảng viên, <b>không</b> ghi vào số liệu của sinh viên. Muốn quay lại: bấm "↩ Quay lại giảng viên" ở góc dưới trái trang luyện tập.</p>
+    <div class="row">
+      <select id="vaClass"><option value="">— chọn lớp —</option></select>
+      <select id="vaStu" disabled><option value="">— chọn sinh viên —</option></select>
+      <button id="vaGo" disabled>👁 Đăng nhập với tư cách sinh viên này</button>
+    </div>
+    <div id="vaMsg" class="msg"></div>
+  </div>
   </div>
 </div>
 <dialog id="dlg"><div class="dh"><b id="dt"></b><button class="ghost" onclick="dlg.close()">Đóng</button></div><div class="db"><table><thead><tr><th>Thời điểm</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody id="dbody"></tbody></table></div></dialog>
@@ -149,7 +160,32 @@ $('unlTb').addEventListener('change',async e=>{
     $('unlMsg').className='msg ok'; $('unlMsg').textContent='✅ Đã '+(cb.checked?'mở':'khoá')+' nhiệm vụ '+cb.dataset.m+' cho '+(cb.dataset.cls==='*'?'tất cả lớp':'lớp '+cb.dataset.cls)+'.';
   }catch(err){ cb.checked=!cb.checked; $('unlMsg').className='msg err'; $('unlMsg').textContent='⚠️ '+err.message; }
 });
-loadAll();
+// ---- 4) đăng nhập với tư cách sinh viên ----
+let vaList=[];
+async function loadViewAs(){
+  try{
+    const d=await api('/api/tt/manage/roster'); vaList=d.rows.map(r=>({code:r.code,name:r.name,cls:r.cls}));
+    if(!vaList.length) vaList=students.filter(s=>s.kind==='student').map(s=>({code:s.code,name:s.name,cls:s.cls}));   // chưa có danh sách lớp: lấy người đã từng đăng nhập
+    const classes=[...new Set(vaList.map(x=>x.cls).filter(Boolean))].sort();
+    $('vaClass').innerHTML='<option value="">— chọn lớp —</option>'+classes.map(c=>`<option>${esc(c)}</option>`).join('');
+    $('vaMsg').className='msg mut'; $('vaMsg').textContent=vaList.length?'':'Chưa có sinh viên nào — tải danh sách lớp ở mục 1 hoặc chờ có sinh viên đăng nhập.';
+  }catch(e){ $('vaMsg').className='msg err'; $('vaMsg').textContent='⚠️ '+e.message; }
+}
+$('vaClass').addEventListener('change',()=>{
+  const c=$('vaClass').value; const l=vaList.filter(x=>x.cls===c).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
+  $('vaStu').innerHTML='<option value="">— chọn sinh viên —</option>'+l.map(x=>`<option value="${esc(x.code)}">${esc(x.name||'(chưa có tên)')} — ${esc(x.code)}</option>`).join('');
+  $('vaStu').disabled=!c; $('vaGo').disabled=true;
+});
+$('vaStu').addEventListener('change',()=>{ $('vaGo').disabled=!$('vaStu').value; });
+$('vaGo').addEventListener('click',async()=>{
+  const code=$('vaStu').value; if(!code)return; $('vaGo').disabled=true;
+  try{
+    const d=await api('/api/tt/manage/impersonate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+    localStorage.setItem('tt:session',JSON.stringify({id:d.sessionId,at:Date.now()})); localStorage.setItem('tt:identity',JSON.stringify(d.identity));
+    location.href='/tu-thuoc-mo-phong.html';
+  }catch(e){ $('vaMsg').className='msg err'; $('vaMsg').textContent='⚠️ '+e.message; $('vaGo').disabled=false; }
+});
+loadAll().then(loadViewAs);
 </script>
 </body>
 </html>

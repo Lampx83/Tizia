@@ -19,7 +19,7 @@
   const setForce = () => { try { sessionStorage.setItem(FKEY, '1'); } catch {} };
   const clearForce = () => { try { sessionStorage.removeItem(FKEY); } catch {} };
   // Vai trò đang dùng TRÊN TRANG NÀY (khác với vai trò tài khoản Tizia ở thanh đầu trang).
-  const roleLabel = (ident) => !ident ? '' : ident.kind === 'teacher' ? '👩‍🏫 Giảng viên' : ident.kind === 'test' ? '🧪 Tài khoản thử' : '🎓 Sinh viên';
+  const roleLabel = (ident) => !ident ? '' : ident.kind === 'teacher' ? '👩‍🏫 Giảng viên' : ident.kind === 'test' ? '🧪 Tài khoản thử' : ident.kind === 'student_view' ? '👁 Đang xem như sinh viên' : '🎓 Sinh viên';
   let session = null, identity = null, queue = [], lastAct = Date.now(), open = null;
   const log = (kind, detail) => { if (!session) return; queue.push({ kind, detail: detail === undefined ? null : detail, t: Date.now() }); if (queue.length >= 30) flush(); };
   function flush(beacon) {
@@ -202,8 +202,16 @@
         const bar = document.createElement('div'); bar.id = 'ttBar';
         bar.style.cssText = 'position:fixed;left:12px;bottom:96px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:800 .8rem Nunito,system-ui,sans-serif';
         const pill = 'background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)';
-        bar.innerHTML = `<span id="ttRole" style="background:#1f3b63;color:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)">Đang vào với vai trò: ${roleLabel(ident)}</span><a href="/tt-quan-ly.html" style="${pill}">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" style="${pill}" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
+        bar.innerHTML = `<span id="ttRole" style="background:#1f3b63;color:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)">Đang vào với vai trò: ${roleLabel(ident)}</span>${ident && ident.kind === 'student_view' ? `<a href="#" id="ttBackTeacher" style="${pill}">↩ Quay lại giảng viên</a>` : ''}<a href="/tt-quan-ly.html" style="${pill}">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" style="${pill}" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
         bar.querySelector('#ttBarSwitch').addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); });
+        const back = bar.querySelector('#ttBackTeacher');
+        if (back) back.addEventListener('click', async (ev) => {
+          ev.preventDefault();
+          try {
+            const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'teacher' }) });
+            flush(true); sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity); location.reload();
+          } catch (e) { alert(e.message || 'Không quay lại được.'); }
+        });
         document.body.appendChild(bar);
       }
     };
