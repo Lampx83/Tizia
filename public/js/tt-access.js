@@ -191,7 +191,7 @@
       if ($('ttBar')) return;
       {
         const bar = document.createElement('div'); bar.id = 'ttBar';
-        bar.style.cssText = 'position:fixed;left:12px;top:88px;z-index:60;display:flex;gap:6px;flex-wrap:wrap;font:800 .8rem Nunito,system-ui,sans-serif';
+        bar.style.cssText = 'position:fixed;left:12px;bottom:96px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:800 .8rem Nunito,system-ui,sans-serif';
         const pill = 'background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)';
         bar.innerHTML = `<a href="/tt-quan-ly.html" style="${pill}">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" style="${pill}" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
         bar.querySelector('#ttBarSwitch').addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} });
