@@ -200,9 +200,26 @@
       if ($('ttBar')) return;
       {
         const bar = document.createElement('div'); bar.id = 'ttBar';
-        bar.style.cssText = 'position:fixed;left:12px;bottom:96px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:800 .8rem Nunito,system-ui,sans-serif';
-        const pill = 'background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)';
-        bar.innerHTML = `<span id="ttRole" style="background:#1f3b63;color:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)">Đang vào với vai trò: ${roleLabel(ident)}</span>${ident && ident.kind === 'student_view' ? `<a href="#" id="ttBackTeacher" style="${pill}">↩ Quay lại giảng viên</a>` : ''}<a href="/tt-quan-ly.html" style="${pill}">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" style="${pill}" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
+        // Mỗi nút = biểu tượng + chữ. Trên điện thoại (màn hẹp) chỉ còn biểu tượng tròn nhỏ để không che tủ thuốc; chữ vẫn có trong title/aria-label.
+        const it = (tag, attrs, ico, lbl) => `<${tag} class="tt-b" ${attrs} title="${esc(lbl)}" aria-label="${esc(lbl)}"><span class="tt-i" aria-hidden="true">${ico}</span><span class="tt-l">${esc(lbl)}</span></${tag}>`;
+        const rl = roleLabel(ident), sp = rl.indexOf(' ');
+        const roleIco = sp > 0 ? rl.slice(0, sp) : '👤', roleTxt = sp > 0 ? rl.slice(sp + 1) : rl;
+        if (!$('ttBarStyle')) {
+          const st = document.createElement('style'); st.id = 'ttBarStyle';
+          st.textContent = `#ttBar{position:fixed;left:12px;bottom:96px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:800 .8rem Nunito,system-ui,sans-serif}
+#ttBar .tt-b{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#ttBar #ttRole{background:#1f3b63;color:#fff;border-color:#1f3b63;cursor:default}
+@media (max-width:760px){
+  #ttBar{left:8px;bottom:14px;gap:8px}
+  #ttBar .tt-b{width:42px;height:42px;padding:0;justify-content:center;font-size:1.15rem;line-height:1}
+  #ttBar .tt-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}`;
+          document.head.appendChild(st);
+        }
+        bar.innerHTML = it('span', 'id="ttRole" role="note"', roleIco, 'Đang vào với vai trò: ' + roleTxt)
+          + (ident && ident.kind === 'student_view' ? it('a', 'href="#" id="ttBackTeacher"', '↩', 'Quay lại giảng viên') : '')
+          + it('a', 'href="/tt-quan-ly.html"', '📋', 'Quản lý Nhà thuốc')
+          + it('a', `href="${location.pathname}?dangnhap=1" id="ttBarSwitch"`, '👤', 'Đổi người dùng');
         bar.querySelector('#ttBarSwitch').addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); });
         const back = bar.querySelector('#ttBackTeacher');
         if (back) back.addEventListener('click', async (ev) => {
