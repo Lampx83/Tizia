@@ -12,6 +12,12 @@
   const rawSet = Storage.prototype.setItem;
   const sset = (k, v) => { try { rawSet.call(localStorage, k, JSON.stringify(v)); } catch {} };
 
+  // Cờ "muốn đăng nhập kiểu khác": trang Nhà thuốc tự xoá query khỏi địa chỉ (replaceState) TRƯỚC khi script này chạy,
+  // nên không thể chỉ dựa vào ?dangnhap=1 — cờ được giữ ở sessionStorage (đặt sớm ở <head> hoặc lúc bấm "Đổi người dùng").
+  const FKEY = 'tt:forceLogin';
+  const forceLogin = () => { try { return sessionStorage.getItem(FKEY) === '1' || /[?&]dangnhap=1\b/.test(location.search); } catch { return false; } };
+  const setForce = () => { try { sessionStorage.setItem(FKEY, '1'); } catch {} };
+  const clearForce = () => { try { sessionStorage.removeItem(FKEY); } catch {} };
   let session = null, identity = null, queue = [], lastAct = Date.now(), open = null;
   const log = (kind, detail) => { if (!session) return; queue.push({ kind, detail: detail === undefined ? null : detail, t: Date.now() }); if (queue.length >= 30) flush(); };
   function flush(beacon) {
@@ -153,6 +159,7 @@
         const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         if (payload.mode === 'student') sset('tt:last', { code: payload.studentCode, name: payload.studentName, cls: payload.className });
         sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity);
+        clearForce();
         start(d.sessionId, d.identity, d.open);
         box.remove(); document.body.classList.remove('tt-locked');
       } catch (e) { err.textContent = e.message || 'Không đăng nhập được.'; } finally { btn.disabled = false; }
@@ -175,7 +182,7 @@
       const menu = $('mhMenu');
       if (menu && !$('ttSwitch')) {
         const b = document.createElement('button'); b.type = 'button'; b.id = 'ttSwitch'; b.textContent = '👤 Đổi người dùng';
-        b.addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} location.href = location.pathname + '?dangnhap=1'; });
+        b.addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); location.href = location.pathname + '?dangnhap=1'; });
         menu.appendChild(b);
       }
       // Giảng viên quản lý có lối vào trang quản lý ngay trong menu (hộp đăng nhập không còn hiện để chứa liên kết này).
@@ -194,7 +201,7 @@
         bar.style.cssText = 'position:fixed;left:12px;bottom:96px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:800 .8rem Nunito,system-ui,sans-serif';
         const pill = 'background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)';
         bar.innerHTML = `<a href="/tt-quan-ly.html" style="${pill}">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" style="${pill}" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
-        bar.querySelector('#ttBarSwitch').addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} });
+        bar.querySelector('#ttBarSwitch').addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); });
         document.body.appendChild(bar);
       }
     };
@@ -214,7 +221,7 @@
       const cfg = await J('/api/tt/config');   // 401 = chưa đăng nhập Tizia → nhánh catch bên dưới
       // Đã đăng nhập Tizia thì vào thẳng bằng tài khoản đó, không hiện hộp mã SV/lớp.
       // Muốn đăng nhập kiểu khác (thử nghiệm, nhập mã SV) thì mở trang với ?dangnhap=1 (nút "Đổi người dùng").
-      if (!/[?&]dangnhap=1\b/.test(location.search)) {
+      if (!forceLogin()) {
         try {
           const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'account' }) });
           sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity);
