@@ -211,6 +211,21 @@
       if (ident && ident.kind === 'teacher') addMgrBar();
       else J('/api/tt/config').then((c) => { if (c && c.isManager) addMgrBar(); }).catch(() => {});
     } catch {}
+    // Thanh đầu trang chung ghi vai trò TÀI KHOẢN Tizia ("Sinh viên · 40t"). Ở trang này, khi đang là giảng viên thì hiện đúng vai trò đang dùng.
+    // Chỉ đổi chữ hiển thị trên trang này; vai trò thật của tài khoản không thay đổi.
+    try {
+      if (ident && ident.kind === 'teacher') {
+        const patch = () => document.querySelectorAll('.ev-user-meta, .ev-profile .pf-role, .ev-profile .pf-row .v').forEach((el) => {
+          if (el.dataset.ttRole || !/Sinh viên/.test(el.textContent)) return;
+          el.dataset.ttRole = '1';
+          el.textContent = el.textContent.replace('🎓', '👩‍🏫').replace('Sinh viên', 'Giảng viên');
+        });
+        patch(); setTimeout(patch, 800); setTimeout(patch, 2500);
+        // chỉ theo dõi thanh đầu trang (không theo dõi cả trang game, tránh tốn); thanh này có thể được chèn muộn nên thử lại vài lần
+        let tries = 0; const watchHdr = () => { const h = document.querySelector('.ev-header'); if (h) new MutationObserver(patch).observe(h, { childList: true, subtree: true, characterData: true }); else if (++tries < 20) setTimeout(watchHdr, 500); };
+        watchHdr();
+      }
+    } catch {}
     if (!window.__ttHooked) { window.__ttHooked = true; hook(); }
   }
 
