@@ -1,0 +1,31 @@
+{
+  "slug": "tizia",
+  "name": "Tizia (tizia.vn)",
+  "allowedOrigins": ["https://tizia.vn", "https://www.tizia.vn"],
+  "submitRoles": [],
+  "adminRoles": ["admin"],
+  "anonymousSubmit": false,
+  "mode": "collect",
+  "deliver": "branch",
+  "types": [
+    { "id": "game", "label": "🎮 Thêm trò chơi / mini-game", "kind": "function" },
+    { "id": "theory", "label": "📖 Thêm lý thuyết / học liệu", "kind": "content" },
+    { "id": "lab", "label": "🧪 Cải thiện thực hành / phòng thí nghiệm", "kind": "function" },
+    { "id": "skill", "label": "🎯 Luyện kỹ năng", "kind": "function" },
+    { "id": "bug", "label": "🐞 Báo lỗi", "kind": "bug" },
+    { "id": "question", "label": "❓ Hỏi đáp", "kind": "question" },
+    { "id": "other", "label": "💬 Góp ý khác", "kind": "other" }
+  ],
+  "features": {
+    "scopePicker": true,
+    "elementPicker": true,
+    "voice": false,
+    "attachments": true,
+    "planApproval": false,
+    "successCriteria": false,
+    "screenshot": "default",
+    "models": []
+  },
+  "theme": { "primary": "#4f46e5", "primaryText": "#ffffff", "position": "bottom-left", "label": "Góp ý", "locale": "vi" },
+  "webhookUrl": "https://tizia.vn/api/webhooks/feedback-hub"
+}
