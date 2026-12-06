@@ -1112,7 +1112,7 @@
   .mini-games-in .mg-btn small{font-size:10px}
 
   /* req #154: màn mặt tiền chiếm trọn khung, cửa trượt hai bên khi bấm */
-  #facadeScreen{position:fixed;inset:0;overflow:hidden;background:#bfe6f7}
+  #facadeScreen{position:fixed;inset:var(--ev-hdr,0px) 0 0 0;overflow:hidden;background:#bfe6f7}
   #facadeSvg{width:100%;height:100%;display:block}
   #fDoorHit:hover{fill:rgba(255,255,255,.10)}
   #doorL,#doorR{transition:transform .95s cubic-bezier(.5,.02,.2,1)}

@@ -186,8 +186,10 @@
       }
     } catch {}
     // Nút ⚙️ (chứa "Quản lý" và "Đổi người dùng") ẩn ở màn mặt tiền → giảng viên có thanh nhỏ luôn hiện, đỡ phải đi tìm.
-    try {
-      if (ident && ident.kind === 'teacher' && !$('ttBar')) {
+    // Hiện cho mọi người có quyền quản lý, kể cả khi phiên đang nhớ là "thử"/"sinh viên" (tạo từ hộp đăng nhập cũ) — hỏi máy chủ, không đoán theo loại phiên.
+    const addMgrBar = () => {
+      if ($('ttBar')) return;
+      {
         const bar = document.createElement('div'); bar.id = 'ttBar';
         bar.style.cssText = 'position:fixed;left:12px;top:88px;z-index:60;display:flex;gap:6px;flex-wrap:wrap;font:800 .8rem Nunito,system-ui,sans-serif';
         const pill = 'background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)';
@@ -195,6 +197,10 @@
         bar.querySelector('#ttBarSwitch').addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} });
         document.body.appendChild(bar);
       }
+    };
+    try {
+      if (ident && ident.kind === 'teacher') addMgrBar();
+      else J('/api/tt/config').then((c) => { if (c && c.isManager) addMgrBar(); }).catch(() => {});
     } catch {}
     if (!window.__ttHooked) { window.__ttHooked = true; hook(); }
   }

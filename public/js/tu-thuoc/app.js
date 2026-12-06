@@ -4203,3 +4203,12 @@ applyLocks();
   else if(bootParams.get('view') === 'map') showMap();
   else showFacade();
 }
+
+// Thanh đầu trang chung của Tizia (.ev-header, sticky) che mất phần trên của màn mặt tiền (position:fixed; inset:0) —
+// hộp "Cửa nhà thuốc đang khóa" bị cắt mất tiêu đề. Đặt --ev-hdr = chiều cao thanh đó để màn mặt tiền bắt đầu ngay dưới nó.
+(function syncHeaderOffset(){
+  const set = () => { const h = document.querySelector('.ev-header'); document.documentElement.style.setProperty('--ev-hdr', (h ? h.offsetHeight : 0) + 'px'); };
+  set(); window.addEventListener('resize', set);
+  new MutationObserver(set).observe(document.body, { childList: true });   // thanh đầu trang được chèn sau khi tải xong
+  setTimeout(set, 1500);
+})();
