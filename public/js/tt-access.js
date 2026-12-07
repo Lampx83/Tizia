@@ -49,10 +49,10 @@
   const SKIP = '#ttLogin,#doorPwMask,input[type=password]';
   const labelOf = (el) => (el.getAttribute('aria-label') || el.title || el.textContent || el.value || el.id || '').replace(/\s+/g, ' ').trim().slice(0, 70);
   function hook() {
-    // bước nhiệm vụ: trang lưu trạng thái ở localStorage (mission1/2/3) mỗi khi qua bước
+    // bước nhiệm vụ: trang lưu trạng thái ở localStorage (mission1…5) mỗi khi qua bước
     Storage.prototype.setItem = function (k, v) {
       try {
-        if (this === localStorage && /^tu-thuoc-mo-phong:(mission[123]|m[123]count|level|key)/.test(k)) {
+        if (this === localStorage && /^tu-thuoc-mo-phong:(mission[1-5]|m[1-5]count|level|key)/.test(k)) {
           const old = (() => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } })();
           let nw = null; try { nw = JSON.parse(v); } catch {}
           const m = (k.match(/mission(\d)/) || [])[1];

@@ -1502,6 +1502,7 @@ function saveM1State(s){
    hoặc tủ còn thuốc chưa kiểm) để người học biết phải làm gì tiếp. */
 function applyM1Highlight(){
   document.querySelectorAll('.pm-zone.m1-next').forEach(z => z.classList.remove('m1-next'));
+  if(window.m45Highlight && window.m45Highlight()) return;   // nhiệm vụ 4, 5 đang làm
   const m3h = (typeof getM3State === 'function') ? getM3State() : { step:'idle' };
   if(m3CrateStep(m3h.step)){ document.querySelector('.pm-zone.z-receive')?.classList.add('m1-next'); return; }
   if(m3h.step === 'sort'){
@@ -1857,9 +1858,11 @@ function openPOS(){
   const m2mail = getM2State().step === 'mail';
   if(m2mail){ st.nhaccSub = 'thu'; saveM1State(st); }
   const m2ledger = getM2State().step === 'ledger';
-  const wantTab = m2ledger ? 'thucnhap' : (m2mail || st.step === 'supplier' || st.step === 'order') ? 'nhacc' : 'dutru';
+  const m45tab = window.m45WantTab ? window.m45WantTab() : null;
+  const wantTab = m2ledger ? 'thucnhap' : m2mail ? 'nhacc' : m45tab || ((st.step === 'supplier' || st.step === 'order') ? 'nhacc' : 'dutru');
   document.querySelectorAll('#posTabs .pos-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === wantTab));
-  if(wantTab === 'nhacc') renderNhaCCTab(); else if(wantTab === 'thucnhap') renderThucNhapTab(); else renderDuTruTab();
+  if(m45tab && wantTab === m45tab) window.m45Tab(wantTab);
+  else if(wantTab === 'nhacc') renderNhaCCTab(); else if(wantTab === 'thucnhap') renderThucNhapTab(); else renderDuTruTab();
 }
 function closePOS(){ posOverlay.style.display = 'none'; try{ m2CloseRef(); }catch(e){} }
 document.getElementById('posClose').addEventListener('click', closePOS);
@@ -1871,7 +1874,7 @@ document.getElementById('posTabs').addEventListener('click', e => {
   else if(b.dataset.tab === 'nhacc') renderNhaCCTab();
   else if(b.dataset.tab === 'quanly') renderQuanLyTab();
   else if(b.dataset.tab === 'thucnhap') renderThucNhapTab();
-  else posPanel.innerHTML = '<div class="pos-soon">🔒 Tab này sẽ có nghiệp vụ ở các nhiệm vụ sau (2, 4, 5).</div>';
+  else if(!(window.m45Tab && window.m45Tab(b.dataset.tab))) posPanel.innerHTML = '<div class="pos-soon">🔒 Tab này chưa có nghiệp vụ.</div>';
 });
 
 // req #169 (phản hồi): lời nhắc khi bấm vào THẺ nhiệm vụ 1 (không mở phần
@@ -3125,17 +3128,18 @@ function mcSteps(n){
     }
     return out;
   }
+  if(n >= 4) return window.m45Steps ? window.m45Steps(n, step) : null;
   return null;
 }
 function renderMissionChecklist(){
   const el = document.getElementById('mcPanel'); if(!el) return;
   const NAMES = ['Lập dự trù và mua thuốc','Kiểm nhập thuốc, niêm yết giá','Bảo quản thuốc và sắp xếp hàng hóa','Kiểm kê và kiểm soát chất lượng định kỳ','Xử lý thuốc bị thu hồi'];
   let n = mcSel;
-  if(!n){ n = (typeof m3Active === 'function' && m3Active()) ? 3 : (typeof m2Active === 'function' && m2Active()) ? 2 : 1; }
+  if(!n){ n = activeMissionN(); }
   const steps = mcSteps(n);
-  const tabs = NAMES.map((t,i) => `<button type="button" data-mc="${i+1}" class="${i+1 === n ? 'on' : ''}" title="${esc(t)}" ${i >= 3 ? 'disabled' : ''}>NV${i+1}</button>`).join('');
+  const tabs = NAMES.map((t,i) => `<button type="button" data-mc="${i+1}" class="${i+1 === n ? 'on' : ''}" title="${esc(t)}">NV${i+1}</button>`).join('');
   let body;
-  if(!steps) body = `<p class="mc-sub">${n >= 4 ? '🔒 Nhiệm vụ này đang được xây dựng theo giáo trình.' : n === 3 ? `🔒 Nhiệm vụ 3: ${m3LockText()}.` : `🔒 Hoàn thành tối thiểu 1 lần nhiệm vụ ${n-1} để mở khoá.`}</p>`;
+  if(!steps) body = `<p class="mc-sub">${n >= 4 ? `🔒 Nhiệm vụ ${n}: ${window.m45LockText ? window.m45LockText(n) : 'đang tải'}.` : n === 3 ? `🔒 Nhiệm vụ 3: ${m3LockText()}.` : `🔒 Hoàn thành tối thiểu 1 lần nhiệm vụ ${n-1} để mở khoá.`}</p>`;
   else if(hintsOffFor(n)) body = `<p class="mc-sub">🧭 Bạn đã hoàn thành nhiệm vụ này ${missionDoneCount(n)} lần — bảng các bước đã được ẩn để bạn tự thực hiện.<br>Cần hỗ trợ: bấm <b>Trợ lý AI</b> (câu hỏi được ghi lại cho giảng viên).</p>`;
   else {
     const done = steps.filter(x => x.done || x.skip).length, pct = Math.round(done / steps.length * 100);
@@ -3151,9 +3155,9 @@ window.renderMissionChecklist = renderMissionChecklist;
 // trên bản đồ, ghi chú gợi ý trong phần mềm; thông báo lỗi chỉ còn nói CHỖ sai, bỏ phần chỉ cách sửa (sau dấu " — ").
 // Người học cần hỗ trợ thì hỏi Trợ lý AI — câu hỏi được ghi lại cho giảng viên phân tích.
 const HINT_FREE_AFTER = 2;
-function missionDoneCount(n){ return n === 1 ? m1PracticeCount() : n === 2 ? m2Count() : n === 3 ? m3Count() : 0; }
+function missionDoneCount(n){ return n === 1 ? m1PracticeCount() : n === 2 ? m2Count() : n === 3 ? m3Count() : (window.m45Count ? window.m45Count(n) : 0); }
 function hintsOffFor(n){ return missionDoneCount(n) >= HINT_FREE_AFTER; }
-function activeMissionN(){ return (typeof m3Active === 'function' && m3Active()) ? 3 : (typeof m2Active === 'function' && m2Active()) ? 2 : 1; }
+function activeMissionN(){ return (window.m45ActiveN && window.m45ActiveN()) || ((typeof m3Active === 'function' && m3Active()) ? 3 : (typeof m2Active === 'function' && m2Active()) ? 2 : 1); }
 function curTierIdx(){
   let plays = 0; for(const k of ['tu-thuoc-mo-phong:game_v2','tu-thuoc-mo-phong:game_v2:otc']){ try{ const g = JSON.parse(localStorage.getItem(k)||'null'); if(g && typeof g.plays === 'number') plays = Math.max(plays, g.plays); }catch(e){} }
   return Math.min(4, Math.floor(plays / PLAYS_PER_TIER));
@@ -3352,8 +3356,8 @@ function renderM1Checklist(){
     { name:'Lập dự trù và mua thuốc', play:true, m1:true },
     { name:'Kiểm nhập thuốc, niêm yết giá', m2:true },
     { name:'Bảo quản thuốc và sắp xếp hàng hóa', m3:true },
-    { name:'Kiểm kê và kiểm soát chất lượng định kỳ' },
-    { name:'Xử lý thuốc bị thu hồi' },
+    { name:'Kiểm kê và kiểm soát chất lượng định kỳ', m45:true },
+    { name:'Xử lý thuốc bị thu hồi', m45:true },
   ];
   const missionsEl = document.getElementById('mgMissions');
   // req #226: thanh mức độ (rất dễ → rất khó) dùng CHUNG cho cả 3 nhiệm vụ — mức càng cao thuốc bốc từ càng nhiều tủ.
@@ -3398,6 +3402,8 @@ function renderM1Checklist(){
         const lb3 = x3.step === 'idle' ? '▶ Chơi →' : x3.step === 'done' ? `🔁 Luyện tập · ${m3Count()} lần →` : '🔍 Đang làm →';
         return `<li class="mg-mission play${x3.step==='done'?'':' current'}" data-mission="${n}"><span class="mg-mission-n">${n}</span><span class="mg-mission-tx">${m.name}</span><span class="mg-mission-st">${lb3}</span></li>`;
       }
+      // 07/12/2026: nhiệm vụ 4, 5 (Bài 3, Bài 4 giáo trình) ở js/tu-thuoc/m45.js — nạp sau file này
+      if(m.m45 && window.m45MissionLi) return window.m45MissionLi(n, m.name);
       if(m.play){
         const done = rxS + otcS;
         return `<li class="mg-mission play current" data-mission="${n}">
@@ -3418,6 +3424,7 @@ function renderM1Checklist(){
     missionsEl.querySelector('[data-mission="1"]')?.addEventListener('click', () => { if(typeof m1Hint === 'function') m1Hint(); });
     missionsEl.querySelector('[data-mission="2"]')?.addEventListener('click', () => { if(typeof m2Click === 'function') m2Click(); });
     missionsEl.querySelector('[data-mission="3"]')?.addEventListener('click', () => { if(typeof m3Click === 'function') m3Click(); });
+    [4, 5].forEach(n => missionsEl.querySelector(`[data-mission="${n}"]`)?.addEventListener('click', () => window.m45Click?.(n)));
     // req #241: bấm thẻ nhiệm vụ → cột phải hiện các bước của nhiệm vụ đó
     missionsEl.querySelectorAll('[data-mission]').forEach(li => li.addEventListener('click', () => { mcSel = Number(li.dataset.mission); try{ renderMissionChecklist(); }catch(e){}
       // req #260: trên điện thoại danh sách nhiệm vụ nằm DƯỚI bản đồ — bấm "Chơi" chỉ đổi dòng chỉ dẫn + tô sáng vùng làm tiếp ở trên
@@ -3862,6 +3869,7 @@ document.getElementById('mobileMapBtn').addEventListener('click', showMap);
 
 /* ---- zone interaction ---- */
 function doZoneAction(zone){
+  if(zone && window.m45Zone && window.m45Zone(zone)) return;   // nhiệm vụ 4, 5 (m45.js)
   const z = zone && zone.dataset.zone;
   // req #156: sảnh đã dời ra NGOÀI cửa (là khu luyện tập Crush/Sort), nên trong
   // sơ đồ chính các TỦ là nơi vào thực hiện nghiệp vụ bảo quản – sắp xếp hàng hoá.

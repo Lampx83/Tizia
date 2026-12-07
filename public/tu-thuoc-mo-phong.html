@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/js/tu-thuoc/style.css?v=mb9">
+<link rel="stylesheet" href="/js/tu-thuoc/style.css?v=mb10">
 </head>
 <body class="view-facade">
 <script>
@@ -277,7 +277,7 @@
   <div class="overlay" id="posOverlay">
     <div class="modal pos-modal">
       <div class="modal-head">
-        <div><h2><span class="pos-dots" aria-hidden="true"><i></i><i></i><i></i></span>🖥️ Phần mềm bán hàng</h2><div class="sub">Nhiệm vụ 1 · Lập dự trù và mua thuốc</div></div>
+        <div><h2><span class="pos-dots" aria-hidden="true"><i></i><i></i><i></i></span>🖥️ Phần mềm bán hàng</h2><div class="sub">Quầy thu ngân · dùng cho nhiệm vụ 1, 2, 4, 5</div></div>
         <button type="button" id="posClose">✕</button>
       </div>
       <div class="modal-body pos-body">
@@ -287,6 +287,8 @@
           <button type="button" class="pos-tab active" data-tab="dutru">📦 Dự trù</button>
           <button type="button" class="pos-tab" data-tab="thucnhap">📥 Thực nhập</button>
           <button type="button" class="pos-tab" data-tab="nhacc">🏭 Quản lý nhà cung ứng</button>
+          <button type="button" class="pos-tab" data-tab="kiemke">🧮 Kiểm kê</button>
+          <button type="button" class="pos-tab" data-tab="thuhoi">📢 Thu hồi</button>
         </div>
         <div class="pos-panel" id="posPanel"></div>
       </div>
@@ -389,21 +391,22 @@
 </div>
 
 <script src="/api/content/tu-thuoc-catalog/script.js"></script>
-<script src="/js/tu-thuoc/app.js?v=mb5"></script>
+<script src="/js/tu-thuoc/app.js?v=mb6"></script>
+<script src="/js/tu-thuoc/m45.js?v=1"></script>
 <script>
 /* req #240: trợ lý AI ở góc màn hình — gửi kèm nhiệm vụ/bước người học đang làm để AI trả lời đúng ngữ cảnh */
 window.EduTutorContext = function(){
   try{
-    const n = (typeof m3Active === 'function' && m3Active()) ? 3 : (typeof m2Active === 'function' && m2Active()) ? 2 : 1;
-    const hint = n === 3 ? m3Hint() : n === 2 ? m2Hint() : (document.getElementById('pmZone')?.textContent || '');
+    const n = typeof activeMissionN === 'function' ? activeMissionN() : 1;
+    const hint = n >= 4 && window.m45Hint ? window.m45Hint(n) : n === 3 ? m3Hint() : n === 2 ? m2Hint() : (document.getElementById('pmZone')?.textContent || '');
     return `Trang "Nhà thuốc thực hành" (mô phỏng 2D nhà thuốc đạt chuẩn GPP cho sinh viên dược). Người học đang làm nhiệm vụ ${n} `
-      + `(1: Lập dự trù và mua thuốc; 2: Kiểm nhập thuốc, niêm yết giá; 3: Bảo quản thuốc và sắp xếp hàng hóa). Gợi ý bước hiện tại trên màn hình: ${hint}. `
+      + `(1: Lập dự trù và mua thuốc; 2: Kiểm nhập thuốc, niêm yết giá; 3: Bảo quản thuốc và sắp xếp hàng hóa; 4: Kiểm kê và kiểm soát chất lượng định kỳ; 5: Xử lý thuốc bị thu hồi). Gợi ý bước hiện tại trên màn hình: ${hint}. `
       + (typeof hintsOffFor === 'function' && hintsOffFor(n) ? 'Người học đã làm nhiệm vụ này từ 2 lần, gợi ý trên màn hình đã ẩn: hướng dẫn theo kiểu gợi mở, hỏi lại để người học tự nghĩ. ' : '')
       + 'Hãy hướng dẫn cách làm, giải thích quy định GPP liên quan; KHÔNG làm hộ hay đưa thẳng đáp án của bài.';
   }catch(e){ return 'Trang Nhà thuốc thực hành GPP'; }
 };
 </script>
-<script src="/js/tt-access.js?v=10"></script>
+<script src="/js/tt-access.js?v=11"></script>
 <script src="/js/tutor-floating.js?v=tt1" data-domain="pharmacy" data-context="tu-thuoc-mo-phong" data-label="Trợ lý AI"></script>
 </body>
 </html>

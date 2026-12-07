@@ -66,7 +66,7 @@
     </div>
     <p class="mut">Thời gian hoạt động = tổng các khoảng giữa hai thao tác liên tiếp cách nhau dưới 5 phút. Bấm một dòng để xem dòng thời gian chi tiết.</p>
     <p class="mut" id="tierLegend"></p>
-    <div class="scroll"><table><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Số lần vào</th><th>Số thao tác</th><th>Thời gian hoạt động</th><th>Bậc NV1</th><th>Bậc NV2</th><th>Bậc NV3</th><th>Nhiệm vụ hoàn thành</th><th>Lần báo lỗi</th><th>Câu hỏi trợ lý</th><th>Mở phần mềm</th><th>Lần cuối</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Số lần vào</th><th>Số thao tác</th><th>Thời gian hoạt động</th><th>Bậc NV1</th><th>Bậc NV2</th><th>Bậc NV3</th><th>Bậc NV4</th><th>Bậc NV5</th><th>Nhiệm vụ hoàn thành</th><th>Lần báo lỗi</th><th>Câu hỏi trợ lý</th><th>Mở phần mềm</th><th>Lần cuối</th></tr></thead><tbody id="tb"></tbody></table></div>
     <div id="sumMsg" class="msg mut"></div>
   </div>
 
@@ -124,7 +124,7 @@ function bac(t){ t=t||{level:0,done:0,solo:0,hardSolo:0}; return `<td title="Ho�
 function render(){
   const c=$('fClass').value, q=$('fText').value.trim().toLowerCase();
   const list=students.filter(s=>(!c||s.cls===c)&&(!q||(s.code+' '+s.name).toLowerCase().includes(q)));
-  $('tb').innerHTML=list.map(s=>`<tr class="click" data-c="${esc(s.code)}" data-n="${esc(s.name)}"><td>${esc(s.code)} ${s.kind==='test'?'<span class="pill test">thử</span>':s.kind==='teacher'?'<span class="pill teacher">GV</span>':''}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${s.sessions}</td><td>${s.events}</td><td>${dur(s.activeMs)}</td>${[1,2,3].map(m=>bac(s.tiers&&s.tiers[m])).join('')}<td>${s.missionsDone}</td><td>${s.errors}</td><td>${s.tutorQuestions}</td><td>${s.posOpens}</td><td>${when(s.last)}</td></tr>`).join('');
+  $('tb').innerHTML=list.map(s=>`<tr class="click" data-c="${esc(s.code)}" data-n="${esc(s.name)}"><td>${esc(s.code)} ${s.kind==='test'?'<span class="pill test">thử</span>':s.kind==='teacher'?'<span class="pill teacher">GV</span>':''}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${s.sessions}</td><td>${s.events}</td><td>${dur(s.activeMs)}</td>${[1,2,3,4,5].map(m=>bac(s.tiers&&s.tiers[m])).join('')}<td>${s.missionsDone}</td><td>${s.errors}</td><td>${s.tutorQuestions}</td><td>${s.posOpens}</td><td>${when(s.last)}</td></tr>`).join('');
   $('sumMsg').textContent=list.length?'':'Chưa có thao tác nào được ghi.';
 }
 $('tb').addEventListener('click',async e=>{
@@ -139,7 +139,7 @@ async function loadAll(){
   try{
     const [s,cfg]=await Promise.all([api('/api/tt/manage/summary'),api('/api/tt/config')]);
     students=s.students; const tr=s.tierRule||{solo:2,hardSolo:2};
-    $('tierLegend').innerHTML='<b>Bậc theo từng nhiệm vụ</b> (rê chuột lên ô để xem số lượt): <span class="bac b1">1</span> Làm được — hoàn thành ít nhất 1 lượt (có thể còn sai, còn gợi ý) · <span class="bac b2">2</span> Làm đúng — ≥ '+tr.solo+' lượt tự chủ, mỗi lượt một bộ thuốc mới (gợi ý đã ẩn, không lỗi, không hỏi Trợ lý AI) · <span class="bac b3">3</span> Thành thạo — trong các lượt tự chủ đó, ≥ '+tr.hardSolo+' lượt tự chủ ở mức Khó / Rất khó. Gợi ý tự ẩn sau 2 lần hoàn thành một nhiệm vụ.<br><i>Bảng có 3 cột bậc vì phần mềm mới mở NV1–NV3. NV4 (Kiểm kê và kiểm soát chất lượng định kỳ) và NV5 (Xử lý thuốc bị thu hồi) đang ở trạng thái “Sắp ra mắt”; khi hai nhiệm vụ này mở, bảng sẽ thêm cột tương ứng.</i>';
+    $('tierLegend').innerHTML='<b>Bậc theo từng nhiệm vụ</b> (rê chuột lên ô để xem số lượt): <span class="bac b1">1</span> Làm được — hoàn thành ít nhất 1 lượt (có thể còn sai, còn gợi ý) · <span class="bac b2">2</span> Làm đúng — ≥ '+tr.solo+' lượt tự chủ, mỗi lượt một bộ thuốc mới (gợi ý đã ẩn, không lỗi, không hỏi Trợ lý AI) · <span class="bac b3">3</span> Thành thạo — trong các lượt tự chủ đó, ≥ '+tr.hardSolo+' lượt tự chủ ở mức Khó / Rất khó. Gợi ý tự ẩn sau 2 lần hoàn thành một nhiệm vụ.';
     loadUnlocks();
     $('rosterInfo').textContent=s.rosterN?('Danh sách hiện có '+s.rosterN+' sinh viên, '+cfg.classes.length+' lớp: '+cfg.classes.join(', ')+'.'):'Chưa có danh sách — trang luyện tập đang mở cho mọi người.';
     const cur=$('fClass').value; $('fClass').innerHTML='<option value="">Tất cả lớp</option>'+[...new Set(students.map(x=>x.cls).filter(Boolean))].sort().map(c=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join(''); render();
