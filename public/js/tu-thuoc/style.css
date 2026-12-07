@@ -1149,10 +1149,17 @@
     box-shadow:0 4px 0 #b9d3e6,0 12px 28px rgba(40,80,120,.25)}
   .pharmacy-map.iso .pm-zone{background:transparent;border:3px solid transparent;box-shadow:none;border-radius:14px;cursor:pointer;
     transition:background .15s,border-color .15s,box-shadow .15s}
-  .pharmacy-map.iso .pm-zone:hover,.pharmacy-map.iso .pm-zone.here,.pharmacy-map.iso .pm-zone.lg-hover{
+  /* :hover chỉ áp cho thiết bị có chuột (hover:hover) — trên iPhone/iPad, hiệu ứng rê làm hiện nhãn khiến Safari coi
+     lần chạm đầu là "rê chuột" và không bấm (phải chạm 2 lần). Màn cảm ứng vẫn sáng vùng nhờ lớp .here khi đứng tại đó. */
+  .pharmacy-map.iso .pm-zone.here,.pharmacy-map.iso .pm-zone.lg-hover{
     border-color:#ffc93c;background:rgba(255,214,90,.18);box-shadow:0 0 22px rgba(255,190,40,.85);outline:none}
-  .pharmacy-map.iso .pm-zone:hover::after,.pharmacy-map.iso .pm-zone.lg-hover::after{content:attr(data-short);position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+  .pharmacy-map.iso .pm-zone.lg-hover::after{content:attr(data-short);position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
     white-space:nowrap;background:#1f3b63;color:#fff;font:800 15px 'Baloo 2',sans-serif;padding:3px 12px;border-radius:10px;pointer-events:none}
+  @media (hover:hover){
+    .pharmacy-map.iso .pm-zone:hover{border-color:#ffc93c;background:rgba(255,214,90,.18);box-shadow:0 0 22px rgba(255,190,40,.85);outline:none}
+    .pharmacy-map.iso .pm-zone:hover::after{content:attr(data-short);position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+      white-space:nowrap;background:#1f3b63;color:#fff;font:800 15px 'Baloo 2',sans-serif;padding:3px 12px;border-radius:10px;pointer-events:none}
+  }
   .pharmacy-map.iso .pm-body{scale:1.8;transform-origin:bottom center}
   .map-legend{flex:none;width:250px;background:rgba(255,255,255,.93);border:2px solid #fff;border-radius:18px;
     box-shadow:0 4px 0 #b9d3e6,0 10px 22px rgba(40,80,120,.18);padding:10px 12px;max-height:100%;overflow:auto}

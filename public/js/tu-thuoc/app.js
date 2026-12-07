@@ -1395,8 +1395,11 @@ const LEGEND_BG = { 'z-rx':'#2f7fd8','z-otc':'#2e9b53','z-nondrug':'#8b5cf6','z-
     const go = z.dataset.zone === 'tu-rx' || z.dataset.zone === 'tu-otc';
     if(go) li.className = 'go';
     li.innerHTML = '<span class="ml-ico" style="background:' + (LEGEND_BG[cls]||'#64748b') + '">' + z.dataset.ico + '</span><span>' + z.dataset.short + '</span>' + (go ? '<b>Xếp thuốc →</b>' : '');
-    li.addEventListener('mouseenter', () => z.classList.add('lg-hover'));
-    li.addEventListener('mouseleave', () => z.classList.remove('lg-hover'));
+    // chỉ máy có chuột: trên iPhone/iPad, chạm vào dòng sẽ phát mouseenter → hiện nhãn trên sơ đồ → Safari bỏ cú bấm (xem pUpdateZone)
+    if(window.matchMedia && matchMedia('(hover: hover)').matches){
+      li.addEventListener('mouseenter', () => z.classList.add('lg-hover'));
+      li.addEventListener('mouseleave', () => z.classList.remove('lg-hover'));
+    }
     li.addEventListener('click', () => z.dispatchEvent(new MouseEvent('click', { bubbles:true })));
     ul.appendChild(li);
   });
@@ -3546,26 +3549,33 @@ function pUpdateZone(){
     const d = Math.hypot(dx, dy);
     if(d < bd){ bd = d; best = r; }
   }
-  pZoneEls.forEach(z=> z.classList.remove('here'));
-  if(best && bd < 46){   // đứng sát cạnh quầy thì tâm nhân vật cách mép ~21px
-    best.el.classList.add('here');
-    pmZoneLabel.textContent = 'Bạn đang ở: ' + best.el.dataset.name;
-    pHereZone = best.el.dataset.zone ? best.el : null;
-  } else {
-    pmZoneLabel.textContent = 'Đang ở lối đi / khu vực khách';
-    pHereZone = null;
+  /* Hàm này chạy MỖI KHUNG HÌNH (~60 lần/giây). Trước đây nó ghi lại lớp 'here', dòng "Bạn đang ở…" và nút hành động
+     ở mọi khung hình kể cả khi không có gì đổi — đứng yên ở Lối vào là ~900 thay đổi DOM/giây. Safari trên iPhone/iPad
+     thấy trang "đổi nội dung" ngay lúc chạm nên coi cú chạm là rê chuột và BỎ cú bấm → sinh viên chạm vào tủ/quầy
+     không có tác dụng (nhất là sau khi ra mặt tiền rồi vào lại: nhân vật đứng ở Lối vào). Nay chỉ ghi khi thật sự khác. */
+  const hereEl = (best && bd < 46) ? best.el : null;   // đứng sát cạnh quầy thì tâm nhân vật cách mép ~21px
+  if(hereEl !== pLastHereEl){
+    pZoneEls.forEach(z=> z.classList.remove('here'));
+    if(hereEl) hereEl.classList.add('here');
+    pLastHereEl = hereEl;
   }
+  const label = hereEl ? 'Bạn đang ở: ' + hereEl.dataset.name : 'Đang ở lối đi / khu vực khách';
+  if(pmZoneLabel.textContent !== label) pmZoneLabel.textContent = label;
+  pHereZone = hereEl && hereEl.dataset.zone ? hereEl : null;
   renderMapAction();
 }
+let pLastHereEl, mapActionHtml = null;
 function renderMapAction(){
   const hz = pHereZone && pHereZone.dataset.zone;
+  let html = '';
   if(hz === 'tu-rx' || hz === 'tu-otc'){
-    mapActionEl.innerHTML = '<button class="act-btn" data-act="go">⏎ Sắp xếp thuốc vào ' + (hz === 'tu-otc' ? 'tủ thuốc không kê đơn' : 'tủ thuốc kê đơn') + '</button>';
-  } else if(pHereZone && pHereZone.dataset.zone === 'door'){
-    mapActionEl.innerHTML = '<button class="act-btn" data-act="go">🚪 Ra ngoài mặt tiền</button>';
-  } else {
-    mapActionEl.innerHTML = '';
+    html = '<button class="act-btn" data-act="go">⏎ Sắp xếp thuốc vào ' + (hz === 'tu-otc' ? 'tủ thuốc không kê đơn' : 'tủ thuốc kê đơn') + '</button>';
+  } else if(hz === 'door'){
+    html = '<button class="act-btn" data-act="go">🚪 Ra ngoài mặt tiền</button>';
   }
+  if(html === mapActionHtml) return;   // không đổi thì KHÔNG vẽ lại (xem chú thích ở pUpdateZone)
+  mapActionHtml = html;
+  mapActionEl.innerHTML = html;
 }
 let pLast = 0, pPath = null, pPendingZone = null;
 function pLoop(ts){
@@ -3602,7 +3612,7 @@ function pLoop(ts){
       pChar.classList.add('walk-v', vy > 0 ? 'v-front' : 'v-back'); pChar.classList.remove('walk', 'v-side', vy > 0 ? 'v-back' : 'v-front');
     }
     if(vx > 0.15) pChar.classList.add('flip'); else if(vx < -0.15) pChar.classList.remove('flip');
-  } else {
+  } else if(/\b(walk|walk-v|v-side|v-back)\b/.test(pChar.getAttribute('class') || '')){   // đứng yên: chỉ sửa lớp khi còn dáng đi (tránh ghi DOM mỗi khung hình)
     pChar.classList.remove('walk','walk-v','v-side','v-back');
   }
   pChar.style.left = charX + 'px';
