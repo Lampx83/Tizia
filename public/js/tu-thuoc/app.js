@@ -1566,6 +1566,20 @@ function m1PackInfo(it){
   const bl = m1HashNum(it.key+'bl',0,1) ? 3 : 10;
   return { unit:'viên', per:bl*10, spec:`Hộp ${bl} vỉ × 10 viên` };
 }
+// Góp ý SV (07/12): bao bì Salbutamol ghi "Hộp 10 vỉ × 10 viên" nhưng sổ chỉ nhận "Hộp 100 viên". Hai cách ghi cùng
+// đơn vị và cùng tổng số đơn vị nhỏ nhất thì coi là đúng.
+function m1SpecTotal(spec){
+  const t = String(spec || '').toLowerCase().replace(/x/g, '×');
+  let m = t.match(/(\d+)\s*vỉ\s*×\s*(\d+)\s*(\S+)/);
+  if(m) return { n: +m[1] * +m[2], unit: m[3] };
+  m = t.match(/hộp\s*(\d+)\s*(\S+)/);
+  return m ? { n: +m[1], unit: m[2] } : null;
+}
+function m1SpecSame(a, b){
+  if(a === b) return true;
+  const x = m1SpecTotal(a), y = m1SpecTotal(b);
+  return !!(x && y && x.n === y.n && x.unit === y.unit);
+}
 // req #235: bảo quản lạnh theo ĐÚNG điều kiện bảo quản ghi trong danh mục (không bốc ngẫu nhiên nữa)
 function m1IsCold(r){ return /^(chưa dùng:\s*)?(bảo quản lạnh|tủ lạnh)/i.test(((r && r['Điều kiện bảo quản']) || '').trim()); }
 /* req #254 (ThS Hương Lý): MỌI NƠI ghi tên thuốc = tên cột I (in đậm) + "(Hoạt chất, hàm lượng/nồng độ — cột H)" chữ nhỏ hơn.
@@ -1961,7 +1975,9 @@ function renderDuTruTab(){
       </tbody></table>`;
     if(!st.formulaOk){
       posPanel.innerHTML = `
-        <p class="pos-note">✅ Đã kiểm xong thực tế. Xem bảng <b>lịch sử bán 1 tuần</b>, rồi <b>điền công thức</b> tính số lượng cần đặt — điền đúng, phần mềm sẽ tính giúp số lượng cho từng mặt hàng.</p>
+        <div class="pos-task">📝 <b>Yêu cầu: Lập công thức tính số lượng cần đặt (SL đặt).</b><br>
+          <small>Bước 1 — điền vào chỗ trống để hoàn thành công thức. Bước 2 — tự thay số của từng mặt hàng vào công thức.</small></div>
+        <p class="pos-note">✅ Đã kiểm xong thực tế. Dựa vào bảng <b>lịch sử bán 1 tuần</b> dưới đây để lập công thức.</p>
         ${table(false)}
         <p class="pos-note" style="line-height:2.4" id="fmLine"></p>
         <p class="pos-note" style="font-size:.76rem;opacity:.75">Gợi ý: lấy lượng bán 1 tuần chia cho số ngày trong tuần, nhân với số ngày cần dự trù, rồi trừ đi lượng đang còn ở tủ.</p>
@@ -1991,9 +2007,40 @@ function renderDuTruTab(){
         if(!bad.length){ st.formulaOk = true; saveM1State(st); renderDuTruTab(); return; }
         errEl.textContent = '⚠️ Chưa đúng ở: ' + bad.join('; ') + '. Đọc lại gợi ý rồi điền lại nhé.';
       });
+    } else if(!st.substOk){
+      // Góp ý của sinh viên (07/12): sau khi lập đúng công thức, TỰ THAY SỐ từng mặt hàng để nhớ công thức.
+      // Thầy dặn: mục đích là hiểu cách tính, không bắt bấm máy tính → người học chỉ điền số vào đúng chỗ, phần mềm tính kết quả.
+      const inp = (i, k, w) => `<input type="text" inputmode="decimal" autocomplete="off" class="m1-sub" data-i="${i}" data-k="${k}" style="width:${w}px;padding:3px 5px;border:1px solid #caa25a;border-radius:6px;font:inherit;text-align:center">`;
+      posPanel.innerHTML = `
+        <div class="pos-task">📝 <b>Bước 2: Thay số vào công thức</b> cho từng mặt hàng.<br>
+          <small>Công thức: <b>SL đặt = Bán/tuần ÷ 7 × Số ngày dự trù − Tồn thực tế</b>. Lấy số ở bảng ngay bên dưới, điền vào đúng chỗ; phần mềm sẽ tính ra số lượng (làm tròn, âm thì không cần đặt).</small></div>
+        ${table(false)}
+        <table class="pos-table"><thead><tr><th>Mặt hàng</th><th>Thay số</th><th>SL đặt</th></tr></thead><tbody>
+          ${rows.map(({it}, i) => `<tr data-row="${i}"><td>${dn(it)}</td>
+            <td style="white-space:nowrap">${inp(i,'ban',52)} ÷ 7 × ${inp(i,'days',40)} − ${inp(i,'ton',40)}</td>
+            <td class="m1-res">—</td></tr>`).join('')}
+        </tbody></table>
+        <button type="button" class="pos-btn" id="posSubst">✅ Kiểm tra và tính</button>
+        <div class="pos-err" id="posErr"></div>`;
+      const want = ({it, ton}) => ({ ban: it.banTuan, days: m1Days(it), ton });
+      document.getElementById('posSubst').addEventListener('click', () => {
+        const errEl = document.getElementById('posErr'); errEl.textContent = '';
+        const bad = [];
+        rows.forEach((r, i) => {
+          const w = want(r), tr = posPanel.querySelector(`tr[data-row="${i}"]`);
+          const v = k => viMoney(tr.querySelector(`[data-k="${k}"]`).value);
+          const wrong = ['ban','days','ton'].filter(k => v(k) !== w[k]);
+          tr.querySelectorAll('.m1-sub').forEach(e => { e.style.borderColor = wrong.includes(e.dataset.k) ? '#c0392b' : '#2e8256'; });
+          const res = tr.querySelector('.m1-res');
+          if(wrong.length){ bad.push(r.it.name); res.textContent = '—'; }
+          else res.innerHTML = `${w.ban} ÷ 7 × ${w.days} − ${w.ton} = <b>${m1OrderQty(r.it, r.ton)} ${r.it.unit}</b>`;
+        });
+        if(bad.length){ errEl.textContent = '⚠️ Số thay vào chưa đúng ở: ' + bad.join(', ') + ' (ô viền đỏ). Xem lại cột Bán/tuần, Số ngày dự trù, Tồn thực tế.'; return; }
+        setTimeout(() => { st.substOk = true; saveM1State(st); renderDuTruTab(); }, 1500);
+      });
     } else {
       posPanel.innerHTML = `
-        <p class="pos-note">🎉 Công thức đúng: <b>SL đặt = Bán/tuần ÷ 7 × số ngày dự trù − Tồn thực tế</b>. Phần mềm đã tính số lượng cần đặt cho từng mặt hàng:</p>
+        <p class="pos-note">🎉 Đã thay số đúng: <b>SL đặt = Bán/tuần ÷ 7 × số ngày dự trù − Tồn thực tế</b>. Số lượng cần đặt cho từng mặt hàng:</p>
         ${table(true)}
         <button type="button" class="pos-btn" id="posSubmit">✅ Xác nhận đặt hàng</button>`;
       document.getElementById('posSubmit').addEventListener('click', () => {
@@ -2012,7 +2059,7 @@ function renderDuTruTab(){
     posPanel.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">🎉 Bạn đã hoàn thành nhiệm vụ 1!</div>
       <button type="button" class="pos-btn" id="posRestart">🔁 Luyện lại từ đầu</button>`;
     document.getElementById('posRestart').addEventListener('click', () => {
-      m1ResetItems(); saveM1State({ step:'dutru', confirmed:{}, actual:{}, orders:{}, supplier:null, formulaOk:false, fmBlanks:null });
+      m1ResetItems(); saveM1State({ step:'dutru', confirmed:{}, actual:{}, orders:{}, supplier:null, formulaOk:false, fmBlanks:null, substOk:false });
       renderDuTruTab(); window.refreshMissionsList?.();
     });
   }
@@ -2249,25 +2296,30 @@ function m2Sync(){
   let dv = document.getElementById('m2Delivery'), bn = document.getElementById('m2Banner');
   const show = x.step === 'deliver' && fs && document.body.classList.contains('view-facade');
   if(show){
-    if(!dv){
+    // Góp ý SV (07/12): lần đầu ra mặt tiền, xe dừng nhưng bấm thùng không nhận. Trước đây mỗi lần m2Sync chạy
+    // (lưu nhiệm vụ, làm mới danh sách nhiệm vụ…) đều vẽ lại xe và cho xe chạy vào lại từ đầu → nút bị thay giữa
+    // lúc bấm. Nay chỉ vẽ MỘT lần khi xe xuất hiện; bấm vào BẤT KỲ chỗ nào trên xe hoặc nút "Nhận hàng" đều nhận được.
+    if(!dv || dv.classList.contains('leaving')){
+      dv?.remove();
       dv = document.createElement('div'); dv.id = 'm2Delivery';
-      dv.innerHTML = '<div class="m2-unit"></div>';
+      dv.innerHTML = '<div class="m2-unit">' + (x.vehicle === '🛵' ? M2_BIKE_SVG : M2_CAR_SVG)
+        + '<div class="m2-say">👇 Bấm vào xe, thùng hàng hoặc nút dưới đây để nhận hàng<br><button type="button" class="m2-get">📦 Nhận hàng</button></div></div>';
       fs.appendChild(dv);
+      dv.querySelector('.m2-unit').addEventListener('click', ev => {
+        if(!ev.target.closest('svg, .m2-get')) return;
+        ev.stopPropagation();
+        const cur = getM2State(); if(cur.step !== 'deliver') return;
+        cur.step = 'inbox'; saveM2State(cur);
+        const msg = '✅ Nhận hàng thành công! Hãy đi vào trong nhà thuốc, đến Khu vực chờ kiểm nhập để kiểm nhập hàng.';
+        pmZoneLabel.textContent = msg;
+        m2FacadeToast(msg);
+      });
+      void dv.offsetWidth;
+      setTimeout(() => dv.classList.add('arrived'), 60);
     }
-    // req #216: xe dừng GIỮA cửa nhà thuốc (phía nhà thuốc); xe máy có người lái, thùng hàng nằm trên xe, nhấp nháy.
-    const unit = dv.querySelector('.m2-unit');
-    unit.innerHTML = (x.vehicle === '🛵' ? M2_BIKE_SVG : M2_CAR_SVG) + '<div class="m2-say">👇 Bấm vào thùng hàng đang nhấp nháy để nhận hàng</div>';
-    unit.querySelector('.m2-crate-g').addEventListener('click', ev => {
-      ev.stopPropagation();
-      const cur = getM2State(); cur.step = 'inbox'; saveM2State(cur);
-      const msg = '✅ Nhận hàng thành công! Hãy đi vào trong nhà thuốc, đến Khu vực chờ kiểm nhập để kiểm nhập hàng.';
-      pmZoneLabel.textContent = msg;
-      m2FacadeToast(msg);
-    });
     if(!bn){ bn = document.createElement('div'); bn.id = 'm2Banner'; fs.appendChild(bn); }
-    bn.textContent = '🚚 Xe giao hàng đã dừng trước cửa nhà thuốc — bấm vào thùng hàng đang nhấp nháy để nhận hàng!';
-    dv.classList.remove('leaving'); dv.classList.remove('arrived'); void dv.offsetWidth;
-    setTimeout(() => dv.classList.add('arrived'), 60);
+    const bt = '🚚 Xe giao hàng đã dừng trước cửa nhà thuốc — bấm vào thùng hàng đang nhấp nháy để nhận hàng!';
+    if(bn.textContent !== bt) bn.textContent = bt;
   } else {
     if(dv && x.step !== 'deliver'){ dv.classList.add('leaving'); setTimeout(() => { document.getElementById('m2Delivery')?.remove(); }, 2100); }
     else dv?.remove();
@@ -2549,38 +2601,87 @@ function m2RenderQuality(){
   bind();
 }
 // Bước 7: niêm yết giá bán cho sản phẩm ĐẠT — tính trên đơn vị đóng gói NHỎ NHẤT (viên, ống, lọ, tuýp…).
+// Thặng số (tỉ lệ lãi cộng thêm trên giá vốn) của từng thuốc — số liệu luyện tập, cố định theo thuốc.
+function m2Markup(it){ return [10, 15, 20, 25][m1HashNum((it.key || it.name) + 'ts', 0, 3)]; }
+// tính bằng số nguyên để tránh sai số dấu phẩy động (vd 63.997,5 phải làm tròn thành 63.998)
+function m2PriceCalc(it){ return Math.round(m1PkgPrice(it) * 105 * (100 + m2Markup(it)) / (m1PackInfo(it).per * 10000)); }
+// "15%", "15", "0,15", "0.15" → 15
+function m2Pct(v){
+  const n = viMoney(String(v == null ? '' : v).replace('%', ''));
+  return n > 0 && n < 1 ? Math.round(n * 1000) / 10 : n;
+}
 function m2RenderPrice(){
   const x = getM2State();
   const pass = x.items.filter(it => !m2Reasons(it).length);
   if(!pass.length){ x.step = 'done'; saveM2State(x); m2FinishDone(); return; }
-  // req #237: chỉ hiện GIÁ NHẬP (sau VAT) theo đơn vị nhỏ nhất và ô GIÁ BÁN. Giá bán ≥ giá nhập → đồng ý;
-  // thấp hơn giá nhập → hỏi lại "có chắc chắn không", người học xác nhận thì vẫn đồng ý.
-  const cost = it => (m1PkgPrice(it) * 1.05) / m1PackInfo(it).per;
-  const fmt = v => v.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+  // Góp ý SV (07/12): bước niêm yết giá cũng LẬP CÔNG THỨC rồi THAY SỐ như phần dự trù. Thầy dặn: thặng số khác nhau
+  // theo từng thuốc, nhưng mục đích là hiểu cách tính, không bắt bấm máy tính → người học điền số, phần mềm tính giá.
+  const fmtd = v => v.toLocaleString('vi-VN');
+  const info = `<table class="pos-table"><thead><tr><th>Sản phẩm</th><th>Quy cách</th><th>Giá nhập 1 hộp (chưa VAT, theo hoá đơn)</th><th>Thuế VAT</th><th>Thặng số áp dụng</th></tr></thead><tbody>
+      ${pass.map(it => `<tr><td>${dn(it)}</td><td>${m1PackInfo(it).spec}</td><td>${fmtd(m1PkgPrice(it))} đ</td><td>5%</td><td>${m2Markup(it)}%</td></tr>`).join('')}
+    </tbody></table>
+    <p class="pos-note" style="font-size:.76rem;opacity:.8">Thặng số = phần trăm lãi nhà thuốc cộng thêm vào giá vốn; mỗi thuốc một mức (số liệu luyện tập).</p>`;
+  const FORMULA = 'Giá bán 1 đơn vị nhỏ nhất = Giá nhập 1 hộp × (1 + VAT) ÷ Số đơn vị nhỏ nhất trong hộp × (1 + Thặng số)';
+  if(!x.prFmOk){
+    if(!Array.isArray(x.prFmBlanks)){
+      const idx = [0,1,2,3].sort(() => Math.random() - .5).slice(0,3);
+      x.prFmBlanks = [0,1,2,3].map(i => idx.includes(i)); saveM2State(x);
+    }
+    const FM = [
+      { show:'Giá nhập 1 hộp', w:14, ok: v => /\b(nhap|mua|von)\b/.test(v), hint:'thừa số đầu (nhà thuốc mua 1 hộp với giá gì?)' },
+      { show:'VAT', w:6, ok: v => /\b(vat|thue|gtgt)\b/.test(v) || v === '5' || v === '0 05', hint:'khoản cộng thêm trên giá nhập do Nhà nước thu (thuế gì?)' },
+      { show:'Số đơn vị nhỏ nhất trong hộp', w:16, ok: v => /\b(don vi|vien|ong|goi|lo|tuyp|quy cach|so luong)\b/.test(v), hint:'số chia (1 hộp có bao nhiêu đơn vị nhỏ nhất?)' },
+      { show:'Thặng số', w:10, ok: v => /\b(thang so|thang|loi nhuan|lai|lai suat)\b/.test(v), hint:'tỉ lệ cộng thêm cuối cùng (phần lãi của nhà thuốc gọi là gì?)' },
+    ];
+    const cell = i => x.prFmBlanks[i]
+      ? `<input type="text" class="m2-fm" data-i="${i}" size="${FM[i].w}" autocomplete="off" style="padding:4px 6px;border:1px solid #caa25a;border-radius:6px;font:inherit;">`
+      : `<b>${FM[i].show}</b>`;
+    const body = m2Modal('🏷️ Bước 7 — Niêm yết giá bán', `
+      <div class="pos-task">📝 <b>Yêu cầu: Lập công thức tính giá bán niêm yết cho 1 đơn vị nhỏ nhất</b> (viên, ống, gói, lọ, tuýp…).<br>
+        <small>Bước 1 — điền vào chỗ trống để hoàn thành công thức. Bước 2 — tự thay số của từng sản phẩm vào công thức.</small></div>
+      ${info}
+      <p class="pos-note" style="line-height:2.4">Giá bán 1 đơn vị nhỏ nhất = ${cell(0)} × (1 + ${cell(1)}) ÷ ${cell(2)} × (1 + ${cell(3)})</p>
+      <p class="pos-note" style="font-size:.76rem;opacity:.75">Gợi ý: lấy giá mua 1 hộp, cộng thuế, chia cho số viên (ống, gói…) trong hộp để ra giá vốn 1 đơn vị, rồi cộng phần lãi của nhà thuốc.</p>
+      <button type="button" class="pos-btn" id="m2PrFm">✅ Kiểm tra công thức</button><div class="pos-err" id="m2Err"></div>`);
+    const norm = v => String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+    body.querySelector('#m2PrFm').addEventListener('click', () => {
+      const bad = [];
+      body.querySelectorAll('.m2-fm').forEach(inp => { const i = Number(inp.dataset.i); if(!FM[i].ok(norm(inp.value))) bad.push(FM[i].hint); });
+      if(bad.length){ body.querySelector('#m2Err').textContent = '⚠️ Chưa đúng ở: ' + bad.join('; ') + '. Đọc lại gợi ý rồi điền lại nhé.'; return; }
+      x.prFmOk = true; saveM2State(x); m2RenderPrice();
+    });
+    return;
+  }
+  const inp = (i, k, w) => `<input type="text" inputmode="decimal" autocomplete="off" class="m2-sub" data-k="${k}" style="width:${w}px;padding:3px 5px;border:1px solid #caa25a;border-radius:6px;font:inherit;text-align:center">`;
   const body = m2Modal('🏷️ Bước 7 — Niêm yết giá bán', `
-    <p class="pos-note">Ghi <b>giá bán</b> cho các sản phẩm <b>đạt</b>, tính theo <b>đơn vị đóng gói nhỏ nhất</b> (viên, ống, lọ, tuýp…).</p>
-    <table class="pos-table"><thead><tr><th>Sản phẩm</th><th>Quy cách</th><th>Giá nhập (sau VAT) / đơn vị nhỏ nhất</th><th>Giá bán niêm yết / đơn vị nhỏ nhất (đ)</th></tr></thead><tbody>
-      ${pass.map((it,i) => `<tr><td>${dn(it)}</td><td>${m1PackInfo(it).spec}</td>
-        <td><b>${fmt(cost(it))} đ/${m1PackInfo(it).unit}</b></td>
-        <td><input type="text" inputmode="decimal" autocomplete="off" data-s="${i}" style="width:90px;padding:4px 6px;border:1px solid #caa25a;border-radius:6px"> đ/${m1PackInfo(it).unit}</td></tr>`).join('')}
-    </tbody></table><button type="button" class="pos-btn" id="m2PriceOk">✅ Niêm yết giá</button><div class="pos-err" id="m2Err"></div><div id="m2PriceAsk"></div>`);
-  const ask = body.querySelector('#m2PriceAsk');
-  body.querySelector('#m2PriceOk').addEventListener('click', () => {
-    const err = body.querySelector('#m2Err'); err.textContent = ''; ask.innerHTML = '';
-    const low = [];
-    for(let i = 0; i < pass.length; i++){
-      const sv = body.querySelector(`[data-s="${i}"]`).value, it = pass[i];
-      if(sv === '' || !(viMoney(sv) > 0)){ err.textContent = '⚠️ Nhập giá bán cho tất cả sản phẩm.'; return; }
-      if(viMoney(sv) < cost(it)) low.push(`${esc(it.name)} (${fmt(viMoney(sv))} đ &lt; giá nhập ${fmt(cost(it))} đ)`);
-    }
-    if(low.length){
-      ask.innerHTML = `<div class="pos-note" style="background:#fff1e6;border:1px solid #e0a070;border-radius:8px;padding:8px 10px;margin-top:8px">⚠️ Giá bán của <b>${low.join(', ')}</b> thấp hơn giá nhập. Bạn có chắc chắn bán thấp hơn giá nhập không?<br>
-        <button type="button" class="pos-btn" id="m2LowYes" style="margin-top:6px">Có, vẫn niêm yết</button> <button type="button" class="pos-btn" id="m2LowNo" style="margin-top:6px;background:#9aa89f">Sửa lại giá</button></div>`;
-      ask.querySelector('#m2LowNo').addEventListener('click', () => { ask.innerHTML = ''; });
-      ask.querySelector('#m2LowYes').addEventListener('click', done);
-      return;
-    }
-    done();
+    <div class="pos-task">📝 <b>Bước 2: Thay số vào công thức</b> cho từng sản phẩm.<br>
+      <small>${FORMULA}. Lấy số ở bảng ngay bên dưới, điền vào đúng chỗ; phần mềm sẽ tính ra giá bán.</small></div>
+    ${info}
+    <table class="pos-table"><thead><tr><th>Sản phẩm</th><th>Thay số</th><th>Giá bán niêm yết</th></tr></thead><tbody>
+      ${pass.map((it, i) => `<tr data-row="${i}"><td>${dn(it)}</td>
+        <td style="white-space:nowrap">${inp(i,'gia',80)} × (1 + ${inp(i,'vat',46)}) ÷ ${inp(i,'per',46)} × (1 + ${inp(i,'ts',46)})</td>
+        <td class="m2-res">—</td></tr>`).join('')}
+    </tbody></table>
+    <p class="pos-note" style="font-size:.76rem;opacity:.75">Phần trăm ghi dạng 5% hoặc 0,05 đều được.</p>
+    <button type="button" class="pos-btn" id="m2PriceOk">✅ Kiểm tra và tính giá</button><div class="pos-err" id="m2Err"></div>`);
+  const btn = body.querySelector('#m2PriceOk');
+  btn.addEventListener('click', function check(){
+    const err = body.querySelector('#m2Err'); err.textContent = '';
+    const bad = [];
+    pass.forEach((it, i) => {
+      const tr = body.querySelector(`tr[data-row="${i}"]`), v = k => tr.querySelector(`[data-k="${k}"]`).value;
+      const okK = { gia: viMoney(v('gia')) === m1PkgPrice(it), vat: Math.abs(m2Pct(v('vat')) - 5) < 1e-6,
+        per: viMoney(v('per')) === m1PackInfo(it).per, ts: Math.abs(m2Pct(v('ts')) - m2Markup(it)) < 1e-6 };
+      tr.querySelectorAll('.m2-sub').forEach(e => { e.style.borderColor = okK[e.dataset.k] ? '#2e8256' : '#c0392b'; });
+      const res = tr.querySelector('.m2-res');
+      if(Object.values(okK).every(Boolean)) res.innerHTML = `<b>${fmtd(m2PriceCalc(it))} đ/${m1PackInfo(it).unit}</b>`;
+      else { bad.push(it.name); res.textContent = '—'; }
+    });
+    if(bad.length){ err.textContent = '⚠️ Số thay vào chưa đúng ở: ' + bad.join(', ') + ' (ô viền đỏ). Xem lại bảng giá nhập, VAT, quy cách, thặng số.'; return; }
+    btn.removeEventListener('click', check);
+    btn.textContent = '🏷️ Niêm yết giá';
+    btn.insertAdjacentHTML('beforebegin', '<p class="pos-note">🎉 Thay số đúng! Phần mềm đã tính giá bán niêm yết (làm tròn đến đồng). Bấm <b>Niêm yết giá</b> để hoàn tất bước 7.</p>');
+    btn.addEventListener('click', done);
   });
   function done(){
     x.step = 'ledger'; saveM2State(x); m2CloseModal();
@@ -2706,7 +2807,7 @@ function renderThucNhapTab(){
       const it = pass[Number(tr.dataset.i)], g = n => tr.querySelector(`[data-f="${n}"]`).value;
       if(!g('cold') || !g('spec') || g('qty') === '' || !g('unit') || g('price') === ''){ err.textContent = '⚠️ Điền đủ các ô của tất cả sản phẩm.'; return; }
       if((g('cold').startsWith('Tủ lạnh')) !== !!it.cold){ err.textContent = `⚠️ Điều kiện bảo quản của "${it.name}" chưa đúng — đọc lại nhãn bảo quản.`; return; }
-      if(g('spec') !== m1PackInfo(it).spec){ err.textContent = `⚠️ Quy cách đóng gói của "${it.name}" chưa đúng.`; return; }
+      if(!m1SpecSame(g('spec'), m1PackInfo(it).spec)){ err.textContent = `⚠️ Quy cách đóng gói của "${it.name}" chưa đúng.`; return; }
       if(Number(g('qty')) !== it.recv){ err.textContent = `⚠️ Số lượng của "${it.name}" chưa đúng — theo số thực nhận.`; return; }
       if(g('unit') !== (m1PackInfo(it).big || it.unit)){ err.textContent = `⚠️ Đơn vị tính của "${it.name}" chưa đúng — đơn vị đóng gói lớn nhất (hộp, lọ…).`; return; }
       if(!(Math.abs(viMoney(g('price')) - m1PkgPrice(it)) <= 1)){ err.textContent = `⚠️ Đơn giá của "${it.name}" chưa đúng — lấy giá nhập trên hoá đơn (chưa VAT).`; return; }
@@ -2957,7 +3058,7 @@ function m3Finish(msg){
   // req #236: xong cả chuỗi nhiệm vụ = hết 1 lượt → lượt kế tiếp bốc 2–4 thuốc KHÁC
   try{
     m1ResetItems();
-    saveM1State({ step:'dutru', confirmed:{}, actual:{}, orders:{}, supplier:null, formulaOk:false, fmBlanks:null });
+    saveM1State({ step:'dutru', confirmed:{}, actual:{}, orders:{}, supplier:null, formulaOk:false, fmBlanks:null, substOk:false });
     saveM2State({ step:'idle' });
   }catch(e){}
   try{ window.refreshMissionsList?.(); }catch(e){}
@@ -2979,7 +3080,7 @@ function mcSteps(n){
     return step([
       ['Mở phần mềm ở Quầy thu ngân, xem danh sách mặt hàng cần kiểm', 'Đi tới máy tính ở Quầy thu ngân → tab Dự trù'],
       [`Đến tủ kiểm tra tồn kho thực tế từng mặt hàng (${ok}/${items.length})`, 'Đối chiếu số hộp trên tủ với số trong phần mềm'],
-      ['Quay lại máy tính, điền công thức và lập dự trù số lượng cần đặt', 'SL đặt = Bán/tuần ÷ 7 × số ngày dự trù − tồn thực tế'],
+      ['Quay lại máy tính, lập công thức rồi tự thay số để tính số lượng cần đặt', 'SL đặt = Bán/tuần ÷ 7 × số ngày dự trù − tồn thực tế'],
       ...ksStep,
       ['Chọn nhà cung ứng đủ giấy tờ hợp pháp, giá và thời gian giao tốt nhất', 'Tab Quản lý nhà cung ứng'],
       ['Kiểm tra và gửi đơn đặt hàng cho nhà cung ứng', 'Tick xác nhận rồi bấm Gửi đơn'],
@@ -3091,7 +3192,7 @@ function m3Count(){ try{ return Number(localStorage.getItem('tu-thuoc-mo-phong:m
 // (lên mức vẫn chạy) và lượt sau bốc bộ thuốc khác như khi xong NV3.
 function m2RoundIfLast(){
   if(ttMissionOpen(3)) return;
-  try{ m2CountPlay(); m1ResetItems(); saveM1State({ step:'dutru', confirmed:{}, actual:{}, orders:{}, supplier:null, formulaOk:false, fmBlanks:null }); }catch(e){}
+  try{ m2CountPlay(); m1ResetItems(); saveM1State({ step:'dutru', confirmed:{}, actual:{}, orders:{}, supplier:null, formulaOk:false, fmBlanks:null, substOk:false }); }catch(e){}
 }
 function m2CountPlay(){
   try{
