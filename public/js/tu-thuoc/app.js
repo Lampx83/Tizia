@@ -2512,7 +2512,8 @@ function m2RenderPack(){
 }
 // ===================== req #224: bước 5–8 của nhiệm vụ 2 =====================
 const M2_PROBLEMS = [
-  ['qty','Số lượng thực nhận KHÔNG khớp hoá đơn'], ['dent','Bao bì móp méo, hư hỏng'], ['mold','Bao bì ẩm mốc'],
+  // Góp ý SV (07/12): hàng quá hạn dùng (req #235) bị tính là vấn đề phải tick nhưng thư không có ô này → không gửi được thư.
+  ['qty','Số lượng thực nhận KHÔNG khớp hoá đơn'], ['expired','Sản phẩm đã quá hạn dùng'], ['dent','Bao bì móp méo, hư hỏng'], ['mold','Bao bì ẩm mốc'],
   ['blur','Thông tin trên bao bì mờ, nhoè'], ['seal','Niêm phong bị rách, không còn nguyên vẹn'],
   ['inout','Bao bì trực tiếp và bao bì ngoài không thống nhất'], ['color','Màu sắc sản phẩm bất thường'],
   ['shape','Hình dáng, thể chất sản phẩm bất thường'], ['inv','Tên đơn vị bán trên hoá đơn không đúng'],
