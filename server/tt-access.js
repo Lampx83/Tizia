@@ -367,11 +367,11 @@ export function attachTtAccess(r) {
     try {
       const id = Number(req.params.id); const b = req.body || {};
       if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Mã góp ý không hợp lệ.' });
-      const cur = await db.prepare(`SELECT status, teacher_note FROM tt_feedback WHERE id = ?`).get(id);
+      const cur = await db.prepare(`SELECT id FROM tt_feedback WHERE id = ?`).get(id);
       if (!cur) return res.status(404).json({ error: 'Không thấy góp ý này.' });
-      const status = FB_STATUS[b.status] ? b.status : cur.status;
-      const note = b.note === undefined ? cur.teacher_note : clean(b.note, 1000);
-      await db.prepare(`UPDATE tt_feedback SET status = ?, teacher_note = ?, updated_at = ? WHERE id = ?`).run(status, note, now(), id);
+      // mỗi lệnh chỉ ghi đúng trường được gửi — 2 yêu cầu (trạng thái + ghi chú) đến cùng lúc không đè nhau
+      if (FB_STATUS[b.status]) await db.prepare(`UPDATE tt_feedback SET status = ?, updated_at = ? WHERE id = ?`).run(b.status, now(), id);
+      if (b.note !== undefined) await db.prepare(`UPDATE tt_feedback SET teacher_note = ?, updated_at = ? WHERE id = ?`).run(clean(b.note, 1000), now(), id);
       res.json({ ok: true });
     } catch (e) { console.error('[tt] feedback upd:', e.message); res.status(500).json({ error: 'Không lưu được.' }); }
   });
