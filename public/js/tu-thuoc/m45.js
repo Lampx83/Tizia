@@ -141,7 +141,7 @@
     if(!ov){ ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'm2ZoomOverlay'; document.body.appendChild(ov); ov.addEventListener('click', () => { ov.style.display = 'none'; }); }
     ov.innerHTML = ''; const c = el.cloneNode(true); c.classList.add('m45-zoom'); ov.appendChild(c); ov.style.display = 'flex';
   }
-  const M4_REASONS = [['draft','Hoá đơn bán lẻ còn lưu nháp, chưa trừ tồn trên phần mềm'],['import','Phiếu nhập hàng chưa được ghi vào phần mềm'],['wrongcode','Bán nhầm mã sang thuốc khác trên phần mềm'],['lost','Thất thoát, chưa rõ nguyên nhân']];
+  const M4_REASONS = [['draft','Hoá đơn bán lẻ còn lưu nháp, chưa trừ tồn trên phần mềm'],['import','Phiếu nhập hàng chưa được ghi vào phần mềm'],['wrongcode','Bán nhầm mã sang thuốc khác trên phần mềm'],['lost','Chưa rõ nguyên nhân, đang tìm hiểu']];
   const M4_MEASURE = {
     near:['Dán nhãn cận hạn, ưu tiên bán trước (FEFO), báo dược sĩ phụ trách theo dõi','Chuyển ngay vào khu hàng chờ xử lý để huỷ','Để nguyên, không cần xử lý'],
     exp:['Ngừng bán, chuyển vào khu vực "hàng chờ xử lý", xử lý theo quy định','Dán nhãn, ưu tiên bán trước','Để nguyên trên tủ'],
