@@ -1681,10 +1681,16 @@ function m1KsNext(st){ return getM1Ksdb().length ? 'ksdb' : 'supplier'; }
 /* req #263 (ThS Hương Lý): đơn hàng theo Mẫu số 12 và báo cáo theo Mẫu số 13 cô gửi. Tên cơ sở, số liệu, ngày tháng đều giả định;
    mọi biểu mẫu có dấu mờ MẪU MINH HOẠ, không dựng chữ ký hay con dấu. */
 function viDate(d){ return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
-function ksPeriod(it){
-  const y = new Date().getFullYear() - 1, m = m1HashNum(it.key+'km', 1, 12), d = m1HashNum(it.key+'kd', 1, 28);
-  const p2 = n => String(n).padStart(2,'0');
-  return { prevFrom:`${p2(d)}/${p2(m)}/${y-1}`, prevTo:`${p2(d)}/${p2(m)}/${y}`, prevToIso:`${y}-${p2(m)}-${p2(d)}`, today:viDate(new Date()) };
+/* 08/12/2026 (thầy Lâm): kỳ báo cáo không lấy ngày tuỳ ý. Thông tư 18/2026/TT-BYT chốt số liệu theo mốc cố định:
+   báo cáo 6 tháng tính đến hết 30/6, báo cáo năm tính đến hết 31/12 (công văn 3057/SYT-NV ngày 09/7/2026 của Sở Y tế Đồng Nai).
+   Mô phỏng: kỳ báo cáo gửi kèm đơn hàng kết thúc ở mốc chốt gần nhất đã qua; kỳ liền trước kết thúc đúng mốc đó của năm trước
+   (ghi chú Mẫu số 13: ngày đầu kỳ = ngày kết thúc kỳ báo cáo nộp kèm đơn hàng liền trước được phê duyệt). */
+function ksPeriod(){
+  const now = new Date(), y = now.getFullYear();
+  const [d, m, ey] = now.getMonth() >= 6 ? [30, 6, y] : [31, 12, y - 1];
+  const p2 = n => String(n).padStart(2,'0'), f = yy => `${p2(d)}/${p2(m)}/${yy}`;
+  return { prevFrom:f(ey-2), prevTo:f(ey-1), prevToIso:`${ey-1}-${p2(m)}-${p2(d)}`, to:f(ey),
+    cut: m === 6 ? 'báo cáo 6 tháng, chốt hết ngày 30/6' : 'báo cáo năm, chốt hết ngày 31/12' };
 }
 function ksDrugCell(it){
   const pk = pkgData({ name:it.name, key:it.key });
@@ -1708,11 +1714,11 @@ function ksOrderDoc(st, ks, stage){
       <div class="c">${approved ? `Ngày ${st.ks.approvedAt || '…'} (minh hoạ)` : 'Số ……, ngày …'}<br>Chấp thuận của cơ quan quản lý:<br>Đơn hàng này gồm ${approved ? `01 trang ${String(ks.length).padStart(2,'0')} khoản` : '…. trang …. khoản'}<br>Đơn hàng này có giá trị một năm kể từ ngày ký ban hành<br><b>CƠ QUAN CHẤP THUẬN</b><br><i>(${approved ? 'Đã chấp thuận — mẫu minh hoạ, không có chữ ký và con dấu' : 'Ký tên, đóng dấu'})</i></div></div></div>`;
 }
 function ksReportDoc(st, ks, edit){
-  const per = ksPeriod(ks[0]);
+  const per = ksPeriod();
   const num = (cls, it) => `<input type="number" min="0" class="${cls}" data-k="${esc(it.key)}">`;
   return `<div class="m2-inv ks-doc">${KS_WM}<div class="ks-no">Mẫu số 13</div>${KS_ORG}
     <div class="ks-title">Báo cáo xuất - nhập - tồn thuốc gây nghiện/thuốc hướng thần/thuốc tiền chất/thuốc dạng phối hợp có chứa tiền chất/nguyên liệu làm thuốc là dược chất gây nghiện/dược chất hướng thần/tiền chất dùng làm thuốc</div>
-    <div class="ks-center"><i>(Từ ngày ${edit ? '<input type="date" id="ksFrom">' : per.prevTo} đến ngày ${st.ks.sentAt || per.today})</i></div>
+    <div class="ks-center"><i>(Từ ngày ${edit ? '<input type="text" id="ksFrom" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" style="width:110px;text-align:center">' : per.prevTo} đến ngày ${per.to})</i></div>
     <div class="ks-center">Kính gửi: ${esc(st.ks.to || 'Sở Y tế')}</div>
     <div class="ks-scroll"><table class="pos-table"><thead><tr><th>TT</th><th>Nguyên liệu/Tên thuốc, dạng bào chế, nồng độ/hàm lượng, quy cách đóng gói, số GĐKLH hoặc GPNK</th><th>Đơn vị tính</th><th>Số lượng tồn kho kỳ báo cáo trước chuyển sang</th><th>Số lượng nhập trong kỳ báo cáo</th><th>Tổng số</th><th>Số lượng xuất trong kỳ báo cáo</th><th>Tồn kho cuối kỳ báo cáo</th><th>Tên/Địa chỉ khách hàng</th><th>Ghi chú</th></tr>
       <tr>${[1,2,3,4,5,6,7,8,9,10].map(n => `<th>(${n})</th>`).join('')}</tr></thead><tbody>
@@ -1720,7 +1726,7 @@ function ksReportDoc(st, ks, edit){
     <div>* Báo cáo gửi kèm Đơn hàng của cơ sở gửi ${esc(st.ks.to || 'Sở Y tế')}.</div>
     <div class="ks-sign"><div><b>Nơi nhận:</b><br>- Như trên;<br>- Lưu tại cơ sở.</div>
       <div class="c">…, ngày ${st.ks.sentAt || '…'}<br><b>NGƯỜI ĐẠI DIỆN THEO PHÁP LUẬT/NGƯỜI ĐƯỢC ỦY QUYỀN</b><br><i>(Ký, ghi rõ họ tên, chức danh, đóng dấu nếu có — mẫu)</i></div></div>
-    <div class="ks-notes"><b>Ghi chú:</b><br><mark>- Kỳ báo cáo: ngày đầu của kỳ là ngày kết thúc của kỳ báo cáo nộp kèm Đơn hàng liền trước được phê duyệt.</mark><br>- Cột (9): chỉ áp dụng đối với cơ sở kinh doanh; có bảng thống kê danh sách khách hàng kèm theo số lượng và thời điểm xuất hàng tương ứng.</div></div>`;
+    <div class="ks-notes"><b>Ghi chú:</b><br><mark>- Kỳ báo cáo: ngày đầu của kỳ là ngày kết thúc của kỳ báo cáo nộp kèm Đơn hàng liền trước được phê duyệt.</mark><br>- Số liệu chốt theo mốc báo cáo định kỳ (Thông tư 18/2026/TT-BYT): hết ngày 30/6 (báo cáo 6 tháng) hoặc hết ngày 31/12 (báo cáo năm), không lấy ngày tuỳ ý.<br>- Cột (9): chỉ áp dụng đối với cơ sở kinh doanh; có bảng thống kê danh sách khách hàng kèm theo số lượng và thời điểm xuất hàng tương ứng.</div></div>`;
 }
 function renderKsdbBranch(st){
   const ks = getM1Ksdb(); st.ks = st.ks || { qty:{}, xntOk:false, sent:false, approved:false };
@@ -1744,13 +1750,21 @@ function renderKsdbBranch(st){
     return;
   }
   if(!st.ks.xntOk){
-    const per = ksPeriod(ks[0]);
-    posPanel.innerHTML = head + `<p class="pos-note"><b>Bước 2 — Báo cáo xuất – nhập – tồn</b> (Mẫu số 13, gửi kèm đơn hàng). Kỳ báo cáo nộp kèm đơn hàng liền trước đã được phê duyệt: <b>từ ${per.prevFrom} đến ${per.prevTo}</b>. Hãy điền <b>ngày đầu kỳ</b>, cột <b>Tổng số (6)</b> và <b>Tồn kho cuối kỳ (8)</b>:</p>
+    const per = ksPeriod();
+    posPanel.innerHTML = head + `<p class="pos-note"><b>Bước 2 — Báo cáo xuất – nhập – tồn</b> (Mẫu số 13, gửi kèm đơn hàng). Số liệu chốt theo <b>mốc báo cáo định kỳ</b> của Thông tư 18/2026/TT-BYT (hết 30/6 hoặc hết 31/12), không lấy ngày tuỳ ý. Mốc gần nhất đã qua là <b>${per.to}</b> (${per.cut}). Kỳ báo cáo nộp kèm đơn hàng liền trước đã được phê duyệt: <b>từ ${per.prevFrom} đến ${per.prevTo}</b>. Hãy điền <b>ngày đầu kỳ</b>, cột <b>Tổng số (6)</b> và <b>Tồn kho cuối kỳ (8)</b>:</p>
       ${ksReportDoc(st, ks, true)}
       <button type="button" class="pos-btn" id="ksXntOk">✅ Kiểm tra</button><div class="pos-err" id="ksErr"></div>`;
+    // ô ngày gõ theo dd/mm/yyyy (input type=date hiện mm/dd/yyyy trên máy để tiếng Anh) — tự chèn dấu "/"
+    document.getElementById('ksFrom').addEventListener('input', e => {
+      const t = e.target, dg = t.value.replace(/\D/g, '').slice(0, 8);
+      if(e.inputType && e.inputType.startsWith('delete')) return;
+      t.value = dg.length > 4 ? `${dg.slice(0,2)}/${dg.slice(2,4)}/${dg.slice(4)}` : dg.length > 2 ? `${dg.slice(0,2)}/${dg.slice(2)}` : dg;
+    });
     document.getElementById('ksXntOk').addEventListener('click', () => {
       const err = document.getElementById('ksErr');
-      if(document.getElementById('ksFrom').value !== per.prevToIso){ err.textContent = '⚠️ Chưa đúng ngày đầu kỳ — ngày đầu của kỳ là ngày KẾT THÚC của kỳ báo cáo nộp kèm đơn hàng liền trước được phê duyệt.'; return; }
+      const fm = document.getElementById('ksFrom').value.trim().match(/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/);
+      if(!fm){ err.textContent = '⚠️ Ghi ngày đầu kỳ theo dạng ngày/tháng/năm (dd/mm/yyyy), ví dụ 31/12/2025.'; return; }
+      if(`${fm[3]}-${fm[2].padStart(2,'0')}-${fm[1].padStart(2,'0')}` !== per.prevToIso){ err.textContent = '⚠️ Chưa đúng ngày đầu kỳ — ngày đầu của kỳ là ngày KẾT THÚC của kỳ báo cáo nộp kèm đơn hàng liền trước được phê duyệt.'; return; }
       const badTong = [], badCuoi = [];
       ks.forEach(it => {
         const v = c => Number(posPanel.querySelector(`.${c}[data-k="${CSS.escape(it.key)}"]`).value);
