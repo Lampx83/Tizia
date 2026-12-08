@@ -334,4 +334,45 @@ export function attachTtAccess(r) {
     res.setHeader('Content-Disposition', 'attachment; filename="nhat-ky-thao-tac.csv"');
     res.send('﻿' + out.join('\n'));
   });
+  // ---------------- 08/12/2026 (thầy Lâm): góp ý của học viên về mô phỏng nhà thuốc ----------------
+  // Học viên gửi từ trang luyện tập (định danh lấy từ phiên máy chủ); giảng viên xem + thống kê ở tt-quan-ly.html.
+  const FB_CATS = { loi: 'Báo lỗi / sai nội dung', kho: 'Khó hiểu, khó thao tác', y: 'Đề xuất cải tiến', khac: 'Khác' };
+  const FB_STATUS = { new: 'Mới', seen: 'Đã xem', fixed: 'Đã sửa', skip: 'Không xử lý' };
+  r.post('/api/tt/feedback', J, async (req, res) => {
+    try {
+      const b = req.body || {};
+      const s = await getSess.get(String(b.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ — tải lại trang rồi gửi lại.' });
+      const msg = String(b.message ?? '').replace(/\r\n/g, '\n').trim().slice(0, 2000);
+      if (msg.length < 5) return res.status(400).json({ error: 'Viết nội dung góp ý (ít nhất vài chữ).' });
+      const cat = FB_CATS[b.category] ? b.category : 'khac';
+      const m = Number(b.mission); const mission = Number.isInteger(m) && m >= 1 && m <= 5 ? m : 0;
+      const n = Number((await db.prepare(`SELECT COUNT(*) n FROM tt_feedback WHERE student_code = ? AND created_at > ?`).get(s.student_code, now() - 86400000))?.n || 0);
+      if (n >= 30) return res.status(429).json({ error: 'Hôm nay bạn đã gửi nhiều góp ý, mai gửi tiếp nhé.' });
+      let ctx = null; try { ctx = b.context && typeof b.context === 'object' ? JSON.stringify(b.context).slice(0, 2000) : null; } catch {}
+      await db.prepare(`INSERT INTO tt_feedback (session_id, student_code, full_name, class_name, kind, category, mission, message, context, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`).run(s.id, s.student_code, s.full_name, s.class_name, s.kind, cat, mission, msg, ctx, now(), now());
+      await insAct.run(s.id, s.student_code, 'feedback', JSON.stringify({ category: cat, mission }), now());
+      res.json({ ok: true });
+    } catch (e) { console.error('[tt] feedback:', e.message); res.status(500).json({ error: 'Chưa gửi được, thử lại sau.' }); }
+  });
+  r.get('/api/tt/manage/feedback', requireManager, async (_req, res) => {
+    try {
+      const rows = (await db.prepare(`SELECT id, student_code code, full_name name, class_name cls, kind, category, mission, message, context, status, teacher_note note, created_at t
+        FROM tt_feedback ORDER BY created_at DESC LIMIT 2000`).all()).map((x) => ({ ...x, id: Number(x.id), mission: Number(x.mission) || 0, t: Number(x.t), context: safeJson(x.context) }));
+      res.json({ rows, cats: FB_CATS, statuses: FB_STATUS });
+    } catch (e) { console.error('[tt] feedback list:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
+  r.post('/api/tt/manage/feedback/:id', requireManager, J, async (req, res) => {
+    try {
+      const id = Number(req.params.id); const b = req.body || {};
+      if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Mã góp ý không hợp lệ.' });
+      const cur = await db.prepare(`SELECT status, teacher_note FROM tt_feedback WHERE id = ?`).get(id);
+      if (!cur) return res.status(404).json({ error: 'Không thấy góp ý này.' });
+      const status = FB_STATUS[b.status] ? b.status : cur.status;
+      const note = b.note === undefined ? cur.teacher_note : clean(b.note, 1000);
+      await db.prepare(`UPDATE tt_feedback SET status = ?, teacher_note = ?, updated_at = ? WHERE id = ?`).run(status, note, now(), id);
+      res.json({ ok: true });
+    } catch (e) { console.error('[tt] feedback upd:', e.message); res.status(500).json({ error: 'Không lưu được.' }); }
+  });
 }

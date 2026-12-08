@@ -1540,3 +1540,16 @@ html.tt-ca .tz-eng-hud>:not(.tt-ca-chip){display:none !important}
 .ca-go{flex:none;border:0;border-radius:10px;padding:7px 12px;background:#2f7fd8;color:#fff;font:800 .78rem 'Nunito',sans-serif;cursor:pointer}
 .ca-go:hover{background:#1f66b8}
 .ca-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:10050;background:#1f6b43;color:#fff;padding:10px 16px;border-radius:999px;font:800 .85rem 'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+
+/* 08/12/2026: Góp ý cho mô phỏng (js/tu-thuoc/gop-y.js) */
+.mg-gy-btn{margin-top:8px;width:100%;background:linear-gradient(180deg,#22a06b,#16805a);box-shadow:0 3px 0 #0f5f43}
+.gy-modal{max-width:560px}
+.gy-l{display:block;margin:10px 0 4px;font:800 .82rem 'Nunito',sans-serif;color:#1f3a5c}
+.gy-cats{display:flex;flex-wrap:wrap;gap:6px}
+.gy-cats label{display:inline-flex;align-items:center;gap:5px;border:2px solid #d6e2f0;border-radius:999px;padding:4px 10px;font-size:.8rem;cursor:pointer;background:#fff}
+.gy-cats label:has(input:checked){border-color:#2f7fd8;background:#eaf3ff}
+#gyMis,#gyMsg{width:100%;box-sizing:border-box;border:2px solid #d6e2f0;border-radius:10px;padding:8px 10px;font:600 .86rem 'Nunito',sans-serif;color:#1f3a5c;background:#fff}
+#gyMsg{resize:vertical;min-height:110px}
+#gyMis:focus,#gyMsg:focus{outline:none;border-color:#2f7fd8}
+.gy-foot{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gy-foot small{color:#8a97ab}.gy-err{flex:1;color:#b03a2e;font-weight:800;font-size:.8rem}
