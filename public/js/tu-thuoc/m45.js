@@ -47,6 +47,100 @@
   const M4_GROUPS = [['rx','Thuốc kê đơn'],['otc','Thuốc không kê đơn'],['special','Thuốc kiểm soát đặc biệt'],['tpcn','Thực phẩm chức năng'],['mp','Mỹ phẩm'],['dc','Dụng cụ y tế']];
   const M4_GOOD = 'Hộp nguyên vẹn, nhãn rõ; vỉ kín, thuốc khô, đồng màu';
   const M4_BAD = ['Vỉ có đốm mốc, viên ẩm và dính vào nhau','Viên thuốc đổi màu, loang vết ố vàng','Vỉ bị rách, viên vỡ vụn','Hộp bị ướt, nhãn bong, chữ nhoè không đọc được'];
+  /* 08/12/2026 (thầy Lâm): cảm quan, số lô, hạn dùng KHÔNG ghi sẵn bằng chữ — sinh viên tự đọc trên HÌNH mặt hộp và tự quan sát
+     HÌNH thuốc bên trong (vẽ theo dạng bào chế), rồi mới nhận định. Mô tả chữ (cq) chỉ còn dùng nội bộ. */
+  const M4_DEF = {
+    mold:   { t:'Vỉ có đốm mốc, viên ẩm và dính vào nhau', k:['blister'] },
+    color:  { t:'Thuốc đổi màu, loang vết ố vàng', k:['blister','amp'] },
+    torn:   { t:'Vỉ/gói bị rách, thuốc vỡ vụn, rơi vãi', k:['blister','sachet'] },
+    crack:  { t:'Ống thuốc bị nứt, dịch rỉ ra ngoài', k:['amp'] },
+    turbid: { t:'Dung dịch vẩn đục, có cặn lắng', k:['amp','bottle'] },
+    leak:   { t:'Chai/tuýp rò rỉ, thuốc chảy ra vỏ', k:['bottle','tube'] },
+    clump:  { t:'Bột/cốm trong gói ẩm, vón cục', k:['sachet'] },
+    wet:    { t:'Hộp bị ướt, nhãn bong, chữ nhoè', k:['blister','amp','bottle','tube','sachet'] },
+  };
+  const formKind = it => {
+    const f = norm((it.form || '') + ' ' + it.name);
+    if(/\btiem\b|\bong\b/.test(f)) return 'amp';
+    if(/\bgel\b|\bkem\b|\bmo\b|\bcream\b|thuoc boi/.test(f)) return 'tube';
+    if(/\bgoi\b|\bcom\b|\bbot\b/.test(f)) return 'sachet';
+    if(/\bnho\b|\bxit\b|si ro|siro|dung dich|hon dich|nhu dich|\bsol\b|spray/.test(f)) return 'bottle';
+    return 'blister';
+  };
+  const pickDef = it => { const kd = formKind(it), ks = Object.keys(M4_DEF).filter(k => M4_DEF[k].k.includes(kd)); return ks[rnd(0, ks.length - 1)]; };
+  // lượt cũ (trước 08/12) chỉ có câu mô tả → suy ra loại lỗi; loại không hợp dạng thuốc thì coi là hộp ướt
+  const defOf = it => { if(!it.bad) return null; if(it.dk) return it.dk; const i = M4_BAD.indexOf(it.cq); const k = ['mold','color','torn','wet'][i] || 'wet'; return M4_DEF[k].k.includes(formKind(it)) ? k : 'wet'; };
+  // số giả ngẫu nhiên CỐ ĐỊNH theo sản phẩm (mở lại tủ không đổi hình)
+  const seeded = str => { let h = 2166136261; for(const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
+  function insideSvg(it){
+    const kd = formKind(it), dk = defOf(it), R = seeded(it.key + it.lot), f = n => n.toFixed(1);
+    const spots = (n, x0, y0, w, h, col, r0, r1) => Array.from({ length: n }, () => `<circle cx="${f(x0 + R() * w)}" cy="${f(y0 + R() * h)}" r="${f(r0 + R() * (r1 - r0))}" fill="${col}"/>`).join('');
+    let g = '';
+    if(kd === 'blister'){
+      const cap = /\bnang\b/.test(norm(it.form));
+      const tab = dk === 'color' ? '#efd27c' : '#fbfaf4', torn = dk === 'torn';
+      g += `<rect x="8" y="10" width="204" height="110" rx="10" fill="#d8dde3" stroke="#98a2ad" stroke-width="2"/>`;
+      g += `<path d="M8 22 H212" stroke="#c3c9d0" stroke-width="1"/>`;
+      for(let r = 0; r < 2; r++) for(let c = 0; c < 5; c++){
+        const cx = 34 + c * 38, cy = 45 + r * 45;
+        if(torn && r === 0 && c >= 3){   // 2 viên vỡ
+          g += `<path d="M${cx - 13} ${cy} A13 13 0 0 1 ${cx + 2} ${cy - 12} L${cx - 2} ${cy + 1} Z" fill="${tab}" stroke="#bdb8a8"/><path d="M${cx + 4} ${cy + 3} L${cx + 13} ${cy + 1} A13 13 0 0 1 ${cx + 2} ${cy + 12} Z" fill="${tab}" stroke="#bdb8a8"/>`;
+          g += spots(6, cx - 12, cy - 10, 24, 22, '#f2efe4', 1, 2.4);
+          continue;
+        }
+        g += cap ? `<rect x="${cx - 17}" y="${cy - 9}" width="34" height="18" rx="9" fill="${dk === 'color' ? '#e7c66a' : '#f0f0ea'}" stroke="#b9b6aa"/><rect x="${cx}" y="${cy - 9}" width="17" height="18" rx="9" fill="${dk === 'color' ? '#c99a3a' : '#5b8fd6'}"/>`
+                 : `<circle cx="${cx}" cy="${cy}" r="13" fill="${tab}" stroke="#bdb8a8" stroke-width="1.5"/><path d="M${cx - 8} ${cy} H${cx + 8}" stroke="#d9d5c8"/>`;
+      }
+      if(dk === 'color') g += spots(9, 20, 30, 180, 75, 'rgba(165,110,30,.45)', 3, 7);
+      if(dk === 'mold'){ g += `<ellipse cx="72" cy="90" rx="32" ry="15" fill="#e3e0d2" stroke="#a9a591"/>` + spots(16, 15, 25, 190, 90, 'rgba(70,95,45,.75)', 1.5, 5) + spots(8, 40, 75, 70, 30, 'rgba(40,60,30,.8)', 1, 3); }
+      if(torn) g += `<path d="M150 10 L212 10 L212 62 L196 52 L203 40 L184 33 L190 20 L166 24 Z" fill="#fffdf6" stroke="#98a2ad" stroke-width="1.5"/>`;
+    } else if(kd === 'amp'){
+      for(let i = 0; i < 4; i++){
+        const x = 30 + i * 48, liq = dk === 'color' ? '#f0cf5f' : dk === 'turbid' ? '#e6e3da' : '#dff1fb';
+        g += `<path d="M${x - 12} 120 V62 Q${x - 12} 52 ${x - 4} 46 V36 Q${x - 8} 28 ${x - 4} 18 Q${x} 10 ${x + 4} 18 Q${x + 8} 28 ${x + 4} 36 V46 Q${x + 12} 52 ${x + 12} 62 V120 Z" fill="#f7fbfd" stroke="#8fa7b5" stroke-width="1.5"/>`;
+        g += `<path d="M${x - 11} 119 V72 H${x + 11} V119 Z" fill="${liq}"/>`;
+        if(dk === 'turbid') g += spots(10, x - 10, 74, 20, 40, 'rgba(120,110,90,.55)', .8, 1.8) + `<rect x="${x - 11}" y="112" width="22" height="7" fill="#c9c2ad"/>`;
+        if(dk === 'crack' && i === 1) g += `<path d="M${x - 11} 70 L${x - 3} 78 L${x - 8} 86 L${x + 2} 95 L${x - 2} 104 L${x + 6} 112" stroke="#40505a" stroke-width="1.6" fill="none"/><path d="M${x + 12} 100 q6 8 0 14 q-6 -6 0 -14" fill="#bfe3f5"/><ellipse cx="${x + 14}" cy="124" rx="12" ry="3" fill="#cde9f7"/>`;
+      }
+    } else if(kd === 'bottle'){
+      const liq = dk === 'turbid' ? '#e9e5d8' : '#e4f3fb';
+      g += `<rect x="92" y="8" width="36" height="18" rx="3" fill="#2f6fb3"/><rect x="98" y="24" width="24" height="12" fill="#e9eef2" stroke="#90a0ab"/>`;
+      g += `<path d="M70 46 Q70 36 98 36 H122 Q150 36 150 46 V118 Q150 124 144 124 H76 Q70 124 70 118 Z" fill="${liq}" stroke="#8fa7b5" stroke-width="2"/>`;
+      g += `<rect x="74" y="60" width="72" height="40" rx="3" fill="#fff" stroke="#c9d3da"/><rect x="80" y="68" width="60" height="6" fill="#2f6fb3"/><rect x="80" y="80" width="44" height="4" fill="#b8c4cc"/><rect x="80" y="88" width="52" height="4" fill="#b8c4cc"/>`;
+      if(dk === 'turbid') g += spots(22, 74, 46, 72, 70, 'rgba(120,110,90,.5)', .8, 2) + `<path d="M72 112 H148 V118 Q148 122 144 122 H76 Q72 122 72 118 Z" fill="#cfc6ad"/>`;
+      if(dk === 'leak') g += `<path d="M100 36 q-2 14 -1 30 q1 8 -2 16 q-2 10 0 30" stroke="rgba(170,140,60,.55)" stroke-width="5" fill="none"/><path d="M120 36 q3 20 0 44" stroke="rgba(170,140,60,.45)" stroke-width="4" fill="none"/><ellipse cx="108" cy="126" rx="44" ry="4" fill="rgba(170,140,60,.45)"/>`;
+    } else if(kd === 'tube'){
+      g += `<path d="M20 50 L170 40 L170 90 L20 80 Z" fill="#f4f7fa" stroke="#90a0ab" stroke-width="2"/><rect x="170" y="52" width="10" height="26" fill="#d9dee3" stroke="#90a0ab"/><rect x="180" y="48" width="26" height="34" rx="4" fill="#2f6fb3"/>`;
+      g += `<path d="M14 48 L24 52 L24 78 L14 82 Z" fill="#cfd5db" stroke="#90a0ab"/><rect x="50" y="54" width="90" height="10" fill="#2f6fb3"/><rect x="50" y="70" width="70" height="5" fill="#b8c4cc"/>`;
+      if(dk === 'leak') g += `<path d="M96 82 q10 8 4 18 q-8 10 6 18 q-22 4 -26 -10 q-2 -14 16 -26" fill="#f6f2e6" stroke="#cfc6ad"/><circle cx="98" cy="82" r="3" fill="#7a6a4a"/>`;
+    } else {   // sachet
+      for(let i = 0; i < 3; i++){
+        const x = 14 + i * 68;
+        g += `<rect x="${x}" y="14" width="58" height="96" rx="4" fill="#f4f7fa" stroke="#90a0ab" stroke-width="1.5"/><path d="M${x} 22 H${x + 58} M${x} 102 H${x + 58}" stroke="#c3cbd2" stroke-dasharray="3 2"/><rect x="${x + 8}" y="40" width="42" height="8" fill="#2f6fb3"/><rect x="${x + 8}" y="54" width="30" height="4" fill="#b8c4cc"/>`;
+        if(dk === 'clump' && i === 1) g += `<path d="M${x + 6} 64 q20 -6 46 0 v34 h-46 z" fill="#efe6c8" stroke="#c9b98a"/>` + spots(7, x + 10, 68, 36, 26, '#cdb978', 3, 6);
+        if(dk === 'torn' && i === 2) g += `<path d="M${x + 30} 14 L${x + 58} 14 L${x + 58} 40 L${x + 50} 32 L${x + 54} 24 L${x + 42} 22 Z" fill="#fffdf6" stroke="#90a0ab"/>` + spots(14, x + 34, 112, 34, 14, '#eae4d0', 1, 2.2);
+      }
+    }
+    return `<svg viewBox="0 0 220 130" class="m45-in" role="img" aria-label="Thuốc bên trong hộp">${g}</svg>`;
+  }
+  // mặt hộp in số lô, ngày sản xuất, hạn dùng (kiểu in phun lên hộp); mỗi thuốc một kiểu ghi nhãn
+  function flapHtml(it){
+    const R = seeded(it.key + 'flap'), v = [['Số lô SX','NSX','HD'],['Lot','Mfg','Exp'],['SLSX','NSX','HSD']][Math.floor(R() * 3)];
+    const mfg = addM(-(R() < .5 ? 24 : 36), it.exp);
+    return `<div class="m45-flap${defOf(it) === 'wet' ? ' wet' : ''}"><div>${v[0]}: ${it.lot}</div><div>${v[1]}: ${fmtD(mfg)}</div><div>${v[2]}: ${fmtD(it.exp)}</div></div>`;
+  }
+  function obsHtml(it){
+    const wet = defOf(it) === 'wet';
+    return `<div class="m45-obs" title="Bấm để phóng to">
+      <figure><div class="m45-boxph${wet ? ' wet' : ''}">${photo(it, 150)}</div><figcaption>📦 Hộp thuốc</figcaption></figure>
+      <figure>${flapHtml(it)}<figcaption>🏷️ Mặt hộp in số lô, hạn dùng</figcaption></figure>
+      <figure>${insideSvg(it)}<figcaption>💊 Mở hộp: thuốc bên trong</figcaption></figure></div>`;
+  }
+  function zoomObs(el){
+    let ov = document.getElementById('m2ZoomOverlay');
+    if(!ov){ ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'm2ZoomOverlay'; document.body.appendChild(ov); ov.addEventListener('click', () => { ov.style.display = 'none'; }); }
+    ov.innerHTML = ''; const c = el.cloneNode(true); c.classList.add('m45-zoom'); ov.appendChild(c); ov.style.display = 'flex';
+  }
   const M4_REASONS = [['draft','Hoá đơn bán lẻ còn lưu nháp, chưa trừ tồn trên phần mềm'],['import','Phiếu nhập hàng chưa được ghi vào phần mềm'],['wrongcode','Bán nhầm mã sang thuốc khác trên phần mềm'],['lost','Thất thoát, chưa rõ nguyên nhân']];
   const M4_MEASURE = {
     near:['Dán nhãn cận hạn, ưu tiên bán trước (FEFO), báo dược sĩ phụ trách theo dõi','Chuyển ngay vào khu hàng chờ xử lý để huỷ','Để nguyên, không cần xử lý'],
@@ -76,7 +170,7 @@
       if(k === 'diff'){ const d = rnd(1, 2) * (Math.random() < .6 ? -1 : 1); it.tonThuc = Math.max(1, it.tonPM + d); if(it.tonThuc === it.tonPM) it.tonThuc = it.tonPM + 1; it.reason = it.tonThuc < it.tonPM ? 'draft' : 'import'; }
       if(k === 'near'){ it.exp = addM(rnd(2, 5)); it.expKind = 'near'; }
       if(k === 'exp'){ it.exp = addM(-rnd(1, 4)); it.expKind = 'exp'; }
-      if(k === 'bad'){ it.cq = M4_BAD[rnd(0, M4_BAD.length - 1)]; it.bad = true; }
+      if(k === 'bad'){ it.dk = pickDef(it); it.cq = M4_DEF[it.dk].t; it.bad = true; }
     });
     save4({ step:'book', items, seen:{}, rec:{}, day: Date.now() });
   }
@@ -163,19 +257,19 @@
     const name = mode === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn';
     if(!list.length){ pmZoneLabel.textContent = `${name}: không có sản phẩm trong đợt kiểm kê này.`; x.seen[mode] = true; save4(x); return; }
     if(x.seen[mode]){ pmZoneLabel.textContent = `✅ Đã kiểm kê xong ${name.toLowerCase()}.`; return; }
-    const box = (it, k) => `<span class="m45-box${it.bad && k === 0 ? ' bad' : ''}" title="${esc(it.name)}"></span>`;
+    const box = () => `<span class="m45-box"></span>`;
     const body = modal(4, `🔍 Bước 3–4 — Kiểm kê ${name.toLowerCase()} (ngày ${fmtD(x.day)})`, `
-      <p class="pos-note">Với từng sản phẩm: <b>đếm số ${'hộp'} thực tế</b> trên kệ, <b>đọc nhãn</b> (số lô, hạn dùng) và <b>quan sát cảm quan</b>. Cận hạn trong bài luyện tập: còn dưới ${NEAR_MONTHS} tháng tính từ ngày kiểm kê.</p>
+      <p class="pos-note">Với từng sản phẩm: <b>đếm số hộp thực tế</b> trên kệ, <b>đọc số lô, hạn dùng in trên mặt hộp</b> (chú ý: hạn dùng khác ngày sản xuất) và <b>tự quan sát hộp, thuốc bên trong</b> để đánh giá cảm quan. Bấm vào hình để phóng to. Cận hạn trong bài luyện tập: còn dưới ${NEAR_MONTHS} tháng tính từ ngày kiểm kê.</p>
       ${list.map((it, i) => `<div class="m2-tile" data-i="${i}" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
-        <div style="flex:0 0 auto">${photo(it, 96)}</div>
-        <div style="flex:1 1 300px;min-width:0"><b>${dn(it)}</b>
-          <div style="margin:6px 0">${Array.from({ length: it.tonThuc }, (_, k) => box(it, k)).join('')}</div>
-          <div class="pos-note" style="margin:0">🏷️ Nhãn: số lô <b>${it.lot}</b> · HSD <b>${fmtD(it.exp)}</b><br>👀 Quan sát: ${esc(it.cq)}</div></div>
+        <div style="flex:1 1 520px;min-width:0"><b>${dn(it)}</b>
+          <div style="margin:6px 0">🗄️ Trên kệ: ${Array.from({ length: it.tonThuc }, () => box()).join('')}</div>
+          ${obsHtml(it)}</div>
         <div style="flex:1 1 220px">
           <label style="display:block;margin-bottom:6px">Số lượng thực tế (${it.unit}): <input type="number" min="0" data-q style="width:64px;padding:3px;border:1px solid #caa25a;border-radius:6px"></label>
           <label style="display:block;margin-bottom:6px">Hạn dùng: <select data-e><option value="">— chọn —</option><option value="ok">Còn hạn dùng</option><option value="near">Cận hạn (còn dưới ${NEAR_MONTHS} tháng)</option><option value="exp">Hết hạn</option></select></label>
           <label style="display:block">Cảm quan: <select data-c><option value="">— chọn —</option><option value="ok">Đạt</option><option value="bad">Không đạt</option></select></label></div></div>`).join('')}
       <button type="button" class="pos-btn" id="m4ShOk">📝 Ghi sổ kiểm kê</button><div class="pos-err"></div>`);
+    body.querySelectorAll('.m45-obs').forEach(o => o.addEventListener('click', () => zoomObs(o)));
     body.querySelector('#m4ShOk').addEventListener('click', () => {
       const err = errOf(body), rec = {};
       for(const t of body.querySelectorAll('.m2-tile')){
@@ -183,7 +277,7 @@
         if(q === '' || !e || !c){ err.textContent = '⚠️ Điền đủ số lượng, hạn dùng, cảm quan cho tất cả sản phẩm.'; return; }
         if(Number(q) !== it.tonThuc){ err.textContent = `⚠️ Số lượng của "${it.name}" chưa đúng — đếm lại số ${it.unit} trên kệ.`; return; }
         if(e !== expKindOf(it, x.day)){ err.textContent = `⚠️ Hạn dùng của "${it.name}" đánh giá chưa đúng — so HSD trên nhãn với ngày kiểm kê ${fmtD(x.day)}.`; return; }
-        if((c === 'bad') !== it.bad){ err.textContent = `⚠️ Cảm quan của "${it.name}" đánh giá chưa đúng — đọc lại phần quan sát.`; return; }
+        if((c === 'bad') !== it.bad){ err.textContent = `⚠️ Cảm quan của "${it.name}" đánh giá chưa đúng — quan sát lại hình hộp và thuốc bên trong (bấm hình để phóng to).`; return; }
         rec[it.key] = { qty: Number(q), exp: e, cq: c };
       }
       Object.assign(x.rec, rec); x.seen[mode] = true;

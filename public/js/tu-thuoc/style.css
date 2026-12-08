@@ -1383,3 +1383,18 @@ body:has(#mapGuide.open) #ttBar,body:has(#mapGuide.open) #sgf-fab{display:none !
 .m4-pkg .pkg-face{min-height:180px}
 .m4-pkg .pkg-face img{max-height:260px}
 .pos-table tr:has(.m4-pkg[open])>td{vertical-align:top}
+/* 08/12/2026: NV4 bước 3–4 — hình để sinh viên tự đọc số lô/hạn dùng và tự quan sát cảm quan */
+.m45-obs{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;cursor:zoom-in;margin-top:4px}
+.m45-obs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.m45-obs figcaption{font:700 .7rem 'Nunito',sans-serif;color:#6b5a3a}
+.m45-boxph{position:relative;border-radius:6px;overflow:hidden}
+.m45-boxph.wet img{filter:blur(1.4px) saturate(.55) brightness(.92)}
+.m45-boxph.wet::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 40%,rgba(120,90,40,.35) 0 18%,transparent 26%),radial-gradient(ellipse at 72% 70%,rgba(120,90,40,.3) 0 14%,transparent 22%),linear-gradient(170deg,transparent 55%,rgba(255,255,255,.75) 56%,rgba(240,235,220,.9) 70%,transparent 71%)}
+.m45-flap{width:150px;height:112px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 10px;border-radius:6px;background:linear-gradient(135deg,#efe3c8,#e4d4ae);border:1px solid #c9b48a;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35);font:700 .76rem/1.15 'Courier New',monospace;color:#2b2b2b;letter-spacing:.5px}
+.m45-flap.wet{filter:blur(.5px);background:radial-gradient(ellipse at 60% 30%,rgba(120,90,40,.3) 0 30%,transparent 45%),linear-gradient(135deg,#e2d6ba,#d6c49c)}
+.m45-in{width:200px;height:118px;background:#fff;border:1px solid #d8c9a3;border-radius:6px}
+#m2ZoomOverlay .m45-zoom{cursor:zoom-out;background:#fffdf6;border-radius:14px;padding:16px;gap:18px;justify-content:center;width:min(94vw,1100px)}
+#m2ZoomOverlay .m45-zoom .m45-boxph img{width:300px !important;height:225px !important}
+#m2ZoomOverlay .m45-zoom .m45-flap{width:300px;height:225px;font-size:1.35rem;gap:10px;padding:16px 18px}
+#m2ZoomOverlay .m45-zoom .m45-in{width:420px;height:248px}
+#m2ZoomOverlay .m45-zoom figcaption{font-size:.95rem}
