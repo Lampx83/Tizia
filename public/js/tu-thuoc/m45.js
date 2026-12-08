@@ -599,6 +599,31 @@
     });
   }
   // Bước 6: sổ theo dõi thuốc đình chỉ lưu hành (phụ lục 2, mẫu 4)
+  /* 08/12/2026 (thầy Lâm hỏi: người học phải nhớ hay ghi ra ngoài số liệu các bước trước?): ở cơ sở thật, sổ theo dõi được
+     ghi từ CHỨNG TỪ lưu trên phần mềm. Nên bước ghi sổ có sẵn các chứng từ để tra: thẻ kho của lô bị thu hồi (phiếu nhập,
+     hoá đơn bán), biên bản kiểm tra thực tế (bước 1), phiếu nhận thuốc khách trả (bước 5). Người học tự tra và tự tính
+     Mua / Bán / Còn lại / Thu hồi từ KH — chứng từ không ghi sẵn các con số đó. */
+  function m5Docs(x){
+    const u = x.it.unit, s1 = soldL1(x), day = 864e5;
+    const first = s1.length ? Math.min(...s1.map(v => v.date)) : Date.now() - 20 * day;
+    const pnDate = first - 7 * day, pn = 'PN' + String(x.cv).replace(/\D/g, '').slice(-3).padStart(3, '0');
+    const rows = !x.has ? [] : [
+      [pnDate, `Phiếu nhập ${pn} — ${esc(x.supName)}`, `+${x.a + s1.length}`, 'Đã kiểm nhập, lên tủ'],
+      ...s1.slice().sort((p, q) => p.date - q.date).map(v => [v.date, `Hoá đơn bán lẻ ${v.inv} — ${esc(v.name)}`, `−${v.qty}`, 'Đã bán']),
+      ...(x.c ? [[x.cvDate - day, `Phiếu giao hàng của ${esc(x.supName)}`, `+${x.c}`, 'Hàng mới về, chưa kiểm nhập (chưa ghi vào tồn trên phần mềm)']] : []),
+    ];
+    const kho = `<table class="pos-table" style="font-size:.74rem"><thead><tr><th>Ngày</th><th>Chứng từ</th><th>Nhập (+) / Xuất (−)</th><th>Ghi chú</th></tr></thead><tbody>
+      ${rows.length ? rows.map(r => `<tr><td>${fmtD(r[0])}</td><td>${r[1]}</td><td style="text-align:center">${r[2]} ${u}</td><td>${r[3]}</td></tr>`).join('') : `<tr><td colspan="4" style="text-align:center">Không có chứng từ nhập, bán nào của lô ${x.L1}.</td></tr>`}</tbody></table>`;
+    const ph = x.phys || {};
+    const bb = `<div class="m45-doc" style="font-size:.78rem">BIÊN BẢN KIỂM TRA THỰC TẾ — lô ${x.L1} (bước 1)<br>
+      ${cabName(x)}: <b>${ph.tu != null ? ph.tu : x.a} ${u}</b> · Khu vực chờ kiểm nhập: <b>${ph.nhap != null ? ph.nhap : x.c} ${u}</b> — đã chuyển toàn bộ vào khu vực hàng chờ xử lý.</div>`;
+    const r = x.ret;
+    const pt = r ? `<div class="m45-doc" style="font-size:.78rem">PHIẾU NHẬN THUỐC KHÁCH HÀNG TRẢ LẠI (bước 5)<br>Khách hàng: <b>${esc(r.name)}</b> — ${esc(r.addr || '')} · Theo hoá đơn ${esc(r.inv)} · Số lượng trả lại: <b>${r.qty} ${u}</b> lô ${x.L1}</div>`
+      : `<div class="m45-doc" style="font-size:.78rem">Chưa có khách hàng nào trả lại thuốc thuộc lô ${x.L1}.</div>`;
+    return `<details class="m5-docs" open><summary>📂 Chứng từ trên phần mềm để đối chiếu khi ghi sổ (bấm để thu gọn)</summary>
+      <div class="m5-docs-b"><div><b>🗂️ Thẻ kho — ${dn(x.it)}, lô ${x.L1}</b>${kho}</div>${x.has ? bb + pt : ''}
+      <small style="color:#6b7a90">Tự tính các cột số lượng từ chứng từ: Mua = tổng đã nhập về (kể cả hàng chưa kiểm nhập) · Bán = tổng đã bán · Còn lại = số đang có tại nhà thuốc · Thu hồi từ KH = số khách đã trả.</small></div></details>`;
+  }
   function renderBook5(x){
     const P = posPanel, sold = soldL1(x).reduce((s, v) => s + v.qty, 0);
     const want = x.has ? { buy: x.a + x.c + sold, sell: sold, left: x.a + x.c, back: x.ret ? x.ret.qty : 0 } : { buy: 0, sell: 0, left: 0, back: 0 };
@@ -607,6 +632,7 @@
     const n = k => `<input type="number" min="0" data-n="${k}" style="width:52px">`;
     P.innerHTML = `<div class="pos-task">📒 <b>Bước 6: Ghi sổ theo dõi thuốc đình chỉ lưu hành</b> (phụ lục 2, mẫu 4).${x.has ? '' : '<br><small>Nhà thuốc không có lô thuốc bị thu hồi → theo quy trình chuyển thẳng tới bước ghi sổ.</small>'}</div>
       ${cvHtml(x)}
+      ${m5Docs(x)}
       <div style="overflow-x:auto;margin-top:8px"><table class="pos-table" style="font-size:.74rem;min-width:900px"><thead>
         <tr><th rowspan="2">STT</th><th rowspan="2">Số, ngày tháng của công văn</th><th rowspan="2">Thuốc bị thu hồi (tên, nồng độ/hàm lượng, SĐK)</th><th rowspan="2">Số lô, hạn dùng</th><th rowspan="2">Công ty SX</th><th colspan="4">Số lượng (${x.it.unit})</th><th rowspan="2">Khách hàng trả lại</th><th rowspan="2">Xử lý của cơ sở</th></tr>
         <tr><th>Mua</th><th>Bán</th><th>Còn lại</th><th>Thu hồi từ KH</th></tr></thead><tbody><tr>

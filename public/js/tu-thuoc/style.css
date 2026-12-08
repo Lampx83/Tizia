@@ -1405,3 +1405,7 @@ body:has(#mapGuide.open) #ttBar,body:has(#mapGuide.open) #sgf-fab{display:none !
 .m45-phbox{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid #e3d6b0;border-radius:8px;background:#fff;width:132px}
 .m45-phbox small{font:700 .66rem 'Nunito',sans-serif;color:#5c4a2c;text-align:center;line-height:1.2}
 .m45-flap.m45-flap-s{width:120px;height:auto;padding:5px 7px;font-size:.66rem;gap:2px}
+/* 08/12/2026: NV5 bước ghi sổ — chứng từ để tra, không phải nhớ số liệu các bước trước */
+.m5-docs{margin:8px 0;border:1px solid #d8c9a3;border-radius:10px;background:#fffdf6;padding:6px 10px}
+.m5-docs summary{cursor:pointer;font-weight:800;color:#5c4a2c;padding:4px 0}
+.m5-docs-b{display:flex;flex-direction:column;gap:8px;margin-top:6px}
