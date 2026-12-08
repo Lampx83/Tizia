@@ -187,10 +187,12 @@
   }
   function mountPill(){
     if(document.getElementById('quyPill')) return;
-    const p = document.createElement('button'); p.type = 'button'; p.id = 'quyPill';
-    p.title = 'Quỹ nhà thuốc — bấm để mở rộng tủ, xem bậc nghề và album thẻ thuốc';
-    p.innerHTML = `<span class="qp-ico">💰</span><span class="qp-main"><b id="quyBal">0 đ</b><span class="qp-rank" id="quyRank"></span><i class="qp-bar"><i id="quyBar"></i></i></span>`;
-    p.addEventListener('click', openPanel);
+    // 08/12/2026 (thầy Lâm): MỘT ví duy nhất; nút mua tủ và album thẻ thuốc nằm ngay dưới ví để người học thấy tiền dùng để mua
+    const p = document.createElement('div'); p.id = 'quyPill';
+    p.innerHTML = `<button type="button" class="qp-w" title="Quỹ nhà thuốc — bậc nghề, mua thêm tủ"><span class="qp-ico">💰</span><span class="qp-main"><b id="quyBal">0 đ</b><span class="qp-rank" id="quyRank"></span><i class="qp-bar"><i id="quyBar"></i></i></span></button>
+      <div class="qp-acts"><button type="button" data-quy="shop" id="quyBuyBtn">🗄️ Mua thêm tủ</button><button type="button" data-quy="album" id="quyAlbBtn">📚 Thẻ thuốc</button></div>`;
+    p.querySelector('.qp-w').addEventListener('click', openPanel);
+    p.querySelectorAll('[data-quy]').forEach(b => b.addEventListener('click', () => b.dataset.quy === 'album' ? openAlbum() : openPanel()));
     document.body.appendChild(p);
     // Đặt ngay dưới ô "Tiến độ" ở cột phải (khoảng trống giữa sơ đồ và mép màn hình). Chỉ ghi DOM khi vị trí đổi (bài học iOS).
     // Màn hình tủ: nằm trong cột trái, ngay dưới Pharma Crush / Pharma Sort (theo dòng chảy, không đè nội dung).
@@ -213,11 +215,20 @@
     const b = document.getElementById('quyBal'); if(b) b.textContent = fmt(st.bal);
     const r = document.getElementById('quyRank'); if(r) r.textContent = I.rankIco + ' ' + I.rankName;
     const bar = document.getElementById('quyBar'); if(bar) bar.style.width = I.pct + '%';
-    const lv = document.getElementById('quyLvBox'); if(lv && lv.dataset.quy !== JSON.stringify([st.bal, st.earned, st.cabs, Object.keys(st.cards).length])){ lv.innerHTML = levelHtml(); }
+    // giá tủ rẻ nhất có thể mua ngay → nút "Mua thêm tủ" ghi giá, sáng lên khi đủ tiền
+    const nxt = CLS.map(([k]) => st.cabs[k] < cabList(k).length ? cabPrice(st.cabs[k] + 1) : Infinity), price = Math.min(...nxt);
+    const bb = document.getElementById('quyBuyBtn');
+    if(bb){
+      const t = isFinite(price) ? `🗄️ Mua thêm tủ · ${fmt(price)}` : '🗄️ Đã mở đủ tủ';
+      if(bb.textContent !== t) bb.textContent = t;
+      bb.classList.toggle('can', isFinite(price) && st.bal >= price);
+    }
+    const ab = document.getElementById('quyAlbBtn');
+    if(ab){ const t = `📚 Thẻ thuốc ${Object.keys(st.cards).length}/${unlockedRecs().length}`; if(ab.textContent !== t) ab.textContent = t; }
   }
 
   /* ---------- thẻ trong khung Hướng dẫn (thay thanh "Mức độ") ---------- */
-  function levelHtml(){
+  function levelHtml(){   // (không dùng nữa — ví và nút mua chỉ ở #quyPill)
     const I = info();
     const learned = Object.keys(st.cards).length, total = unlockedRecs().length;
     setTimeout(() => {

@@ -3483,7 +3483,8 @@ function renderM1Checklist(){
     let plays = 0; for(const k of ['tu-thuoc-mo-phong:game_v2','tu-thuoc-mo-phong:game_v2:otc']){ try{ const g = JSON.parse(localStorage.getItem(k)||'null'); if(g && typeof g.plays === 'number') plays = Math.max(plays, g.plays); }catch(e){} }
     const tier = Math.min(4, Math.floor(plays / PLAYS_PER_TIER)), inTier = tier >= 4 ? PLAYS_PER_TIER : plays % PLAYS_PER_TIER;
     // 08/12/2026: có Quỹ nhà thuốc thì thay thanh "Mức độ" bằng thẻ bậc nghề + số tủ đã mua (quy.js)
-    el.innerHTML = (window.QUY && window.QUY.ready ? `<div id="quyLvBox">${window.QUY.levelHtml()}</div>` : `<div style="font:800 .72rem 'Nunito',sans-serif;color:#26405f">Mức độ: <b>${names[tier]}</b> · thuốc trong ${cabs[tier]} tủ</div>
+    // 08/12/2026: có Quỹ nhà thuốc thì bỏ thanh "Mức độ"; ví + nút mua tủ / thẻ thuốc chỉ ở MỘT chỗ (#quyPill, quy.js)
+    el.innerHTML = (window.QUY && window.QUY.ready ? '' : `<div style="font:800 .72rem 'Nunito',sans-serif;color:#26405f">Mức độ: <b>${names[tier]}</b> · thuốc trong ${cabs[tier]} tủ</div>
       <div style="height:8px;background:#dfe6ee;border-radius:6px;overflow:hidden;margin:3px 0"><div style="height:100%;width:${tier>=4?100:Math.round(inTier/PLAYS_PER_TIER*100)}%;background:#2e8256"></div></div>
       <div style="font:600 .62rem 'Nunito',sans-serif;color:#8a97ab">${tier>=4 ? 'Đã đạt mức cao nhất' : inTier + '/' + PLAYS_PER_TIER + ' lượt hoàn thành (nhiệm vụ 1 → ' + (ttMissionOpen(3) ? 3 : 2) + ') để lên mức tiếp theo'}</div>`) + `
       <div style="margin-top:6px;font:700 .66rem 'Nunito',sans-serif;color:#26405f">📚 Danh mục thuốc:

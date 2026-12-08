@@ -1493,3 +1493,14 @@ body:has(#mapLegend.open) #quyPill{opacity:0;pointer-events:none}
 /* Kiểm tủ: ảnh hộp giống hệt trên tủ để người học tìm đúng hộp (08/12/2026) */
 .m1-checklist .m1-item .m1-thumb{flex:0 0 auto;width:72px;height:54px;object-fit:contain;background:#fff;border:1px solid #d8c9a3;border-radius:6px}
 @media (max-width:1479px){ .m1-checklist .m1-item .m1-thumb{flex:0 0 72px} }
+/* 08/12/2026: ví + nút dùng tiền gom một chỗ — ví ở trên, "Mua thêm tủ" (ghi giá) và "Thẻ thuốc" ngay dưới */
+#quyPill{flex-direction:column;align-items:stretch;gap:5px;padding:6px 8px 7px;border-radius:16px;cursor:default}
+#quyPill .qp-w{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:left;font:inherit}
+#quyPill .qp-w:hover{filter:brightness(1.05)}
+#quyPill .qp-acts{display:flex;flex-direction:column;gap:4px}
+#quyPill .qp-acts button{flex:1;white-space:nowrap;border:1px solid #d9b25a;background:#fff;border-radius:9px;padding:4px 7px;font:800 .7rem 'Nunito',sans-serif;color:#5a3d00;cursor:pointer}
+#quyPill .qp-acts button:hover{background:#fff4d6}
+#quyPill .qp-acts button.can{background:#2e8256;border-color:#2e8256;color:#fff;animation:quyCan 1.6s ease-in-out infinite}
+@keyframes quyCan{0%,100%{box-shadow:0 0 0 0 rgba(46,130,86,.45)}50%{box-shadow:0 0 0 5px rgba(46,130,86,0)}}
+#quyPill.in-side .qp-acts{flex-direction:row}#quyPill.in-side .qp-acts button{font-size:.68rem;padding:4px 4px}
+@media (max-width:860px){ #quyPill .qp-acts button{font-size:.62rem;padding:3px 5px} }
