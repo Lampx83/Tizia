@@ -384,7 +384,9 @@
   function m5Hint(){
     const x = get5();
     if(!m5Unlocked()) return '🔒 Nhiệm vụ 5: ' + m5LockText() + '.';
-    return ({ check:'📢 Nhiệm vụ 5: nhà thuốc nhận công văn thu hồi thuốc — đến Quầy thu ngân, mở máy tính → tab Thu hồi.',
+    if(x.step === 'check' && x.it && x.phys && !physDone(x)) return `🚶 Nhiệm vụ 5: kiểm tra thực tế ${x.phys.tu == null ? cabName(x) : 'Khu vực chờ kiểm nhập'} — đọc số lô trên từng hộp.`;
+    if(x.step === 'check' && x.it && physDone(x)) return '📢 Nhiệm vụ 5: đã kiểm tra thực tế — quay lại máy tính → tab Thu hồi để chốt.';
+    return ({ check:'📢 Nhiệm vụ 5: nhà thuốc nhận công văn thu hồi thuốc — đến Quầy thu ngân, mở máy tính → tab Thu hồi đọc công văn, rồi đi kiểm tra thực tế ở tủ và Khu vực chờ kiểm nhập.',
       notice:'📌 Nhiệm vụ 5: tab Thu hồi — viết thông báo thu hồi thuốc lên bảng thông tin.',
       stop:'📞 Nhiệm vụ 5: tab Thu hồi — trao đổi với nhà cung cấp để dừng nhập lô thuốc bị thu hồi.',
       quarantine:'⚠️ Nhiệm vụ 5: đến Khu vực hàng chờ xử lý, đưa toàn bộ thuốc bị thu hồi vào khu này.',
@@ -406,6 +408,41 @@
   ];
   const recalledQty = x => x.a + x.c;
   const soldL1 = x => x.sales.filter(s => s.lot === x.L1);
+  /* 08/12/2026 (thầy Lâm): bước 1 không chốt bằng số trên phần mềm — phải ĐI KIỂM TRA THỰC TẾ ở tủ đang bày thuốc
+     và Khu vực chờ kiểm nhập (hàng mới về chưa có trên phần mềm), đọc số lô trên từng hộp, rồi mới chốt số lượng. */
+  const cabName = x => x.it.cabinet === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn';
+  const physDone = x => !!(x.phys && x.phys.tu != null && x.phys.nhap != null);
+  const physCount = x => (x.phys && x.phys.tu != null ? 1 : 0) + (x.phys && x.phys.nhap != null ? 1 : 0);
+  function ensureOther(x){
+    if(x.other !== undefined) return x;
+    const r = pool(x.it.cabinet === 'rx' ? 'otc' : 'rx').find(r => m1KeyOf(r) !== x.it.key);
+    x.other = r ? { key: m1KeyOf(r), name: r['Tên hoạt chất'], n: rnd(1, 3), lot: String(rnd(400000, 499999)), hd: addM(rnd(14, 30)) } : null;
+    save5(x); return x;
+  }
+  function openPhys(where){
+    const x = ensureOther(get5()), it = x.it, u = it.unit;
+    const tile = (o, lot, hd) => `<div class="m45-phbox">${photo(o, 96)}<div class="m45-flap m45-flap-s">Số lô SX: ${lot}<br>HD: ${fmtD(hd)}</div><small>${esc(o.name)}</small></div>`;
+    const L2hd = x.hd2 || addM(20);
+    const tiles = shuffle(where === 'tu'
+      ? [...Array(x.a).fill(0).map(() => tile(it, x.L1, x.hd)), ...Array(x.b).fill(0).map(() => tile(it, x.L2, L2hd))]
+      : [...Array(x.c).fill(0).map(() => tile(it, x.L1, x.hd)), ...(x.other ? Array(x.other.n).fill(0).map(() => tile(x.other, x.other.lot, x.other.hd)) : [])]);
+    const place = where === 'tu' ? cabName(x) : 'Khu vực chờ kiểm nhập';
+    const body = modal(5, `🔍 Kiểm tra thực tế — ${place}`, `
+      <p class="pos-note">Công văn thu hồi: <b>${esc(x.brand)}</b>, <b>số lô ${x.L1}</b>, HD ${fmtD(x.hd)}. Đọc số lô, hạn dùng in trên từng hộp${where === 'tu' ? ' đang bày trong tủ' : ' của hàng mới về, chưa kiểm nhập (chưa có trên phần mềm)'} và đếm số ${u} thuộc lô bị thu hồi.</p>
+      <div class="m45-phgrid">${tiles.join('') || '<div class="pos-soon">Không có hộp nào ở đây.</div>'}</div>
+      <label style="display:block;margin:10px 0 6px">Số ${u} thuộc lô bị thu hồi đang có ở ${place.toLowerCase()}: <input type="number" min="0" id="m5PhQ" style="width:64px;padding:3px;border:1px solid #caa25a;border-radius:6px"> ${u}</label>
+      <button type="button" class="pos-btn" id="m5PhOk">📝 Ghi nhận kết quả kiểm tra</button><div class="pos-err"></div>`);
+    body.querySelector('#m5PhOk').addEventListener('click', () => {
+      const err = errOf(body), v = body.querySelector('#m5PhQ').value, want = where === 'tu' ? x.a : x.c;
+      if(v === ''){ err.textContent = `⚠️ Nhập số ${u} thuộc lô bị thu hồi (không có thì ghi 0).`; return; }
+      if(Number(v) !== want){ err.textContent = `⚠️ Chưa đúng — đếm lại, chỉ tính hộp có số lô trùng số lô trong công văn.`; return; }
+      const y = get5(); y.phys = Object.assign({}, y.phys, { [where]: Number(v) }); save5(y);
+      const next = physDone(y) ? 'Quay lại máy tính → tab Thu hồi để chốt nhà thuốc có thuốc phải thu hồi hay không và tổng số lượng.'
+        : `Tiếp theo: kiểm tra ${y.phys.tu == null ? cabName(y) : 'Khu vực chờ kiểm nhập'}.`;
+      ok(body, `✅ Đã ghi nhận: ${place} có <b>${v} ${u}</b> thuộc lô bị thu hồi.<br>${next}`);
+      pmZoneLabel.textContent = m5Hint();
+    });
+  }
   function renderThuHoi(){
     const x = get5();
     if(!m5Unlocked()){ posPanel.innerHTML = `<div class="pos-soon">🔒 Nhiệm vụ 5: ${m5LockText()}.</div>`; return; }
@@ -415,13 +452,18 @@
       P.innerHTML = `<div class="pos-task">📢 <b>Bước 1: Kiểm tra nhà thuốc có nhập thuốc phải thu hồi hay không.</b><br>
           <small>Đối chiếu công văn với thuốc đang có: tên thuốc, hoạt chất, hàm lượng, dạng bào chế, nhà sản xuất, số lô, hạn dùng; kiểm tra cả hàng mới mua về chưa kiểm nhập.</small></div>
         ${cvHtml(x)}
-        <div style="font-weight:800;margin:10px 0 4px">📋 Tồn kho theo lô trên phần mềm — ${dn(x.it)}</div>
+        <div style="font-weight:800;margin:10px 0 4px">📋 Tồn kho theo lô trên phần mềm — ${dn(x.it)} <small style="font-weight:600">(hàng mới về chưa kiểm nhập chưa có trên phần mềm)</small></div>
         <table class="pos-table"><thead><tr><th>Vị trí</th><th>Số lô</th><th>Hạn dùng</th><th>Nhà sản xuất</th><th>Số lượng</th></tr></thead><tbody>
-          ${stockRows(x).map(s => `<tr><td>${s.loc}</td><td>${s.lot}</td><td>${fmtD(s.hd)}</td><td>${esc(x.maker)}</td><td>${s.qty} ${x.it.unit}</td></tr>`).join('')}</tbody></table>
+          ${stockRows(x).filter(s => s.id !== 'nhap').map(s => `<tr><td>${s.loc}</td><td>${s.lot}</td><td>${fmtD(s.hd)}</td><td>${esc(x.maker)}</td><td>${s.qty} ${x.it.unit}</td></tr>`).join('')}</tbody></table>
+        ${!physDone(x) ? `<div class="pos-soon" style="color:#8a5a00;text-align:left">🚶 Chưa chốt được — số trên phần mềm chưa chắc khớp thực tế. Đi <b>kiểm tra thực tế</b> rồi quay lại máy tính:<br>
+          ${x.phys && x.phys.tu != null ? '✅' : '①'} <b>${cabName(x)}</b> — đọc số lô trên từng hộp đang bày<br>
+          ${x.phys && x.phys.nhap != null ? '✅' : '②'} <b>Khu vực chờ kiểm nhập</b> — hàng mới về, chưa kiểm nhập</div>` : `
+        <div class="pos-note">🔎 Kết quả kiểm tra thực tế: ${cabName(x)} có <b>${x.phys.tu} ${x.it.unit}</b>, Khu vực chờ kiểm nhập có <b>${x.phys.nhap} ${x.it.unit}</b> thuộc lô bị thu hồi.</div>
         <p style="margin:8px 0 4px"><b>Nhà thuốc có thuốc phải thu hồi không?</b>
           <label style="margin-left:10px"><input type="radio" name="m5has" value="1"> Có</label> <label style="margin-left:10px"><input type="radio" name="m5has" value="0"> Không</label></p>
         <p style="margin:4px 0" id="m5QtyRow">Tổng số lượng thuốc phải thu hồi còn tại nhà thuốc (gồm cả hàng chưa kiểm nhập): <input type="number" min="0" id="m5Qty" style="width:60px"> ${x.it.unit}</p>
-        <button type="button" class="pos-btn" id="m5ChkOk">✅ Xác nhận</button><div class="pos-err"></div>`;
+        <button type="button" class="pos-btn" id="m5ChkOk">✅ Xác nhận</button><div class="pos-err"></div>`}`;
+      if(!physDone(x)) return;
       document.getElementById('m5ChkOk').addEventListener('click', () => {
         const err = errOf(P), v = P.querySelector('input[name=m5has]:checked')?.value;
         if(v == null){ err.textContent = '⚠️ Chọn nhà thuốc có / không có thuốc phải thu hồi.'; return; }
@@ -637,7 +679,7 @@
     if(!m5Unlocked()) return null;
     const x = get5(), ord = { idle:0, check:0, notice:1, stop:2, quarantine:2, customers:3, ret:4, book:5, ncc:6, done:7 };
     const out = step([
-      ['Kiểm tra nhà thuốc có nhập thuốc phải thu hồi hay không', 'Tab Thu hồi — đối chiếu công văn với tồn kho theo lô'],
+      [`Kiểm tra nhà thuốc có nhập thuốc phải thu hồi hay không${x.step === 'check' && x.it ? ` (đã kiểm tra thực tế ${physCount(x)}/2 nơi)` : ''}`, `Tab Thu hồi đọc công văn → kiểm tra thực tế ${x.it ? cabName(x).toLowerCase() : 'tủ thuốc'} và khu vực chờ kiểm nhập → chốt ở tab Thu hồi`],
       ['Viết thông báo thu hồi thuốc lên bảng thông tin', 'Tab Thu hồi'],
       [`Ngừng nhập, ngừng bán: báo nhà cung cấp${x.step === 'quarantine' ? ' ✓' : ''}, đưa thuốc vào khu hàng chờ xử lý`, x.step === 'quarantine' ? 'Khu vực hàng chờ xử lý' : 'Tab Thu hồi'],
       ['Thông báo tới tất cả khách hàng đã mua thuốc bị thu hồi', 'Tab Thu hồi — lịch sử bán'],
@@ -659,6 +701,10 @@
   // Bấm khu vực trên sơ đồ
   window.m45Zone = zone => {
     const z = zone && zone.dataset.zone, x4 = get4(), x5 = get5();
+    if(x5.step === 'check' && x5.it && m5Unlocked() && !physDone(x5)){
+      if(z === 'tu-' + x5.it.cabinet && !(x5.phys && x5.phys.tu != null)){ openPhys('tu'); return true; }
+      if(zone.classList.contains('z-receive') && !(x5.phys && x5.phys.nhap != null)){ openPhys('nhap'); return true; }
+    }
     if((z === 'tu-rx' || z === 'tu-otc') && x4.step === 'count' && m4Unlocked()){ openShelf(z === 'tu-otc' ? 'otc' : 'rx'); return true; }
     if(zone.classList.contains('z-process')){
       if(x5.step === 'quarantine' && m5Unlocked()){ openQuarantine(); return true; }
@@ -671,6 +717,12 @@
   window.m45Highlight = () => {
     const x5 = get5(), x4 = get4();
     const on = q => document.querySelector(q)?.classList.add('m1-next');
+    if(active(x5) && m5Unlocked() && x5.step === 'check' && x5.it && !physDone(x5)){
+      on('#zCashier');
+      if(!(x5.phys && x5.phys.tu != null)) on('.pm-zone.z-' + x5.it.cabinet);
+      if(!(x5.phys && x5.phys.nhap != null)) on('.pm-zone.z-receive');
+      return true;
+    }
     if(active(x5) && m5Unlocked()){ on(x5.step === 'quarantine' ? '.pm-zone.z-process' : x5.step === 'ret' ? '.pm-zone.z-consult' : '#zCashier'); return true; }
     if(active(x4) && m4Unlocked()){
       if(x4.step === 'count'){ ['rx','otc'].filter(m => !x4.seen[m] && x4.items.some(it => it.cabinet === m)).forEach(m => on('.pm-zone.z-' + m)); }
