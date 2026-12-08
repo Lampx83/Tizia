@@ -180,12 +180,13 @@
 
 <div id="mapScreen">
   <div class="map-stage" id="mapStage">
-  <aside class="map-guide" id="mapGuide" tabindex="0">
-    <div class="side-ico" title="Hướng dẫn luyện tập"><b>🎮</b><small>Hướng dẫn</small></div>
-    <div class="mg-top">
+    <!-- 08/12/2026 (thầy Lâm): bỏ dòng tên + sao khỏi bảng Hướng dẫn cho đỡ rối (đặt ngoài <aside> để luật hiện con của bảng không ép hiện); giữ phần tử ẩn vì app.js/tt-access.js còn ghi vào -->
+    <div class="mg-top-off" hidden>
       <span class="mh-user" id="mhUser">👤 Sinh viên</span>
       <span class="mh-points" title="Tổng sao đã tích lũy khi xếp thuốc vào tủ kê đơn và không kê đơn">⭐ <b id="mhPoints">0</b></span>
     </div>
+  <aside class="map-guide" id="mapGuide" tabindex="0">
+    <div class="side-ico" title="Hướng dẫn luyện tập"><b>🎮</b><small>Hướng dẫn</small></div>
     <h3>🎮 Hướng dẫn luyện tập</h3>
     <div class="mg-card">
       <h4>🎯 5 nhiệm vụ của dược sĩ</h4>
@@ -406,7 +407,7 @@ window.EduTutorContext = function(){
   }catch(e){ return 'Trang Nhà thuốc thực hành GPP'; }
 };
 </script>
-<script src="/js/tt-access.js?v=14"></script>
+<script src="/js/tt-access.js?v=15"></script>
 <script src="/js/tu-thuoc/quy.js?v=6"></script>
 <script src="/js/tutor-floating.js?v=tt1" data-domain="pharmacy" data-context="tu-thuoc-mo-phong" data-label="Trợ lý AI"></script>
 </body>

@@ -214,7 +214,8 @@
       // Bảng "Hướng dẫn luyện tập" bung ra thì thanh này ẩn (CSS trang); các nút hiện ngay trong bảng, dưới dòng tên.
       const guide = $('mapGuide');
       let gb = null;
-      if (guide && !$('ttGuideBar')) {
+      // 08/12/2026 (thầy Lâm): KHÔNG chèn hai nút này vào bảng Hướng dẫn nữa (cho đỡ rối) — chỉ còn 2 icon tròn và menu ⚙️
+      if (false && guide && !$('ttGuideBar')) {
         gb = document.createElement('div'); gb.id = 'ttGuideBar';
         gb.innerHTML = `${sv ? '<a href="#" class="tt-back">↩ Quay lại giảng viên</a>' : ''}<a href="/tt-quan-ly.html">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" class="tt-sw" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
         const top = guide.querySelector('.mg-top'); if (top) top.after(gb); else guide.appendChild(gb);
