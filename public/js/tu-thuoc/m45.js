@@ -541,7 +541,9 @@
     if(x.step === 'ncc'){
       const total = recalledQty(x) + (x.ret ? x.ret.qty : 0);
       P.innerHTML = `<div class="pos-task">🏭 <b>Bước 7: Liên hệ với công ty, nhà cung ứng để trả lại hàng</b> bị thu hồi theo quy trình.</div>
-        <label style="display:block;margin-bottom:6px">Trả về nhà cung cấp: <select id="m5Sup2"><option value="">— chọn —</option>${M1_SUPPLIERS.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
+        ${cvHtml(x)}
+        ${m5NccDocs(x)}
+        <label style="display:block;margin:8px 0 6px">Trả về nhà cung cấp: <select id="m5Sup2"><option value="">— chọn —</option>${M1_SUPPLIERS.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></label>
         <label style="display:block;margin-bottom:6px">Số lượng trả lại (lô ${x.L1}): <input type="number" min="0" id="m5RetQty" style="width:60px"> ${x.it.unit}</label>
         <label style="display:block;margin-bottom:6px"><input type="checkbox" id="m5Doc"> Kèm phiếu trả hàng ghi rõ tên thuốc, số lô, hạn dùng, số lượng, số công văn thu hồi</label>
         <button type="button" class="pos-btn" id="m5NccOk">📦 Gửi yêu cầu trả hàng</button><div class="pos-err"></div>`;
@@ -603,10 +605,35 @@
      ghi từ CHỨNG TỪ lưu trên phần mềm. Nên bước ghi sổ có sẵn các chứng từ để tra: thẻ kho của lô bị thu hồi (phiếu nhập,
      hoá đơn bán), biên bản kiểm tra thực tế (bước 1), phiếu nhận thuốc khách trả (bước 5). Người học tự tra và tự tính
      Mua / Bán / Còn lại / Thu hồi từ KH — chứng từ không ghi sẵn các con số đó. */
+  function pnOf(x){
+    const s1 = soldL1(x), day = 864e5;
+    const first = s1.length ? Math.min(...s1.map(v => v.date)) : Date.now() - 20 * day;
+    return { pnDate: first - 7 * day, pn: 'PN' + String(x.cv).replace(/\D/g, '').slice(-3).padStart(3, '0') };
+  }
+  /* 08/12/2026 (thầy Lâm: "tương tự với bước này"): bước 7 trả hàng cũng có sẵn chứng từ để tra — phiếu nhập / phiếu giao hàng
+     (cho biết nhà cung cấp), biên bản khu hàng chờ xử lý (từng nguồn: tủ, hàng chưa kiểm nhập, khách trả) và dòng sổ theo dõi
+     đã ghi ở bước 6. Không ghi sẵn tổng số phải trả — người học tự cộng. */
+  function m5NccDocs(x){
+    const u = x.it.unit, s1 = soldL1(x), { pnDate, pn } = pnOf(x), day = 864e5, ph = x.phys || {};
+    const sold = s1.reduce((s, v) => s + v.qty, 0), r = x.ret;
+    const nhap = `<table class="pos-table" style="font-size:.74rem"><thead><tr><th>Ngày</th><th>Chứng từ</th><th>Nhà cung cấp</th><th>Số lô, HD</th><th>Số lượng</th></tr></thead><tbody>
+      <tr><td>${fmtD(pnDate)}</td><td>Phiếu nhập ${pn}</td><td>${esc(x.supName)}</td><td>${x.L1} · ${fmtD(x.hd)}</td><td>${x.a + s1.length} ${u}</td></tr>
+      ${x.c ? `<tr><td>${fmtD(x.cvDate - day)}</td><td>Phiếu giao hàng (chưa kiểm nhập)</td><td>${esc(x.supName)}</td><td>${x.L1} · ${fmtD(x.hd)}</td><td>${x.c} ${u}</td></tr>` : ''}</tbody></table>`;
+    const q = `<table class="pos-table" style="font-size:.74rem"><thead><tr><th>Nguồn</th><th>Căn cứ</th><th>Số lượng</th></tr></thead><tbody>
+      <tr><td>${cabName(x)}</td><td>Biên bản kiểm tra thực tế (bước 1)</td><td>${ph.tu != null ? ph.tu : x.a} ${u}</td></tr>
+      <tr><td>Khu vực chờ kiểm nhập</td><td>Biên bản kiểm tra thực tế (bước 1)</td><td>${ph.nhap != null ? ph.nhap : x.c} ${u}</td></tr>
+      <tr><td>Khách hàng trả lại</td><td>${r ? `Phiếu nhận thuốc — ${esc(r.name)}, HĐ ${esc(r.inv)} (bước 5)` : 'Không có'}</td><td>${r ? r.qty : 0} ${u}</td></tr></tbody></table>`;
+    const so = `<table class="pos-table" style="font-size:.74rem"><thead><tr><th>Công văn</th><th>Số lô</th><th>Mua</th><th>Bán</th><th>Còn lại</th><th>Thu hồi từ KH</th><th>Xử lý</th></tr></thead><tbody>
+      <tr><td>${esc(x.cv)}</td><td>${x.L1}</td><td>${x.a + x.c + sold}</td><td>${sold}</td><td>${x.a + x.c}</td><td>${r ? r.qty : 0}</td><td>Biệt trữ, trả lại nhà cung cấp</td></tr></tbody></table>`;
+    return `<details class="m5-docs" open><summary>📂 Chứng từ trên phần mềm để đối chiếu khi trả hàng (bấm để thu gọn)</summary>
+      <div class="m5-docs-b"><div><b>🧾 Chứng từ nhập lô ${x.L1}</b>${nhap}</div>
+      <div><b>📦 Thuốc lô ${x.L1} đang ở khu vực hàng chờ xử lý</b>${q}</div>
+      <div><b>📒 Sổ theo dõi thuốc đình chỉ lưu hành (đã ghi ở bước 6)</b>${so}</div>
+      <small style="color:#6b7a90">Trả về đúng đơn vị đã bán lô thuốc cho nhà thuốc. Số lượng trả = toàn bộ thuốc lô bị thu hồi đang ở khu hàng chờ xử lý (gồm cả thuốc khách đã trả lại).</small></div></details>`;
+  }
   function m5Docs(x){
     const u = x.it.unit, s1 = soldL1(x), day = 864e5;
-    const first = s1.length ? Math.min(...s1.map(v => v.date)) : Date.now() - 20 * day;
-    const pnDate = first - 7 * day, pn = 'PN' + String(x.cv).replace(/\D/g, '').slice(-3).padStart(3, '0');
+    const { pnDate, pn } = pnOf(x);
     const rows = !x.has ? [] : [
       [pnDate, `Phiếu nhập ${pn} — ${esc(x.supName)}`, `+${x.a + s1.length}`, 'Đã kiểm nhập, lên tủ'],
       ...s1.slice().sort((p, q) => p.date - q.date).map(v => [v.date, `Hoá đơn bán lẻ ${v.inv} — ${esc(v.name)}`, `−${v.qty}`, 'Đã bán']),
