@@ -4361,6 +4361,50 @@ applyLocks();
   setTimeout(set, 1500);
 })();
 
+// 08/12/2026: máy tính cỡ vừa (laptop, màn Windows phóng 125–150%) — bảng "Kiểm tủ" đặt cố định góc trái trên đè lên thanh
+// tiêu đề và cột trái. Nay đặt vào khoảng trống BÊN CẠNH tủ đang mở (ưu tiên bên trái tủ; bên phải còn nút Trợ lý AI), dưới
+// hàng nút chọn tủ. Không đủ chỗ thì để CSS lo (dưới thanh tiêu đề). Chỉ ghi style khi vị trí đổi (tránh iOS bỏ cú chạm).
+(function(){
+  const place = () => {
+    const p = document.getElementById('m1Checklist');
+    if(!p || p.hidden) return;
+    let css = '';
+    if(innerWidth > 860){
+      const cab = [...document.querySelectorAll('#cabinetsRow > .tu-thuoc')].find(c => c.getBoundingClientRect().width > 0);
+      const col = document.querySelector('.cabinet-col'), row = document.getElementById('cabinetsRow');
+      if(cab && col && row){
+        const c = cab.getBoundingClientRect(), k = col.getBoundingClientRect(), r = row.getBoundingClientRect();
+        const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ev-hdr')) || 0;
+        const top = Math.round(Math.max(r.top, hdr + 8, 8));
+        const gl = c.left - k.left, gr = k.right - c.right;
+        const side = gl >= 200 ? 'l' : gr >= 200 ? 'r' : '';
+        if(side){
+          const gap = side === 'l' ? gl : gr, w = Math.round(Math.min(420, gap - 16));
+          const left = Math.round(side === 'l' ? c.left - 8 - w : c.right + 8);
+          const maxH = Math.round(innerHeight - top - (side === 'r' ? 110 : 16));
+          css = `left:${left}px !important;right:auto !important;top:${top}px !important;width:${w}px !important;max-height:${maxH}px !important`;
+        } else {
+          // hẹp hơn: đặt vào phần trống phía dưới cột trái (dưới ô tìm kiếm, số liệu, trò chơi), trên các nút tròn góc trái dưới
+          const sp = document.querySelector('.side-panel');
+          if(sp){
+            const s = sp.getBoundingClientRect();
+            const bottom = Math.max(...[...sp.children].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().bottom), s.top);
+            const t = Math.round(Math.max(bottom + 10, hdr + 8)), maxH = Math.round(innerHeight - t - 200);
+            if(maxH >= 150) css = `left:${Math.round(s.left)}px !important;right:auto !important;top:${t}px !important;width:${Math.round(s.width)}px !important;max-height:${maxH}px !important`;
+          }
+        }
+      }
+    }
+    if(p.dataset.pos !== css){
+      p.dataset.pos = css;
+      ['left','right','top','width','max-height'].forEach(k => p.style.removeProperty(k));
+      css.split(';').forEach(d => { const m = d.match(/^([\w-]+):(.+?) !important$/); if(m) p.style.setProperty(m[1], m[2], 'important'); });
+    }
+  };
+  window.addEventListener('resize', place);
+  setInterval(place, 500);
+})();
+
 // Điện thoại: bấm tiêu đề bảng "Kiểm tủ" để gập/mở (CSS .m1-min); bảng được vẽ lại nhiều lần nhưng phần tử #m1Checklist giữ nguyên nên trạng thái gập còn nguyên.
 document.addEventListener('click', (e) => {
   const h = e.target.closest && e.target.closest('.m1-checklist h5');

@@ -390,6 +390,8 @@
   .m1-checklist .m1-fix input{width:60px;padding:3px 5px;border:1px solid #caa25a;border-radius:6px;font-size:.76rem;}
   .m1-checklist .m1-done{font-size:.76rem;color:#1f7a3d;font-weight:800;text-align:center;padding:4px 0;}
   @media (max-width:860px){ .m1-checklist{left:8px;top:8px;width:240px;padding:8px 10px;} }
+  /* 08/12/2026: không đủ chỗ cạnh tủ (app.js tự đặt khi đủ chỗ) thì ít nhất nằm DƯỚI thanh tiêu đề trang, không đè lên nó */
+  @media (min-width:861px) and (max-width:1479px){ .m1-checklist{top:calc(var(--ev-hdr,0px) + 14px);max-height:calc(100vh - var(--ev-hdr,0px) - 28px);} }
   /* req #252: màn rộng còn nhiều chỗ trống hai bên tủ — thẻ "Kiểm tủ" chuyển sang bên PHẢI tủ (dưới thanh tiêu đề trang,
      không đè lên thanh tiêu đề/cột trái), chữ và nút to hơn cho dễ đọc */
   @media (min-width:1480px){
