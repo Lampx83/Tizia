@@ -33,12 +33,26 @@
     const open = [1, 2, 3, 4, 5].filter(missionOpen);
     const tasks = shuf(open).slice(0, 2).sort((a, b) => a - b)
       .map(n => ({ id: 'm' + n, kind: 'mission', m: n, target: 1, label: `Làm xong nhiệm vụ ${n}: ${missionName(n)}`, pay: PAY.mission, prog: 0 }));
-    const extra = shuf([
-      { id: 'ok', kind: 'ok', target: 15, label: 'Làm đúng 15 thao tác (bước, kiểm thuốc, xử lý đúng)', pay: PAY.ok, prog: 0 },
-      { id: 'card', kind: 'card', target: 2, label: 'Thuộc 2 thẻ thuốc mới (Album thẻ thuốc)', pay: PAY.card, prog: 0 },
-    ]);
+    // việc thẻ thuốc chỉ giao khi các tủ đang mở còn thẻ chưa thuộc (hết thẻ thì phải mua thêm tủ mới học tiếp)
+    const left = cardsLeft();
+    const extra = shuf([okTask(), left > 0 ? cardTask(Math.min(2, left)) : null].filter(Boolean));
     while(tasks.length < 3 && extra.length) tasks.push(extra.shift());
     return { day: today(), round, tasks };
+  }
+  const okTask = () => ({ id: 'ok', kind: 'ok', target: 15, label: 'Làm đúng 15 thao tác (bước, kiểm thuốc, xử lý đúng)', pay: PAY.ok, prog: 0 });
+  const cardTask = n => ({ id: 'card', kind: 'card', target: n, label: `Thuộc ${n} thẻ thuốc mới (Album thẻ thuốc)`, pay: PAY.card, prog: 0 });
+  const cardsLeft = () => { try{ return window.QUY && QUY.cardsLeft ? QUY.cardsLeft() : 2; }catch(e){ return 2; } };
+  // Việc thẻ thuốc đã giao mà các tủ đang mở không còn đủ thẻ chưa thuộc → giảm số thẻ cần thuộc, hết hẳn thì đổi sang việc khác.
+  function fixCards(c){
+    const t = c.tasks.find(x => x.kind === 'card' && !x.done); if(!t) return false;
+    const left = cardsLeft(), need = t.target - (t.prog || 0);
+    if(left >= need) return false;
+    if(left > 0 || t.prog > 0){ t.target = (t.prog || 0) + left; t.label = `Thuộc ${t.target} thẻ thuốc mới (Album thẻ thuốc)`; if(t.prog >= t.target) complete(t); return true; }
+    const has = new Set(c.tasks.map(x => x.id));
+    const alt = !has.has('ok') ? okTask()
+      : (() => { const n = [1, 2, 3, 4, 5].find(k => missionOpen(k) && !has.has('m' + k)); return n ? { id: 'm' + n, kind: 'mission', m: n, target: 1, label: `Làm xong nhiệm vụ ${n}: ${missionName(n)}`, pay: PAY.mission, prog: 0 } : null; })();
+    c.tasks.splice(c.tasks.indexOf(t), 1, ...(alt ? [alt] : []));
+    return true;
   }
   // 08/12/2026 (thầy Lâm): xong hết việc của ca vẫn được nhận việc mới (lượt tiếp theo trong ngày)
   function more(){
@@ -51,7 +65,7 @@
     if(!(window.QUY && QUY.ready)) return false;
     const v = QUY.caGet();
     ca = v && v.day === today() && Array.isArray(v.tasks) && v.tasks.length ? v : gen();
-    if(ca !== v) QUY.caSet(ca);
+    if(fixCards(ca) || ca !== v) QUY.caSet(ca);
     return true;
   }
   const doneN = () => ca ? ca.tasks.filter(t => t.done).length : 0;
@@ -63,16 +77,17 @@
     ca.tasks.forEach(t => {
       if(t.done || !test(t)) return;
       t.prog = Math.min(t.target, (t.prog || 0) + by); changed = true;
-      if(t.prog >= t.target){
-        t.done = Date.now();
-        setTimeout(() => {
-          QUY.reward(t.pay, 'Xong việc của ca', at || document.querySelector('.tt-ca-chip'), 'ca');
-          toast(`✅ Xong việc của ca: ${t.label} — +${QUY.fmt ? QUY.fmt(t.pay) : t.pay}` + (ca && doneN() === ca.tasks.length ? ' · Bấm 📋 Việc của ca để nhận thêm việc' : ''));
-          try{ window.TT && window.TT.log && window.TT.log('ca_done', { id: t.id, day: ca.day }); }catch(e){}
-        }, 900);   // sau hiệu ứng thưởng của chính thao tác vừa làm
-      }
+      if(t.prog >= t.target) complete(t, at);
     });
     if(changed){ QUY.caSet(ca); paint(); }
+  }
+  function complete(t, at){
+    t.done = Date.now();
+    setTimeout(() => {
+      QUY.reward(t.pay, 'Xong việc của ca', at || document.querySelector('.tt-ca-chip'), 'ca');
+      toast(`✅ Xong việc của ca: ${t.label} — +${QUY.fmt ? QUY.fmt(t.pay) : t.pay}` + (ca && doneN() === ca.tasks.length ? ' · Bấm 📋 Việc của ca để nhận thêm việc' : ''));
+      try{ window.TT && window.TT.log && window.TT.log('ca_done', { id: t.id, day: ca.day }); }catch(e){}
+    }, 900);   // sau hiệu ứng thưởng của chính thao tác vừa làm
   }
   window.addEventListener('quy:reward', e => {
     const k = e.detail && e.detail.kind;

@@ -423,6 +423,7 @@
     info, levelHtml, reward: (a, l, at, kind) => reward(a, l, at, null, null, kind || 'bonus'),
     fmt, overlay,
     get code(){ return code; },
+    cardsLeft: () => (ready ? unlockedRecs().filter(x => !st.cards[m1KeyOf(x.r)]).length : 0),   // thẻ chưa thuộc ở các tủ đang mở
     caGet: () => (ready ? st.ca || null : null),        // "Việc của ca" (ca.js) lưu chung với quỹ → đổi máy không mất
     caSet: v => { if(ready){ st.ca = v; save(); } },
     open: openPanel, album: openAlbum,
