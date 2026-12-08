@@ -121,10 +121,12 @@
     if(lastPt && Date.now() - lastPt.t < 5000) return { x: lastPt.x, y: lastPt.y };
     return { x: innerWidth / 2, y: innerHeight / 2 };
   }
-  function reward(amount, label, at, key, m){
+  function reward(amount, label, at, key, m, kind){
     if(!ready || !(amount > 0)) return;
     if(key && seen(m == null ? curM() : m, key)) return;
     st.bal += amount; st.earned += amount;
+    // ca.js đếm "Việc của ca" theo sự kiện này (chỉ phát khi thật sự được thưởng — đã lọc trùng)
+    try{ window.dispatchEvent(new CustomEvent('quy:reward', { detail: { amount, kind: kind || 'other' } })); }catch(e){}
     pend += amount; if(!pendLbl || amount >= AMT.mission) pendLbl = label; if(!pendPt) pendPt = ptOf(at);
     clearTimeout(pendT); pendT = setTimeout(flushFx, 220);
     save();
@@ -369,7 +371,7 @@
       const nb = body.querySelector('.qc-next');
       if(nextK) nb.addEventListener('click', () => openCard(nextK)); else { nb.disabled = true; nb.textContent = '🎉 Đã thuộc hết thẻ của các tủ đã mở'; }
       body.querySelector('.qc-back').addEventListener('click', openAlbum);
-      if(first) reward(AMT.card, 'Thuộc thẻ thuốc', body.querySelector('.qc-done'));
+      if(first) reward(AMT.card, 'Thuộc thẻ thuốc', body.querySelector('.qc-done'), null, null, 'card');
       renderPill();
     });
   }
@@ -385,17 +387,17 @@
       const from = old && old.step, to = nw && nw.step;
       if(to && from !== to){
         if(!from || from === 'idle' || from === 'done'){ if(to !== 'idle' && to !== 'done') st.runs[m] = []; }
-        else if(to !== 'idle') reward(AMT.step, 'Hoàn thành một bước', null, `s:${from}>${to}`, m);
+        else if(to !== 'idle') reward(AMT.step, 'Hoàn thành một bước', null, `s:${from}>${to}`, m, 'step');
       }
       if(m === 1 && nw && nw.confirmed){   // kiểm tủ: mỗi thuốc kiểm đúng
         const was = (old && old.confirmed) || {};
-        Object.keys(nw.confirmed).filter(x => nw.confirmed[x] && !was[x]).forEach(x => reward(AMT.check, 'Kiểm đúng một thuốc', null, 'c:' + x, 1));
+        Object.keys(nw.confirmed).filter(x => nw.confirmed[x] && !was[x]).forEach(x => reward(AMT.check, 'Kiểm đúng một thuốc', null, 'c:' + x, 1, 'check'));
       }
       return;
     }
     const c = (String(k).match(/^m(\d)count$/) || [])[1];
     if(c && Number(nw) > Number(old || 0)){
-      reward(AMT.mission, `Hoàn thành nhiệm vụ ${c}`, null, 'done:' + nw, Number(c));
+      reward(AMT.mission, `Hoàn thành nhiệm vụ ${c}`, null, 'done:' + nw, Number(c), 'mission');
       st.runs[Number(c)] = []; save();
     }
   });
@@ -410,7 +412,7 @@
       const t = el.textContent.replace(/\s+/g, ' ').trim();
       if(!/^(✅|🎉)/.test(t) || SKIP_RE.test(t)) return;
       const m = curM(); let step = ''; try{ step = (JSON.parse(localStorage.getItem('tu-thuoc-mo-phong:mission' + m)) || {}).step || ''; }catch(e){}
-      reward(AMT.ok, 'Làm đúng', el, `ok:${step}:${t.slice(0, 60)}`, m);
+      reward(AMT.ok, 'Làm đúng', el, `ok:${step}:${t.slice(0, 60)}`, m, 'ok');
     });
   }
   new MutationObserver(ms => { for(const x of ms) x.addedNodes.forEach(scanOk); }).observe(document.body, { childList: true, subtree: true });
@@ -418,7 +420,11 @@
   window.QUY = {
     get ready(){ return ready; },
     cabs: cls => ready ? st.cabs[cls] : 2,
-    info, levelHtml, reward: (a, l, at) => reward(a, l, at, null),
+    info, levelHtml, reward: (a, l, at, kind) => reward(a, l, at, null, null, kind || 'bonus'),
+    fmt, overlay,
+    get code(){ return code; },
+    caGet: () => (ready ? st.ca || null : null),        // "Việc của ca" (ca.js) lưu chung với quỹ → đổi máy không mất
+    caSet: v => { if(ready){ st.ca = v; save(); } },
     open: openPanel, album: openAlbum,
   };
 })();

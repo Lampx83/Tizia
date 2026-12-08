@@ -1520,3 +1520,23 @@ body:has(#mapLegend.open) #quyPill{opacity:0;pointer-events:none}
 .mg-mission.is-doing{background:#fffaf0;border-color:#f0c36a}.mg-mission.is-doing .mg-mission-st{color:#a86400}.mg-mission.is-doing .mg-mission-n{background:#e39a12}
 .mg-mission.is-done .mg-mission-n{background:#2e8256}.mg-mission.is-done .mg-mission-st{color:#2c7a46}.mg-mission.is-done .mg-mission-go{color:#2e8256}
 .mg-mission.soon{background:#f6f8fb;border-style:dashed;cursor:default}.mg-mission.soon .mg-mission-tx{color:#8a97ab}.mg-mission.soon .mg-mission-st{color:#94a3b8}
+
+/* 08/12/2026: Việc của ca (js/tu-thuoc/ca.js). Trang Nhà thuốc: thanh Tizia chỉ còn ô "📋 Việc của ca"
+   (tạm ẩn hạng tuần, 🔥, tim, nhiệm vụ ngày chung — chưa nối xu/hạng tuần với các trường khác). */
+html.tt-ca .tz-eng-hud>:not(.tt-ca-chip){display:none !important}
+.tt-ca-chip{display:inline-flex;align-items:center;gap:6px;font:800 13px 'Nunito',sans-serif;color:#fde68a;white-space:nowrap}
+.tt-ca-chip b{background:#16a34a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+.tt-ca-chip.all-done b{background:#64748b}
+.mg-ca-tag{align-self:flex-start;background:#fff4d6;color:#8a5a00;border:1px solid #f2c14e;border-radius:999px;padding:0 7px;font:800 .66rem/1.5 'Nunito',sans-serif}
+.mg-ca-tag.ok{background:#e3f4e9;color:#1f6b43;border-color:#3aa76d}
+.ca-list{display:flex;flex-direction:column;gap:8px}
+.ca-row{display:flex;align-items:center;gap:10px;border:2px solid #d6e2f0;border-radius:12px;padding:8px 10px;background:#fff}
+.ca-row.done{background:#f1f8f3;border-color:#bfe3cc}
+.ca-ico{font-size:1.4rem;line-height:1}
+.ca-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:.84rem;color:#1f3a5c}
+.ca-body small{color:#55657c;font-size:.74rem}
+.ca-bar{display:block;height:6px;border-radius:999px;background:#e5edf6;overflow:hidden;margin-top:2px}
+.ca-bar>i{display:block;height:100%;background:#2f7fd8;border-radius:inherit}
+.ca-go{flex:none;border:0;border-radius:10px;padding:7px 12px;background:#2f7fd8;color:#fff;font:800 .78rem 'Nunito',sans-serif;cursor:pointer}
+.ca-go:hover{background:#1f66b8}
+.ca-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:10050;background:#1f6b43;color:#fff;padding:10px 16px;border-radius:999px;font:800 .85rem 'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
