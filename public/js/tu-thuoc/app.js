@@ -1811,7 +1811,7 @@ function ksReportDoc(st, ks, edit){
     <div>* Báo cáo gửi kèm Đơn hàng của cơ sở gửi ${esc(st.ks.to || 'Sở Y tế')}.</div>
     <div class="ks-sign"><div><b>Nơi nhận:</b><br>- Như trên;<br>- Lưu tại cơ sở.</div>
       <div class="c">…, ngày ${st.ks.sentAt || '…'}<br><b>NGƯỜI ĐẠI DIỆN THEO PHÁP LUẬT/NGƯỜI ĐƯỢC ỦY QUYỀN</b><br><i>(Ký, ghi rõ họ tên, chức danh, đóng dấu nếu có — mẫu)</i></div></div>
-    <div class="ks-notes"><b>Ghi chú:</b><br><mark>- Kỳ báo cáo: ngày đầu của kỳ là ngày kết thúc của kỳ báo cáo nộp kèm Đơn hàng liền trước được phê duyệt.</mark><br>- Số liệu chốt theo mốc báo cáo định kỳ (Thông tư 18/2026/TT-BYT): hết ngày 30/6 (báo cáo 6 tháng) hoặc hết ngày 31/12 (báo cáo năm), không lấy ngày tuỳ ý.<br>- Cột (9): chỉ áp dụng đối với cơ sở kinh doanh; có bảng thống kê danh sách khách hàng kèm theo số lượng và thời điểm xuất hàng tương ứng.</div></div>`;
+    <div class="ks-notes"><b>Ghi chú:</b><br><mark>- Kỳ báo cáo: ngày đầu của kỳ là ngày kết thúc của kỳ báo cáo nộp kèm Đơn hàng liền trước được phê duyệt.</mark><br>- Số liệu chốt ngày 30/6 hoặc 31/12 (Thông tư 18/2026/TT-BYT).<br>- Cột (9): chỉ áp dụng đối với cơ sở kinh doanh; có bảng thống kê danh sách khách hàng kèm theo số lượng và thời điểm xuất hàng tương ứng.</div></div>`;
 }
 function renderKsdbBranch(st){
   const ks = getM1Ksdb(); st.ks = st.ks || { qty:{}, xntOk:false, sent:false, approved:false };
@@ -1836,7 +1836,7 @@ function renderKsdbBranch(st){
   }
   if(!st.ks.xntOk){
     const per = ksPeriod();
-    posPanel.innerHTML = head + `<p class="pos-note"><b>Bước 2 — Báo cáo xuất – nhập – tồn</b> (Mẫu số 13, gửi kèm đơn hàng). Số liệu chốt theo <b>mốc báo cáo định kỳ</b> của Thông tư 18/2026/TT-BYT (hết 30/6 hoặc hết 31/12), không lấy ngày tuỳ ý. Mốc gần nhất đã qua là <b>${per.to}</b> (${per.cut}). Kỳ báo cáo nộp kèm đơn hàng liền trước đã được phê duyệt: <b>từ ${per.prevFrom} đến ${per.prevTo}</b>. Hãy điền <b>ngày đầu kỳ</b>, cột <b>Tổng số (6)</b> và <b>Tồn kho cuối kỳ (8)</b>:</p>
+    posPanel.innerHTML = head + `<p class="pos-note"><b>Bước 2 — Báo cáo xuất – nhập – tồn</b> (Mẫu số 13). Kỳ trước đã duyệt: <b>${per.prevFrom} – ${per.prevTo}</b>. Điền <b>ngày đầu kỳ</b>, cột <b>Tổng số (6)</b> và <b>Tồn kho cuối kỳ (8)</b>:</p>
       ${ksReportDoc(st, ks, true)}
       <button type="button" class="pos-btn" id="ksXntOk">✅ Kiểm tra</button><div class="pos-err" id="ksErr"></div>`;
     // ô ngày gõ theo dd/mm/yyyy (input type=date hiện mm/dd/yyyy trên máy để tiếng Anh) — tự chèn dấu "/"
