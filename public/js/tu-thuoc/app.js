@@ -1685,13 +1685,13 @@ const KS_ORG = '<div class="ks-org">NHÀ THUỐC TIZIA PHARMA (cơ sở mô ph�
 function ksOrderDoc(st, ks, stage){
   const edit = stage === 'edit', approved = stage === 'approved';
   const toCell = edit ? `<select id="ksTo"><option value="">— chọn nơi nhận —</option>${['Bộ Y tế','Cục Quản lý Dược','Sở Y tế'].map(o => `<option${st.ks.to === o ? ' selected' : ''}>${o}</option>`).join('')}</select>` : esc(st.ks.to || 'Sở Y tế');
-  const nccCell = edit ? `<select id="ksNcc" style="max-width:100%"><option value="">— chọn công ty —</option>${M1_SUPPLIERS.map(x => `<option${st.ks.ncc === x.name ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>` : esc(st.ks.ncc || '……');
+  // 08/12/2026 (thầy Lâm): mẫu số 12 không yêu cầu ghi nhà cung cấp cụ thể ở bước này → cột Ghi chú để trống, không chọn công ty.
   return `<div class="m2-inv ks-doc">${KS_WM}<div class="ks-no">Mẫu số 12</div>${KS_ORG}
     <div class="ks-title">Đơn hàng mua thuốc gây nghiện, thuốc hướng thần, thuốc tiền chất, thuốc dạng phối hợp có chứa tiền chất/nguyên liệu làm thuốc là dược chất gây nghiện/dược chất hướng thần/tiền chất dùng làm thuốc/nhượng lại nguyên liệu làm thuốc là dược chất gây nghiện/dược chất hướng thần/tiền chất dùng làm thuốc</div>
     <div class="ks-center">Kính gửi: ${toCell}</div>
     <div class="ks-scroll"><table class="pos-table"><thead><tr><th>TT</th><th>Nguyên liệu/Tên thuốc, hoạt chất dạng bào chế nồng độ/hàm lượng, quy cách đóng gói, số GĐKLH hoặc GPNK</th><th>Đơn vị tính</th><th>Số lượng đề nghị mua/nhượng lại</th><th>Duyệt</th><th>Ghi chú</th></tr>
       <tr><th></th><th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th></tr></thead><tbody>
-      ${ks.map((it, i) => `<tr><td style="text-align:center">${i+1}</td><td>${ksDrugCell(it)}</td><td style="text-align:center">${esc(it.unit)}</td><td style="text-align:center">${st.ks.qty[it.key]}</td><td style="text-align:center">${approved ? st.ks.qty[it.key] : (stage === 'pending' ? 'Chờ duyệt' : '')}</td><td>Cơ sở đề nghị được mua tại công ty ${nccCell}</td></tr>`).join('')}</tbody></table></div>
+      ${ks.map((it, i) => `<tr><td style="text-align:center">${i+1}</td><td>${ksDrugCell(it)}</td><td style="text-align:center">${esc(it.unit)}</td><td style="text-align:center">${st.ks.qty[it.key]}</td><td style="text-align:center">${approved ? st.ks.qty[it.key] : (stage === 'pending' ? 'Chờ duyệt' : '')}</td><td></td></tr>`).join('')}</tbody></table></div>
     <div>Nhà thuốc Tizia Pharma cam kết sử dụng thuốc/nguyên liệu đúng mục đích và chịu trách nhiệm trước pháp luật về tính chính xác, hợp lệ của các thông tin, giấy tờ trong hồ sơ.</div>
     <div class="ks-sign"><div><b>Nơi nhận:</b><br>- Như trên;<br>- Lưu tại cơ sở.</div>
       <div class="c">…, ngày ${st.ks.sentAt || '…'}<br><b>NGƯỜI ĐẠI DIỆN THEO PHÁP LUẬT/NGƯỜI ĐƯỢC ỦY QUYỀN</b><br><i>(Ký, ghi rõ họ tên, chức danh, đóng dấu nếu có — mẫu)</i></div>
@@ -1754,16 +1754,15 @@ function renderKsdbBranch(st){
     return;
   }
   if(!st.ks.sent){
-    posPanel.innerHTML = head + `<p class="pos-note"><b>Bước 3 — Lập đơn hàng và gửi.</b> Điền <b>nơi nhận</b> và <b>công ty đề nghị được mua</b> trên đơn hàng (Mẫu số 12), soát lại báo cáo kèm theo, <b>người đại diện theo pháp luật ký</b> rồi gửi:</p>
+    posPanel.innerHTML = head + `<p class="pos-note"><b>Bước 3 — Lập đơn hàng và gửi.</b> Điền <b>nơi nhận</b> trên đơn hàng (Mẫu số 12), soát lại báo cáo kèm theo, <b>người đại diện theo pháp luật ký</b> rồi gửi:</p>
       ${ksOrderDoc(st, ks, 'edit')}${ksReportDoc(st, ks, false)}
       <label style="display:flex;gap:8px;align-items:center;font-size:.82rem;margin:8px 0"><input type="checkbox" id="ksSign"> Người đại diện theo pháp luật đã ký tên (mẫu) và thông tin đã được kiểm tra.</label>
       <button type="button" class="pos-btn" id="ksSend" disabled>📨 Gửi đơn hàng + báo cáo</button><div class="pos-err" id="ksErr"></div>`;
     document.getElementById('ksSign').addEventListener('change', e => { document.getElementById('ksSend').disabled = !e.target.checked; });
     document.getElementById('ksSend').addEventListener('click', () => {
-      const to = document.getElementById('ksTo').value, ncc = document.getElementById('ksNcc').value, err = document.getElementById('ksErr');
+      const to = document.getElementById('ksTo').value, err = document.getElementById('ksErr');
       if(to !== 'Sở Y tế'){ err.textContent = '⚠️ Chưa đúng nơi nhận — đơn hàng và báo cáo của nhà thuốc gửi Sở Y tế.'; return; }
-      if(!ncc){ err.textContent = '⚠️ Chọn công ty đề nghị được mua ở cột Ghi chú.'; return; }
-      st.ks.to = to; st.ks.ncc = ncc; st.ks.sent = true; st.ks.sentAt = viDate(new Date()); saveM1State(st); renderKsdbBranch(st);
+      st.ks.to = to; st.ks.sent = true; st.ks.sentAt = viDate(new Date()); saveM1State(st); renderKsdbBranch(st);
     });
     return;
   }
