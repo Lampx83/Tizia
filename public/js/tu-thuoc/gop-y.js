@@ -2,7 +2,7 @@
    GÓP Ý MÔ PHỎNG — 08/12/2026 (thầy Lâm)
    Học viên ghi phản hồi / góp ý chỉnh sửa mô phỏng nhà thuốc. Gửi về /api/tt/feedback (định danh lấy từ phiên
    máy chủ của trang); giảng viên xem, thống kê và đánh dấu đã xử lý ở trang Quản lý Nhà thuốc (tt-quan-ly.html).
-   Nút "💬 Góp ý cho mô phỏng" nằm cuối bảng Hướng dẫn. Trang tự đính kèm nhiệm vụ + bước đang làm.
+   Nút nổi "💬 Góp ý" nằm ngay trên nút Trợ lý AI. Trang tự đính kèm nhiệm vụ + bước đang làm.
    ===================================================================== */
 (function(){
   const CATS = [['loi', '🐞 Báo lỗi / sai nội dung'], ['kho', '🤔 Khó hiểu, khó thao tác'], ['y', '💡 Đề xuất cải tiến'], ['khac', '📝 Khác']];
@@ -66,13 +66,23 @@
     });
   }
 
+  // Nút nổi ngay trên nút "🦉 Trợ lý AI" (thầy Lâm 08/12): bám theo vị trí thật của nút AI để không đè lên nhau
+  function place(b){
+    const f = document.getElementById('edututor-fab'), r = f && f.getBoundingClientRect();
+    if(r && r.width){ b.style.right = Math.max(4, innerWidth - r.right) + 'px'; b.style.bottom = Math.max(8, innerHeight - r.top + 10) + 'px'; }
+    else { b.style.right = '12px'; b.style.bottom = '136px'; }
+  }
   function mount(){
-    const g = document.getElementById('mapGuide'); if(!g || document.getElementById('mgGopY')) return;
-    const b = document.createElement('button'); b.type = 'button'; b.id = 'mgGopY'; b.className = 'mg-book-btn mg-gy-btn';
-    b.textContent = '💬 Góp ý cho mô phỏng';
+    if(document.getElementById('gyFab')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'gyFab'; b.className = 'gy-fab';
+    b.title = 'Góp ý cho mô phỏng nhà thuốc'; b.setAttribute('aria-label', 'Góp ý cho mô phỏng nhà thuốc');
+    b.innerHTML = '<span class="gy-fab-i">💬</span><span class="gy-fab-l">Góp ý</span>';
     b.addEventListener('click', e => { e.stopPropagation(); open(); });
-    const sgf = document.getElementById('mgSgfBtn');
-    if(sgf) sgf.before(b); else g.appendChild(b);
+    document.body.appendChild(b); place(b);
+    addEventListener('resize', () => place(b));
+    // nút AI được chèn muộn và có thể đổi cỡ → canh lại vài lần đầu, rồi thưa dần
+    let n = 0; const t = setInterval(() => { place(b); if(++n > 20) clearInterval(t); }, 500);
+    setInterval(() => place(b), 3000);
   }
   mount();
   window.TT_GOPY = { open };
