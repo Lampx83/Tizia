@@ -2562,7 +2562,7 @@ function m2RenderInvoice(){
 function m2RenderQty(){
   const x = getM2State();
   const body = m2Modal('📦 Kiểm tra số lượng trong thùng', `
-    <p class="pos-note">✅ Đã đối chiếu xong công ty. Kiểm tra hàng từng mặt hàng: so <b>số hộp trong thùng</b> với <b>hoá đơn</b> rồi tick <b>Khớp</b> hoặc <b>Không khớp</b>. Tick xong mới sang mặt hàng tiếp theo.</p>
+    <p class="pos-note">✅ Đã đối chiếu xong công ty. Kiểm tra hàng từng mặt hàng: so <b>số hộp trong thùng</b> với <b>hoá đơn</b> rồi tick <b>Khớp hoá đơn</b> hoặc <b>Không khớp hoá đơn</b>. Tick xong mới sang mặt hàng tiếp theo.</p>
     <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
       <div style="flex:1 1 380px;min-width:0">
         <div id="m2Closed" style="text-align:center"><button type="button" class="pos-btn" id="m2OpenBox" style="font-size:1rem;padding:14px 26px">📦 Bấm vào thùng để mở</button></div>
@@ -2583,8 +2583,8 @@ function m2RenderQty(){
     wrap.innerHTML = `<div class="m2-tile"><div style="font:800 .9rem Nunito,sans-serif;color:#5c3a0a;margin-bottom:4px">Mặt hàng ${cur+1}/${x.items.length}: 💊 ${dn(it)}</div>
       <div style="line-height:0">${Array.from({length: it.recv}, () => `<img class="m2-mb-img" alt="Hộp ${esc(it.name)}" src="${drugImgUrl(recOfName(it.name), it.name)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'m2-mb'}))">`).join('')}</div>
       <div style="margin:8px 0">Tổng số hộp trong thùng: <b>${it.recv} ${it.unit}</b></div>
-      <label style="margin-right:18px;cursor:pointer;font-weight:800"><input type="checkbox" data-v="1"> Khớp</label>
-      <label style="cursor:pointer;font-weight:800"><input type="checkbox" data-v="0"> Không khớp</label></div>`;
+      <label style="margin-right:18px;cursor:pointer;font-weight:800"><input type="checkbox" data-v="1"> Khớp hoá đơn</label>
+      <label style="cursor:pointer;font-weight:800"><input type="checkbox" data-v="0"> Không khớp hoá đơn</label></div>`;
     wrap.querySelectorAll('input[data-v]').forEach(cb => cb.addEventListener('change', () => {
       if(!cb.checked) return;
       wrap.querySelectorAll('input[data-v]').forEach(o => { if(o !== cb) o.checked = false; });
