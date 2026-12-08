@@ -1490,3 +1490,6 @@ body:has(#mapLegend.open) #quyPill{opacity:0;pointer-events:none}
 .qs-done button{margin-left:6px;border:0;border-radius:8px;padding:4px 10px;background:#2e8256;color:#fff;font:800 .76rem 'Nunito',sans-serif;cursor:pointer}
 .qa-card .qa-hl{color:#2c6aa0;font-weight:700}
 #quyPill.in-side{position:static;margin:10px 0 0;width:100%;box-sizing:border-box}
+/* Kiểm tủ: ảnh hộp giống hệt trên tủ để người học tìm đúng hộp (08/12/2026) */
+.m1-checklist .m1-item .m1-thumb{flex:0 0 auto;width:72px;height:54px;object-fit:contain;background:#fff;border:1px solid #d8c9a3;border-radius:6px}
+@media (max-width:1479px){ .m1-checklist .m1-item .m1-thumb{flex:0 0 72px} }

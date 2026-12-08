@@ -3314,6 +3314,10 @@ function renderM1Checklist(){
     const ci = cabinets.findIndex(c => c.items.some(r => r['Tên hoạt chất'] === it.name || r._gen === it.name));
     return `
     <div class="m1-item" data-key="${esc(it.key)}">
+      ${(() => { /* 08/12/2026: ảnh hộp ĐÚNG như trên tủ — tên hiển thị là biệt dược chuẩn (#249) nhưng ảnh có thể là hộp khác cùng hoạt chất
+         (vd Panadol 500NE ↔ ảnh hộp Biragan 500), người học phải nhận ra hộp bằng hình */
+        const g = (m1RecOf(it.key) || {})._gen, u = g && m2PhotoUrl(g);
+        return u ? `<img class="m1-thumb" src="${u}" alt="" title="Hộp thuốc này trên tủ">` : ''; })()}
       <span>${dn(it)} <i style="opacity:.6">(PM: ${it.tonKho} ${it.unit}${ci>=0?' · Tủ số '+(ci+1):''})</i></span>
       <span class="m1-btns">
         <button type="button" class="m1-ok" data-act="ok">✅ Đúng</button>

@@ -184,11 +184,13 @@ export function attachTtAccess(r) {
   const getQuy = db.prepare(`SELECT data, earned FROM tt_quy WHERE student_code = ?`);
   const putQuy = db.prepare(`INSERT INTO tt_quy (student_code, data, earned, updated_at) VALUES (?, ?, ?, ?)
     ON CONFLICT (student_code) DO UPDATE SET data = excluded.data, earned = excluded.earned, updated_at = excluded.updated_at`);
+  // Mọi giảng viên quản lý cùng mã GV_QL → quỹ tách theo tài khoản Tizia của từng người.
+  const quyKey = (s) => (s.kind === 'teacher' && s.user_ref ? `${TEACHER_CODE}:${String(s.user_ref).slice(0, 60)}` : s.student_code);
   r.get('/api/tt/quy', async (req, res) => {
     try {
       const s = await getSess.get(String(req.query.sessionId || ''));
       if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ.' });
-      const row = await getQuy.get(s.student_code);
+      const row = await getQuy.get(quyKey(s));
       res.json({ data: row ? safeJson(row.data) : null });
     } catch (e) { console.error('[tt] quy get:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
@@ -202,9 +204,9 @@ export function attachTtAccess(r) {
       const txt = d ? JSON.stringify(d) : '';
       if (!d || txt.length > 200000) return res.status(400).json({ error: 'Dữ liệu không hợp lệ.' });
       const earned = Math.max(0, Math.min(1e12, Math.round(Number(d.earned) || 0)));
-      const cur = await getQuy.get(s.student_code);
+      const cur = await getQuy.get(quyKey(s));
       if (cur && Number(cur.earned) > earned) return res.json({ ok: false, newer: safeJson(cur.data) });
-      await putQuy.run(s.student_code, txt, earned, now());
+      await putQuy.run(quyKey(s), txt, earned, now());
       res.json({ ok: true });
     } catch (e) { console.error('[tt] quy put:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });

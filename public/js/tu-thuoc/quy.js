@@ -83,10 +83,11 @@
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden' && ready){ clearTimeout(saveT); push(true); } });
 
   function start(ident){
-    const c = (ident && ident.code) || 'khach';
+    // giảng viên dùng chung mã GV_QL → tách theo tên để mỗi người một quỹ
+    const c = ident && ident.code ? (ident.kind === 'teacher' ? ident.code + ':' + (ident.name || '') : ident.code) : 'khach';
     if(ready && c === code) return;
     code = c;
-    let loc = null; try{ loc = JSON.parse(localStorage.getItem(lsKey()) || 'null'); }catch(e){}
+    let loc = null; try{ loc = JSON.parse(localStorage.getItem(lsKey()) || localStorage.getItem(PFX + (ident && ident.code)) || 'null'); }catch(e){}
     st = norm(loc); ready = true; saveLocal();
     mountPill(); afterChange();
     const sid = window.TT && window.TT.sessionId;
