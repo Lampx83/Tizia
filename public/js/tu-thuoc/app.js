@@ -2582,7 +2582,7 @@ function m2RenderQty(){
     const it = x.items[cur];
     wrap.innerHTML = `<div class="m2-tile"><div style="font:800 .9rem Nunito,sans-serif;color:#5c3a0a;margin-bottom:4px">Mặt hàng ${cur+1}/${x.items.length}: 💊 ${dn(it)}</div>
       <div style="line-height:0">${Array.from({length: it.recv}, () => `<img class="m2-mb-img" alt="Hộp ${esc(it.name)}" src="${drugImgUrl(recOfName(it.name), it.name)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'m2-mb'}))">`).join('')}</div>
-      <div style="margin:8px 0">Tổng số hộp trong thùng: <b>${it.recv} ${it.unit}</b> · Trên hoá đơn: <b>${it.qty} ${it.unit}</b></div>
+      <div style="margin:8px 0">Tổng số hộp trong thùng: <b>${it.recv} ${it.unit}</b></div>
       <label style="margin-right:18px;cursor:pointer;font-weight:800"><input type="checkbox" data-v="1"> Khớp</label>
       <label style="cursor:pointer;font-weight:800"><input type="checkbox" data-v="0"> Không khớp</label></div>`;
     wrap.querySelectorAll('input[data-v]').forEach(cb => cb.addEventListener('change', () => {
