@@ -155,6 +155,7 @@
     if(t.kind === 'mission'){
       const li = document.querySelector(`#mapGuide [data-mission="${t.m}"]`);
       if(li && !li.classList.contains('soon')) li.click();
+      else if(li){ const st = li.querySelector('.mg-mission-st'); toast(li.title || (st ? st.textContent : 'Nhiệm vụ này chưa mở.')); }
       return;
     }
     // việc "làm đúng thao tác": mở bảng Hướng dẫn để chọn nhiệm vụ
@@ -169,7 +170,7 @@
       const html = orig(n, name, state, o);
       if(window.QUY && QUY.ready) load();
       const t = ca && ca.day === today() && ca.tasks.find(x => x.kind === 'mission' && x.m === n);
-      if(!t || state === 'lock') return html;
+      if(!t || state === 'lock' || /class="mg-mission soon/.test(html)) return html;   // thẻ đang khoá (vd. đang làm dở nhiệm vụ khác)
       return html.replace('<span class="mg-mission-tx">', `<span class="mg-ca-tag${t.done ? ' ok' : ''}">${t.done ? '✅ Xong việc của ca' : '📋 Việc của ca'}</span><span class="mg-mission-tx">`);
     };
   }

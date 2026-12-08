@@ -701,7 +701,10 @@
   window.m45Hint = n => n === 4 ? m4Hint() : m5Hint();
   window.m45LockText = n => n === 4 ? m4LockText() : m5LockText();
   window.m45Unlocked = n => n === 4 ? m4Unlocked() : m5Unlocked();
+  window.m45Doing = n => n === 4 ? m4Unlocked() && active(get4()) : m5Unlocked() && active(get5());
   window.m45Click = n => {
+    const busy = window.ttBusyOther ? window.ttBusyOther(n) : 0;   // học viên: mỗi lúc 1 nhiệm vụ
+    if(busy){ pmZoneLabel.textContent = window.ttBusyMsg(busy); return; }
     if(n === 4){ const x = get4(); if(m4Unlocked() && !active(x)) startM4(); }
     else { const x = get5(); if(m5Unlocked() && !active(x)) startM5(); }
     pmZoneLabel.textContent = window.m45Hint(n);

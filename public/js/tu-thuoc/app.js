@@ -1740,8 +1740,31 @@ function m1GenerateKeys(){
   return [...pick('rx', nRx), ...pick('otc', nOtc)];
 }
 /* Thẻ nhiệm vụ ở khung Hướng dẫn (dùng chung cho m45.js). state: idle | doing | done | lock */
+/* 08/12/2026 (thầy Lâm): HỌC VIÊN chỉ làm 1 nhiệm vụ tại 1 thời điểm (giảng viên không bị giới hạn).
+   Đang làm dở nhiệm vụ k thì thẻ các nhiệm vụ khác bị khoá và mọi lối bắt đầu nhiệm vụ mới đều bị chặn, tới khi xong k.
+   Nhiệm vụ đang làm dở thì luôn làm tiếp được (kể cả dữ liệu cũ đang dở nhiều nhiệm vụ cùng lúc). */
+function ttMissionDoing(n){
+  try{
+    if(n === 1){ const st = getM1State(); return st.step !== 'done' && !(st.step === 'dutru' && !Object.keys(st.confirmed || {}).length); }
+    if(n === 2){ const x = getM2State(); return m2Unlocked() && x.step !== 'idle' && x.step !== 'done'; }
+    if(n === 3){ const x = getM3State(); return m3Unlocked() && x.step !== 'idle' && x.step !== 'done'; }
+    return !!(window.m45Doing && window.m45Doing(n));
+  }catch(e){ return false; }
+}
+function ttBusyOther(n){
+  if(ttIsTeacher() || !(window.TT && window.TT.identity)) return 0;
+  if(ttMissionDoing(n)) return 0;
+  return [1, 2, 3, 4, 5].find(k => k !== n && ttMissionDoing(k)) || 0;
+}
+window.ttBusyOther = ttBusyOther;
+const ttBusyMsg = k => `⏳ Bạn đang làm dở nhiệm vụ ${k}. Mỗi lúc chỉ làm một nhiệm vụ — làm xong nhiệm vụ ${k} rồi mới chuyển sang nhiệm vụ khác.`;
+window.ttBusyMsg = ttBusyMsg;
+// thẻ nhiệm vụ khoá/mở lại ngay khi trạng thái nhiệm vụ đổi
+window.addEventListener('tt:ready', () => setTimeout(() => { try{ window.refreshMissionsList?.(); }catch(_){} }, 0));
+{ let t = null; window.addEventListener('tt:state', e => { if(/^(mission\d|m\dcount)$/.test(String(e.detail && e.detail.k))){ clearTimeout(t); t = setTimeout(() => { try{ window.refreshMissionsList?.(); }catch(_){} }, 300); } }); }
 function mgMissionLi(n, name, state, o){
   o = o || {};
+  if(state !== 'lock'){ const k = ttBusyOther(n); if(k){ state = 'lock'; o = Object.assign({}, o, { lock: `Đang làm dở nhiệm vụ ${k} — xong mới mở`, title: ttBusyMsg(k) }); } }
   const cnt = o.count || 0, lock = state === 'lock';
   const status = lock ? `🔒 ${o.lock || 'Chưa mở'}`
     : state === 'done' ? `✅ Đã luyện ${cnt} lần · luyện tiếp`
@@ -2002,6 +2025,7 @@ document.getElementById('posTabs').addEventListener('click', e => {
 // req #169 (phản hồi): lời nhắc khi bấm vào THẺ nhiệm vụ 1 (không mở phần
 // mềm nữa) — đọc đúng bước đang làm để chỉ dẫn tiếp, không lặp lại từ đầu.
 function m1Hint(){
+  const busy = ttBusyOther(1); if(busy){ pmZoneLabel.textContent = ttBusyMsg(busy); return; }
   const st = getM1State();
   const text = st.step === 'dutru'
       ? '🖥️ Nhiệm vụ 1: đi tới Quầy thu ngân, bấm vào máy tính để mở Phần mềm bán hàng.'
@@ -2078,6 +2102,8 @@ function renderDuTruTab(){
       <p class="pos-note">👉 Rời máy tính, đến đúng tủ kiểm tra thực tế từng mặt hàng trước khi lên đơn.</p>
       <button type="button" class="pos-btn" id="posGoCheck">🚶 Rời máy tính, đi kiểm tủ →</button>`;
     document.getElementById('posGoCheck').addEventListener('click', () => {
+      const busy = ttBusyOther(1);
+      if(busy){ const b = document.getElementById('posGoCheck'); if(!b.nextElementSibling || !b.nextElementSibling.classList.contains('pos-err')) b.insertAdjacentHTML('afterend', `<div class="pos-err">${ttBusyMsg(busy)}</div>`); return; }
       st.step = 'checking'; saveM1State(st); closePOS();
       pmZoneLabel.textContent = '📋 Nhiệm vụ 1: đến tủ thuốc kê đơn hoặc không kê đơn để kiểm tra hàng.';
       window.refreshMissionsList?.();
@@ -2379,6 +2405,7 @@ function m2Hint(){
     : '✅ Nhiệm vụ 2 đã xong. Bấm để luyện tập lại.';
 }
 function m2Click(){
+  const busy = ttBusyOther(2); if(busy){ pmZoneLabel.textContent = ttBusyMsg(busy); return; }
   const x = getM2State();
   if(m2Unlocked() && (x.step === 'idle' || x.step === 'done')){ startM2(); }
   pmZoneLabel.textContent = m2Hint();
@@ -3006,6 +3033,7 @@ function m3Hint(){
     : '✅ Nhiệm vụ 3 đã xong. Bấm để luyện tập lại.';
 }
 function m3Click(){
+  const busy = ttBusyOther(3); if(busy){ pmZoneLabel.textContent = ttBusyMsg(busy); return; }
   const x = getM3State();
   if(m3Unlocked() && (x.step === 'idle' || x.step === 'done')) startM3();
   pmZoneLabel.textContent = m3Hint();
