@@ -26,8 +26,9 @@
     return el ? el.textContent.replace(/\s+/g, ' ').trim() : `Nhiệm vụ ${n}`;
   };
   const missionOpen = n => { const li = document.querySelector(`#mapGuide [data-mission="${n}"]`); return !!li && !li.classList.contains('soon'); };
-  function gen(){
-    const R = rng((window.QUY && QUY.code || 'khach') + '|' + today());
+  function gen(round){
+    round = round || 1;
+    const R = rng((window.QUY && QUY.code || 'khach') + '|' + today() + (round > 1 ? '|' + round : ''));
     const shuf = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const open = [1, 2, 3, 4, 5].filter(missionOpen);
     const tasks = shuf(open).slice(0, 2).sort((a, b) => a - b)
@@ -37,7 +38,14 @@
       { id: 'card', kind: 'card', target: 2, label: 'Thuộc 2 thẻ thuốc mới (Album thẻ thuốc)', pay: PAY.card, prog: 0 },
     ]);
     while(tasks.length < 3 && extra.length) tasks.push(extra.shift());
-    return { day: today(), tasks };
+    return { day: today(), round, tasks };
+  }
+  // 08/12/2026 (thầy Lâm): xong hết việc của ca vẫn được nhận việc mới (lượt tiếp theo trong ngày)
+  function more(){
+    if(!load() || doneN() < ca.tasks.length) return;
+    ca = gen((ca.round || 1) + 1); QUY.caSet(ca);
+    try{ window.TT && window.TT.log && window.TT.log('ca_more', { round: ca.round, day: ca.day }); }catch(e){}
+    paint(); openPanel();
   }
   function load(){
     if(!(window.QUY && QUY.ready)) return false;
@@ -59,7 +67,7 @@
         t.done = Date.now();
         setTimeout(() => {
           QUY.reward(t.pay, 'Xong việc của ca', at || document.querySelector('.tt-ca-chip'), 'ca');
-          toast(`✅ Xong việc của ca: ${t.label} — +${QUY.fmt ? QUY.fmt(t.pay) : t.pay}`);
+          toast(`✅ Xong việc của ca: ${t.label} — +${QUY.fmt ? QUY.fmt(t.pay) : t.pay}` + (ca && doneN() === ca.tasks.length ? ' · Bấm 📋 Việc của ca để nhận thêm việc' : ''));
           try{ window.TT && window.TT.log && window.TT.log('ca_done', { id: t.id, day: ca.day }); }catch(e){}
         }, 900);   // sau hiệu ứng thưởng của chính thao tác vừa làm
       }
@@ -120,9 +128,10 @@
       </div>`).join('');
     const all = doneN() === ca.tasks.length;
     const body = QUY.overlay('caOv', '📋 Việc của ca hôm nay', `
-      <p class="qp-note">Dược sĩ phụ trách giao ${ca.tasks.length} việc cho ca hôm nay (${ca.day.split('-').reverse().join('/')}). Làm xong mỗi việc được thưởng tiền vào Quỹ nhà thuốc. Ngày mai có việc mới.</p>
-      ${all ? '<div class="qs-done">🎉 Bạn đã xong hết việc của ca hôm nay. Có thể luyện thêm bất kỳ nhiệm vụ nào.</div>' : ''}
+      <p class="qp-note">Dược sĩ phụ trách giao ${ca.tasks.length} việc cho ca hôm nay (${ca.day.split('-').reverse().join('/')})${(ca.round || 1) > 1 ? ` — lượt ${ca.round}` : ''}. Làm xong mỗi việc được thưởng tiền vào Quỹ nhà thuốc. Xong hết thì nhận thêm việc mới.</p>
+      ${all ? '<div class="qs-done">🎉 Bạn đã xong hết việc của lượt này. <button type="button" class="ca-more">📋 Nhận thêm việc</button></div>' : ''}
       <div class="ca-list">${rows}</div>`);
+    body.querySelector('.ca-more')?.addEventListener('click', more);
     body.querySelectorAll('.ca-go').forEach(b => b.addEventListener('click', () => go(ca.tasks[Number(b.dataset.i)])));
   }
   function go(t){
