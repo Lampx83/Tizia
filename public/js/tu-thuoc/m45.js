@@ -41,7 +41,8 @@
   const itemOf = r => { const it = { key: m1KeyOf(r), name: r['Tên hoạt chất'], cabinet: drugClass(r) }; it.unit = bigUnit(it); return it; };
 
   /* =============================== NHIỆM VỤ 4 =============================== */
-  const M4_COLS = ['Ngày kiểm soát','Tên thuốc, hàm lượng, nồng độ','Dạng bào chế','Quy cách đóng gói','Số lô','Hạn dùng','Đơn vị tính','Số lượng','Chất lượng thuốc cảm quan (đạt/không đạt)','Ghi chú'];
+  // 08/12/2026 (thầy Lâm): mẫu sổ có cột Nơi sản xuất
+  const M4_COLS = ['Ngày kiểm soát','Tên thuốc, hàm lượng, nồng độ','Dạng bào chế','Quy cách đóng gói','Nơi sản xuất','Số lô','Hạn dùng','Đơn vị tính','Số lượng','Chất lượng thuốc cảm quan (đạt/không đạt)','Ghi chú'];
   const M4_FAKE = ['Đơn giá','Số hoá đơn/chứng từ','Cơ sở cung cấp','Số đăng ký','Họ tên khách hàng'];
   const M4_GROUPS = [['rx','Thuốc kê đơn'],['otc','Thuốc không kê đơn'],['special','Thuốc kiểm soát đặc biệt'],['tpcn','Thực phẩm chức năng'],['mp','Mỹ phẩm'],['dc','Dụng cụ y tế']];
   const M4_GOOD = 'Hộp nguyên vẹn, nhãn rõ; vỉ kín, thuốc khô, đồng màu';
@@ -194,7 +195,7 @@
       const cols = shuffle([...M4_COLS, ...M4_FAKE]);
       posPanel.innerHTML = `
         <div class="pos-task">📝 <b>Bước 1: Lập sổ kiểm kê và kiểm soát chất lượng định kỳ</b> (ngày ${day}).<br>
-          <small>Chọn đúng các cột của mẫu sổ (phụ lục 2, mẫu 2). Không chọn cột không thuộc mẫu sổ.</small></div>
+          <small>Chọn đúng các cột cần thiết của mẫu sổ kiểm kê.</small></div>
         <div style="columns:2;max-width:620px">${cols.map(c => `<label style="display:block;margin-bottom:5px;break-inside:avoid"><input type="checkbox" data-col="${esc(c)}"> ${esc(c)}</label>`).join('')}</div>
         <button type="button" class="pos-btn" id="m4BookOk">✅ Lập sổ</button><div class="pos-err"></div>`;
       document.getElementById('m4BookOk').addEventListener('click', () => {
@@ -240,12 +241,13 @@
     posPanel.innerHTML = `<div class="pos-soon">⚠️ Đã lập báo cáo. Đến <b>Khu vực hàng chờ xử lý</b> để đưa sản phẩm hết hạn, không đạt cảm quan vào khu này.</div>`;
   }
   // Sổ kiểm kê (phụ lục 2, mẫu 2) — các dòng đã ghi sau khi kiểm tủ
+  const makerOf = it => { const r = m1RecOf(it.key) || {}; return [r['Nơi sản xuất'], r['Nước sản xuất']].filter(Boolean).join(' – ') || '—'; };
   function ledger(x, withPM){
     const rows = x.items.filter(it => x.rec[it.key]);
     if(!rows.length) return '';
     return `<div class="ledger-title">SỔ KIỂM KÊ VÀ KIỂM SOÁT CHẤT LƯỢNG ĐỊNH KỲ</div>
-      <div style="overflow-x:auto"><table class="pos-table" style="font-size:.74rem;min-width:860px"><thead><tr>${M4_COLS.map(c => `<th>${c}</th>`).join('')}${withPM ? '<th>Tồn trên phần mềm</th>' : ''}</tr></thead><tbody>
-      ${rows.map(it => { const r = x.rec[it.key]; return `<tr><td>${fmtD(x.day)}</td><td>${dn(it)}</td><td>${esc(it.form)}</td><td>${esc(m1PackInfo(it).spec)}</td><td>${it.lot}</td><td>${fmtD(it.exp)}</td><td>${it.unit}</td><td><b>${r.qty}</b></td>
+      <div style="overflow-x:auto"><table class="pos-table" style="font-size:.74rem;min-width:940px"><thead><tr>${M4_COLS.map(c => `<th>${c}</th>`).join('')}${withPM ? '<th>Tồn trên phần mềm</th>' : ''}</tr></thead><tbody>
+      ${rows.map(it => { const r = x.rec[it.key]; return `<tr><td>${fmtD(x.day)}</td><td>${dn(it)}</td><td>${esc(it.form)}</td><td>${esc(m1PackInfo(it).spec)}</td><td>${esc(makerOf(it))}</td><td>${it.lot}</td><td>${fmtD(it.exp)}</td><td>${it.unit}</td><td><b>${r.qty}</b></td>
         <td>${r.cq === 'bad' ? '<b style="color:#c0392b">Không đạt</b>' : 'Đạt'}</td><td>${r.exp === 'exp' ? 'Hết hạn' : r.exp === 'near' ? 'Cận hạn' : ''}</td>${withPM ? `<td>${it.tonPM}</td>` : ''}</tr>`; }).join('')}
       </tbody></table></div>`;
   }
