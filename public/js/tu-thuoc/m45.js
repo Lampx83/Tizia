@@ -708,10 +708,9 @@
   window.m45MissionLi = (n, name) => {
     const unl = n === 4 ? m4Unlocked() : m5Unlocked();
     const prev = n === 4 ? m3Count() : count(4);
-    if(!unl) return `<li class="mg-mission soon" data-mission="${n}" title="${esc(window.m45LockText(n))}"><span class="mg-mission-n">${n}</span><span class="mg-mission-tx">${name}</span><span class="mg-mission-st">${prev < 1 ? `🔒 Xong NV${n - 1} để mở` : '🔒 Chờ GV mở khoá'}</span></li>`;
+    if(!unl) return mgMissionLi(n, name, 'lock', { lock: prev < 1 ? `Xong nhiệm vụ ${n - 1} để mở` : 'Chờ giảng viên mở khoá', title: window.m45LockText(n) });
     const x = n === 4 ? get4() : get5();
-    const lb = x.step === 'idle' ? '▶ Chơi →' : x.step === 'done' ? `🔁 Luyện tập · ${count(n)} lần →` : '🔍 Đang làm →';
-    return `<li class="mg-mission play${x.step === 'done' ? '' : ' current'}" data-mission="${n}"><span class="mg-mission-n">${n}</span><span class="mg-mission-tx">${name}</span><span class="mg-mission-st">${lb}</span></li>`;
+    return mgMissionLi(n, name, x.step === 'idle' ? 'idle' : x.step === 'done' ? 'done' : 'doing', { count: count(n) });
   };
   window.m45Steps = (n, step) => {
     if(n === 4){

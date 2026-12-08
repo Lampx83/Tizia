@@ -1739,6 +1739,20 @@ function m1GenerateKeys(){
   };
   return [...pick('rx', nRx), ...pick('otc', nOtc)];
 }
+/* Thẻ nhiệm vụ ở khung Hướng dẫn (dùng chung cho m45.js). state: idle | doing | done | lock */
+function mgMissionLi(n, name, state, o){
+  o = o || {};
+  const cnt = o.count || 0, lock = state === 'lock';
+  const status = lock ? `🔒 ${o.lock || 'Chưa mở'}`
+    : state === 'done' ? `✅ Đã luyện ${cnt} lần · luyện tiếp`
+    : state === 'doing' ? `⏳ ${o.doing || 'Đang làm'} · làm tiếp${cnt ? ` · đã luyện ${cnt} lần` : ''}`
+    : `▸ Bấm để bắt đầu${cnt ? ` · đã luyện ${cnt} lần` : ''}`;
+  const cls = lock ? 'soon' : 'play' + (state === 'done' ? ' is-done' : ' current') + (state === 'doing' ? ' is-doing' : '');
+  return `<li class="mg-mission ${cls}" data-mission="${n}"${lock ? '' : ' role="button" tabindex="0"'}${o.title ? ` title="${esc(o.title)}"` : ''}>
+    <span class="mg-mission-n">${n}</span>
+    <span class="mg-mission-body"><span class="mg-mission-tx">${esc(name)}</span><span class="mg-mission-st">${status}</span></span>
+    ${lock ? '' : '<span class="mg-mission-go" aria-hidden="true">›</span>'}</li>`;
+}
 function m1ResetItems(){ try{ localStorage.removeItem(m1ItemsKey()); localStorage.removeItem('tu-thuoc-mo-phong:m1ksdb'); }catch(e){} M1_ITEMS = null; M1_KS = null; }
 /* req #250 (ThS Hương Lý): NHÁNH THUỐC KIỂM SOÁT ĐẶC BIỆT trong nhiệm vụ 1 (giáo trình KNTH tại CSBL thuốc, bài 1, bước 2.1 + 4):
    thuốc gây nghiện / hướng thần / tiền chất dự trù 1 lần/năm, ≤150% so với năm trước, lập ĐƠN MUA + BÁO CÁO XUẤT–NHẬP–TỒN gửi SỞ Y TẾ,
@@ -3495,46 +3509,24 @@ function renderM1Checklist(){
     renderLevel();
     missionsEl.innerHTML = MISSIONS.map((m,i) => {
       const n = i+1;
+      // 08/12/2026 (thầy Lâm): thẻ nhiệm vụ không ghi "Chơi" — cả thẻ là nút (mũi tên ›), dòng dưới ghi trạng thái + số lần đã luyện
+      const stOf = step => step === 'idle' ? 'idle' : step === 'done' ? 'done' : 'doing';
       if(m.m1){
         const st = (typeof getM1State === 'function') ? getM1State() : { step:'dutru' };
-        const label = st.step === 'done' ? `🔁 Luyện tập · ${m1PracticeCount()} lần →`
-          : st.step === 'return' || st.step === 'ksdb' ? '🖥️ Chốt đơn →'
-          : st.step === 'checking' ? '🔍 Đang làm →'
-          : '▶ Chơi →';
-        return `<li class="mg-mission play${st.step==='done'?'':' current'}" data-mission="${n}">
-          <span class="mg-mission-n">${n}</span>
-          <span class="mg-mission-tx">${m.name}</span>
-          <span class="mg-mission-st">${label}</span>
-        </li>`;
+        const s1 = st.step === 'done' ? 'done' : (st.step === 'dutru' && !Object.keys(st.confirmed || {}).length) ? 'idle' : 'doing';
+        return mgMissionLi(n, m.name, s1, { count: m1PracticeCount(), doing: st.step === 'return' || st.step === 'ksdb' ? 'Đang làm · chốt đơn' : null });
       }
       if(m.m2){
-        if(!m2Unlocked()) return `<li class="mg-mission soon" data-mission="${n}" title="Hoàn thành tối thiểu 1 lần nhiệm vụ 1 để mở khoá">
-          <span class="mg-mission-n">${n}</span><span class="mg-mission-tx">${m.name}</span><span class="mg-mission-st">🔒 Xong NV1 để mở</span></li>`;
-        const x2 = getM2State();
-        const lb2 = x2.step === 'idle' ? '▶ Chơi →' : x2.step === 'done' ? `🔁 Luyện tập · ${m2Count()} lần →` : '🔍 Đang làm →';
-        return `<li class="mg-mission play${x2.step==='done'?'':' current'}" data-mission="${n}"><span class="mg-mission-n">${n}</span><span class="mg-mission-tx">${m.name}</span><span class="mg-mission-st">${lb2}</span></li>`;
+        if(!m2Unlocked()) return mgMissionLi(n, m.name, 'lock', { lock: 'Xong nhiệm vụ 1 để mở', title: 'Hoàn thành tối thiểu 1 lần nhiệm vụ 1 để mở khoá' });
+        return mgMissionLi(n, m.name, stOf(getM2State().step), { count: m2Count() });
       }
       if(m.m3){
-        if(!m3Unlocked()) return `<li class="mg-mission soon" data-mission="${n}" title="${m3LockText()}"><span class="mg-mission-n">${n}</span><span class="mg-mission-tx">${m.name}</span><span class="mg-mission-st">${m2Count() < 1 ? '🔒 Xong NV2 để mở' : '🔒 Chờ GV mở khoá'}</span></li>`;
-        const x3 = getM3State();
-        const lb3 = x3.step === 'idle' ? '▶ Chơi →' : x3.step === 'done' ? `🔁 Luyện tập · ${m3Count()} lần →` : '🔍 Đang làm →';
-        return `<li class="mg-mission play${x3.step==='done'?'':' current'}" data-mission="${n}"><span class="mg-mission-n">${n}</span><span class="mg-mission-tx">${m.name}</span><span class="mg-mission-st">${lb3}</span></li>`;
+        if(!m3Unlocked()) return mgMissionLi(n, m.name, 'lock', { lock: m2Count() < 1 ? 'Xong nhiệm vụ 2 để mở' : 'Chờ giảng viên mở khoá', title: m3LockText() });
+        return mgMissionLi(n, m.name, stOf(getM3State().step), { count: m3Count() });
       }
       // 07/12/2026: nhiệm vụ 4, 5 (Bài 3, Bài 4 giáo trình) ở js/tu-thuoc/m45.js — nạp sau file này
       if(m.m45 && window.m45MissionLi) return window.m45MissionLi(n, m.name);
-      if(m.play){
-        const done = rxS + otcS;
-        return `<li class="mg-mission play current" data-mission="${n}">
-          <span class="mg-mission-n">${n}</span>
-          <span class="mg-mission-tx">${m.name}</span>
-          <span class="mg-mission-st">${done}⭐ · Chơi →</span>
-        </li>`;
-      }
-      return `<li class="mg-mission soon" data-mission="${n}">
-        <span class="mg-mission-n">${n}</span>
-        <span class="mg-mission-tx">${m.name}</span>
-        <span class="mg-mission-st">🔒 Sắp ra mắt</span>
-      </li>`;
+      return mgMissionLi(n, m.name, 'lock', { lock: 'Sắp ra mắt' });
     }).join('');
     // req #169 (phản hồi): bấm vào THẺ nhiệm vụ không mở luôn phần mềm bán
     // hàng nữa — chỉ CHỈ DẪN bước đang làm; phải tự đi tới máy tính ở Quầy
@@ -3558,6 +3550,7 @@ function renderM1Checklist(){
           }
         }
       } }));
+    missionsEl.querySelectorAll('[data-mission][tabindex]').forEach(li => li.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); li.click(); } }));
     try{ renderMissionChecklist(); }catch(e){}
   }
   if(missionsEl){ renderMissions(); window.refreshMissionsList = renderMissions; }
