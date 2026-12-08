@@ -1378,3 +1378,8 @@ body:has(#mapGuide.open) #ttBar,body:has(#mapGuide.open) #sgf-fab{display:none !
   body:has(#mapGuide:hover) #ttBar,body:has(#mapGuide:focus-within) #ttBar,
   body:has(#mapGuide:hover) #sgf-fab,body:has(#mapGuide:focus-within) #sgf-fab{display:none !important}
 }
+/* 08/12/2026: NV4 bước phân nhóm — bao bì mở ngay dưới tên sản phẩm trong bảng */
+.m4-pkg{max-width:560px;margin:4px 0 0}
+.m4-pkg .pkg-face{min-height:180px}
+.m4-pkg .pkg-face img{max-height:260px}
+.pos-table tr:has(.m4-pkg[open])>td{vertical-align:top}

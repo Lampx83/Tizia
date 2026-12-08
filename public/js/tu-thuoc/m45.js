@@ -117,9 +117,11 @@
       const ph = [...new Set([...x.items.map(it => it.pharm), ...shuffle([...new Set(allRecords.map(r => (r['Nhóm dược lý'] || '').trim()).filter(Boolean))]).slice(0, 4)])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi'));
       posPanel.innerHTML = `
         <div class="pos-task">🗂️ <b>Bước 2: Phân nhóm sản phẩm cần kiểm kê.</b><br>
-          <small>Chia theo ngành hàng (kê đơn, không kê đơn, kiểm soát đặc biệt, thực phẩm chức năng, mỹ phẩm, dụng cụ y tế); thuốc kê đơn và không kê đơn chia tiếp theo tác dụng dược lý.</small></div>
+          <small>Chia theo ngành hàng (kê đơn, không kê đơn, kiểm soát đặc biệt, thực phẩm chức năng, mỹ phẩm, dụng cụ y tế); thuốc kê đơn và không kê đơn chia tiếp theo tác dụng dược lý.<br>
+          🔎 Bấm <b>Xem bao bì</b> dưới tên từng sản phẩm để đọc <b>số đăng ký</b> và nhãn trên hộp (dòng "Thuốc bán theo đơn", hoạt chất…) rồi mới phân nhóm.</small></div>
         <table class="pos-table"><thead><tr><th>Sản phẩm</th><th>Ngành hàng / nhóm quản lý</th><th>Nhóm tác dụng dược lý</th></tr></thead><tbody>
-          ${x.items.map((it, i) => `<tr data-i="${i}"><td>${dn(it)}</td>
+          ${x.items.map((it, i) => `<tr data-i="${i}"><td><div style="display:flex;gap:10px;align-items:flex-start">${photo(it, 56)}<div style="flex:1;min-width:0">${dn(it)}
+              <details class="m2-faces m4-pkg"><summary>🔎 Xem bao bì (số đăng ký, nhãn…)</summary>${pkgViewer(it)}</details></div></div></td>
             <td><select data-g style="max-width:200px"><option value="">— chọn —</option>${M4_GROUPS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></td>
             <td><select data-p style="max-width:280px"><option value="">— chọn —</option>${ph.map(p => `<option>${esc(p)}</option>`).join('')}</select></td></tr>`).join('')}
         </tbody></table>
