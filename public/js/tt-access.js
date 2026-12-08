@@ -205,14 +205,27 @@
         const rl = String(roleLabel(ident)); const rIco = rl.split(' ')[0];
         // Điện thoại: CSS (#ttBar .tt-lbl) ẩn chữ, chỉ còn icon — mỗi nút có title/aria-label để biết chức năng.
         bar.innerHTML = `<span id="ttRole" title="Đang vào với vai trò: ${rl}" aria-label="Đang vào với vai trò: ${rl}" style="background:#1f3b63;color:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)"><span class="tt-lbl">Đang vào với vai trò: ${rl}</span><span class="tt-ico">${rIco}</span></span>${ident && ident.kind === 'student_view' ? `<a href="#" id="ttBackTeacher" title="Quay lại giảng viên" aria-label="Quay lại giảng viên" style="${pill}"><span class="tt-ico">↩</span><span class="tt-lbl"> Quay lại giảng viên</span></a>` : ''}<a href="/tt-quan-ly.html" title="Quản lý Nhà thuốc" aria-label="Quản lý Nhà thuốc" style="${pill}"><span class="tt-ico">📋</span><span class="tt-lbl"> Quản lý Nhà thuốc</span></a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" aria-label="Đổi người dùng" style="${pill}" title="Đổi người dùng — vào thử như sinh viên hoặc tài khoản thử"><span class="tt-ico">👤</span><span class="tt-lbl"> Đổi người dùng</span></a>`;
-        bar.querySelector('#ttBarSwitch').addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); });
-        const back = bar.querySelector('#ttBackTeacher');
-        if (back) back.addEventListener('click', async (ev) => {
+        // 08/12/2026: bảng "Hướng dẫn luyện tập" bung ra thì thanh nổi đè lên chữ trong bảng → khi bảng mở, thanh nổi ẩn đi (CSS trang)
+        // và các nút này hiện NGAY TRONG bảng, dưới dòng tên người dùng (vai trò đã ghi ở dòng tên nên không lặp).
+        const guide = $('mapGuide');
+        let gb = null;
+        if (guide && !$('ttGuideBar')) {
+          gb = document.createElement('div'); gb.id = 'ttGuideBar';
+          gb.innerHTML = `${ident && ident.kind === 'student_view' ? '<a href="#" class="tt-back">↩ Quay lại giảng viên</a>' : ''}<a href="/tt-quan-ly.html">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" class="tt-sw" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
+          const top = guide.querySelector('.mg-top'); if (top) top.after(gb); else guide.appendChild(gb);
+        }
+        const onSwitch = () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); };
+        const onBack = async (ev) => {
           ev.preventDefault();
           try {
             const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'teacher' }) });
             flush(true); sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity); location.reload();
           } catch (e) { alert(e.message || 'Không quay lại được.'); }
+        };
+        [bar, gb].forEach((root) => {
+          if (!root) return;
+          root.querySelectorAll('#ttBarSwitch,.tt-sw').forEach((x) => x.addEventListener('click', onSwitch));
+          root.querySelectorAll('#ttBackTeacher,.tt-back').forEach((x) => x.addEventListener('click', onBack));
         });
         document.body.appendChild(bar);
       }

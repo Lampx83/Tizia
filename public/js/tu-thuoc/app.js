@@ -2217,7 +2217,7 @@ function saveM2State(x){
   try{ window.refreshMissionsList?.(); }catch(e){}
   try{ window.renderMissionChecklist?.(); }catch(e){}
 }
-function m2Unlocked(){ return m1PracticeCount() >= 1; }
+function m2Unlocked(){ return ttIsTeacher() || m1PracticeCount() >= 1; }
 function m2Active(){ const x = getM2State(); return x.step !== 'idle' && x.step !== 'done'; }
 const M2_DEFECTS = { dent:'móp méo', mold:'ẩm mốc', blur:'chữ nhoè, mờ', expired:'đã quá hạn dùng' };
 function startM2(){
@@ -2843,8 +2843,11 @@ function saveM3State(x){
   try{ window.renderMissionChecklist?.(); }catch(e){}
 }
 // req #236: nhiệm vụ 3 (và 4, 5) còn cần GIẢNG VIÊN mở khoá cho lớp (trang tt-quan-ly); nhiệm vụ 1, 2 luôn mở.
-function ttMissionOpen(n){ return !window.TT || !window.TT.missionOpen || window.TT.missionOpen(n); }
-function m3Unlocked(){ return m2Count() >= 1 && ttMissionOpen(3); }
+// 08/12/2026 (thầy Lâm): vào với tư cách GIẢNG VIÊN thì không khoá nhiệm vụ nào (không cần xong nhiệm vụ trước, không cần mở cho lớp).
+// "Xem như sinh viên" (student_view) vẫn bị khoá như sinh viên.
+function ttIsTeacher(){ try{ return !!(window.TT && window.TT.identity && window.TT.identity.kind === 'teacher'); }catch(e){ return false; } }
+function ttMissionOpen(n){ return ttIsTeacher() || !window.TT || !window.TT.missionOpen || window.TT.missionOpen(n); }
+function m3Unlocked(){ return ttIsTeacher() || (m2Count() >= 1 && ttMissionOpen(3)); }
 function m3LockText(){ return m2Count() < 1 ? 'hoàn thành tối thiểu 1 lần Nhiệm vụ 2 để mở khoá' : 'chờ giảng viên mở khoá cho lớp'; }
 function m3CrateStep(st){ return st === 'stored' || st === 'fridge' || st === 'classify' || st === 'special'; }
 function m3Active(){ const x = getM3State(); return m3CrateStep(x.step) || x.step === 'sort'; }

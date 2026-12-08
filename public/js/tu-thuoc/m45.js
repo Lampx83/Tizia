@@ -56,7 +56,7 @@
   };
   const NONE = 'Không có (số lượng 0)';
   const get4 = () => get(LS4);
-  function m4Unlocked(){ return m3Count() >= 1 && ttMissionOpen(4); }
+  function m4Unlocked(){ return ttIsTeacher() || (m3Count() >= 1 && ttMissionOpen(4)); }
   function m4LockText(){ return m3Count() < 1 ? 'hoàn thành tối thiểu 1 lần Nhiệm vụ 3 để mở khoá' : 'chờ giảng viên mở khoá cho lớp'; }
   function startM4(){
     const rx = pool('rx').slice(0, 3), otc = pool('otc').slice(0, 3);
@@ -266,7 +266,7 @@
 
   /* =============================== NHIỆM VỤ 5 =============================== */
   const get5 = () => get(LS5);
-  function m5Unlocked(){ return count(4) >= 1 && ttMissionOpen(5); }
+  function m5Unlocked(){ return ttIsTeacher() || (count(4) >= 1 && ttMissionOpen(5)); }
   function m5LockText(){ return count(4) < 1 ? 'hoàn thành tối thiểu 1 lần Nhiệm vụ 4 để mở khoá' : 'chờ giảng viên mở khoá cho lớp'; }
   const M5_WHY = ['không đạt tiêu chuẩn chất lượng ở chỉ tiêu độ hoà tan','không đạt tiêu chuẩn chất lượng ở chỉ tiêu định lượng','không đạt tiêu chuẩn chất lượng ở chỉ tiêu độ đồng đều khối lượng'];
   const M5_CUS = [['Chị Nguyễn Thị Hoa','Cầu Giấy, Hà Nội'],['Anh Trần Văn Nam','Đống Đa, Hà Nội'],['Bà Lê Thị Mai','Ba Đình, Hà Nội'],['Ông Phạm Văn Bình','Thanh Xuân, Hà Nội'],['Chị Đỗ Thu Trang','Hai Bà Trưng, Hà Nội']];

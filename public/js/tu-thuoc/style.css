@@ -1362,3 +1362,15 @@
 }
 /* máy tính: nút ✕ của tấm trượt điện thoại không bao giờ hiện (thắng quy tắc revert của hover/open ở trên) */
 @media (min-width:981px){ body .map-stage .map-guide>.side-x, body .map-stage .map-legend>.side-x{display:none !important} }
+
+/* 08/12/2026: thanh giảng viên (vai trò · Quản lý Nhà thuốc · Đổi người dùng) không được che chữ của bảng "Hướng dẫn luyện tập".
+   Bảng mở → ẩn thanh nổi; các nút hiện ngay trong bảng (#ttGuideBar, do tt-access.js chèn). */
+#ttGuideBar{display:none;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#ttGuideBar a{background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:4px 10px;text-decoration:none;font:800 .76rem 'Nunito',sans-serif;white-space:nowrap}
+#ttGuideBar a:hover{background:#eaf3ff}
+#mapGuide.open>#ttGuideBar{display:flex !important}
+body:has(#mapGuide.open) #ttBar{display:none !important}
+@media (min-width:981px){
+  #mapGuide:hover>#ttGuideBar,#mapGuide:focus-within>#ttGuideBar{display:flex !important}
+  body:has(#mapGuide:hover) #ttBar,body:has(#mapGuide:focus-within) #ttBar{display:none !important}
+}
