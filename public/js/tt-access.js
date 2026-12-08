@@ -179,56 +179,72 @@
   function start(sid, ident, openList) {
     session = sid; identity = ident; setOpen(openList);
     try { const u = $('mhUser'); if (u) { const t = () => { u.textContent = '👤 ' + (ident.name || ident.code) + ' · ' + roleLabel(ident); }; t(); setTimeout(t, 1500); } } catch {}
-    // "Đổi người dùng" trong menu cài đặt
-    try {
-      const menu = $('mhMenu');
-      if (menu && !$('ttSwitch')) {
-        const b = document.createElement('button'); b.type = 'button'; b.id = 'ttSwitch'; b.textContent = '👤 Đổi người dùng';
-        b.addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); location.href = location.pathname + '?dangnhap=1'; });
-        menu.appendChild(b);
-      }
-      // Giảng viên quản lý có lối vào trang quản lý ngay trong menu (hộp đăng nhập không còn hiện để chứa liên kết này).
-      if (menu && ident && ident.kind === 'teacher' && !$('ttManage')) {
-        const a = document.createElement('a'); a.id = 'ttManage'; a.href = '/tt-quan-ly.html'; a.textContent = '📋 Quản lý Nhà thuốc';
-        a.style.cssText = 'display:block;text-decoration:none;color:inherit;padding:8px 12px;font-weight:700';
-        menu.appendChild(a);
-      }
-    } catch {}
-    // Nút ⚙️ (chứa "Quản lý" và "Đổi người dùng") ẩn ở màn mặt tiền → giảng viên có thanh nhỏ luôn hiện, đỡ phải đi tìm.
-    // Hiện cho mọi người có quyền quản lý, kể cả khi phiên đang nhớ là "thử"/"sinh viên" (tạo từ hộp đăng nhập cũ) — hỏi máy chủ, không đoán theo loại phiên.
+    // 08/12/2026 (thầy Lâm): "Quản lý Nhà thuốc" và "Đổi người dùng" CHỈ cho tài khoản giảng viên (email trong danh sách quản lý),
+    // cả ở menu ⚙️ lẫn thanh nút. Thanh nút là 2 icon tròn (không chữ) đặt cạnh ô "Hướng dẫn" ở góc trái trên.
     const addMgrBar = () => {
       if ($('ttBar')) return;
-      {
-        const bar = document.createElement('div'); bar.id = 'ttBar';
-        bar.style.cssText = 'position:fixed;left:12px;bottom:96px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:800 .8rem Nunito,system-ui,sans-serif';
-        const pill = 'background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)';
-        const rl = String(roleLabel(ident)); const rIco = rl.split(' ')[0];
-        // Điện thoại: CSS (#ttBar .tt-lbl) ẩn chữ, chỉ còn icon — mỗi nút có title/aria-label để biết chức năng.
-        bar.innerHTML = `<span id="ttRole" title="Đang vào với vai trò: ${rl}" aria-label="Đang vào với vai trò: ${rl}" style="background:#1f3b63;color:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)"><span class="tt-lbl">Đang vào với vai trò: ${rl}</span><span class="tt-ico">${rIco}</span></span>${ident && ident.kind === 'student_view' ? `<a href="#" id="ttBackTeacher" title="Quay lại giảng viên" aria-label="Quay lại giảng viên" style="${pill}"><span class="tt-ico">↩</span><span class="tt-lbl"> Quay lại giảng viên</span></a>` : ''}<a href="/tt-quan-ly.html" title="Quản lý Nhà thuốc" aria-label="Quản lý Nhà thuốc" style="${pill}"><span class="tt-ico">📋</span><span class="tt-lbl"> Quản lý Nhà thuốc</span></a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" aria-label="Đổi người dùng" style="${pill}" title="Đổi người dùng — vào thử như sinh viên hoặc tài khoản thử"><span class="tt-ico">👤</span><span class="tt-lbl"> Đổi người dùng</span></a>`;
-        // 08/12/2026: bảng "Hướng dẫn luyện tập" bung ra thì thanh nổi đè lên chữ trong bảng → khi bảng mở, thanh nổi ẩn đi (CSS trang)
-        // và các nút này hiện NGAY TRONG bảng, dưới dòng tên người dùng (vai trò đã ghi ở dòng tên nên không lặp).
-        const guide = $('mapGuide');
-        let gb = null;
-        if (guide && !$('ttGuideBar')) {
-          gb = document.createElement('div'); gb.id = 'ttGuideBar';
-          gb.innerHTML = `${ident && ident.kind === 'student_view' ? '<a href="#" class="tt-back">↩ Quay lại giảng viên</a>' : ''}<a href="/tt-quan-ly.html">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" class="tt-sw" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
-          const top = guide.querySelector('.mg-top'); if (top) top.after(gb); else guide.appendChild(gb);
+      const onSwitch = () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); };
+      const onBack = async (ev) => {
+        ev.preventDefault();
+        try {
+          const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'teacher' }) });
+          flush(true); sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity); location.reload();
+        } catch (e) { alert(e.message || 'Không quay lại được.'); }
+      };
+      try {
+        const menu = $('mhMenu');
+        if (menu && !$('ttSwitch')) {
+          const b = document.createElement('button'); b.type = 'button'; b.id = 'ttSwitch'; b.textContent = '👤 Đổi người dùng';
+          b.addEventListener('click', () => { onSwitch(); location.href = location.pathname + '?dangnhap=1'; });
+          menu.appendChild(b);
         }
-        const onSwitch = () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); };
-        const onBack = async (ev) => {
-          ev.preventDefault();
-          try {
-            const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'teacher' }) });
-            flush(true); sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity); location.reload();
-          } catch (e) { alert(e.message || 'Không quay lại được.'); }
-        };
-        [bar, gb].forEach((root) => {
-          if (!root) return;
-          root.querySelectorAll('#ttBarSwitch,.tt-sw').forEach((x) => x.addEventListener('click', onSwitch));
-          root.querySelectorAll('#ttBackTeacher,.tt-back').forEach((x) => x.addEventListener('click', onBack));
-        });
-        document.body.appendChild(bar);
+        if (menu && !$('ttManage')) {
+          const a = document.createElement('a'); a.id = 'ttManage'; a.href = '/tt-quan-ly.html'; a.textContent = '📋 Quản lý Nhà thuốc';
+          a.style.cssText = 'display:block;text-decoration:none;color:inherit;padding:8px 12px;font-weight:700';
+          menu.appendChild(a);
+        }
+      } catch {}
+      const sv = ident && ident.kind === 'student_view';
+      const bar = document.createElement('div'); bar.id = 'ttBar';
+      const BASE = 'position:fixed;z-index:60;display:flex;flex-direction:column;gap:8px;';
+      const ico = 'width:44px;height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:2px solid #2f7fd8;font-size:20px;line-height:1;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #b9d3e6,0 4px 12px rgba(40,80,120,.25)';
+      bar.innerHTML = `${sv ? `<a href="#" id="ttBackTeacher" title="Quay lại giảng viên" aria-label="Quay lại giảng viên" style="${ico}">↩</a>` : ''}<a href="/tt-quan-ly.html" title="Quản lý Nhà thuốc" aria-label="Quản lý Nhà thuốc" style="${ico}">📋</a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" title="Đổi người dùng — vào thử như sinh viên hoặc tài khoản thử" aria-label="Đổi người dùng" style="${ico}">👤</a>`;
+      // Bảng "Hướng dẫn luyện tập" bung ra thì thanh này ẩn (CSS trang); các nút hiện ngay trong bảng, dưới dòng tên.
+      const guide = $('mapGuide');
+      let gb = null;
+      if (guide && !$('ttGuideBar')) {
+        gb = document.createElement('div'); gb.id = 'ttGuideBar';
+        gb.innerHTML = `${sv ? '<a href="#" class="tt-back">↩ Quay lại giảng viên</a>' : ''}<a href="/tt-quan-ly.html">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" class="tt-sw" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
+        const top = guide.querySelector('.mg-top'); if (top) top.after(gb); else guide.appendChild(gb);
       }
+      [bar, gb].forEach((root) => {
+        if (!root) return;
+        root.querySelectorAll('#ttBarSwitch,.tt-sw').forEach((x) => x.addEventListener('click', onSwitch));
+        root.querySelectorAll('#ttBackTeacher,.tt-back').forEach((x) => x.addEventListener('click', onBack));
+      });
+      document.body.appendChild(bar);
+      // Đặt cạnh ô "Hướng dẫn" (máy tính): bên phải ô nếu khoảng trống tới sơ đồ đủ rộng, không thì ngay dưới ô.
+      // Màn mặt tiền (không có ô Hướng dẫn) và điện thoại: góc trái dưới như cũ (điện thoại do CSS trang quyết).
+      // Chỉ ghi style khi vị trí đổi — tránh đổi DOM liên tục làm iPhone/iPad bỏ cú chạm.
+      const place = () => {
+        const g = $('mapGuide'), m = $('pharmacyMap');
+        if (g && g.matches(':hover,:focus-within,.open')) return;   // bảng đang mở: thanh đang ẩn, giữ chỗ cũ
+        let pos = 'left:12px;bottom:96px';
+        if (innerWidth > 980 && g && g.offsetParent) {
+          const r = g.getBoundingClientRect(), mr = m && m.offsetParent ? m.getBoundingClientRect() : null;
+          if (r.width && r.height) {
+            const n = bar.children.length, need = n * 44 + (n - 1) * 8;
+            pos = (!mr || mr.left - r.right >= 60)
+              ? `left:${Math.round(r.right + 8)}px;top:${Math.round(r.top + Math.max(0, (r.height - need) / 2))}px`
+              : `left:${Math.round(r.left + (r.width - 44) / 2)}px;top:${Math.round(r.bottom + 8)}px`;
+          }
+        }
+        if (bar.dataset.pos !== pos) { bar.dataset.pos = pos; bar.style.cssText = BASE + pos; }
+      };
+      place();
+      window.addEventListener('resize', place);
+      window.addEventListener('scroll', place, true);
+      setInterval(place, 600);
     };
     try {
       if (ident && ident.kind === 'teacher') addMgrBar();

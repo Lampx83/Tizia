@@ -153,6 +153,10 @@ export function attachTtAccess(r) {
     try {
       const s = await getSess.get(String(req.query.sessionId || ''));
       if (!s || now() - Number(s.created_at) > SESSION_MS) return res.status(401).json({ error: 'Phiên đã hết hạn.' });
+      // 08/12/2026: phiên gắn với tài khoản Tizia đã tạo ra nó. Người khác đăng nhập Tizia trên cùng máy thì không dùng lại phiên cũ
+      // (trang tự vào lại bằng tài khoản mới) — vì nút "Đổi người dùng" nay chỉ còn cho giảng viên.
+      const me = userRef(req);
+      if (s.user_ref && me && s.user_ref !== me) return res.status(401).json({ error: 'Phiên thuộc tài khoản khác.' });
       res.json({ identity: { code: s.student_code, name: s.full_name, className: s.class_name, kind: s.kind }, open: await openMissions(s) });
     } catch { res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
