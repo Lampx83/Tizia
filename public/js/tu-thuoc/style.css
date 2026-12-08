@@ -1369,8 +1369,12 @@
 #ttGuideBar a{background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:4px 10px;text-decoration:none;font:800 .76rem 'Nunito',sans-serif;white-space:nowrap}
 #ttGuideBar a:hover{background:#eaf3ff}
 #mapGuide.open>#ttGuideBar{display:flex !important}
-body:has(#mapGuide.open) #ttBar{display:none !important}
+/* nút tròn "Đề nghị" (🏛️) cũng nằm góc trái dưới → ẩn khi bảng mở; trong bảng đã có nút #mgSgfBtn thay thế */
+body:has(#mapGuide.open) #ttBar,body:has(#mapGuide.open) #sgf-fab{display:none !important}
+.mg-sgf-btn{margin-top:8px;width:100%;background:linear-gradient(180deg,#8b5cf6,#5b45e0);box-shadow:0 3px 0 #3f31a8}
+#mapGuide>.mg-sgf-btn[hidden]{display:none !important}
 @media (min-width:981px){
   #mapGuide:hover>#ttGuideBar,#mapGuide:focus-within>#ttGuideBar{display:flex !important}
-  body:has(#mapGuide:hover) #ttBar,body:has(#mapGuide:focus-within) #ttBar{display:none !important}
+  body:has(#mapGuide:hover) #ttBar,body:has(#mapGuide:focus-within) #ttBar,
+  body:has(#mapGuide:hover) #sgf-fab,body:has(#mapGuide:focus-within) #sgf-fab{display:none !important}
 }

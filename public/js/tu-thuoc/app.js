@@ -3462,6 +3462,15 @@ function renderM1Checklist(){
 
   const gbOverlay = document.getElementById('gbOverlay');
   const gbBody = document.getElementById('gbBody');
+  // 08/12/2026: nút tròn "Đề nghị" (🏛️, js/suggestion-fab.js) nằm góc trái dưới, đè lên chữ của bảng hướng dẫn khi bảng mở →
+  // lúc bảng mở thì nút tròn ẩn (style.css), lối gửi đề nghị chuyển thành nút trong bảng; nút này bấm hộ nút tròn.
+  (function(){
+    const b = document.getElementById('mgSgfBtn'); if(!b) return;
+    let tries = 0;
+    const link = () => { const fab = document.getElementById('sgf-fab'); if(fab){ b.hidden = false; } else if(++tries < 60) setTimeout(link, 500); };
+    link();
+    b.addEventListener('click', () => { document.getElementById('sgf-fab')?.click(); });
+  })();
   document.getElementById('mgBookBtn')?.addEventListener('click', () => {
     gbBody.innerHTML = `
       <p><b>Nguyên tắc GPP cơ bản khi bảo quản &amp; sắp xếp:</b></p>
