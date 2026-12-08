@@ -41,7 +41,7 @@
   const groupName = r => ((r['Nhóm dược lý'] || '').trim() || r['Tên Bài'] || '').replace(/\s+/g, ' ');
   // "THUỐC TÁC DỤNG TRÊN TKTV-TKTW" → "Thuốc tác dụng trên TKTV-TKTW": hạ chữ thường, giữ từ viết tắt (có số hoặc gạch nối)
   const nice = t => { const w = String(t || '').split(' ').map(x => /\d|^[A-Z]+-[A-Z]+$/.test(x) ? x : x.toLowerCase()).join(' '); return w.charAt(0).toUpperCase() + w.slice(1); };
-  const nameOf = r => r._gen || r['Tên hoạt chất'];
+  const nameOf = r => r['Tên hoạt chất'];   // tên biệt dược (req #249), không dùng tên mẫu cũ _gen
 
   /* ---------- trạng thái ---------- */
   let code = null, st = null, ready = false, saveT = null;
@@ -303,7 +303,7 @@
     const cards = unlockedRecs(albumCls);
     const lockedN = cabList(albumCls).slice(st.cabs[albumCls]).reduce((s, c) => s + c.items.length, 0);
     const grid = cards.map(({ r }) => { const k = m1KeyOf(r), ok = !!st.cards[k];
-      return `<button type="button" class="qa-card${ok ? ' ok' : ''}" data-k="${H(k)}">${m3Photo(nameOf(r), 92)}<b>${H(nameOf(r))}</b><small class="qa-hl">${H(r['Hoạt chất, hàm lượng/nồng độ'] || '')}</small><small>${H(nice(groupName(r)))}</small><span class="qa-st">${ok ? '✅ Đã thuộc' : '📖 Chưa học'}</span></button>`; }).join('');
+      return `<button type="button" class="qa-card${ok ? ' ok' : ''}" data-k="${H(k)}">${m3Photo(r, 92)}<b>${H(nameOf(r))}</b><small class="qa-hl">${H(r['Hoạt chất, hàm lượng/nồng độ'] || '')}</small><small>${H(nice(groupName(r)))}</small><span class="qa-st">${ok ? '✅ Đã thuộc' : '📖 Chưa học'}</span></button>`; }).join('');
     const learned = cards.filter(({ r }) => st.cards[m1KeyOf(r)]).length;
     const body = overlay('quyAlb', '📚 Album thẻ thuốc', `
       <div class="qa-tabs">${CLS.map(([k, nm]) => `<button type="button" data-c="${k}" class="${k === albumCls ? 'on' : ''}">${nm}</button>`).join('')}</div>
@@ -323,7 +323,7 @@
   function openCard(k, quiz){
     const r = allRecords.find(x => m1KeyOf(x) === k); if(!r) return;
     const ok = !!st.cards[k];
-    const head = `<div class="qc-top">${m3Photo(nameOf(r), 170)}<div><div class="qc-n">${H(nameOf(r))}</div><div class="qc-s">${ok ? '✅ Đã thuộc' : '📖 Chưa học'}</div></div></div>`;
+    const head = `<div class="qc-top">${m3Photo(r, 170)}<div><div class="qc-n">${H(nameOf(r))}</div><div class="qc-s">${ok ? '✅ Đã thuộc' : '📖 Chưa học'}</div></div></div>`;
     if(!quiz){
       const body = overlay('quyAlb', '📚 Thẻ thuốc', `<button type="button" class="qc-back">← Album</button>${head}
         <table class="qc-t">${cardRows(r)}</table>

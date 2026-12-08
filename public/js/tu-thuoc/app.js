@@ -112,7 +112,35 @@ const PHOTO_SLUGS = new Set([
   'sulfaguanidin-vi','pantoprazol-vi','methophan-vi','meloxicam-hoac-mebilax-hoac-mobic-vi',
   'indomethacin-vi','alaxan-vi','folacid-vi','vitamin-pp-vi','vitamin-e-vi',
   'xylomethazolin-nho-mat','loratadin-vi','acyclovir-tuyp','telmisartan-vi','salbutamol-vi',
-  'digoxin-vi','ery-child-goi-bot','phosphaslugel-goi','uniferon-b9-vi','vitamin-b6-vi'
+  'digoxin-vi','ery-child-goi-bot','phosphaslugel-goi','uniferon-b9-vi','vitamin-b6-vi',
+  // 08/12/2026: mặt trước lấy từ ảnh chụp các mặt hộp (hop-thuoc/mat/…) — chỉ những ảnh đúng tên biệt dược
+  'aspirin-vi','pharmaton-vi','vitamin-b1-vi','atorvastatin-10mg-vi','atoris-20mg-vi','cetirizine-vi',
+  'methyl-prednisolon-vi','ampicillin-vi','gentamicin-nho-mat','erythromycin-vi'
+]);
+/* 08/12/2026 (thầy Lâm): ảnh phải KHỚP tên hiển thị (cột "Tên biệt dược"). Các ảnh dưới đây chụp hộp KHÁC
+   (khác biệt dược, nhà sản xuất hoặc hàm lượng) nên không dùng cho thuốc đó — thuốc dùng ảnh giả định.
+   Khoá theo đúng chuỗi "Tên biệt dược": khi danh mục đổi tên cho khớp hộp thật thì ảnh thật tự hiện lại. */
+const PHOTO_MISMATCH = new Set([
+  'Betaloc zok 50NE H28v AstraZeneca',      // ảnh: Betaloc 50 (metoprolol tartrat), không phải Betaloc ZOK
+  'Salbutamol 4NE H100v TW2', 'Salbutamol 2NE H100v TW2', // ảnh: Salbumol 4mg
+  'Panadol 500NE H120v GSK',                // ảnh: Biragan 500 (Bidiphar)
+  'Vit B6 250mg L100v Đại Uy',              // ảnh: Vitamin B6 250mg Mekophar
+  'NaCl 0,9% L500ml Bình Định',             // ảnh: chai 100 ml Fresenius Kabi
+  'Enalapril 10mg H100v Stella',            // ảnh: Enalapril Stella 5 mg
+  'Stadnolon 50mg H100v Stada',             // ảnh: Atenolol Stada 50 mg
+  'Digoxine H30v Thành Nam',                // ảnh: DigoxineQualy (Dược phẩm 3/2)
+  'Micardis 40 H30v Đức',                   // ảnh: Telmisartan Stella 40 mg
+  'Amoxicilin 500NA H100v Vidiphar',        // ảnh: Bidimoxy 500 (Bidiphar)
+  'Cefotaxim TI Ấn',                        // ảnh: mặt bên hộp Phil Inter Pharma
+  'Cefixim 200 H20v Cửu Long',              // ảnh: Cefixime 200 mg TV.Pharm
+  'Tetracyclin 500NA H100v Mekophar',       // ảnh: Tetracyclin 500 mg TW25 (Uphace)
+  'Doxycyclin 100NA H100v Domesco',         // ảnh: Doxycycline 100 mg Mekophar
+  'Metronidazol 250NE H500v Hà Tây',        // ảnh: Metronidazol 250 DHG
+  'Tavanic 500 H5v Sanofi',                 // ảnh: LevoDHG 500
+  'Ciprofloxacin 500NE H100v Ấn',           // ảnh: Cifga (DHG)
+  'Aspirin 81 H56v Stada',                  // ảnh aspirin-vi là Aspirin pH8 Mekophar (buổi 4)
+  'Vit B12 bồng TI Vĩnh Phúc',              // ảnh các mặt hộp: Vitamin B12 của cơ sở khác
+  'Maalox 400/400NE H48v Sanofi'            // ảnh các mặt hộp: Maloxid (Mekophar)
 ]);
 function slugify(name){
   return (name||'')
@@ -121,6 +149,63 @@ function slugify(name){
     .normalize('NFD').replace(/[̀-ͯ]/g,'')
     .replace(/[^a-z0-9]+/g,'-')
     .replace(/^-+|-+$/g,'');
+}
+/* ---------- MỘT nguồn ảnh cho mọi nơi (tủ, phiếu kiểm, thẻ thuốc, nhiệm vụ) ----------
+   ảnh thật nếu có và khớp tên biệt dược; không thì ẢNH GIẢ ĐỊNH dựng từ danh mục (ghi rõ "Hình minh hoạ"). */
+const _recByDisp = new Map();
+allRecords.forEach(r => { if(r['Tên hoạt chất'] && !_recByDisp.has(r['Tên hoạt chất'])) _recByDisp.set(r['Tên hoạt chất'], r); });
+function recOfName(name){ return (name && (_recByDisp.get(name) || allRecords.find(r => r._gen === name))) || null; }
+function photoSlugOfRec(r){
+  if(!r || PHOTO_MISMATCH.has(r['Tên biệt dược'])) return null;
+  const s = slugify(r._gen || r['Tên hoạt chất']);
+  return PHOTO_SLUGS.has(s) ? s : null;
+}
+function realPhotoUrl(r){ const s = photoSlugOfRec(r); return s ? PHOTO_DIR + s + '.jpg' : null; }
+const _fakeBox = new Map();
+function fakeBoxUrl(r, name){
+  const brand = (r && r['Tên hoạt chất']) || name || 'Thuốc';
+  if(_fakeBox.has(brand)) return _fakeBox.get(brand);
+  const X = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const wrap = (txt, size, maxW, maxLines) => {   // ước lượng bề rộng chữ ≈ 0,56 cỡ chữ
+    const words = String(txt || '').split(/\s+/).filter(Boolean), lines = [];
+    let cur = '';
+    words.forEach(w => { const t = cur ? cur + ' ' + w : w; if(t.length * size * .56 > maxW && cur){ lines.push(cur); cur = w; } else cur = t; });
+    if(cur) lines.push(cur);
+    if(lines.length > maxLines){ const keep = lines.slice(0, maxLines); keep[maxLines-1] += '…'; return keep; }
+    return lines;
+  };
+  const fit = (txt, size, min, maxW, maxLines) => { let s = size, l = wrap(txt, s, maxW, maxLines);
+    while(s > min && (l.length > maxLines || l.some(x => x.length * s * .56 > maxW) || l[l.length-1].endsWith('…'))){ s -= 1; l = wrap(txt, s, maxW, maxLines); }
+    return { s, l }; };
+  const grp = (r && (r['Nhóm dược lý'] || r['Tên Bài'])) || brand;
+  let h = 0; for(const c of grp) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const rx = r ? drugClass(r) === 'rx' : false, ks = r && ksdbKind(r);
+  // khung 360×265 (cùng tỉ lệ ô trên kệ ≈ 92×68): tên biệt dược to để đọc được cả khi thu nhỏ trên kệ
+  const b = fit(brand, 42, 24, 318, 3), st = fit((r && r['Hoạt chất, hàm lượng/nồng độ']) || '', 22, 15, 318, 2);
+  let y = 58 + b.s * .85, out = '';
+  b.l.forEach(t => { out += `<text x="30" y="${y}" font-size="${b.s}" font-weight="800" fill="hsl(${h},60%,22%)">${X(t)}</text>`; y += b.s * 1.1; });
+  y += 4;
+  st.l.forEach(t => { if(y < 222) out += `<text x="30" y="${y}" font-size="${st.s}" fill="#333">${X(t)}</text>`; y += st.s * 1.2; });
+  const tag = ks ? (M3_KIND[ks] || 'Thuốc kiểm soát đặc biệt') : (rx ? 'Rx · Thuốc kê đơn' : 'Thuốc không kê đơn');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="265" viewBox="0 0 360 265" font-family="Arial,Helvetica,sans-serif">
+    <rect x="3" y="3" width="354" height="259" rx="10" fill="#fff" stroke="hsl(${h},35%,60%)" stroke-width="4"/>
+    <rect x="3" y="3" width="16" height="259" rx="5" fill="hsl(${h},60%,45%)"/>
+    <rect x="19" y="228" width="336" height="32" fill="hsl(${h},60%,92%)"/>
+    <text x="30" y="36" font-size="20" font-weight="700" fill="${ks || rx ? '#b03a2e' : '#2d6a3e'}">${X(tag)}</text>
+    ${out}
+    <text x="30" y="251" font-size="16" font-style="italic" fill="#555">Hình minh hoạ · chưa có ảnh hộp thật</text>
+  </svg>`;
+  const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  _fakeBox.set(brand, url);
+  return url;
+}
+function drugImgUrl(r, name){ return realPhotoUrl(r) || fakeBoxUrl(r, name); }
+function setDrugImg(imgEl, rec){
+  const s = photoSlugOfRec(rec);
+  if(s) return attachPhoto(imgEl, s);
+  imgEl.dataset.cropped = '1'; imgEl.classList.add('fake-photo');
+  imgEl.addEventListener('load', () => { const b = imgEl.closest('.med-item'); if(b) b.classList.add('has-photo'); });
+  imgEl.src = fakeBoxUrl(rec);
 }
 /* product photos are usually shot on a plain white/pale studio backdrop,
    which reads as ugly excess whitespace once boxed into a small shelf
@@ -336,7 +421,7 @@ cabinets.forEach((cab,cabIdx)=>{
     img.className = 'real-photo';
     img.alt = '';
     img.loading = 'lazy';
-    attachPhoto(img, slugify(it._gen||it['Tên hoạt chất']));
+    setDrugImg(img, it);
     btn.querySelector('.icon').appendChild(img);
     { const q1 = m1CabQty(it['Tên hoạt chất']); applyStock(btn, q1 != null ? q1 : illustrativeQty()); }
     it._btn = btn;
@@ -359,7 +444,7 @@ cabinets.forEach((cab,cabIdx)=>{
    delivery", and asks the user to drag each one onto its own actual box
    on the shelf. correctness = dropped exactly on that same drug's
    existing .med-item (not just "somewhere in the right tủ"). */
-const photoItems = cabinets.flatMap(cab=>cab.items).filter(it=>PHOTO_SLUGS.has(slugify(it._gen||it['Tên hoạt chất'])));
+const photoItems = cabinets.flatMap(cab=>cab.items).filter(it=>it['Tên hoạt chất'] && !ksdbKind(it)); // 08/12/2026: mọi thuốc đều có ảnh (thật hoặc minh hoạ)
 const cartItemsEl = document.getElementById('cartItems');   // the carton's single-box slot
 const cartProgressEl = document.getElementById('cartProgress');
 const cartMsgEl = document.getElementById('cartMsg');
@@ -656,7 +741,7 @@ function dispenseNext(){
   box.className = 'cart-box';
   box.dataset.targetId = it._btn.id;
   box._it = it;
-  box.innerHTML = `<img src="${PHOTO_DIR}${drugSlugOf(it)}.jpg" alt=""><span>${esc(it['Tên hoạt chất']||'')}</span>`;
+  box.innerHTML = `<img src="${drugImgUrl(it)}" alt=""><span>${esc(it['Tên hoạt chất']||'')}</span>`;
   makeBoxDraggable(box);
   cartItemsEl.innerHTML = '';
   cartItemsEl.appendChild(box);
@@ -1637,7 +1722,7 @@ function m1ClassPool(cls, nCab){
   });
   const cabs = [];
   groups.forEach(g => { for(let i = 0; i < g.length; i += 20) cabs.push(g.slice(i, i + 20)); });
-  const pool = cabs.slice(0, nCab).flat().filter(r => PHOTO_SLUGS.has(slugify(r._gen||r['Tên hoạt chất'])));
+  const pool = cabs.slice(0, nCab).flat().filter(r => !ksdbKind(r)); // 08/12/2026: mọi thuốc đều có ảnh (thật hoặc minh hoạ)
   return pool;
 }
 function m1KeyOf(r){ return r['STT Buổi'] + '|' + (r._gen || r['Tên hoạt chất']); }
@@ -2482,7 +2567,7 @@ function m2RenderQty(){
   const showItem = () => {
     const it = x.items[cur];
     wrap.innerHTML = `<div class="m2-tile"><div style="font:800 .9rem Nunito,sans-serif;color:#5c3a0a;margin-bottom:4px">Mặt hàng ${cur+1}/${x.items.length}: 💊 ${dn(it)}</div>
-      <div style="line-height:0">${Array.from({length: it.recv}, () => `<img class="m2-mb-img" alt="Hộp ${esc(it.name)}" src="${PHOTO_DIR}${slugify(it.name)}.jpg" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'m2-mb'}))">`).join('')}</div>
+      <div style="line-height:0">${Array.from({length: it.recv}, () => `<img class="m2-mb-img" alt="Hộp ${esc(it.name)}" src="${drugImgUrl(recOfName(it.name), it.name)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'m2-mb'}))">`).join('')}</div>
       <div style="margin:8px 0">Tổng số hộp trong thùng: <b>${it.recv} ${it.unit}</b> · Trên hoá đơn: <b>${it.qty} ${it.unit}</b></div>
       <label style="margin-right:18px;cursor:pointer;font-weight:800"><input type="checkbox" data-v="1"> Khớp</label>
       <label style="cursor:pointer;font-weight:800"><input type="checkbox" data-v="0"> Không khớp</label></div>`;
@@ -2518,13 +2603,10 @@ function m2RenderPack(){
       ${PKG_FACES[it.key] ? '<details class="m2-faces"><summary>🔎 Xem các mặt hộp (số lô, hạn dùng…)</summary>' + pkgViewer(it) + '</details>' : ''}
       <button type="button" class="pos-btn" data-v="ok">✅ Bao bì đạt</button>
       <button type="button" class="pos-btn" data-v="bad" style="background:#b03a2e">❌ Bao bì không đạt</button></div>`;
-    const pk = insp.querySelector('#m2Pack'), slug = slugify(it.name.split(' ')[0]);
+    const pk = insp.querySelector('#m2Pack');
     const label = `<div class="ph">📦 ${dn(it)}<br><small>Thông tin thuốc trên bao bì</small></div>`;
-    const full = slugify(it.name);
-    const slugOk = (typeof PHOTO_SLUGS !== 'undefined') ? (PHOTO_SLUGS.has(full) ? full : (PHOTO_SLUGS.has(slug) ? slug : null)) : null;
-    if(slugOk){
-      const im = new Image(); im.alt = it.name; im.onerror = () => { pk.innerHTML = label; }; im.src = PHOTO_DIR + slugOk + '.' + ((typeof PHOTO_EXTS !== 'undefined' && PHOTO_EXTS[0]) || 'jpg'); pk.appendChild(im);
-    } else pk.innerHTML = label;
+    { const im = new Image(); im.alt = it.name; im.onerror = () => { pk.innerHTML = label; };
+      im.src = drugImgUrl((it.key && m1RecOf(it.key)) || recOfName(it.name), it.name); pk.appendChild(im); }
     insp.querySelectorAll('[data-v]').forEach(btn => btn.addEventListener('click', () => {
       const truth = it.defect ? 'bad' : 'ok';
       if(btn.dataset.v !== truth){ err.textContent = it.defect ? '⚠️ Quan sát kỹ lại — bao bì này có dấu hiệu không đạt.' : '⚠️ Bao bì này còn nguyên vẹn, sạch, chữ rõ nét — chưa cần loại.'; return; }
@@ -2546,7 +2628,8 @@ const M2_PROBLEMS = [
 ];
 const M2_REASON_TXT = { expired:'sản phẩm đã quá hạn dùng', dent:'bao bì móp méo', mold:'bao bì ẩm mốc', blur:'thông tin trên bao bì mờ, nhoè', seal:'niêm phong bị rách', inout:'bao bì trong và ngoài không thống nhất', color:'màu sắc bất thường', shape:'hình dáng, thể chất bất thường' };
 function m2Reasons(it){ const r = []; if(it.defect) r.push(it.defect); if(it.q5) r.push(it.q5); return r; }
-function m2PhotoUrl(name){ const sl = slugify(name); return PHOTO_SLUGS.has(sl) ? PHOTO_DIR + sl + '.jpg' : null; }
+// ảnh THẬT khớp tên biệt dược (null nếu chưa có / ảnh là hộp khác) — nhận tên hiển thị, tên mẫu hoặc bản ghi
+function m2PhotoUrl(name){ const r = name && typeof name === 'object' ? name : recOfName(name); return r ? realPhotoUrl(r) : null; }
 function m2SealSvg(broken){
   return `<svg viewBox="0 0 220 130" width="220" height="130" xmlns="http://www.w3.org/2000/svg" aria-label="Hộp thuốc có niêm phong">
     <rect x="20" y="30" width="180" height="80" rx="6" fill="#fff" stroke="#9aa5b1" stroke-width="3"/>
@@ -2592,7 +2675,7 @@ function m2RenderQuality(){
   const bind = () => body.querySelectorAll('#m2Cards button').forEach(b => b.addEventListener('click', () => {
     const i = Number(b.dataset.i), it = x.items[i]; err.textContent = '';
     if(x.q5ok[i]) return;
-    const photo = m2PhotoUrl(it.name);
+    const photo = drugImgUrl((it.key && m1RecOf(it.key)) || recOfName(it.name), it.name);
     const other = x.items.find(o => o !== it) || it;
     if(it.sealed){
       insp.innerHTML = `<div style="text-align:center"><b>${dn(it)}</b> — bao bì có niêm phong<div>${m2SealSvg(it.q5 === 'seal')}</div>
@@ -2750,7 +2833,8 @@ function pkgData(it){
 const PKG_FACES = {"Buổi 2|Metoprolol vỉ":{"dir":"buoi-2-metoprolol-vi","n":8},"Buổi 2|Adrenalin ống tiêm":{"dir":"buoi-2-adrenalin-ong-tiem","n":7},"Buổi 2|Atropin sulfas ống tiêm":{"dir":"buoi-2-atropin-sulfas-ong-tiem","n":6},"Buổi 2|Dopegyt vỉ":{"dir":"buoi-2-dopegyt-vi","n":6},"Buổi 2|Xylomethazolin nhỏ mắt":{"dir":"buoi-2-xylomethazolin-nho-mat","n":7},"Buổi 2|Atenolol vỉ":{"dir":"buoi-2-atenolol-vi","n":6},"Buổi 2|Salbutamol vỉ":{"dir":"buoi-2-salbutamol-vi","n":4},"Buổi 3|Haloperidol vỉ":{"dir":"buoi-3-haloperidol-vi","n":4},"Buổi 4|Paracetamol vỉ":{"dir":"buoi-4-paracetamol-vi","n":6},"Buổi 4|Hapacol gói":{"dir":"buoi-4-hapacol-goi","n":6},"Buổi 4|Decolgen vỉ":{"dir":"buoi-4-decolgen-vi","n":6},"Buổi 4|Voltaren tuyp":{"dir":"buoi-4-voltaren-tuyp","n":12},"Buổi 4|Diclofenac vỉ":{"dir":"buoi-4-diclofenac-vi","n":9},"Buổi 4|Meloxicam (hoặc Mebilax hoặc Mobic) vỉ":{"dir":"buoi-4-meloxicam-hoac-mebilax-hoac-mobic-vi","n":9},"Buổi 4|Alphachymochipsin":{"dir":"buoi-4-alphachymochipsin","n":8},"Buổi 4|Aspirin vỉ":{"dir":"buoi-4-aspirin-vi","n":6},"Buổi 4|Indomethacin vỉ":{"dir":"buoi-4-indomethacin-vi","n":7},"Buổi 4|Alaxan vỉ":{"dir":"buoi-4-alaxan-vi","n":7},"Buổi 4|Pharmaton vỉ":{"dir":"buoi-4-pharmaton-vi","n":5},"Buổi 4|Uniferon B9 vỉ":{"dir":"buoi-4-uniferon-b9-vi","n":8},"Buổi 4|Folacid vỉ":{"dir":"buoi-4-folacid-vi","n":7},"Buổi 4|Vitamin B6 vỉ":{"dir":"buoi-4-vitamin-b6-vi","n":5},"Buổi 4|Vitamin PP vỉ":{"dir":"buoi-4-vitamin-pp-vi","n":7},"Buổi 4|Vitamin B12 ống tiêm":{"dir":"buoi-4-vitamin-b12-ong-tiem","n":4},"Buổi 4|Vitamin E vỉ":{"dir":"buoi-4-vitamin-e-vi","n":7},"Buổi 4|Vitamin B1 vỉ":{"dir":"buoi-4-vitamin-b1-vi","n":7},"Buổi 4|Dịch truyền NaCl 0,9%":{"dir":"buoi-4-dich-truyen-nacl-0-9","n":2},"Buổi 5|Loratadin vỉ":{"dir":"buoi-5-loratadin-vi","n":8},"Buổi 5|Clorpheniramin vỉ":{"dir":"buoi-5-clorpheniramin-vi","n":7},"Buổi 5|Acyclovir tuyp":{"dir":"buoi-5-acyclovir-tuyp","n":7},"Buổi 6|Digoxin vỉ":{"dir":"buoi-6-digoxin-vi","n":6},"Buổi 6|Furosemid vỉ":{"dir":"buoi-6-furosemid-vi","n":5},"Buổi 6|Telmisartan vỉ":{"dir":"buoi-6-telmisartan-vi","n":7},"Buổi 6|Nifedipin vỉ":{"dir":"buoi-6-nifedipin-vi","n":6},"Buổi 7|Betamethason tuyp":{"dir":"buoi-7-betamethason-tuyp","n":9},"Buổi 8|Atorvastatin 10mg vỉ":{"dir":"buoi-8-atorvastatin-10mg-vi","n":7},"Buổi 8|Atoris 20mg vỉ":{"dir":"buoi-8-atoris-20mg-vi","n":9},"Buổi 8|Glucovance vỉ":{"dir":"buoi-8-glucovance-vi","n":12},"Buổi 9|Amoxicillin vỉ":{"dir":"buoi-9-amoxicillin-vi","n":7},"Buổi 9|Penicillin lọ":{"dir":"buoi-9-penicillin-lo","n":3},"Buổi 9|Cefuroxime lọ":{"dir":"buoi-9-cefuroxime-lo","n":6},"Buổi 9|Cefalexin vỉ":{"dir":"buoi-9-cefalexin-vi","n":6},"Buổi 9|Cefotaxime lọ":{"dir":"buoi-9-cefotaxime-lo","n":7},"Buổi 9|Cefuroxime vỉ":{"dir":"buoi-9-cefuroxime-vi","n":6},"Buổi 9|Cefixime vỉ":{"dir":"buoi-9-cefixime-vi","n":6},"Buổi 9|Ery child gói bột":{"dir":"buoi-9-ery-child-goi-bot","n":4},"Buổi 9|Tetracyclin vỉ":{"dir":"buoi-9-tetracyclin-vi","n":7},"Buổi 9|Tetracyclin tuyp":{"dir":"buoi-9-tetracyclin-tuyp","n":5},"Buổi 9|Doxycicllin vỉ":{"dir":"buoi-9-doxycicllin-vi","n":5},"Buổi 9|Lincomycin vỉ":{"dir":"buoi-9-lincomycin-vi","n":8},"Buổi 9|Metronidazol vỉ":{"dir":"buoi-9-metronidazol-vi","n":6},"Buổi 9|Levofloxacin vỉ":{"dir":"buoi-9-levofloxacin-vi","n":6},"Buổi 9|Ciprofloxacin vỉ":{"dir":"buoi-9-ciprofloxacin-vi","n":5},"Buổi 9|Trimeseptol vỉ":{"dir":"buoi-9-trimeseptol-vi","n":8},"Buổi 9|Amoxicillin (875mg), Clavulanic acid (125mg)":{"dir":"buoi-9-amoxicillin-875mg-clavulanic-acid-125mg","n":9},"Buổi 10|Berberin lọ":{"dir":"buoi-10-berberin-lo","n":2},"Buổi 10|Omeprazol vỉ":{"dir":"buoi-10-omeprazol-vi","n":7},"Buổi 10|Pantoprazol vỉ":{"dir":"buoi-10-pantoprazol-vi","n":7},"Buổi 10|Nospa vỉ":{"dir":"buoi-10-nospa-vi","n":9},"Buổi 10|Phosphaslugel gói":{"dir":"buoi-10-phosphaslugel-goi","n":6},"Buổi 10|Hydrasec gói":{"dir":"buoi-10-hydrasec-goi","n":8},"Buổi 11|Methophan vỉ":{"dir":"buoi-11-methophan-vi","n":9},"Buổi 11|Acemuc gói":{"dir":"buoi-11-acemuc-goi","n":8},"Buổi 5|Cetirizine vỉ":{"dir":"buoi-5-cetirizine-vi","n":5},"Buổi 7|Methyl prednisolon vỉ":{"dir":"buoi-7-methyl-prednisolon-vi","n":6},"Buổi 9|Ampicillin vỉ":{"dir":"buoi-9-ampicillin-vi","n":5},"Buổi 9|Gentamicin nhỏ mắt":{"dir":"buoi-9-gentamicin-nho-mat","n":6},"Buổi 9|Erythromycin vỉ":{"dir":"buoi-9-erythromycin-vi","n":9},"Buổi 10|Maloox vỉ":{"dir":"buoi-10-maloox-vi","n":6}};
 // Bao bì 3 mặt: trước (ảnh thật nếu có) · sau (thành phần, số ĐK, lô, HSD, nhà SX) · bên (bảo quản, quy cách, lưu ý)
 function pkgViewer(it){
-  const real = it.key && PKG_FACES[it.key];
+  const r0 = it.key && m1RecOf(it.key);
+  const real = it.key && PKG_FACES[it.key] && !(r0 && PHOTO_MISMATCH.has(r0['Tên biệt dược'])) && PKG_FACES[it.key];
   if(real && real.n){
     const faces = Array.from({ length: real.n }, (_, i) => `<div class="pkg-face" data-face="p${i}"${i ? ' hidden' : ''}><img loading="lazy" src="hop-thuoc/mat/${real.dir}/${i+1}.jpg" alt="${esc(it.name)} — ảnh ${i+1}"></div>`).join('');
     const btns = Array.from({ length: real.n }, (_, i) => `<button type="button"${i ? '' : ' class="on"'} data-f="p${i}">Ảnh ${i+1}</button>`).join('');
@@ -2891,7 +2975,7 @@ function startM3(){
   // req #235: từ mức Dễ trở lên, thùng hàng có thêm hàng nhập: 1 thuốc phải kiểm soát đặc biệt và 1 thuốc bảo quản lạnh
   // (lấy THẬT từ danh mục — cột KSĐB và Điều kiện bảo quản), nếu bộ thuốc của lượt chưa có
   if(m1SharedTier() >= 1){
-    const pickRec = f => { const pool = allRecords.filter(r => r['Tên hoạt chất'] && f(r) && !list.some(x => x.key === m1KeyOf(r))); const withPhoto = pool.filter(r => PHOTO_SLUGS.has(slugify(r._gen||r['Tên hoạt chất']))); const pl = withPhoto.length ? withPhoto : pool; return pl.length ? pl[Math.floor(Math.random() * pl.length)] : null; };
+    const pickRec = f => { const pool = allRecords.filter(r => r['Tên hoạt chất'] && f(r) && !list.some(x => x.key === m1KeyOf(r))); const withPhoto = pool.filter(r => realPhotoUrl(r)); const pl = withPhoto.length ? withPhoto : pool; return pl.length ? pl[Math.floor(Math.random() * pl.length)] : null; };
     if(!list.some(x => x.cabinet === 'special')){ const r = pickRec(r => ksdbKind(r) && !m1IsCold(r)); if(r) list.push(toItem(m1KeyOf(r), r['Tên hoạt chất'], false, drugClass(r))); }
     if(!list.some(x => x.cold)){ const r = pickRec(r => m1IsCold(r) && !ksdbKind(r)); if(r) list.push(toItem(m1KeyOf(r), r['Tên hoạt chất'], true, drugClass(r))); }
   }
@@ -2920,7 +3004,8 @@ function m3OpenCrate(){
   else if(x.step === 'special') m3RenderSpecial();
   else pmZoneLabel.textContent = m3Hint();
 }
-function m3Photo(name, w){ const u = m2PhotoUrl(name); return u ? `<img src="${u}" alt="" style="width:${w}px;height:${Math.round(w*.75)}px;object-fit:contain;background:#fff;border:1px solid #d8c9a3;border-radius:6px">` : `<div class="ph" style="width:${w}px">${esc(name)}</div>`; }
+// nhận bản ghi danh mục hoặc tên (hiển thị / mẫu); luôn trả ảnh: ảnh thật khớp tên biệt dược, không thì ảnh minh hoạ
+function m3Photo(name, w){ const r = name && typeof name === 'object' ? name : recOfName(name); const u = drugImgUrl(r, typeof name === 'string' ? name : ''); return `<img src="${u}" alt="" style="width:${w}px;height:${Math.round(w*.75)}px;object-fit:contain;background:#fff;border:1px solid #d8c9a3;border-radius:6px">`; }
 function m3Modal(title, html){
   const ov = document.getElementById('m2Overlay');
   const body = m2Modal(title, html);
@@ -3330,7 +3415,7 @@ function renderM1Checklist(){
     <div class="m1-item" data-key="${esc(it.key)}">
       ${(() => { /* 08/12/2026: ảnh hộp ĐÚNG như trên tủ — tên hiển thị là biệt dược chuẩn (#249) nhưng ảnh có thể là hộp khác cùng hoạt chất
          (vd Panadol 500NE ↔ ảnh hộp Biragan 500), người học phải nhận ra hộp bằng hình */
-        const g = (m1RecOf(it.key) || {})._gen, u = g && m2PhotoUrl(g);
+        const u = drugImgUrl(m1RecOf(it.key) || recOfName(it.name), it.name);
         return u ? `<img class="m1-thumb" src="${u}" alt="" title="Hộp thuốc này trên tủ">` : ''; })()}
       <span>${dn(it)} <i style="opacity:.6">(PM: ${it.tonKho} ${it.unit}${ci>=0?' · Tủ số '+(ci+1):''})</i></span>
       <span class="m1-btns">

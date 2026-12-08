@@ -22,8 +22,8 @@
   const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const recOf = it => m1RecOf(it.key) || {};
   const bigUnit = it => { const p = m1PackInfo(it); return p.big || (/^hộp/i.test(p.spec) ? 'hộp' : p.unit); };
-  // ảnh sản phẩm: chỉ mục ảnh khoá theo tên mẫu (_gen), không theo tên hiển thị
-  const photo = (it, w) => { const g = recOf(it)._gen; return m3Photo(g && m2PhotoUrl(g) ? g : it.name, w); };
+  // ảnh sản phẩm: lấy theo bản ghi danh mục (khớp tên biệt dược), xem drugImgUrl trong app.js
+  const photo = (it, w) => m3Photo(m1RecOf(it.key) || it.name, w);   // ảnh khớp tên biệt dược, không có thì ảnh minh hoạ
   const ok = (body, html) => { body.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">${html}</div>`; };
   const errOf = el => el.querySelector('.pos-err');
   function modal(n, title, html){
@@ -35,7 +35,7 @@
   // Bốc thuốc theo mức độ chung (như nhiệm vụ 1–3), bỏ thuốc kiểm soát đặc biệt (cất ở tủ riêng có khoá).
   function pool(cls){
     let p = m1ClassPool(cls, quyCabs(cls)).filter(r => !ksdbKind(r));
-    if(p.length < 4) p = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && !ksdbKind(r) && PHOTO_SLUGS.has(slugify(r._gen || r['Tên hoạt chất'])));
+    if(p.length < 4) p = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && !ksdbKind(r));
     return shuffle(p);
   }
   const itemOf = r => { const it = { key: m1KeyOf(r), name: r['Tên hoạt chất'], cabinet: drugClass(r) }; it.unit = bigUnit(it); return it; };
