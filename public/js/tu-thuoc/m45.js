@@ -400,7 +400,7 @@
     <p style="margin:0">Thu hồi toàn quốc thuốc <b>${esc(x.brand)}</b> (${esc(x.strength)}), dạng bào chế: ${esc(x.form)}, SĐK: ${esc(x.reg)},
       <b>số lô: ${x.L1}</b>, NSX: ${fmtD(x.nsx)}, HD: ${fmtD(x.hd)}, do ${esc(x.maker)} sản xuất, vì ${x.why}.
       Các cơ sở kinh doanh, sử dụng thuốc ngừng kinh doanh, sử dụng và trả lại lô thuốc trên cho nhà cung cấp.</p>
-    <p style="margin:6px 0 0;font-size:.72rem;color:#8a6d3b">Công văn minh hoạ cho bài luyện tập (theo tình huống 1, bài 4 giáo trình).</p></div>`;
+    <p style="margin:6px 0 0;font-size:.72rem;color:#8a6d3b">Công văn minh hoạ.</p></div>`;
   const stockRows = x => [
     ...(x.a ? [{ id:'tu1', loc: x.it.cabinet === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn', lot: x.L1, qty: x.a, hd: x.hd }] : []),
     { id:'tu2', loc: x.it.cabinet === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn', lot: x.L2, qty: x.b, hd: x.hd2 || addM(20) },

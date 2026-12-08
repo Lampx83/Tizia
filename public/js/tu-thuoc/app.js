@@ -3483,8 +3483,7 @@ function renderM1Checklist(){
       <p><b>5 Đúng khi cấp phát thuốc:</b></p>
       <ul style="margin:6px 0 0;padding-left:18px;line-height:1.6">
         <li>Đúng người bệnh · Đúng thuốc · Đúng liều dùng · Đúng đường dùng · Đúng thời điểm</li>
-      </ul>
-      <p style="margin-top:14px;opacity:.7;font-size:.82rem">Nội dung chi tiết theo giáo trình 5 nhiệm vụ sẽ được bổ sung khi hệ nhiệm vụ chính thức triển khai.</p>`;
+      </ul>`;
     gbOverlay.style.display = 'flex';
   });
   document.getElementById('gbClose')?.addEventListener('click', () => { gbOverlay.style.display = 'none'; });
