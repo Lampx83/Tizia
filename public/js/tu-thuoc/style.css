@@ -1409,3 +1409,84 @@ body:has(#mapGuide.open) #ttBar,body:has(#mapGuide.open) #sgf-fab{display:none !
 .m5-docs{margin:8px 0;border:1px solid #d8c9a3;border-radius:10px;background:#fffdf6;padding:6px 10px}
 .m5-docs summary{cursor:pointer;font-weight:800;color:#5c4a2c;padding:4px 0}
 .m5-docs-b{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+
+/* ===== Quỹ nhà thuốc (quy.js) — 08/12/2026 ===== */
+#quyPill{position:fixed;z-index:1200;top:calc(var(--ev-hdr,0px) + 10px);right:96px;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:2px solid #f2c14e;border-radius:999px;background:linear-gradient(180deg,#fffbea,#ffeeb8);box-shadow:0 4px 14px rgba(120,80,0,.25);cursor:pointer;font-family:'Nunito',system-ui,sans-serif;color:#5a3d00;text-align:left}
+#quyPill:hover{filter:brightness(1.04)}
+#quyPill .qp-ico{font-size:1.5rem;line-height:1;display:inline-block}
+#quyPill .qp-main{display:flex;flex-direction:column;min-width:128px}
+#quyPill b{font:800 1rem 'Baloo 2','Nunito',sans-serif;line-height:1.05}
+#quyPill .qp-rank{font:700 .66rem 'Nunito',sans-serif;color:#7a5a12;white-space:nowrap}
+#quyPill .qp-bar{display:block;height:4px;border-radius:3px;background:#f3dc9a;margin-top:2px;overflow:hidden}
+#quyPill .qp-bar i{display:block;height:100%;background:linear-gradient(90deg,#3aa76d,#2e8256);transition:width .5s}
+#quyPill.bump{animation:quyBump .5s}
+#quyPill.bump .qp-ico{animation:quySpin .5s}
+@keyframes quyBump{0%{transform:scale(1)}35%{transform:scale(1.16)}70%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes quySpin{0%{transform:rotate(0)}50%{transform:rotate(-18deg) scale(1.25)}100%{transform:rotate(0)}}
+.quy-float{position:fixed;z-index:3000;transform:translate(-50%,-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:quyUp 1.3s ease-out forwards}
+.quy-float b{font:800 1.45rem 'Baloo 2','Nunito',sans-serif;color:#1f8a4c;text-shadow:0 2px 0 #fff,0 0 10px #fff,0 3px 10px rgba(0,0,0,.25);white-space:nowrap}
+.quy-float small{font:800 .72rem 'Nunito',sans-serif;color:#5a3d00;background:#fff4c9;border:1px solid #f2c14e;border-radius:999px;padding:1px 8px;margin-top:2px;white-space:nowrap}
+.quy-float.big{animation-duration:1.7s}
+.quy-float.big b{font-size:2.1rem;color:#d17a00}
+@keyframes quyUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}30%{transform:translate(-50%,-70%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-130%) scale(.95)}}
+.quy-coin{position:fixed;z-index:3001;font-size:1.6rem;line-height:1;margin:-.8rem 0 0 -.8rem;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.7,.4),opacity .7s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+@keyframes quyIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.quy-rankup{position:fixed;inset:0;z-index:3100;background:rgba(10,30,50,.45);display:flex;align-items:center;justify-content:center;animation:quyIn .3s}
+.quy-rankup .qr-card{background:linear-gradient(180deg,#fffdf3,#fff3c4);border:3px solid #f2c14e;border-radius:22px;padding:20px 30px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:quyBump .6s;font-family:'Nunito',sans-serif;color:#4a3300;max-width:92vw}
+.qr-conf{font-size:1.6rem;letter-spacing:6px}.qr-ico{font-size:3.4rem;line-height:1.1}
+.qr-t{font:800 1rem 'Nunito',sans-serif;text-transform:uppercase;letter-spacing:2px;color:#b06a00}
+.qr-n{font:800 1.7rem 'Baloo 2',sans-serif;color:#1f5f3a}.qr-s{font-size:.85rem;margin:6px 0 12px}
+.quy-rankup button{border:0;border-radius:12px;padding:8px 18px;background:#2e8256;color:#fff;font:800 .9rem 'Nunito',sans-serif;cursor:pointer}
+.quy-ov{position:fixed;inset:0;z-index:2600;background:rgba(10,30,50,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+.quy-modal{background:#fffdf6;border-radius:18px;width:min(760px,100%);max-height:calc(100vh - 24px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:'Nunito',sans-serif;color:#26405f}
+.qm-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #eadfbf;background:#fff4c9;border-radius:18px 18px 0 0}
+.qm-head h3{margin:0;font:800 1.1rem 'Baloo 2',sans-serif;color:#5a3d00}
+.qm-x{border:0;background:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:1rem}
+.qm-body{padding:12px 16px 16px;overflow:auto}
+.qp-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.qp-rk{font:800 1.25rem 'Baloo 2',sans-serif;color:#1f5f3a}.qp-sub{font-size:.8rem}
+.qp-bal{text-align:right}.qp-bal small{display:block;font-size:.7rem}.qp-bal b{font:800 1.4rem 'Baloo 2',sans-serif;color:#b06a00}
+.quy-modal .ql-bar,.quy-lv .ql-bar{height:8px;border-radius:5px;background:#e9e2cc;overflow:hidden;margin:6px 0}
+.quy-modal .ql-bar i,.quy-lv .ql-bar i{display:block;height:100%;background:linear-gradient(90deg,#3aa76d,#2e8256)}
+.qp-ladder{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.qp-ladder li{border:1px solid #e3d7b3;border-radius:8px;padding:4px 2px;text-align:center;background:#f4f1e8;opacity:.6}
+.qp-ladder li span{display:block;font-size:1.1rem}.qp-ladder li small{display:block;font:700 .6rem 'Nunito',sans-serif;line-height:1.15}
+.qp-ladder li.done{opacity:1;background:#e3f4e9;border-color:#9fd3b2}
+.qp-ladder li.cur{opacity:1;background:#fff1b8;border:2px solid #f2a500;box-shadow:0 0 0 2px #fff6d6}
+.qp-h{margin:10px 0 2px;font:800 .95rem 'Nunito',sans-serif}.qp-note{font-size:.78rem;margin:2px 0 8px;color:#55657c}
+.qs-cabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qs-cab{border:1px solid #d8c9a3;border-radius:12px;padding:8px 10px;background:#fff}
+.qs-cab h4{margin:0 0 4px;font-size:.88rem}.qs-cab h4 small{font-weight:600;color:#7a8799}.qs-cab p{margin:0 0 6px;font-size:.78rem}
+.qs-buy{border:0;border-radius:10px;padding:7px 12px;background:linear-gradient(180deg,#38b26a,#2c8f55);color:#fff;font:800 .84rem 'Nunito',sans-serif;cursor:pointer}
+.qs-buy:disabled{background:#c9ced6;cursor:not-allowed}
+.qs-need{display:block;color:#a05a00;font-size:.72rem;margin-top:3px}
+.qp-foot{margin-top:10px;display:flex;flex-direction:column;gap:6px}.qp-foot small{color:#6b7a90;font-size:.72rem}
+.qs-album,.qc-back,.quy-lv button{border:1px solid #caa25a;background:#fff8e6;border-radius:10px;padding:6px 10px;font:800 .8rem 'Nunito',sans-serif;color:#5a3d00;cursor:pointer}
+.quy-lv{border:1px solid #f0d58a;background:#fffbea;border-radius:12px;padding:7px 9px;font-family:'Nunito',sans-serif;color:#26405f}
+.quy-lv .ql-r{display:flex;justify-content:space-between;gap:6px;font-size:.8rem}.quy-lv .ql-r span{font-weight:800;color:#b06a00}
+.quy-lv .ql-s{font-size:.64rem;color:#6b7a90;margin-top:2px}.quy-lv .ql-btns{display:flex;gap:6px;margin-top:6px}.quy-lv .ql-btns button{flex:1;padding:5px 4px;font-size:.7rem}
+.qa-tabs{display:flex;gap:6px;margin-bottom:6px}.qa-tabs button{border:2px solid #cfe0f2;background:#f3f8ff;border-radius:10px;padding:5px 10px;font:800 .8rem 'Nunito',sans-serif;color:#2c6aa0;cursor:pointer}
+.qa-tabs button.on{background:#2f7fd8;border-color:#2f7fd8;color:#fff}
+.qa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+.qa-card{display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid #e3d7b3;border-radius:12px;background:#fff;padding:6px;cursor:pointer;font-family:'Nunito',sans-serif;color:#26405f;text-align:center}
+.qa-card:hover{border-color:#f2a500}.qa-card b{font-size:.74rem;line-height:1.15}.qa-card small{font-size:.6rem;color:#7a8799;line-height:1.1}
+.qa-card .qa-st{font:800 .62rem 'Nunito',sans-serif;color:#a05a00}.qa-card.ok{border-color:#9fd3b2;background:#f2fbf5}.qa-card.ok .qa-st{color:#1f7a3d}
+.qa-card .ph{font-size:.6rem;height:69px;display:flex;align-items:center;justify-content:center;background:#f4f1e8;border-radius:6px}
+.qc-top{display:flex;gap:12px;align-items:center;margin:6px 0}.qc-n{font:800 1.15rem 'Baloo 2',sans-serif}.qc-s{font-size:.8rem;font-weight:800;color:#a05a00}
+.qc-t{border-collapse:collapse;width:100%;font-size:.8rem;margin-bottom:8px}.qc-t th{text-align:left;width:34%;background:#fbf6e6;padding:4px 6px;border:1px solid #eadfbf}.qc-t td{padding:4px 6px;border:1px solid #eadfbf}
+.qc-q{border:1px solid #e3d7b3;border-radius:10px;padding:6px 10px;margin:6px 0;background:#fff}.qc-q b{display:block;font-size:.84rem;margin-bottom:3px}.qc-q label{display:block;font-size:.8rem;margin:2px 0}
+.qc-err{color:#b03a1a;font-weight:700;font-size:.8rem;margin-top:6px}.qc-err button{margin-left:6px}
+.qc-done{color:#1f7a3d;font-weight:800;margin:8px 0}
+.qc-back{margin-bottom:4px}
+@media (max-width:860px){
+  #quyPill{top:auto;bottom:86px;right:10px;padding:4px 10px 4px 5px}
+  #quyPill .qp-main{min-width:96px}#quyPill .qp-rank{font-size:.58rem}
+  .qs-cabs{grid-template-columns:1fr}.qp-ladder{grid-template-columns:repeat(4,1fr)}
+}
+/* ví nằm dưới ô "Tiến độ" (quy.js tự đặt); ẩn khi khung Tiến độ đang mở để không che chữ */
+body:has(#mapLegend.open) #quyPill{opacity:0;pointer-events:none}
+@media (min-width:981px){ body:has(#mapLegend:hover) #quyPill,body:has(#mapLegend:focus-within) #quyPill{opacity:0;pointer-events:none} }
+.qs-done{background:#e3f4e9;border:2px solid #3aa76d;border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:.82rem;animation:quyIn .35s}
+.qs-done button{margin-left:6px;border:0;border-radius:8px;padding:4px 10px;background:#2e8256;color:#fff;font:800 .76rem 'Nunito',sans-serif;cursor:pointer}
+.qa-card .qa-hl{color:#2c6aa0;font-weight:700}
+#quyPill.in-side{position:static;margin:10px 0 0;width:100%;box-sizing:border-box}

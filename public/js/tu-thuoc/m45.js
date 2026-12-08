@@ -34,8 +34,7 @@
   }
   // Bốc thuốc theo mức độ chung (như nhiệm vụ 1–3), bỏ thuốc kiểm soát đặc biệt (cất ở tủ riêng có khoá).
   function pool(cls){
-    const nCab = m1TierCabs()[m1SharedTier()];
-    let p = m1ClassPool(cls, nCab).filter(r => !ksdbKind(r));
+    let p = m1ClassPool(cls, quyCabs(cls)).filter(r => !ksdbKind(r));
     if(p.length < 4) p = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && !ksdbKind(r) && PHOTO_SLUGS.has(slugify(r._gen || r['Tên hoạt chất'])));
     return shuffle(p);
   }

@@ -29,7 +29,7 @@
     fetch('/api/tt/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, credentials: 'same-origin' }).catch(() => {});
   }
   // req #236: open = nhiệm vụ (3–5) giảng viên đã mở cho lớp; null = chưa biết (đang tải).
-  window.TT = { log, get identity() { return identity; }, get open() { return open; }, missionOpen: (n) => n < 3 || (Array.isArray(open) && open.includes(n)) };
+  window.TT = { log, get identity() { return identity; }, get open() { return open; }, get sessionId() { return session; }, missionOpen: (n) => n < 3 || (Array.isArray(open) && open.includes(n)) };
   function setOpen(list) {
     const nw = Array.isArray(list) ? list.map(Number).sort() : [];
     if (open && nw.join() === open.join()) return;
@@ -55,6 +55,8 @@
         if (this === localStorage && /^tu-thuoc-mo-phong:(mission[1-5]|m[1-5]count|level|key)/.test(k)) {
           const old = (() => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } })();
           let nw = null; try { nw = JSON.parse(v); } catch {}
+          // 08/12/2026: báo cho Quỹ nhà thuốc (quy.js) mỗi lần trạng thái nhiệm vụ / số lượt đổi → thưởng thao tác đúng.
+          setTimeout(() => { try { window.dispatchEvent(new CustomEvent('tt:state', { detail: { k: k.replace('tu-thuoc-mo-phong:', ''), old, nw } })); } catch (e) {} }, 0);
           const m = (k.match(/mission(\d)/) || [])[1];
           if (m && nw && (!old || old.step !== nw.step)) {
             const mn = Number(m);
@@ -266,6 +268,8 @@
       }
     } catch {}
     if (!window.__ttHooked) { window.__ttHooked = true; hook(); }
+    // 08/12/2026: Quỹ nhà thuốc (quy.js) chờ sự kiện này để nạp quỹ của đúng người học.
+    window.dispatchEvent(new CustomEvent('tt:ready', { detail: ident }));
   }
 
   async function init() {

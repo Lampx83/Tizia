@@ -179,6 +179,36 @@ export function attachTtAccess(r) {
     } catch (e) { console.error('[tt] log:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
 
+  // 08/12/2026: Quỹ nhà thuốc (public/js/tu-thuoc/quy.js). Định danh lấy từ phiên máy chủ; trang là nơi tính thưởng
+  // (mô phỏng chạy ở trình duyệt), máy chủ chỉ lưu để đổi máy không mất. Giữ bản có earned lớn hơn để tab cũ không ghi đè bản mới.
+  const getQuy = db.prepare(`SELECT data, earned FROM tt_quy WHERE student_code = ?`);
+  const putQuy = db.prepare(`INSERT INTO tt_quy (student_code, data, earned, updated_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT (student_code) DO UPDATE SET data = excluded.data, earned = excluded.earned, updated_at = excluded.updated_at`);
+  r.get('/api/tt/quy', async (req, res) => {
+    try {
+      const s = await getSess.get(String(req.query.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ.' });
+      const row = await getQuy.get(s.student_code);
+      res.json({ data: row ? safeJson(row.data) : null });
+    } catch (e) { console.error('[tt] quy get:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
+  r.post('/api/tt/quy', J, async (req, res) => {
+    try {
+      const b = req.body || {};
+      const s = await getSess.get(String(b.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ.' });
+      if (s.kind === 'student_view') return res.json({ ok: true, skipped: true });   // giảng viên xem thử dưới dạng SV: không ghi
+      const d = b.data && typeof b.data === 'object' ? b.data : null;
+      const txt = d ? JSON.stringify(d) : '';
+      if (!d || txt.length > 200000) return res.status(400).json({ error: 'Dữ liệu không hợp lệ.' });
+      const earned = Math.max(0, Math.min(1e12, Math.round(Number(d.earned) || 0)));
+      const cur = await getQuy.get(s.student_code);
+      if (cur && Number(cur.earned) > earned) return res.json({ ok: false, newer: safeJson(cur.data) });
+      await putQuy.run(s.student_code, txt, earned, now());
+      res.json({ ok: true });
+    } catch (e) { console.error('[tt] quy put:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
+
   // ---------------- khu quản lý (giảng viên) ----------------
   // Tải danh sách lớp: { rows:[{code,name,cls}] } hoặc { csv:"…" }. mode: 'replace' (mặc định) | 'append'.
   r.post('/api/tt/manage/roster', requireManager, J, async (req, res) => {
@@ -258,6 +288,12 @@ export function attachTtAccess(r) {
       const students = [...by.values()].map(({ done, results, ...u }) => ({ ...u, sessions: u.sessions.size, name: info.get(u.code)?.name || '', cls: info.get(u.code)?.cls || '', kind: info.get(u.code)?.kind || '',
           tiers: Object.fromEntries([1, 2, 3, 4, 5].map((m) => [m, gradeMission(results[m] || [], done[m] || 0)])) }))
         .sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || String(a.code).localeCompare(String(b.code)));
+      // Quỹ nhà thuốc: tổng tiền đã kiếm, bậc, số tủ, số thẻ đã thuộc
+      const quy = new Map((await db.prepare(`SELECT student_code code, data, earned FROM tt_quy`).all()).map((q) => [q.code, q]));
+      for (const st of students) {
+        const q = quy.get(st.code); const d = q ? safeJson(q.data) || {} : null;
+        st.quy = d ? { earned: Number(q.earned) || 0, rank: clean(d.rankName, 60), cabs: (Number(d.cabs?.rx) || 0) + (Number(d.cabs?.otc) || 0), cards: Object.keys(d.cards || {}).length } : null;
+      }
       const rosterN = Number((await rosterCount.get())?.n || 0);
       res.json({ students, rosterN, tierRule: TIER_RULE });
     } catch (e) { console.error('[tt] summary:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }

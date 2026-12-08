@@ -1145,6 +1145,14 @@ CREATE TABLE IF NOT EXISTS tt_unlock (
   created_at    bigint  NOT NULL,
   PRIMARY KEY (class_name, mission)
 );
+-- 08/12/2026 (thầy Lâm): Quỹ nhà thuốc — tiền thưởng mỗi thao tác đúng, số tủ đã mua, thẻ thuốc đã thuộc, bậc nghề.
+-- Một dòng cho mỗi người học (mã SV | TK_<tài khoản> | TEST | GV_QL); data là JSON do trang quy.js ghi.
+CREATE TABLE IF NOT EXISTS tt_quy (
+  student_code  text   PRIMARY KEY,
+  data          text   NOT NULL,
+  earned        bigint NOT NULL DEFAULT 0,  -- tổng tiền đã kiếm (không trừ khi mua) — để giảng viên xem nhanh
+  updated_at    bigint NOT NULL
+);
 
 -- Huy hiệu tra attempts theo tên người chơi ở mọi lần nộp bài.
 CREATE INDEX IF NOT EXISTS idx_attempts_player_created ON attempts (player_name, created_at DESC);

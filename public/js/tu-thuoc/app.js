@@ -443,7 +443,11 @@ function m1CabNeed(){
 }
 // Tủ kiểm soát đặc biệt (req #235) là tủ riêng cố định như tủ lạnh: luôn mở ở mọi mức, không tính vào số tủ theo mức.
 function cabOpen(i){ return i < cartWindow || !!(cabinets[i] && cabinets[i].ks); }
-function tierCabinets(){ return Math.min(Math.max(TIERS[game.tier].cabinets, m1CabNeed()), cabinets.length); }
+/* 08/12/2026 (thầy Lâm): bỏ "2 lượt tự lên mức" — số tủ mở = số tủ người học đã MUA bằng tiền trong Quỹ nhà thuốc (quy.js).
+   quy.js chưa nạp (trang khác) thì giữ cách cũ theo mức. */
+function quyCabs(cls){ return window.QUY && window.QUY.ready ? window.QUY.cabs(cls) : m1TierCabs()[m1SharedTier()]; }
+function quyCabsChanged(){ try{ cartWindow = tierCabinets(); applyCabinetVisibility(); renderGameUI(); }catch(e){} try{ window.refreshMissionsList?.(); }catch(e){} }
+function tierCabinets(){ return Math.min(Math.max(quyCabs(TU_MODE), m1CabNeed()), cabinets.length); }
 let cartWindow = tierCabinets();
 function drugSlugOf(it){ return slugify(it._gen||it['Tên hoạt chất']); }
 function currentTitle(){ let t=TITLES[0]; for(const x of TITLES){ if(game.stars>=x.min) t=x; } return t; }
@@ -464,8 +468,10 @@ gamePanelEl.addEventListener('click', ()=> gamePanelEl.classList.toggle('gp-open
 function renderGameUI(){
   const T = TIERS[game.tier];
   game.progress = game.tier >= TIERS.length-1 ? 100 : ((game.plays % PLAYS_PER_TIER) / PLAYS_PER_TIER) * 100;
-  gpTier.textContent = `${T.name} · ${tierCabinets()} tủ`;
-  gpTitle.textContent = '🎖️ ' + currentTitle().name;
+  const Q = window.QUY && window.QUY.ready ? window.QUY.info() : null;
+  if(Q){ game.progress = Q.pct; gpBarWrap.title = 'Tiến độ lên bậc nghề tiếp theo — mỗi thao tác đúng đều được thưởng tiền vào Quỹ nhà thuốc.'; }
+  gpTier.textContent = Q ? `🗄️ ${tierCabinets()} tủ` : `${T.name} · ${tierCabinets()} tủ`;
+  gpTitle.textContent = Q ? Q.rankIco + ' ' + Q.rankName : '🎖️ ' + currentTitle().name;
   gpBar.style.width = Math.max(0, Math.min(100, game.progress)) + '%';
   gpBarLabel.textContent = Math.round(game.progress) + '%';
   gpStars.textContent = '⭐ ' + game.stars;
@@ -491,7 +497,9 @@ function addStars(k){
     extra += ` 🛡️ +${gained} thẻ Khiên`;
   }
   const afterTitle = currentTitle().name;
-  if(afterTitle !== beforeTitle){
+  if(afterTitle !== beforeTitle && window.QUY && window.QUY.ready){   // danh hiệu theo sao đã thay bằng bậc nghề — chỉ còn cấp chìa khoá
+    if(afterTitle === KEY_TITLE && typeof earnKey === 'function' && !hasKey) earnKey();
+  } else if(afterTitle !== beforeTitle){
     game.shields += 2;
     extra += ` 🎖️ Phong danh hiệu: ${afterTitle}! (+2 🛡️)`;
     /* reaching "Dược sĩ thực tập" (25⭐) grants the key that unlocks the
@@ -512,7 +520,7 @@ function registerPlay(){
   game.plays = (game.plays || 0) + 1;
   const newTier = Math.min(TIERS.length-1, Math.floor(game.plays / PLAYS_PER_TIER));
   let promoted = false;
-  if(newTier > game.tier){ game.tier = newTier; game.shields += 1; promoted = true; }
+  if(!(window.QUY && window.QUY.ready) && newTier > game.tier){ game.tier = newTier; game.shields += 1; promoted = true; }   // có Quỹ nhà thuốc: tủ mua bằng tiền
   cartWindow = tierCabinets();
   renderGameUI();
   return promoted;
@@ -533,6 +541,7 @@ function weightedPick(items, n){
 }
 
 function showCartMsg(text, ok){
+  if(ok && /^✅ Đã sửa đúng FEFO/.test(text)) try{ window.QUY?.reward(1000, 'Sắp xếp đúng FEFO', cartMsgEl); }catch(e){}
   cartMsgEl.textContent = text;
   cartMsgEl.className = 'cart-msg show ' + (ok?'ok':'bad');
   clearTimeout(cartMsgTimer);
@@ -721,6 +730,8 @@ function attemptDrop(cartBox, droppedOn){
     /* spaced-repetition weighting: a clean first-try placement makes this
        drug rarer in future lots so practice focuses on the shaky ones */
     if(firstTry){ const slug = drugSlugOf(cartBox._it); mastery[slug] = (mastery[slug]||0)+1; saveMastery(mastery); }
+    // Quỹ nhà thuốc: xếp đúng vị trí là một thao tác đúng (sai trước đó vẫn được thưởng khi sửa đúng — chỉ nhắc, không phạt)
+    try{ window.QUY?.reward(firstTry ? 1500 : 1000, 'Xếp đúng vị trí', droppedOn); }catch(e){}
 
     /* score the placement: speed + first-try decide the progress delta and
        whether a ⭐ is earned. Slow or fumbled placements push the bar down. */
@@ -1631,12 +1642,11 @@ function m1ClassPool(cls, nCab){
 }
 function m1KeyOf(r){ return r['STT Buổi'] + '|' + (r._gen || r['Tên hoạt chất']); }
 function m1GenerateKeys(){
-  const nCab = m1TierCabs()[m1SharedTier()];
   // req #236: mỗi lượt bốc ngẫu nhiên 2–4 thuốc (có cả thuốc kê đơn và không kê đơn)
   const total = 2 + Math.floor(Math.random() * 3);
   const nRx = total === 2 ? 1 : total === 4 ? 2 : (Math.random() < .5 ? 1 : 2), nOtc = total - nRx;
   const pick = (cls, n) => {
-    let pool = m1ClassPool(cls, nCab);
+    let pool = m1ClassPool(cls, quyCabs(cls));
     if(pool.length < n) pool = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls);
     const out = [];
     while(out.length < n && pool.length){ out.push(pool.splice(Math.floor(Math.random()*pool.length), 1)[0]); }
@@ -3161,6 +3171,7 @@ function missionDoneCount(n){ return n === 1 ? m1PracticeCount() : n === 2 ? m2C
 function hintsOffFor(n){ return missionDoneCount(n) >= HINT_FREE_AFTER; }
 function activeMissionN(){ return (window.m45ActiveN && window.m45ActiveN()) || ((typeof m3Active === 'function' && m3Active()) ? 3 : (typeof m2Active === 'function' && m2Active()) ? 2 : 1); }
 function curTierIdx(){
+  if(window.QUY && window.QUY.ready){ const c = Math.max(quyCabs('rx'), quyCabs('otc')); return c >= 18 ? 4 : c >= 12 ? 3 : c >= 8 ? 2 : c >= 4 ? 1 : 0; }
   let plays = 0; for(const k of ['tu-thuoc-mo-phong:game_v2','tu-thuoc-mo-phong:game_v2:otc']){ try{ const g = JSON.parse(localStorage.getItem(k)||'null'); if(g && typeof g.plays === 'number') plays = Math.max(plays, g.plays); }catch(e){} }
   return Math.min(4, Math.floor(plays / PLAYS_PER_TIER));
 }
@@ -3207,7 +3218,7 @@ function m2CountPlay(){
     const otherKey = 'tu-thuoc-mo-phong:game_v2' + (TU_MODE === 'otc' ? '' : ':otc');
     const g = JSON.parse(localStorage.getItem(otherKey) || 'null') || { tier:0, progress:0, stars:0, shields:0, combo:0, shieldsFromStars:0, plays:0 };
     g.plays = (typeof g.plays === 'number' ? g.plays : (g.tier||0) * PLAYS_PER_TIER) + 1;
-    g.tier = Math.max(g.tier||0, Math.min(TIERS.length-1, Math.floor(g.plays / PLAYS_PER_TIER)));
+    if(!(window.QUY && window.QUY.ready)) g.tier = Math.max(g.tier||0, Math.min(TIERS.length-1, Math.floor(g.plays / PLAYS_PER_TIER)));
     localStorage.setItem(otherKey, JSON.stringify(g));
   }catch(e){}
 }
@@ -3368,9 +3379,10 @@ function renderM1Checklist(){
     const names = ['Siêu dễ','Dễ','Trung bình','Khó','Rất khó'], cabs = [2,4,8,12,18];
     let plays = 0; for(const k of ['tu-thuoc-mo-phong:game_v2','tu-thuoc-mo-phong:game_v2:otc']){ try{ const g = JSON.parse(localStorage.getItem(k)||'null'); if(g && typeof g.plays === 'number') plays = Math.max(plays, g.plays); }catch(e){} }
     const tier = Math.min(4, Math.floor(plays / PLAYS_PER_TIER)), inTier = tier >= 4 ? PLAYS_PER_TIER : plays % PLAYS_PER_TIER;
-    el.innerHTML = `<div style="font:800 .72rem 'Nunito',sans-serif;color:#26405f">Mức độ: <b>${names[tier]}</b> · thuốc trong ${cabs[tier]} tủ</div>
+    // 08/12/2026: có Quỹ nhà thuốc thì thay thanh "Mức độ" bằng thẻ bậc nghề + số tủ đã mua (quy.js)
+    el.innerHTML = (window.QUY && window.QUY.ready ? `<div id="quyLvBox">${window.QUY.levelHtml()}</div>` : `<div style="font:800 .72rem 'Nunito',sans-serif;color:#26405f">Mức độ: <b>${names[tier]}</b> · thuốc trong ${cabs[tier]} tủ</div>
       <div style="height:8px;background:#dfe6ee;border-radius:6px;overflow:hidden;margin:3px 0"><div style="height:100%;width:${tier>=4?100:Math.round(inTier/PLAYS_PER_TIER*100)}%;background:#2e8256"></div></div>
-      <div style="font:600 .62rem 'Nunito',sans-serif;color:#8a97ab">${tier>=4 ? 'Đã đạt mức cao nhất' : inTier + '/' + PLAYS_PER_TIER + ' lượt hoàn thành (nhiệm vụ 1 → ' + (ttMissionOpen(3) ? 3 : 2) + ') để lên mức tiếp theo'}</div>
+      <div style="font:600 .62rem 'Nunito',sans-serif;color:#8a97ab">${tier>=4 ? 'Đã đạt mức cao nhất' : inTier + '/' + PLAYS_PER_TIER + ' lượt hoàn thành (nhiệm vụ 1 → ' + (ttMissionOpen(3) ? 3 : 2) + ') để lên mức tiếp theo'}</div>`) + `
       <div style="margin-top:6px;font:700 .66rem 'Nunito',sans-serif;color:#26405f">📚 Danh mục thuốc:
         <label style="display:block;font-weight:600;margin-top:2px"><input type="radio" name="mgCat" value="1" checked> Danh mục 1 — Môn Dược lý (${allRecords.length} thuốc)</label>
         <label style="display:block;font-weight:600;color:#8a97ab" title="Đang chờ giảng viên cung cấp"><input type="radio" name="mgCat" value="2" disabled> Danh mục 2 — Nhà thuốc mô phỏng (sắp có)</label></div>`;

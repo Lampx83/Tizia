@@ -66,7 +66,7 @@
     </div>
     <p class="mut">Thời gian hoạt động = tổng các khoảng giữa hai thao tác liên tiếp cách nhau dưới 5 phút. Bấm một dòng để xem dòng thời gian chi tiết.</p>
     <p class="mut" id="tierLegend"></p>
-    <div class="scroll"><table><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Số lần vào</th><th>Số thao tác</th><th>Thời gian hoạt động</th><th>Bậc NV1</th><th>Bậc NV2</th><th>Bậc NV3</th><th>Bậc NV4</th><th>Bậc NV5</th><th>Nhiệm vụ hoàn thành</th><th>Lần báo lỗi</th><th>Câu hỏi trợ lý</th><th>Mở phần mềm</th><th>Lần cuối</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Số lần vào</th><th>Số thao tác</th><th>Thời gian hoạt động</th><th>Bậc NV1</th><th>Bậc NV2</th><th>Bậc NV3</th><th>Bậc NV4</th><th>Bậc NV5</th><th>Bậc nghề (Quỹ nhà thuốc)</th><th>Tiền đã kiếm</th><th>Tủ / thẻ đã thuộc</th><th>Nhiệm vụ hoàn thành</th><th>Lần báo lỗi</th><th>Câu hỏi trợ lý</th><th>Mở phần mềm</th><th>Lần cuối</th></tr></thead><tbody id="tb"></tbody></table></div>
     <div id="sumMsg" class="msg mut"></div>
   </div>
 
@@ -124,7 +124,7 @@ function bac(t){ t=t||{level:0,done:0,solo:0,hardSolo:0}; return `<td title="Ho�
 function render(){
   const c=$('fClass').value, q=$('fText').value.trim().toLowerCase();
   const list=students.filter(s=>(!c||s.cls===c)&&(!q||(s.code+' '+s.name).toLowerCase().includes(q)));
-  $('tb').innerHTML=list.map(s=>`<tr class="click" data-c="${esc(s.code)}" data-n="${esc(s.name)}"><td>${esc(s.code)} ${s.kind==='test'?'<span class="pill test">thử</span>':s.kind==='teacher'?'<span class="pill teacher">GV</span>':''}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${s.sessions}</td><td>${s.events}</td><td>${dur(s.activeMs)}</td>${[1,2,3,4,5].map(m=>bac(s.tiers&&s.tiers[m])).join('')}<td>${s.missionsDone}</td><td>${s.errors}</td><td>${s.tutorQuestions}</td><td>${s.posOpens}</td><td>${when(s.last)}</td></tr>`).join('');
+  $('tb').innerHTML=list.map(s=>`<tr class="click" data-c="${esc(s.code)}" data-n="${esc(s.name)}"><td>${esc(s.code)} ${s.kind==='test'?'<span class="pill test">thử</span>':s.kind==='teacher'?'<span class="pill teacher">GV</span>':''}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${s.sessions}</td><td>${s.events}</td><td>${dur(s.activeMs)}</td>${[1,2,3,4,5].map(m=>bac(s.tiers&&s.tiers[m])).join('')}<td>${s.quy?esc(s.quy.rank||''):'—'}</td><td>${s.quy?Number(s.quy.earned).toLocaleString('vi-VN')+' đ':'—'}</td><td>${s.quy?s.quy.cabs+' tủ / '+s.quy.cards+' thẻ':'—'}</td><td>${s.missionsDone}</td><td>${s.errors}</td><td>${s.tutorQuestions}</td><td>${s.posOpens}</td><td>${when(s.last)}</td></tr>`).join('');
   $('sumMsg').textContent=list.length?'':'Chưa có thao tác nào được ghi.';
 }
 $('tb').addEventListener('click',async e=>{
