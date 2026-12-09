@@ -222,7 +222,7 @@
         <button type="button" class="pos-btn" id="m4GrOk">✅ Xác nhận phân nhóm</button><div class="pos-err"></div>`;
       document.getElementById('m4GrOk').addEventListener('click', () => {
         const err = errOf(posPanel);
-        for(const tr of posPanel.querySelectorAll('tbody tr')){
+        for(const tr of posPanel.querySelectorAll('tbody tr[data-i]')){
           const it = x.items[Number(tr.dataset.i)], g = tr.querySelector('[data-g]').value, p = tr.querySelector('[data-p]').value;
           if(!g || !p){ err.textContent = '⚠️ Chọn đủ ngành hàng và nhóm tác dụng dược lý cho tất cả sản phẩm.'; return; }
           if(g !== it.cabinet){ err.textContent = `⚠️ "${it.name}" chưa đúng ngành hàng — xem lại thuốc này bán theo đơn hay không.`; return; }

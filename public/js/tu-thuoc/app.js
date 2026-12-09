@@ -2955,7 +2955,7 @@ function renderThucNhapTab(){
   posPanel.querySelectorAll('.m2-ref').forEach(b => b.addEventListener('click', () => m2RenderRef(Number(b.dataset.r))));
   document.getElementById('m2LedgerOk').addEventListener('click', () => {
     const err = document.getElementById('m2LedErr');
-    for(const tr of posPanel.querySelectorAll('tbody tr')){
+    for(const tr of posPanel.querySelectorAll('tbody tr[data-i]')){
       const it = pass[Number(tr.dataset.i)], g = n => tr.querySelector(`[data-f="${n}"]`).value;
       if(!g('cold') || !g('spec') || g('qty') === '' || !g('unit') || g('price') === ''){ err.textContent = '⚠️ Điền đủ các ô của tất cả sản phẩm.'; return; }
       if((g('cold').startsWith('Tủ lạnh')) !== !!it.cold){ err.textContent = `⚠️ Điều kiện bảo quản của "${it.name}" chưa đúng — đọc lại nhãn bảo quản.`; return; }
