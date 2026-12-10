@@ -65,9 +65,11 @@
       <select id="fClass"><option value="">Tất cả lớp</option></select>
       <input id="fText" placeholder="Tìm mã SV / họ tên">
       <button class="ghost" id="reload">↻ Làm mới</button>
+      <button id="dlTable">⬇ Tải bảng về (Excel)</button>
       <a class="btn ghost" href="/api/tt/manage/export.csv">⬇ Xuất nhật ký (CSV)</a>
     </div>
     <p class="mut">Thời gian hoạt động = tổng các khoảng giữa hai thao tác liên tiếp cách nhau dưới 5 phút. Bấm một dòng để xem dòng thời gian chi tiết.</p>
+    <p class="mut">Người đăng nhập bằng tài khoản Tizia không khai lớp. Hệ thống xếp vào lớp khi <b>họ tên trùng khớp</b> với một sinh viên trong danh sách (ghi chú <span class="pill">ghép theo tên</span>); còn lại nằm ở mục "Tài khoản Tizia". Vì vậy sinh viên ghi "chưa ghi nhận" vẫn có thể đã luyện tập bằng một tài khoản đặt tên khác.</p>
     <p class="mut" id="tierLegend"></p>
     <div class="scroll"><table><thead><tr><th>Mã SV</th><th>Họ tên</th><th>Lớp</th><th>Số lần vào</th><th>Số thao tác</th><th>Thời gian hoạt động</th><th>Bậc NV1</th><th>Bậc NV2</th><th>Bậc NV3</th><th>Bậc NV4</th><th>Bậc NV5</th><th>Bậc nghề (Quỹ nhà thuốc)</th><th>Tiền đã kiếm</th><th>Tủ / thẻ đã thuộc</th><th>Nhiệm vụ hoàn thành</th><th>Lần báo lỗi</th><th>Câu hỏi trợ lý</th><th>Mở phần mềm</th><th>Lần cuối</th></tr></thead><tbody id="tb"></tbody></table></div>
     <div id="sumMsg" class="msg mut"></div>
@@ -140,12 +142,36 @@ $('clearRoster').addEventListener('click',async()=>{
 });
 const BAC=['—','1 · Làm được','2 · Làm đúng','3 · Thành thạo'];
 function bac(t){ t=t||{level:0,done:0,solo:0,hardSolo:0}; return `<td title="Hoàn thành ${t.done} lượt · ${t.solo} lượt tự chủ (gợi ý đã ẩn, 0 lỗi, không hỏi AI) · ${t.hardSolo} lượt tự chủ ở mức Khó trở lên"><span class="bac b${t.level}">${t.level||'—'}</span></td>`; }
-function render(){
+// danh sách đang hiện = người đã có thao tác + sinh viên trong danh sách lớp chưa ghi nhận thao tác nào
+let absent=[];
+function shown(){
   const c=$('fClass').value, q=$('fText').value.trim().toLowerCase();
-  const list=students.filter(s=>(!c||s.cls===c)&&(!q||(s.code+' '+s.name).toLowerCase().includes(q)));
-  $('tb').innerHTML=list.map(s=>`<tr class="click" data-c="${esc(s.code)}" data-n="${esc(s.name)}"><td>${esc(s.code)} ${s.kind==='test'?'<span class="pill test">thử</span>':s.kind==='teacher'?'<span class="pill teacher">GV</span>':''}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${s.sessions}</td><td>${s.events}</td><td>${dur(s.activeMs)}</td>${[1,2,3,4,5].map(m=>bac(s.tiers&&s.tiers[m])).join('')}<td>${s.quy?esc(s.quy.rank||''):'—'}</td><td>${s.quy?Number(s.quy.earned).toLocaleString('vi-VN')+' đ':'—'}</td><td>${s.quy?s.quy.cabs+' tủ / '+s.quy.cards+' thẻ':'—'}</td><td>${s.missionsDone}</td><td>${s.errors}</td><td>${s.tutorQuestions}</td><td>${s.posOpens}</td><td>${when(s.last)}</td></tr>`).join('');
-  $('sumMsg').textContent=list.length?'':'Chưa có thao tác nào được ghi.';
+  return [...students, ...absent.map(a=>({...a,none:true}))]
+    .filter(s=>(!c||s.cls===c)&&(!q||(s.code+' '+(s.matched||'')+' '+s.name).toLowerCase().includes(q)))
+    .sort((a,b)=>String(a.cls).localeCompare(String(b.cls),'vi')||(a.none?1:0)-(b.none?1:0)||String(a.matched||a.code).localeCompare(String(b.matched||b.code)));
 }
+function render(){
+  const list=shown();
+  $('tb').innerHTML=list.map(s=>s.none
+    ? `<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td colspan="16" class="mut">chưa ghi nhận thao tác nào</td></tr>`
+    : `<tr class="click" data-c="${esc(s.code)}" data-n="${esc(s.name)}"><td>${esc(s.matched||s.code)} ${s.matched?`<span class="pill" title="Tài khoản ${esc(s.code)}">ghép theo tên</span>`:''}${s.kind==='test'?'<span class="pill test">thử</span>':s.kind==='teacher'?'<span class="pill teacher">GV</span>':''}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${s.sessions}</td><td>${s.events}</td><td>${dur(s.activeMs)}</td>${[1,2,3,4,5].map(m=>bac(s.tiers&&s.tiers[m])).join('')}<td>${s.quy?esc(s.quy.rank||''):'—'}</td><td>${s.quy?Number(s.quy.earned).toLocaleString('vi-VN')+' đ':'—'}</td><td>${s.quy?s.quy.cabs+' tủ / '+s.quy.cards+' thẻ':'—'}</td><td>${s.missionsDone}</td><td>${s.errors}</td><td>${s.tutorQuestions}</td><td>${s.posOpens}</td><td>${when(s.last)}</td></tr>`).join('');
+  const n=list.filter(s=>!s.none).length;
+  $('sumMsg').textContent=list.length?`Đang hiện ${list.length} người: ${n} người đã luyện tập, ${list.length-n} sinh viên chưa ghi nhận.`:'Không có ai khớp bộ lọc.';
+}
+// Tải đúng bảng đang hiện (theo lớp + ô tìm) ra file Excel
+$('dlTable').addEventListener('click',()=>{
+  const head=['Mã SV','Họ tên','Lớp','Ghi chú','Số lần vào','Số thao tác','Thời gian hoạt động (phút)','Bậc NV1','Bậc NV2','Bậc NV3','Bậc NV4','Bậc NV5','Bậc nghề','Tiền đã kiếm (đ)','Số tủ','Số thẻ đã thuộc','Nhiệm vụ hoàn thành','Lần báo lỗi','Câu hỏi trợ lý','Mở phần mềm','Lần cuối'];
+  const rows=shown().map(s=>s.none?[s.code,s.name,s.cls,'Chưa ghi nhận thao tác nào']
+    :[s.matched||s.code,s.name,s.cls,s.matched?'Ghép theo họ tên từ tài khoản '+s.code:s.kind==='test'?'Tài khoản thử':s.kind==='teacher'?'Giảng viên':'',s.sessions,s.events,Math.round(s.activeMs/60000),...[1,2,3,4,5].map(m=>(s.tiers&&s.tiers[m]&&s.tiers[m].level)||0),s.quy?s.quy.rank||'':'',s.quy?Number(s.quy.earned):'',s.quy?s.quy.cabs:'',s.quy?s.quy.cards:'',s.missionsDone,s.errors,s.tutorQuestions,s.posOpens,when(s.last)]);
+  const c=$('fClass').value, name='phan-tich-nguoi-hoc'+(c?'-'+c.replace(/[^\p{L}\d]+/gu,'-'):'');
+  if(window.XLSX){
+    const ws=XLSX.utils.aoa_to_sheet([head,...rows]); ws['!cols']=head.map((h,i)=>({wch:i===1?26:i===3?30:i===0?16:14}));
+    const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Phân tích'); XLSX.writeFile(wb,name+'.xlsx');
+  }else{   // không tải được thư viện Excel → CSV (Excel vẫn mở được)
+    const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+[head,...rows].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'})); a.download=name+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }
+});
 $('tb').addEventListener('click',async e=>{
   const tr=e.target.closest('tr[data-c]'); if(!tr)return;
   const d=await api('/api/tt/manage/activity?code='+encodeURIComponent(tr.dataset.c));
@@ -161,7 +187,8 @@ async function loadAll(){
     $('tierLegend').innerHTML='<b>Bậc theo từng nhiệm vụ</b> (rê chuột lên ô để xem số lượt): <span class="bac b1">1</span> Làm được — hoàn thành ít nhất 1 lượt (có thể còn sai, còn gợi ý) · <span class="bac b2">2</span> Làm đúng — ≥ '+tr.solo+' lượt tự chủ, mỗi lượt một bộ thuốc mới (gợi ý đã ẩn, không lỗi, không hỏi Trợ lý AI) · <span class="bac b3">3</span> Thành thạo — trong các lượt tự chủ đó, ≥ '+tr.hardSolo+' lượt tự chủ ở mức Khó / Rất khó. Gợi ý tự ẩn sau 2 lần hoàn thành một nhiệm vụ.';
     loadUnlocks();
     $('rosterInfo').textContent=s.rosterN?('Danh sách hiện có '+s.rosterN+' sinh viên, '+cfg.classes.length+' lớp: '+cfg.classes.join(', ')+'.'):'Chưa có danh sách — trang luyện tập đang mở cho mọi người.';
-    const cur=$('fClass').value; $('fClass').innerHTML='<option value="">Tất cả lớp</option>'+[...new Set(students.map(x=>x.cls).filter(Boolean))].sort().map(c=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join(''); render();
+    absent=s.absent||[];
+    const cur=$('fClass').value; $('fClass').innerHTML='<option value="">Tất cả lớp</option>'+[...new Set([...cfg.classes,...students.map(x=>x.cls)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi')).map(c=>`<option${c===cur?' selected':''}>${esc(c)}</option>`).join(''); render();
     $('main').hidden=false;$('deny').hidden=true;
   }catch(e){ if(e.status===403||e.status===401){$('deny').hidden=false;$('main').hidden=true}else{$('upMsg').className='msg err';$('upMsg').textContent=e.message} }
 }

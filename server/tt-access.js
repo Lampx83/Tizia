@@ -46,6 +46,8 @@ const insSess = db.prepare(`INSERT INTO tt_session (id, student_code, full_name,
 const touchSess = db.prepare(`UPDATE tt_session SET last_seen_at = ? WHERE id = ?`);
 const insAct = db.prepare(`INSERT INTO tt_activity (session_id, student_code, kind, detail, created_at) VALUES (?, ?, ?, ?, ?)`);
 const rosterCount = db.prepare(`SELECT COUNT(*) n FROM tt_roster`);
+// Khoá so họ tên: bỏ tiền tố lớp ("14A28_"), không phân biệt hoa thường và thứ tự họ/tên ("Bảo Yến Nguyễn" = "Nguyễn Bảo Yến"); giữ dấu.
+const nameKey = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/^\s*\d{2}[a-z]\d{1,3}[_\-\s]*/, '').replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
 const rosterByCode = db.prepare(`SELECT * FROM tt_roster WHERE student_code = ?`);
 const GATED = [3, 4, 5];   // nhiệm vụ cần giảng viên mở khoá
 
@@ -296,8 +298,19 @@ export function attachTtAccess(r) {
         const q = quy.get(st.code); const d = q ? safeJson(q.data) || {} : null;
         st.quy = d ? { earned: Number(q.earned) || 0, rank: clean(d.rankName, 60), cabs: (Number(d.cabs?.rx) || 0) + (Number(d.cabs?.otc) || 0), cards: Object.keys(d.cards || {}).length } : null;
       }
-      const rosterN = Number((await rosterCount.get())?.n || 0);
-      res.json({ students, rosterN, tierRule: TIER_RULE });
+      // 10/12/2026: người đã đăng nhập Tizia vào thẳng nên không khai lớp. Tài khoản nào có họ tên trùng khớp DUY NHẤT một
+      // sinh viên trong danh sách thì xếp vào lớp đó (đánh dấu matched để giảng viên biết là ghép theo tên).
+      const roster = await db.prepare(`SELECT student_code code, full_name name, class_name cls FROM tt_roster ORDER BY class_name, student_code`).all();
+      const byName = new Map(); for (const x of roster) { const k = nameKey(x.name); if (k) byName.set(k, byName.has(k) ? null : x); }
+      const seen = new Set();
+      for (const st of students) {
+        if (st.kind === 'student') seen.add(st.code);
+        if (st.kind !== 'account') continue;
+        const m = byName.get(nameKey(st.name));
+        if (m) { st.cls = m.cls; st.matched = m.code; seen.add(m.code); }
+      }
+      const absent = roster.filter((x) => !seen.has(x.code));
+      res.json({ students, absent, rosterN: roster.length, tierRule: TIER_RULE });
     } catch (e) { console.error('[tt] summary:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
   // Dòng thời gian của 1 người học
