@@ -46,6 +46,18 @@ const insSess = db.prepare(`INSERT INTO tt_session (id, student_code, full_name,
 const touchSess = db.prepare(`UPDATE tt_session SET last_seen_at = ? WHERE id = ?`);
 const insAct = db.prepare(`INSERT INTO tt_activity (session_id, student_code, kind, detail, created_at) VALUES (?, ?, ?, ?, ?)`);
 const rosterCount = db.prepare(`SELECT COUNT(*) n FROM tt_roster`);
+const rosterOn = async () => Number((await rosterCount.get())?.n || 0) > 0;
+// 10/12/2026 (thầy Lâm): sinh viên khai mã SV + lớp ÍT NHẤT 1 LẦN; sau đó tài khoản Tizia đó vào thẳng bằng mã đã khai.
+const lastStudentOfUser = db.prepare(`SELECT student_code, full_name, class_name FROM tt_session WHERE user_ref = ? AND kind = 'student' ORDER BY created_at DESC LIMIT 1`);
+// Tiền Quỹ kiếm được lúc còn vào bằng tài khoản Tizia (mã TK_…) chuyển sang mã sinh viên, nếu nhiều hơn quỹ đang có.
+async function carryAccountQuy(ref, code) {
+  const old = await db.prepare(`SELECT data, earned FROM tt_quy WHERE student_code IN (SELECT student_code FROM tt_session WHERE user_ref = ? AND kind = 'account') ORDER BY earned DESC LIMIT 1`).get(ref);
+  if (!old) return;
+  const cur = await db.prepare(`SELECT earned FROM tt_quy WHERE student_code = ?`).get(code);
+  if (cur && Number(cur.earned) >= Number(old.earned)) return;
+  await db.prepare(`INSERT INTO tt_quy (student_code, data, earned, updated_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT (student_code) DO UPDATE SET data = excluded.data, earned = excluded.earned, updated_at = excluded.updated_at`).run(code, old.data, old.earned, now());
+}
 // Khoá so họ tên: bỏ tiền tố lớp ("14A28_"), không phân biệt hoa thường và thứ tự họ/tên ("Bảo Yến Nguyễn" = "Nguyễn Bảo Yến"); giữ dấu.
 const nameKey = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/^\s*\d{2}[a-z]\d{1,3}[_\-\s]*/, '').replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
 const rosterByCode = db.prepare(`SELECT * FROM tt_roster WHERE student_code = ?`);
@@ -117,14 +129,20 @@ export function attachTtAccess(r) {
         if (!(await isManager(req))) return res.status(403).json({ error: 'Tài khoản này không phải giảng viên quản lý.' });
         who = { code: TEACHER_CODE, name: clean(req.user.display_name || req.user.username, 120), cls: 'Giảng viên', kind: 'teacher' };
       } else if (b.mode === 'account') {
-        // Đã đăng nhập Tizia thì vào thẳng, không hỏi mã SV/lớp và không đối chiếu danh sách lớp.
-        // Giảng viên quản lý vào với quyền giảng viên; người khác ghi nhật ký theo tài khoản Tizia.
+        // Giảng viên quản lý vào thẳng. Sinh viên đã khai mã SV một lần thì vào thẳng bằng mã đó;
+        // chưa khai (và giảng viên đã tải danh sách lớp) → trả needStudent để trang hiện ô nhập mã SV + lớp.
         if (!req.user) return res.status(401).json({ error: 'Cần đăng nhập Tizia.' });
         const uname = clean(req.user.username, 40);
         const dname = clean(req.user.display_name || req.user.username, 120);
-        who = (await isManager(req))
-          ? { code: TEACHER_CODE, name: dname, cls: 'Giảng viên', kind: 'teacher' }
-          : { code: ('TK_' + uname).toUpperCase().replace(/\s+/g, '').slice(0, 40), name: dname, cls: 'Tài khoản Tizia', kind: 'account' };
+        if (await isManager(req)) who = { code: TEACHER_CODE, name: dname, cls: 'Giảng viên', kind: 'teacher' };
+        else {
+          const old = userRef(req) ? await lastStudentOfUser.get(userRef(req)) : null;
+          if (old) {
+            const row = await rosterByCode.get(old.student_code);   // lấy họ tên, lớp mới nhất trong danh sách
+            who = { code: old.student_code, name: row?.full_name || old.full_name, cls: row?.class_name || old.class_name, kind: 'student' };
+          } else if (await rosterOn()) return res.status(409).json({ error: 'Nhập mã sinh viên và lớp (chỉ cần một lần).', needStudent: true });
+          else who = { code: ('TK_' + uname).toUpperCase().replace(/\s+/g, '').slice(0, 40), name: dname, cls: 'Tài khoản Tizia', kind: 'account' };
+        }
       } else if (b.mode === 'test') {
         const okUser = clean(b.username, 40).toLowerCase() === 'test';
         if (!okUser || !TEST_PASSWORDS.includes(String(b.password ?? ''))) { noteFail(ip); return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu.' }); }
@@ -133,16 +151,19 @@ export function attachTtAccess(r) {
         const code = clean(b.studentCode, 40).toUpperCase().replace(/\s+/g, ''), name = clean(b.studentName, 120), cls = clean(b.className, 60);
         if (!code || !name || !cls) return res.status(400).json({ error: 'Vui lòng nhập đủ mã sinh viên, họ tên và chọn lớp.' });
         if ([TEST_CODE, TEACHER_CODE, 'KHACH'].includes(code)) { noteFail(ip); return res.status(400).json({ error: 'Mã sinh viên này không dùng được.' }); }
-        if (Number((await rosterCount.get())?.n || 0) > 0) {
+        let fullName = name;
+        if (await rosterOn()) {
           const row = await rosterByCode.get(code);
           if (!row || norm(row.class_name) !== norm(cls)) {
             noteFail(ip);
             return res.status(403).json({ error: 'Mã sinh viên hoặc lớp không có trong danh sách của giảng viên. Kiểm tra lại, hoặc liên hệ giảng viên.' });
           }
+          fullName = row.full_name || name;
         }
-        who = { code, name, cls, kind: 'student' };
+        who = { code, name: fullName, cls, kind: 'student' };
       }
       const id = randomUUID();
+      if (who.kind === 'student' && userRef(req)) await carryAccountQuy(userRef(req), who.code);
       await insSess.run({ id, code: who.code, name: who.name, cls: who.cls, kind: who.kind, ref: userRef(req), t: now() });
       await insAct.run(id, who.code, 'login', JSON.stringify({ kind: who.kind }), now());
       res.json({ sessionId: id, identity: { code: who.code, name: who.name, className: who.cls, kind: who.kind },
@@ -159,6 +180,8 @@ export function attachTtAccess(r) {
       // (trang tự vào lại bằng tài khoản mới) — vì nút "Đổi người dùng" nay chỉ còn cho giảng viên.
       const me = userRef(req);
       if (s.user_ref && me && s.user_ref !== me) return res.status(401).json({ error: 'Phiên thuộc tài khoản khác.' });
+      // phiên cũ chưa khai mã SV → đăng nhập lại để khai
+      if (s.kind === 'account' && await rosterOn()) return res.status(401).json({ error: 'Cần nhập mã sinh viên.' });
       res.json({ identity: { code: s.student_code, name: s.full_name, className: s.class_name, kind: s.kind }, open: await openMissions(s) });
     } catch { res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
@@ -269,6 +292,14 @@ export function attachTtAccess(r) {
       const acts = await db.prepare(`SELECT a.student_code code, a.kind, a.created_at t, a.session_id sid,
           CASE WHEN a.kind IN ('mission_done','mission_result') THEN a.detail END detail
         FROM tt_activity a ORDER BY a.student_code, a.created_at`).all();
+      // thao tác ghi dưới tài khoản Tizia (TK_…) gộp vào mã SV mà tài khoản đó đã khai
+      const links = await db.prepare(`SELECT a.student_code acc, s.student_code code, MAX(s.created_at) t FROM tt_session a
+        JOIN tt_session s ON s.user_ref = a.user_ref AND s.kind = 'student' WHERE a.kind = 'account' GROUP BY a.student_code, s.student_code ORDER BY t`).all();
+      if (links.length) {
+        const to = new Map(links.map((x) => [x.acc, x.code]));
+        for (const a of acts) a.code = to.get(a.code) || a.code;
+        acts.sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : Number(a.t) - Number(b.t)));
+      }
       const sess = await db.prepare(`SELECT student_code code, full_name name, class_name cls, kind FROM tt_session WHERE kind <> 'student_view' ORDER BY created_at DESC`).all();
       const info = new Map(); for (const s of sess) if (!info.has(s.code)) info.set(s.code, s);
       const by = new Map();
@@ -316,7 +347,9 @@ export function attachTtAccess(r) {
   // Dòng thời gian của 1 người học
   r.get('/api/tt/manage/activity', requireManager, async (req, res) => {
     const code = clean(req.query.code, 40).toUpperCase();
-    const rows = await db.prepare(`SELECT session_id sid, kind, detail, created_at t FROM tt_activity WHERE student_code = ? ORDER BY created_at DESC LIMIT 1000`).all(code);
+    const rows = await db.prepare(`SELECT session_id sid, kind, detail, created_at t FROM tt_activity WHERE student_code = ?
+      OR student_code IN (SELECT a.student_code FROM tt_session a JOIN tt_session s ON s.user_ref = a.user_ref AND s.kind = 'student' WHERE a.kind = 'account' AND s.student_code = ?)
+      ORDER BY created_at DESC LIMIT 1000`).all(code, code);
     res.json({ rows });
   });
   // Mở / khoá nhiệm vụ 3–5 theo lớp. cls = '*' áp cho mọi lớp.

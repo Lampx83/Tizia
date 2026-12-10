@@ -134,7 +134,7 @@
   #ttLogin .tt-note{margin-top:10px;font-size:.74rem;opacity:.75;line-height:1.4} #ttLogin .tt-mgr{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
   #ttLogin .tt-mgr button,#ttLogin .tt-mgr a{flex:1;text-align:center;border:2px solid #2f7fd8;background:#fff;color:#2f7fd8;border-radius:12px;padding:8px;font:800 .8rem 'Nunito',sans-serif;cursor:pointer;text-decoration:none}
   body.tt-locked #edututor-fab,body.tt-locked #edututor-panel{display:none !important}`;
-  function showLogin(cfg) {
+  function showLogin(cfg, firstTime) {
     if (!$('ttStyle')) { const st = document.createElement('style'); st.id = 'ttStyle'; st.textContent = CSS; document.head.appendChild(st); }
     document.body.classList.add('tt-locked');
     const last = sget('tt:last') || {};
@@ -142,7 +142,7 @@
     const classField = cfg.rosterOn
       ? `<select id="ttClass"><option value="">— chọn lớp —</option>${cfg.classes.map((c) => `<option value="${esc(c)}"${last.cls === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>`
       : `<input id="ttClass" value="${esc(last.cls || '')}" placeholder="Ví dụ: Dược 12A" maxlength="60">`;
-    box.innerHTML = `<div class="tt-card"><h2>🏥 Nhà thuốc thực hành</h2><p class="tt-sub">Đăng nhập để bắt đầu luyện tập — kết quả và thao tác của bạn được ghi lại cho giảng viên.</p>
+    box.innerHTML = `<div class="tt-card"><h2>🏥 Nhà thuốc thực hành</h2><p class="tt-sub">${firstTime ? 'Nhập mã sinh viên và lớp của bạn. <b>Chỉ cần nhập một lần</b>, những lần sau vào thẳng.' : 'Đăng nhập để bắt đầu luyện tập — kết quả và thao tác của bạn được ghi lại cho giảng viên.'}</p>
       <div class="tt-tabs"><button type="button" data-m="student" class="on">Sinh viên</button><button type="button" data-m="test">Tài khoản thử</button></div>
       <div id="ttStu"><label>Mã sinh viên <i>*</i></label><input id="ttCode" autocomplete="off" value="${esc(last.code || '')}" maxlength="40">
         <label>Họ và tên <i>*</i></label><input id="ttName" autocomplete="name" value="${esc(last.name || '')}" maxlength="120">
@@ -282,15 +282,16 @@
       const cfg = await J('/api/tt/config');   // 401 = chưa đăng nhập Tizia → nhánh catch bên dưới
       // Đã đăng nhập Tizia thì vào thẳng bằng tài khoản đó, không hiện hộp mã SV/lớp.
       // Muốn đăng nhập kiểu khác (thử nghiệm, nhập mã SV) thì mở trang với ?dangnhap=1 (nút "Đổi người dùng").
+      let firstTime = false;
       if (!forceLogin()) {
         try {
           const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'account' }) });
           sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity);
           start(d.sessionId, d.identity, d.open);
           return;
-        } catch (e2) { /* máy chủ cũ chưa có chế độ này hoặc lỗi → hiện hộp đăng nhập như trước */ }
+        } catch (e2) { firstTime = e2.status === 409; /* chưa khai mã SV, hoặc lỗi → hiện hộp đăng nhập */ }
       }
-      showLogin(cfg);
+      showLogin(cfg, firstTime);
     }
     catch (e) {
       document.body.classList.add('tt-locked');
