@@ -3306,6 +3306,82 @@ function mcSteps(n){
   if(n >= 4) return window.m45Steps ? window.m45Steps(n, step) : null;
   return null;
 }
+// ===================== GIẢNG VIÊN: bắt đầu từ BẤT KỲ nhiệm vụ / bước nào để test =====================
+// Giảng viên (và "Tài khoản thử") bấm ▶ cạnh một bước trong bảng nhiệm vụ → trạng thái được dựng sẵn như thể các bước trước đã làm xong,
+// các nhiệm vụ khác đang dở được đưa về "chưa bắt đầu". KHÔNG cộng số lần luyện tập, KHÔNG ghi bảng xếp bậc. Học viên không thấy nút này.
+function ttJumpIdle(except){
+  if(except !== 2){ const x = getM2State(); if(x.step !== 'idle' && x.step !== 'done') saveM2State({ ...x, step:'idle' }); }
+  if(except !== 3){ const x = getM3State(); if(x.step !== 'idle' && x.step !== 'done') saveM3State({ ...x, step:'idle' }); }
+  try{ window.m45Idle?.(except); }catch(e){}
+}
+function ttJumpM1(idx){
+  const hasKs = getM1Ksdb().length > 0, base = hasKs ? 1 : 0, items = getM1Items();
+  const fresh = { step:'dutru', confirmed:{}, actual:{}, orders:{}, supplier:null, formulaOk:false, fmBlanks:null, substOk:false };
+  const st = { ...fresh };
+  if(idx >= 1) st.step = 'checking';
+  if(idx >= 2){
+    st.step = 'return';
+    items.forEach(it => { st.confirmed[it.key] = true; if(it.tonThuc !== it.tonKho) st.actual[it.key] = it.tonThuc; });
+  }
+  if(idx >= 3){
+    st.formulaOk = true; st.substOk = true;
+    items.forEach(it => { st.orders[it.key] = String(m1OrderQty(it, st.actual[it.key] != null ? st.actual[it.key] : it.tonKho)); });
+    st.step = hasKs && idx === 3 ? 'ksdb' : 'supplier';
+  }
+  if(idx >= 4 + base){ st.supplier = M1_SUPPLIERS[2].id; st.step = 'supplier'; }
+  saveM1State(st);
+}
+function ttJumpM2(idx){
+  startM2();
+  const x = getM2State(), pk = it => it.defect ? 'bad' : 'ok';
+  if(idx >= 1){ x.step = 'inbox'; x.sub = 'invoice'; }
+  if(idx >= 2){ x.sub = 'qty'; }
+  if(idx >= 3){ x.step = 'packaging'; x.sub = 'pack'; }
+  if(idx >= 4){ x.pack = {}; x.items.forEach((it, i) => { x.pack[i] = pk(it); }); x.step = 'quality'; }
+  if(idx === 5){
+    if(!x.items.some(it => m2Reasons(it).length)){ x.items[0].defect = 'dent'; x.pack[0] = 'bad'; }
+    x.step = 'toProcess'; x.mailKind = 'quality';
+  }
+  if(idx >= 6){
+    if(!x.items.some(it => !m2Reasons(it).length)){ x.items[0].defect = null; x.items[0].q5 = null; x.pack[0] = 'ok'; }
+    x.step = idx === 6 ? 'price' : 'ledger';
+    if(idx === 7) x.prFmOk = true;
+  }
+  saveM2State(x);
+}
+function ttJumpM3(idx){
+  startM3();
+  const x = getM3State(), hasCold = x.items.some(it => it.cold), hasSp = x.items.some(it => it.cabinet === 'special');
+  const msg = [];
+  if(idx === 1 && !hasCold){ idx = 2; msg.push('Bài này không có thuốc bảo quản lạnh nên chuyển sang bước phân loại ngành hàng.'); }
+  if(idx === 3 && !hasSp){ idx = 4; msg.push('Bài này không có thuốc kiểm soát đặc biệt nên chuyển sang bước sắp xếp vào tủ.'); }
+  x.roomItems = x.items.filter(it => !it.cold);
+  if(idx >= 1){ x.step = 'fridge'; x.fridge = {}; }
+  if(idx >= 2){ x.step = 'classify'; x.items.filter(it => it.cold).forEach(it => { x.fridge[it.key] = true; }); }
+  if(idx >= 3){ x.step = 'special'; }
+  if(idx >= 4){ x.step = 'sort'; x.done = {}; }
+  saveM3State(x);
+  return msg.join(' ');
+}
+function ttJumpTo(n, idx){
+  if(!ttAllOpen()) return;
+  n = Number(n); idx = Number(idx);
+  try{ document.querySelectorAll('.overlay').forEach(o => { o.classList.remove('open'); o.style.display = ''; }); }catch(e){}
+  let extra = '';
+  ttJumpIdle(n);
+  if(n === 1) ttJumpM1(idx);
+  else if(n === 2) ttJumpM2(idx);
+  else if(n === 3) extra = ttJumpM3(idx) || '';
+  else if(window.m45Jump) extra = window.m45Jump(n, idx) || '';
+  mcSel = n;
+  try{ window.refreshMissionsList?.(); }catch(e){}
+  try{ renderMissionChecklist(); }catch(e){}
+  const hint = n === 1 ? (typeof m1Hint === 'function' ? m1Hint() : '') : n === 2 ? m2Hint() : n === 3 ? m3Hint() : (window.m45Hint ? window.m45Hint(n) : '');
+  const label = `🧪 Giảng viên thử: đã bắt đầu Nhiệm vụ ${n} từ bước ${idx + 1}. ${extra} ${hint}`.replace(/\s+/g, ' ').trim();
+  if(pmZoneLabel) pmZoneLabel.textContent = label;
+  try{ syncNoHint(); }catch(e){}
+}
+window.ttJumpTo = ttJumpTo;
 function renderMissionChecklist(){
   const el = document.getElementById('mcPanel'); if(!el) return;
   const NAMES = ['Lập dự trù và mua thuốc','Kiểm nhập thuốc, niêm yết giá','Bảo quản thuốc và sắp xếp hàng hóa','Kiểm kê và kiểm soát chất lượng định kỳ','Xử lý thuốc bị thu hồi'];
@@ -3315,14 +3391,15 @@ function renderMissionChecklist(){
   const tabs = NAMES.map((t,i) => `<button type="button" data-mc="${i+1}" class="${i+1 === n ? 'on' : ''}" title="${esc(t)}">NV${i+1}</button>`).join('');
   let body;
   if(!steps) body = `<p class="mc-sub">${n >= 4 ? `🔒 Nhiệm vụ ${n}: ${window.m45LockText ? window.m45LockText(n) : 'đang tải'}.` : n === 3 ? `🔒 Nhiệm vụ 3: ${m3LockText()}.` : `🔒 Hoàn thành tối thiểu 1 lần nhiệm vụ ${n-1} để mở khoá.`}</p>`;
-  else if(hintsOffFor(n)) body = `<p class="mc-sub">🧭 Bạn đã hoàn thành nhiệm vụ này ${missionDoneCount(n)} lần — bảng các bước đã được ẩn để bạn tự thực hiện.<br>Cần hỗ trợ: bấm <b>Trợ lý AI</b> (câu hỏi được ghi lại cho giảng viên).</p>`;
+  else if(hintsOffFor(n) && !ttAllOpen()) body = `<p class="mc-sub">🧭 Bạn đã hoàn thành nhiệm vụ này ${missionDoneCount(n)} lần — bảng các bước đã được ẩn để bạn tự thực hiện.<br>Cần hỗ trợ: bấm <b>Trợ lý AI</b> (câu hỏi được ghi lại cho giảng viên).</p>`;
   else {
     const done = steps.filter(x => x.done || x.skip).length, pct = Math.round(done / steps.length * 100);
-    body = `<div class="mc-bar"><i style="width:${pct}%"></i></div><p class="mc-sub">Tiến độ: ${done}/${steps.length} bước${done === steps.length ? ' · 🎉 đã hoàn thành' : ''}</p>
-      <ol class="mc-steps">${steps.map((x,i) => `<li class="${x.skip ? 'skip done' : x.done ? 'done' : x.cur ? 'cur' : ''}"><span class="mk">${x.done || x.skip ? '✓' : i+1}</span><span><span class="tx">${esc(x.t)}</span>${x.cur && x.hint ? `<small>👉 ${esc(x.hint)}</small>` : ''}</span></li>`).join('')}</ol>`;
+    body = `<div class="mc-bar"><i style="width:${pct}%"></i></div><p class="mc-sub">Tiến độ: ${done}/${steps.length} bước${done === steps.length ? ' · 🎉 đã hoàn thành' : ''}</p>${ttAllOpen() ? '<p class="mc-testnote">🧪 Chế độ giảng viên: bấm ▶ cạnh một bước để bắt đầu nhiệm vụ từ bước đó (các bước trước được dựng sẵn).</p>' : ''}
+      <ol class="mc-steps">${steps.map((x,i) => `<li class="${x.skip ? 'skip done' : x.done ? 'done' : x.cur ? 'cur' : ''}"><span class="mk">${x.done || x.skip ? '✓' : i+1}</span>${ttAllOpen() ? `<button type="button" class="mc-jump" data-jump="${i}" title="Bắt đầu nhiệm vụ ${n} từ bước ${i+1} (dựng sẵn các bước trước)" aria-label="Bắt đầu từ bước ${i+1}">▶</button>` : ''}<span><span class="tx">${esc(x.t)}</span>${x.cur && x.hint ? `<small>👉 ${esc(x.hint)}</small>` : ''}</span></li>`).join('')}</ol>`;
   }
   el.innerHTML = `<div class="mc-tabs">${tabs}</div><h3 class="mc-head">📋 Nhiệm vụ ${n}: ${esc(NAMES[n-1])}</h3>${body}`;
   el.querySelectorAll('[data-mc]').forEach(b => b.addEventListener('click', () => { mcSel = Number(b.dataset.mc); renderMissionChecklist(); }));
+  el.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); ttJumpTo(n, Number(b.dataset.jump)); }));
 }
 window.renderMissionChecklist = renderMissionChecklist;
 // ===================== req #236: ẩn gợi ý sau 2 lần hoàn thành một nhiệm vụ =====================
@@ -3342,7 +3419,7 @@ function curTierIdx(){
 window.ttRunContext = (n) => ({ hintsOff: hintsOffFor(n), tier: curTierIdx() });
 window.ttActiveMission = activeMissionN;
 const NOHINT_ZONE = '🧭 Gợi ý đã ẩn (bạn đã làm nhiệm vụ này 2 lần) — tự thực hiện; cần hỗ trợ hãy hỏi Trợ lý AI.';
-function syncNoHint(){ document.body.classList.toggle('tt-nohint', hintsOffFor(activeMissionN())); }
+function syncNoHint(){ document.body.classList.toggle('tt-nohint', !ttAllOpen() && hintsOffFor(activeMissionN())); }
 (function(){
   const ERR_SEL = '.pos-err,#m2Err,#thuErr,#m2LedErr,#hosoErr,.m1-warn';
   const STEP_RE = /Nhiệm vụ\s*\d|Bước\s*\d|\bbấm\b|đi tới|quay lại|đến tủ|sang tab/i;

@@ -717,6 +717,41 @@
     const x = n === 4 ? get4() : get5();
     return mgMissionLi(n, name, x.step === 'idle' ? 'idle' : x.step === 'done' ? 'done' : 'doing', { count: count(n) });
   };
+  // Giảng viên test: dựng sẵn trạng thái nhiệm vụ 4/5 tại bước `idx` (chỉ số trong bảng các bước, xem m45Steps); không cộng số lần luyện tập.
+  window.m45Idle = except => {
+    if(except !== 4){ const x = get4(); if(active(x)) save4({ ...x, step:'idle' }); }
+    if(except !== 5){ const x = get5(); if(active(x)) save5({ ...x, step:'idle' }); }
+  };
+  window.m45Jump = (n, idx) => {
+    if(n === 4){
+      startM4();
+      const x = get4(), msg = [];
+      if(idx >= 1) x.step = 'group';
+      if(idx >= 2) x.step = 'count';
+      if(idx >= 4){
+        x.step = 'report'; x.seen = { rx: true, otc: true };
+        x.items.forEach(it => { x.rec[it.key] = { qty: it.tonThuc, exp: it.expKind, cq: it.bad ? 'bad' : 'ok' }; });
+      }
+      if(idx >= 5){
+        if(!x.items.some(it => it.expKind === 'exp' || it.bad)){ const it = x.items[0]; it.exp = addM(-2); it.expKind = 'exp'; x.rec[it.key].exp = 'exp'; msg.push('Đã gắn 1 thuốc hết hạn để có hàng cần đưa vào khu chờ xử lý.'); }
+        x.step = 'dispose';
+      }
+      save4(x);
+      return msg.join(' ');
+    }
+    // nhiệm vụ 5: cần lượt CÓ lô bị thu hồi để thử được các bước sau
+    let tries = 0;
+    do { startM5(); } while(idx >= 1 && !get5().has && ++tries < 30);
+    const x = get5();
+    if(idx >= 1){ x.phys = { tu: x.a, nhap: x.c }; x.step = 'notice'; }
+    if(idx >= 2) x.step = 'stop';
+    if(idx >= 3) x.step = 'customers';
+    if(idx >= 4){ const s = soldL1(x)[0]; x.ret = { name: s.name, addr: s.addr, inv: s.inv, qty: 1 }; x.step = 'ret'; }
+    if(idx >= 5) x.step = 'book';
+    if(idx >= 6) x.step = 'ncc';
+    save5(x);
+    return '';
+  };
   window.m45Steps = (n, step) => {
     if(n === 4){
       if(!m4Unlocked()) return null;
