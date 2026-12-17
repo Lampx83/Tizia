@@ -2477,6 +2477,26 @@ function m2Sync(){
     else dv?.remove();
     bn?.remove();
   }
+  m2SyncOffer(x, fs);
+}
+/* Góp ý SV (15–17/12): "Ra cửa hàng không thấy ô tô giao", "kh thấy có đơn hàng ở cửa". Xe chỉ đến sau khi BẤM Nhiệm vụ 2 ở "Việc của ca" (m2Click → startM2);
+   ra cửa mà chưa bấm, hoặc đang làm dở Nhiệm vụ 1, thì mặt tiền im lặng nên học viên tưởng lỗi. Nay mặt tiền nói rõ vì sao chưa có xe và, nếu được phép, cho gọi xe
+   ngay tại đó (cùng đường với bấm Nhiệm vụ 2 trong danh sách, nên vẫn tuân luật "mỗi lúc một nhiệm vụ"). */
+function m2SyncOffer(x, fs){
+  let of = document.getElementById('m2Offer');
+  const idle = fs && document.body.classList.contains('view-facade') && (x.step === 'idle' || x.step === 'done');
+  if(!idle){ of?.remove(); return; }
+  const busy = m2Unlocked() ? ttBusyOther(2) : 0;
+  const html = !m2Unlocked()
+    ? '🔒 Chưa có xe giao hàng: hoàn thành <b>Nhiệm vụ 1</b> (lập dự trù và mua thuốc) ít nhất một lần để mở khoá Nhiệm vụ 2.'
+    : busy
+      ? '⏳ Chưa có xe giao hàng: bạn đang làm dở <b>Nhiệm vụ ' + busy + '</b>. Làm xong nhiệm vụ đó rồi mới sang Nhiệm vụ 2.'
+      : '🚚 Chưa có xe giao hàng. Xe chỉ đến khi bạn bắt đầu <b>Nhiệm vụ 2</b> (kiểm nhập thuốc).<br><button type="button" class="m2-get m2-call">🚚 Gọi xe giao hàng</button>';
+  if(!of){
+    of = document.createElement('div'); of.id = 'm2Offer'; fs.appendChild(of);
+    of.addEventListener('click', ev => { if(ev.target.closest('.m2-call')){ ev.stopPropagation(); m2Click(); } });
+  }
+  if(of.dataset.h !== html){ of.dataset.h = html; of.innerHTML = html; }
 }
 function m2FacadeToast(msg){
   const fs = document.getElementById('facadeScreen'); if(!fs) return;
@@ -4013,8 +4033,29 @@ function showPharmacy(){
   // thẳng bằng URL ?tu=rx|otc, không chỉ đi qua sơ đồ).
   if(typeof renderM1Checklist === 'function') renderM1Checklist();
 }
-document.getElementById('toMapBtn').addEventListener('click', showMap);
-document.getElementById('mobileMapBtn').addEventListener('click', showMap);
+/* Từ tủ về sơ đồ. Vào tủ là một lần tải lại trang (location.href = ?tu=…) nên mỗi lần vào thêm một mục lịch sử. Trước đây nút "Sơ đồ" chỉ đổi
+   địa chỉ của chính mục tủ đó thành ?view=map ⇒ sau vài lần vào tủ, lịch sử toàn các mục trông y hệt "sơ đồ"; bấm Back/← lần lượt qua từng mục rồi
+   rơi hẳn ra trang chọn trường của Tizia. Nay: nếu mục ngay trước chính là sơ đồ của trang này (referrer) thì QUAY LẠI mục đó (lịch sử không phình);
+   vào thẳng tủ bằng đường dẫn thì mới đổi tại chỗ như cũ. */
+function leaveCabinetToMap(){
+  try{
+    const ref = document.referrer && new URL(document.referrer);
+    if(ref && ref.origin === location.origin && ref.pathname === location.pathname && ref.search === '?view=map' && history.length > 1){ history.back(); return; }
+  }catch(e){}
+  showMap();
+}
+const backToMapClick = () => document.body.classList.contains('view-pharmacy') ? leaveCabinetToMap() : showMap();
+document.getElementById('toMapBtn').addEventListener('click', backToMapClick);
+document.getElementById('mobileMapBtn').addEventListener('click', backToMapClick);
+/* Nút ← ở thanh đầu trang chung (auth-header.js) chỉ biết "về trang trước, không có thì về trang chủ" — mà trang trước của màn tủ lại chính là trang này
+   nên nó đẩy thẳng ra trang chủ (nơi chọn trường). Ở đây ← đi lên từng cấp: tủ → sơ đồ → mặt tiền; chỉ ở mặt tiền mới rời khỏi nhà thuốc.
+   Bắt ở pha capture để chạy trước trình nghe của thanh đầu trang (không phải sửa tệp dùng chung cho cả site). */
+document.addEventListener('click', (e) => {
+  if(!(e.target && e.target.closest && e.target.closest('#ev-back-btn'))) return;
+  const c = document.body.classList;
+  if(c.contains('view-pharmacy')){ e.preventDefault(); e.stopImmediatePropagation(); leaveCabinetToMap(); }
+  else if(c.contains('view-map')){ e.preventDefault(); e.stopImmediatePropagation(); showFacade(); }
+}, true);
 
 /* ---- zone interaction ---- */
 function doZoneAction(zone){
@@ -4488,6 +4529,19 @@ applyLocks();
   else if(bootParams.get('view') === 'map') showMap();
   else showFacade();
 }
+
+// Cửa sổ nào đang mở? (phần mềm bán hàng mở bằng style.display, số khác bằng class .open, bảng Quỹ thì chèn thẳng vào body) → đặt class
+// body.tt-modal-open để CSS ẩn ví và nút Góp ý trên điện thoại, không che ô người học phải điền. Chỉ theo dõi chính các cửa sổ, không theo dõi cả trang.
+(function(){
+  const SEL = '.overlay,.fp-overlay,.quy-ov,.quy-rankup';
+  let raf = 0;
+  const sync = () => { raf = 0; document.body.classList.toggle('tt-modal-open', [...document.querySelectorAll(SEL)].some(e => getComputedStyle(e).display !== 'none')); };
+  const queue = () => { if(!raf) raf = requestAnimationFrame(sync); };
+  const mo = new MutationObserver(queue), seen = new WeakSet();
+  const watch = () => document.querySelectorAll(SEL).forEach(e => { if(!seen.has(e)){ seen.add(e); mo.observe(e, { attributes:true, attributeFilter:['class','style'] }); } });
+  new MutationObserver(() => { watch(); queue(); }).observe(document.body, { childList:true });
+  watch(); queue();
+})();
 
 // Thanh đầu trang chung của Tizia (.ev-header, sticky) che mất phần trên của màn mặt tiền (position:fixed; inset:0) —
 // hộp "Cửa nhà thuốc đang khóa" bị cắt mất tiêu đề. Đặt --ev-hdr = chiều cao thanh đó để màn mặt tiền bắt đầu ngay dưới nó.

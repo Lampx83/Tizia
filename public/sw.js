@@ -100,7 +100,10 @@ self.addEventListener('fetch', (event) => {
         cache.put(req, fresh.clone());
         return fresh;
       } catch {
-        const cached = await caches.match(req);
+        // Mạng đứt đúng lúc điều hướng. Trước đây không có bản lưu đúng địa chỉ (kể cả chỉ khác ?query) là trả thẳng index.html —
+        // người học đang ở nhà thuốc (…/tu-thuoc-mo-phong.html?tu=rx) thấy trang CHỌN TRƯỜNG của Tizia hiện ngay tại địa chỉ đó. Thử bản
+        // lưu của cùng trang bỏ qua ?query trước (trang tự đọc lại ?query từ địa chỉ), chỉ khi không có mới dùng trang chủ.
+        const cached = (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true }));
         if (cached) return cached;
         const fallback = await caches.match('./index.html');
         return fallback || new Response('Offline', { status: 503, statusText: 'Offline' });

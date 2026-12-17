@@ -73,8 +73,10 @@ git rev-list --count origin/main                          # 98
 git rev-list --count origin/feat/postgres-migration       # 602
 ```
 
-Commit `ec18dd4` đã merge `main` vào nhánh production. Hệ quả: `main` có thể
+Commit `ec18dd4` đã merge `main` vào nhánh production. Hệ quả (lúc đo): `main` có thể
 **fast-forward** thẳng lên `feat/postgres-migration` mà không cần giải xung đột.
+> **Cập nhật 2026-12-17:** `main` đã nhận thêm các PR dependabot (#123–#128) nên không còn là tổ tiên của nhánh production
+> (`git merge-base --is-ancestor origin/main origin/feat/postgres-migration` → không). Gộp vẫn dễ (chung gốc `dd494e7`) nhưng nay là một merge, không phải fast-forward.
 (Bản *đang chạy* thì vẫn cũ hơn thời điểm merge đó, nên kết luận "không chung gốc" của
 script chỉ đúng với bản deploy, không đúng với hai nhánh.)
 
