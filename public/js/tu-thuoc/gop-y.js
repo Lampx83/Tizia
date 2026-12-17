@@ -24,6 +24,33 @@
     return 0;
   }
 
+
+  // ---- ảnh đính kèm (học viên chụp màn hình để giảng viên thấy rõ chỗ cần sửa) ----
+  // Mỗi ảnh được thu nhỏ + nén JPEG phía trình duyệt cho vừa ~50KB rồi gửi RIÊNG từng request (giới hạn body của máy chủ là 64KB).
+  const MAX_IMG = 3, IMG_BUDGET = 52000;
+  function loadBitmap(file){
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); res(im); };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Không đọc được ảnh "' + (file.name || 'ảnh') + '".')); };
+      im.src = url;
+    });
+  }
+  async function compress(file){
+    if(!/^image\//.test(file.type)) throw new Error('Chỉ đính kèm được tệp ảnh.');
+    const im = await loadBitmap(file);
+    let side = 1000, q = 0.7;
+    for(let i = 0; i < 8; i++){
+      const k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      const d = c.toDataURL('image/jpeg', q);
+      if(d.length <= IMG_BUDGET) return d;
+      if(q > 0.45) q -= 0.1; else side = Math.round(side * 0.8);
+    }
+    throw new Error('Ảnh quá phức tạp để nén nhỏ — thử cắt bớt phần màn hình rồi chụp lại.');
+  }
+
   function open(){
     document.getElementById('gyOv')?.remove();
     const ov = document.createElement('div'); ov.id = 'gyOv'; ov.className = 'quy-ov';
@@ -38,6 +65,9 @@
         <select id="gyMis">${MISS.map((t, i) => `<option value="${i}"${i === cur ? ' selected' : ''}>${H(t)}</option>`).join('')}</select>
         <label class="gy-l" for="gyMsg">Nội dung</label>
         <textarea id="gyMsg" rows="5" maxlength="2000" placeholder="Ví dụ: Ở nhiệm vụ 2, bước kiểm số lượng trong thùng, hoá đơn ghi 13 hộp nhưng…"></textarea>
+        <div class="gy-l">Ảnh minh hoạ <small>(không bắt buộc, tối đa ${MAX_IMG} ảnh — chụp màn hình chỗ bạn thấy lỗi / khó hiểu)</small></div>
+        <div class="gy-imgs" id="gyImgs"></div>
+        <label class="gy-add" id="gyAddL"><input type="file" id="gyFile" accept="image/*" multiple hidden>📎 Thêm ảnh</label>
         <div class="gy-foot"><small id="gyN">0/2000</small><span class="gy-err" id="gyErr" role="alert"></span><button type="button" class="qs-buy" id="gySend">📨 Gửi góp ý</button></div>
       </div></div>`;
     document.body.appendChild(ov);
@@ -47,6 +77,23 @@
     const ta = ov.querySelector('#gyMsg'), err = ov.querySelector('#gyErr');
     ta.addEventListener('input', () => { ov.querySelector('#gyN').textContent = ta.value.length + '/2000'; err.textContent = ''; });
     setTimeout(() => ta.focus(), 50);
+    const pics = [];   // { data: dataURL jpeg đã nén }
+    const imgsEl = ov.querySelector('#gyImgs'), addL = ov.querySelector('#gyAddL'), fileIn = ov.querySelector('#gyFile');
+    const drawPics = () => {
+      imgsEl.innerHTML = pics.map((p, i) => `<span class="gy-th"><img src="${p.data}" alt="Ảnh đính kèm ${i + 1}"><button type="button" data-rm="${i}" aria-label="Bỏ ảnh ${i + 1}">✕</button></span>`).join('');
+      addL.style.display = pics.length >= MAX_IMG ? 'none' : '';
+    };
+    imgsEl.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if(b){ pics.splice(Number(b.dataset.rm), 1); drawPics(); } });
+    const addFiles = async files => {
+      err.textContent = '';
+      for(const f of files){
+        if(pics.length >= MAX_IMG){ err.textContent = `Tối đa ${MAX_IMG} ảnh.`; break; }
+        try{ pics.push({ data: await compress(f) }); drawPics(); }catch(ex){ err.textContent = '⚠️ ' + ex.message; }
+      }
+    };
+    fileIn.addEventListener('change', async () => { const fs = [...fileIn.files]; fileIn.value = ''; await addFiles(fs); });
+    // dán ảnh từ clipboard (máy tính): Ctrl+V trong ô nội dung
+    ta.addEventListener('paste', e => { const fs = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\//.test(f.type)); if(fs.length){ e.preventDefault(); addFiles(fs); } });
     ov.querySelector('#gySend').addEventListener('click', async e => {
       const btn = e.currentTarget, msg = ta.value.trim();
       if(msg.length < 5){ err.textContent = 'Viết nội dung góp ý trước khi gửi.'; ta.focus(); return; }
@@ -59,7 +106,18 @@
             mission: Number(ov.querySelector('#gyMis').value), message: msg, context: context() }) });
         const d = await r.json().catch(() => ({}));
         if(!r.ok) throw new Error(d.error || 'Chưa gửi được, thử lại sau.');
-        ov.querySelector('.qm-body').innerHTML = `<div class="qs-done">✅ Đã gửi góp ý. Cảm ơn bạn — giảng viên sẽ xem và chỉnh sửa mô phỏng.</div>
+        // góp ý đã lưu → gửi từng ảnh (lỗi ảnh không làm mất góp ý)
+        let failed = 0;
+        for(let i = 0; i < pics.length && d.id; i++){
+          btn.textContent = `⏳ Đang gửi ảnh ${i + 1}/${pics.length}…`;
+          try{
+            const ri = await fetch('/api/tt/feedback/' + d.id + '/image', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sessionId: sid, data: pics[i].data }) });
+            if(!ri.ok) failed++;
+          }catch(_){ failed++; }
+        }
+        const note = failed ? `<p class="gy-err" style="display:block">⚠️ ${failed}/${pics.length} ảnh chưa gửi được — nội dung góp ý đã được lưu.</p>` : '';
+        ov.querySelector('.qm-body').innerHTML = `<div class="qs-done">✅ Đã gửi góp ý${pics.length - failed ? ` kèm ${pics.length - failed} ảnh` : ''}. Cảm ơn bạn — giảng viên sẽ xem và chỉnh sửa mô phỏng.</div>${note}
           <button type="button" class="qs-buy" id="gyMore">✍️ Viết góp ý khác</button>`;
         ov.querySelector('#gyMore').addEventListener('click', open);
       }catch(ex){ err.textContent = '⚠️ ' + ex.message; btn.disabled = false; btn.textContent = '📨 Gửi góp ý'; }

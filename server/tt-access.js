@@ -396,16 +396,49 @@ export function attachTtAccess(r) {
       const n = Number((await db.prepare(`SELECT COUNT(*) n FROM tt_feedback WHERE student_code = ? AND created_at > ?`).get(s.student_code, now() - 86400000))?.n || 0);
       if (n >= 30) return res.status(429).json({ error: 'Hôm nay bạn đã gửi nhiều góp ý, mai gửi tiếp nhé.' });
       let ctx = null; try { ctx = b.context && typeof b.context === 'object' ? JSON.stringify(b.context).slice(0, 2000) : null; } catch {}
-      await db.prepare(`INSERT INTO tt_feedback (session_id, student_code, full_name, class_name, kind, category, mission, message, context, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?)`).run(s.id, s.student_code, s.full_name, s.class_name, s.kind, cat, mission, msg, ctx, now(), now());
+      const ins = await db.prepare(`INSERT INTO tt_feedback (session_id, student_code, full_name, class_name, kind, category, mission, message, context, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?) RETURNING id`).get(s.id, s.student_code, s.full_name, s.class_name, s.kind, cat, mission, msg, ctx, now(), now());
       await insAct.run(s.id, s.student_code, 'feedback', JSON.stringify({ category: cat, mission }), now());
-      res.json({ ok: true });
+      res.json({ ok: true, id: ins ? Number(ins.id) : null });
     } catch (e) { console.error('[tt] feedback:', e.message); res.status(500).json({ error: 'Chưa gửi được, thử lại sau.' }); }
+  });
+  // Ảnh đính kèm góp ý: client gửi từng ảnh (JPEG đã nén, data URL ≤ ~56KB) sau khi tạo góp ý; chỉ chủ góp ý được thêm, tối đa 3 ảnh.
+  const FB_IMG_MAX = 3, FB_IMG_LEN = 60000;
+  r.post('/api/tt/feedback/:id/image', J, async (req, res) => {
+    try {
+      const b = req.body || {};
+      const s = await getSess.get(String(b.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ — tải lại trang rồi gửi lại.' });
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Góp ý không hợp lệ.' });
+      const fb = await db.prepare(`SELECT id, student_code, created_at FROM tt_feedback WHERE id = ?`).get(id);
+      if (!fb || fb.student_code !== s.student_code) return res.status(404).json({ error: 'Không tìm thấy góp ý của bạn.' });
+      if (now() - Number(fb.created_at) > 15 * 60000) return res.status(400).json({ error: 'Đã quá thời gian đính kèm ảnh cho góp ý này.' });
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || ''));
+      if (!m || m[1].length > FB_IMG_LEN) return res.status(400).json({ error: 'Ảnh không hợp lệ hoặc quá lớn.' });
+      const buf = Buffer.from(m[1], 'base64');
+      if (buf.length < 100 || buf[0] !== 0xff || buf[1] !== 0xd8) return res.status(400).json({ error: 'Ảnh phải là JPEG.' });
+      const n = Number((await db.prepare(`SELECT COUNT(*) n FROM tt_feedback_img WHERE feedback_id = ?`).get(id))?.n || 0);
+      if (n >= FB_IMG_MAX) return res.status(400).json({ error: `Mỗi góp ý đính kèm tối đa ${FB_IMG_MAX} ảnh.` });
+      const row = await db.prepare(`INSERT INTO tt_feedback_img (feedback_id, student_code, data, created_at) VALUES (?, ?, ?, ?) RETURNING id`).get(id, s.student_code, m[1], now());
+      res.json({ ok: true, id: row ? Number(row.id) : null });
+    } catch (e) { console.error('[tt] feedback img:', e.message); res.status(500).json({ error: 'Chưa gửi được ảnh, thử lại sau.' }); }
+  });
+  r.get('/api/tt/manage/feedback/image/:imgId', requireManager, async (req, res) => {
+    try {
+      const row = await db.prepare(`SELECT data FROM tt_feedback_img WHERE id = ?`).get(Number(req.params.imgId) || 0);
+      if (!row) return res.status(404).end();
+      res.set({ 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=86400', 'Content-Security-Policy': "default-src 'none'" });
+      res.send(Buffer.from(row.data, 'base64'));
+    } catch (e) { console.error('[tt] feedback img get:', e.message); res.status(500).end(); }
   });
   r.get('/api/tt/manage/feedback', requireManager, async (_req, res) => {
     try {
       const rows = (await db.prepare(`SELECT id, student_code code, full_name name, class_name cls, kind, category, mission, message, context, status, teacher_note note, created_at t
         FROM tt_feedback ORDER BY created_at DESC LIMIT 2000`).all()).map((x) => ({ ...x, id: Number(x.id), mission: Number(x.mission) || 0, t: Number(x.t), context: safeJson(x.context) }));
+      const imgs = {};
+      for (const i of await db.prepare(`SELECT id, feedback_id FROM tt_feedback_img ORDER BY id`).all()) (imgs[Number(i.feedback_id)] ||= []).push(Number(i.id));
+      rows.forEach((x) => { x.imgs = imgs[x.id] || []; });
       res.json({ rows, cats: FB_CATS, statuses: FB_STATUS });
     } catch (e) { console.error('[tt] feedback list:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
