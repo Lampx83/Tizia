@@ -58,7 +58,7 @@ node server/scripts/seed-curriculum.mjs          # seed thật
 
 ### Trên PROD (theo quy ước: mọi DB work trên prod)
 ```bash
-ssh tizia-prod
+ssh 232
 docker exec <container_tizia> node server/scripts/seed-curriculum.mjs
 ```
 > ⚠️ Nên `tizia-backup-now.sh pre-curriculum-seed` trước khi seed lần đầu.
