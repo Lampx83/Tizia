@@ -1618,3 +1618,5 @@ html{overflow:hidden;overscroll-behavior:none}
 @media (max-width:980px){
   .map-stage .side-games{order:5;grid-column:1 / -1;flex-direction:row;gap:14px}
 }
+.mg-games .mg-play{display:block;margin-top:6px;padding:7px 10px;border-radius:10px;background:#eaf3ff;border:1.5px solid #9db8d8;color:#1f3b63;font:800 .82rem 'Nunito',sans-serif;text-decoration:none}
+.mg-games .mg-play:hover{background:#d8e9ff}
