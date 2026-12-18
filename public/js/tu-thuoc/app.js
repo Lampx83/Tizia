@@ -2484,7 +2484,7 @@ function m2Sync(){
    ngay tại đó (cùng đường với bấm Nhiệm vụ 2 trong danh sách, nên vẫn tuân luật "mỗi lúc một nhiệm vụ"). */
 function m2SyncOffer(x, fs){
   let of = document.getElementById('m2Offer');
-  const idle = fs && document.body.classList.contains('view-facade') && (x.step === 'idle' || x.step === 'done');
+  const idle = fs && hasKey && document.body.classList.contains('view-facade') && (x.step === 'idle' || x.step === 'done');   // chưa có chìa khoá: khung hướng dẫn mở cửa đã chiếm mặt tiền, không chồng thêm thẻ
   if(!idle){ of?.remove(); return; }
   const busy = m2Unlocked() ? ttBusyOther(2) : 0;
   const html = !m2Unlocked()
