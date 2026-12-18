@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/js/tu-thuoc/style.css?v=mb32">
+<link rel="stylesheet" href="/js/tu-thuoc/style.css?v=mb33">
 </head>
 <body class="view-facade">
 <script>
@@ -204,6 +204,11 @@
     <button type="button" class="mg-book-btn" id="mgBookBtn">📖 Sổ tay dược sĩ</button>
     <button type="button" class="mg-book-btn mg-sgf-btn" id="mgSgfBtn" hidden>🏛️ Gửi đề nghị cho Ban quản trị</button>
   </aside>
+  <!-- 18/12/2026 (thầy Lâm): 2 trò chơi luôn hiện ngay dưới icon Hướng dẫn để học viên vào chơi khi thích -->
+  <nav class="side-games" id="sideGames" aria-label="Trò chơi luyện tập">
+    <a class="sg-btn sg-crush" href="/pharma-crush.html" title="Chơi Pharma Crush"><b>💊</b><small>Crush</small></a>
+    <a class="sg-btn sg-sort" href="/pharma-sort.html" title="Chơi Pharma Sort"><b>🗂️</b><small>Sort</small></a>
+  </nav>
   <div class="pharmacy-map iso" id="pharmacyMap">
     <!-- req #164: nền là sơ đồ nhà thuốc do giảng viên gửi; mỗi khu là một vùng bấm trong suốt
          đặt đè đúng vị trí (toạ độ theo ảnh 1180×936). -->
