@@ -3016,7 +3016,10 @@ function m2FinishDone(){
 // Tủ đúng của một thuốc LUÔN tính lại từ danh mục, không tin giá trị đã lưu trong tiến độ (lượt cũ có thể thiếu hoặc đã lỗi thời).
 function ttFixCab(it, special){
   const r = it && it.key && m1RecOf(it.key);
-  if(r) it.cabinet = special && !it.cold && ksdbKind(r) ? 'special' : drugClass(r);
+  if(r){
+    it.cabinet = special && !it.cold && ksdbKind(r) ? 'special' : drugClass(r);
+    it.name = r['Tên hoạt chất'];   // tên trong danh mục có thể đã được sửa sau lúc lưu tiến độ
+  }
   return it;
 }
 function getM3State(){
