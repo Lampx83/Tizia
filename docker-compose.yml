@@ -38,6 +38,8 @@ services:
       BASE_PATH: ${BASE_PATH:-}
       # Postgres runtime (thay SQLite). host = tên service trong compose network.
       DATABASE_URL: ${DATABASE_URL:-postgres://tizia:tizia_dev_pw@tizia-postgres:5432/tizia}
+      # Khoá đọc hộp thư Ban điều hành AI (≥24 ký tự; trống = tắt route /api/ai-board/inbox). Đặt trong .env cạnh compose.
+      AI_BOARD_KEY: ${AI_BOARD_KEY:-}
     volumes:
       - pharmacysim-data:/data
 
