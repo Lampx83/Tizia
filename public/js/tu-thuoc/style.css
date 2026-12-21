@@ -1620,3 +1620,8 @@ html{overflow:hidden;overscroll-behavior:none}
 }
 .mg-games .mg-play{display:block;margin-top:6px;padding:7px 10px;border-radius:10px;background:#eaf3ff;border:1.5px solid #9db8d8;color:#1f3b63;font:800 .82rem 'Nunito',sans-serif;text-decoration:none}
 .mg-games .mg-play:hover{background:#d8e9ff}
+/* 21/12: bắt đầu nhiệm vụ ngay trong bảng Tiến độ; mặt tiền mời sang NV3 khi vừa xong NV2 */
+.mc-start{display:block;width:100%;min-height:44px;margin:6px 0 10px;border:0;border-radius:12px;background:#2e8256;color:#fff;font:800 .9rem 'Nunito',sans-serif;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.mc-start:hover{background:#256b46}
+.mc-busy{margin:6px 0 10px;font:700 .76rem/1.4 'Nunito',sans-serif;color:#8a5a00;background:#fff4d6;border-radius:8px;padding:8px 10px}
+#m2Offer .m2-again{margin-top:8px;min-height:36px;border:0;background:none;color:#1f5fa8;font:800 .82rem 'Nunito',sans-serif;text-decoration:underline;cursor:pointer}

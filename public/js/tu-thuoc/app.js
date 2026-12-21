@@ -1570,7 +1570,8 @@ const LEGEND_BG = { 'z-rx':'#2f7fd8','z-otc':'#2e9b53','z-nondrug':'#8b5cf6','z-
     e.stopPropagation(); const box = ic.parentElement; const was = box.classList.contains('open');
     sideBoxes().forEach(x => x.classList.remove('open')); if(!was) box.classList.add('open'); syncSideOpen();
   }));
-  document.addEventListener('click', e => { if(!e.target.closest('#mapGuide,#mapLegend')){ sideBoxes().forEach(x => x.classList.remove('open')); syncSideOpen(); } });
+  // Bấm nút trong bảng làm bảng vẽ lại (vd NV1–NV5): nút vừa bấm đã rời khỏi trang nên closest() không thấy bảng → xét theo đường đi của cú bấm.
+  document.addEventListener('click', e => { if(!e.composedPath().some(x => x.id === 'mapGuide' || x.id === 'mapLegend')){ sideBoxes().forEach(x => x.classList.remove('open')); syncSideOpen(); } });
 })();
 
 /* =====================================================================
@@ -2496,10 +2497,15 @@ function m2SyncOffer(x, fs){
     ? '🔒 Chưa có xe giao hàng: hoàn thành <b>Nhiệm vụ 1</b> (lập dự trù và mua thuốc) ít nhất một lần để mở khoá Nhiệm vụ 2.'
     : busy
       ? '⏳ Chưa có xe giao hàng: bạn đang làm dở <b>Nhiệm vụ ' + busy + '</b>. Làm xong nhiệm vụ đó rồi mới sang Nhiệm vụ 2.'
+      : x.step === 'done' && m3Unlocked() && !ttAllOpen()
+      ? '✅ Bạn đã xong <b>Nhiệm vụ 2</b>. Việc tiếp theo là <b>Nhiệm vụ 3</b> (bảo quản và sắp xếp hàng), làm ở trong nhà thuốc.<br><button type="button" class="m2-get m2-call m2-next3">▶ Bắt đầu Nhiệm vụ 3</button><br><button type="button" class="m2-again">🔁 Gọi xe để luyện lại Nhiệm vụ 2</button>'
       : '🚚 Chưa có xe giao hàng. Xe chỉ đến khi bạn bắt đầu <b>Nhiệm vụ 2</b> (kiểm nhập thuốc).<br><button type="button" class="m2-get m2-call">🚚 Gọi xe giao hàng</button>';
   if(!of){
     of = document.createElement('div'); of.id = 'm2Offer'; fs.appendChild(of);
-    of.addEventListener('click', ev => { if(ev.target.closest('.m2-call')){ ev.stopPropagation(); m2Click(); } });
+    of.addEventListener('click', ev => { 
+      if(ev.target.closest('.m2-next3')){ ev.stopPropagation(); ttMissionStart(3); enterThroughDoors(); }
+      else if(ev.target.closest('.m2-call,.m2-again')){ ev.stopPropagation(); m2Click(); }
+    });
   }
   if(of.dataset.h !== html){ of.dataset.h = html; of.innerHTML = html; }
 }
@@ -2997,8 +3003,9 @@ function m2FinishDone(){
   m2RoundIfLast();
   const msg = '🎉 Hoàn thành nhiệm vụ 2: đã kiểm nhập, niêm yết giá và ghi sổ.';
   const ov = document.getElementById('m2Overlay');
-  if(ov && ov.style.display !== 'none') ov.querySelector('#m2Body').innerHTML = `<div class="pos-soon" style="color:#1f7a3d">${msg}</div>`;
-  else posPanel.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">${msg}</div>`;
+  const box = ov && ov.style.display !== 'none' ? ov.querySelector('#m2Body') : posPanel;
+  box.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">${msg}</div>${m3Unlocked() ? '<button type="button" class="pos-btn" id="m2Next3">▶ Bắt đầu Nhiệm vụ 3</button>' : `<p class="pos-note" style="text-align:center">🔒 Nhiệm vụ 3: ${m3LockText()}.</p>`}`;
+  box.querySelector('#m2Next3')?.addEventListener('click', () => ttMissionStart(3));
   pmZoneLabel.textContent = msg;
   window.refreshMissionsList?.();
 }
@@ -3399,6 +3406,23 @@ function ttJumpTo(n, idx){
   try{ syncNoHint(); }catch(e){}
 }
 window.ttJumpTo = ttJumpTo;
+/* Góp ý SV (19–20/12): "bấm vào NV3 thì hệ thống lại chạy các bước của NV2". Bảng Tiến độ có nút NV1–NV5 nhưng bấm chỉ để XEM bước; nút bắt đầu thật
+   nằm ở "Việc của ca" (bảng Hướng dẫn). Học viên tưởng đã vào NV3, ra cửa bấm "Gọi xe giao hàng" → NV2 chạy lại từ đầu và khoá luôn NV3.
+   Nay mọi nơi nhắc tới một nhiệm vụ đều bắt đầu được nhiệm vụ đó, đi chung một đường với thẻ ở "Việc của ca" (giữ luật khoá, luật mỗi lúc một nhiệm vụ). */
+function ttMissionStart(n){
+  const li = document.querySelector(`#mgMissions [data-mission="${n}"]`); if(!li) return;
+  const ov = document.getElementById('m2Overlay'); if(ov) ov.style.display = 'none';
+  if(posOverlay.style.display !== 'none') closePOS();
+  document.querySelectorAll('#mapGuide.open,#mapLegend.open').forEach(b => b.classList.remove('open'));
+  document.body.classList.remove('side-open');
+  li.click();
+}
+function mcStartHtml(n){
+  if(ttMissionDoing(n)) return '';
+  const busy = ttBusyOther(n);
+  if(busy) return `<p class="mc-busy">${ttBusyMsg(busy)}</p>`;
+  return `<button type="button" class="mc-start" data-start="${n}">${missionDoneCount(n) ? '🔁 Luyện lại' : '▶ Bắt đầu'} Nhiệm vụ ${n}</button>`;
+}
 function renderMissionChecklist(){
   const el = document.getElementById('mcPanel'); if(!el) return;
   const NAMES = ['Lập dự trù và mua thuốc','Kiểm nhập thuốc, niêm yết giá','Bảo quản thuốc và sắp xếp hàng hóa','Kiểm kê và kiểm soát chất lượng định kỳ','Xử lý thuốc bị thu hồi'];
@@ -3414,7 +3438,8 @@ function renderMissionChecklist(){
     body = `<div class="mc-bar"><i style="width:${pct}%"></i></div><p class="mc-sub">Tiến độ: ${done}/${steps.length} bước${done === steps.length ? ' · 🎉 đã hoàn thành' : ''}</p>${ttAllOpen() ? '<p class="mc-testnote">🧪 Chế độ giảng viên: bấm ▶ cạnh một bước để bắt đầu nhiệm vụ từ bước đó (các bước trước được dựng sẵn).</p>' : ''}
       <ol class="mc-steps">${steps.map((x,i) => `<li class="${x.skip ? 'skip done' : x.done ? 'done' : x.cur ? 'cur' : ''}"><span class="mk">${x.done || x.skip ? '✓' : i+1}</span>${ttAllOpen() ? `<button type="button" class="mc-jump" data-jump="${i}" title="Bắt đầu nhiệm vụ ${n} từ bước ${i+1} (dựng sẵn các bước trước)" aria-label="Bắt đầu từ bước ${i+1}">▶</button>` : ''}<span><span class="tx">${esc(x.t)}</span>${x.cur && x.hint ? `<small>👉 ${esc(x.hint)}</small>` : ''}</span></li>`).join('')}</ol>`;
   }
-  el.innerHTML = `<div class="mc-tabs">${tabs}</div><h3 class="mc-head">📋 Nhiệm vụ ${n}: ${esc(NAMES[n-1])}</h3>${body}`;
+  el.innerHTML = `<div class="mc-tabs">${tabs}</div><h3 class="mc-head">📋 Nhiệm vụ ${n}: ${esc(NAMES[n-1])}</h3>${steps ? mcStartHtml(n) : ''}${body}`;
+  el.querySelector('[data-start]')?.addEventListener('click', () => ttMissionStart(n));
   el.querySelectorAll('[data-mc]').forEach(b => b.addEventListener('click', () => { mcSel = Number(b.dataset.mc); renderMissionChecklist(); }));
   el.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); ttJumpTo(n, Number(b.dataset.jump)); }));
 }
@@ -3932,11 +3957,13 @@ function pUpdateZone(){
     pLastHereEl = hereEl;
   }
   const label = hereEl ? 'Bạn đang ở: ' + hereEl.dataset.name : 'Đang ở lối đi / khu vực khách';
-  if(pmZoneLabel.textContent !== label) pmZoneLabel.textContent = label;
+  // Chỉ ghi khi nhân vật SANG CHỖ KHÁC. So với chữ đang hiện thì mọi chỉ dẫn nhiệm vụ ("📦 Nhiệm vụ 3: bấm vào thùng hàng…") bị ghi đè sau 1 khung hình,
+  // và khi gợi ý đã ẩn (NOHINT_ZONE thay chữ) hai bên giành nhau ghi liên tục → lại đúng lỗi mất cú chạm ở trên.
+  if(label !== pLastLabel){ pLastLabel = label; pmZoneLabel.textContent = label; }
   pHereZone = hereEl && hereEl.dataset.zone ? hereEl : null;
   renderMapAction();
 }
-let pLastHereEl, mapActionHtml = null;
+let pLastHereEl, pLastLabel, mapActionHtml = null;
 function renderMapAction(){
   const hz = pHereZone && pHereZone.dataset.zone;
   let html = '';
