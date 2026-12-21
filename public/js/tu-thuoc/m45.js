@@ -7,7 +7,7 @@
   const LS4 = 'tu-thuoc-mo-phong:mission4', LS5 = 'tu-thuoc-mo-phong:mission5';
   const CNT = n => 'tu-thuoc-mo-phong:m' + n + 'count';
   const NEAR_MONTHS = 6;   // quy ước của bài luyện tập: còn dưới 6 tháng = cận hạn (giáo trình không nêu số tháng)
-  const get = k => { try{ const v = JSON.parse(localStorage.getItem(k)); if(v && v.step) return v; }catch(e){} return { step:'idle' }; };
+  const get = k => { try{ const v = JSON.parse(localStorage.getItem(k)); if(v && v.step){ [...(v.items || []), v.it].forEach(it => ttFixCab(it)); return v; } }catch(e){} return { step:'idle' }; };
   const after = () => { try{ applyM1Highlight(); }catch(e){} try{ window.refreshMissionsList?.(); }catch(e){} try{ window.renderMissionChecklist?.(); }catch(e){} };
   const save4 = x => { localStorage.setItem(LS4, JSON.stringify(x)); after(); };
   const save5 = x => { localStorage.setItem(LS5, JSON.stringify(x)); after(); };

@@ -24,7 +24,12 @@ const allRecords = CATALOG.filter(r=>r['STT Buổi']).map(r=>{
 const OTC_NAMES = new Set(["Buổi 2|Xylomethazolin nhỏ mắt", "Buổi 4|Paracetamol vỉ", "Buổi 4|Pallas ống", "Buổi 4|Hapacol gói", "Buổi 4|Decolgen vỉ", "Buổi 4|Efferalgan viên đặt", "Buổi 4|Voltaren tuyp", "Buổi 4|Mofen hoặc Ibudor vỉ", "Buổi 4|Nurofen siro", "Buổi 4|Aspirin vỉ", "Buổi 4|Alaxan vỉ", "Buổi 4|Pharmaton vỉ", "Buổi 4|Uniferon B9 vỉ", "Buổi 4|Folacid vỉ", "Buổi 4|Vitamin B6 vỉ", "Buổi 4|Vitamin PP vỉ", "Buổi 4|Vitamin B2 lọ", "Buổi 4|Vitamin E vỉ", "Buổi 4|Vitamin B1-B6-B12 vỉ", "Buổi 4|Vitamin C vỉ", "Buổi 4|Vitamin C lọ", "Buổi 4|Vitamin B1 vỉ", "Buổi 5|Loratadin vỉ", "Buổi 5|Cetirizine vỉ", "Buổi 5|Clorpheniramin vỉ", "Buổi 5|Theralene vỉ", "Buổi 5|Theralene lọ siro", "Buổi 5|Promethazin tuyp", "Buổi 5|Halodimenal vỉ", "Buổi 5|Erolin lọ siro", "Buổi 5|Xyral vỉ", "Buổi 5|Acyclovir tuyp", "Buổi 7|Newchoice vỉ", "Buổi 7|Postinor vỉ", "Buổi 10|Nước uống Hye lyte lọ", "Buổi 10|Berberin lọ", "Buổi 10|Oresol gói cam", "Buổi 10|Oresol gói 27,9g", "Buổi 10|Edoper vỉ", "Buổi 10|Maloox vỉ", "Buổi 10|Yumangel gói", "Buổi 10|Phosphaslugel gói", "Buổi 10|Noigel gói", "Buổi 10|Gastrolpulgit gói", "Buổi 10|Bisacodyl vỉ", "Buổi 10|Biosubtyl gói", "Buổi 10|Sorbitol gói", "Buổi 11|Mekocitrin viêm ngậm", "Buổi 11|Acemuc gói", "Buổi 11|Acetyl stein vỉ", "Buổi 11|Bromhexin vỉ", "Buổi 11|Terpin – codein vỉ", "Buổi 12|Calcrem tuyp", "Buổi 12|Nystatin tuyp"]);
 const TU_MODE = new URLSearchParams(location.search).get('tu') === 'otc' ? 'otc' : 'rx';
 const TU_NAME = TU_MODE === 'otc' ? 'Tủ thuốc không kê đơn' : 'Tủ thuốc kê đơn';
-const drugClass = rec => OTC_NAMES.has(rec['STT Buổi'] + '|' + (rec._gen || rec['Tên hoạt chất'])) ? 'otc' : 'rx';
+// 21/12 (thầy Lâm): hộp ghi Rx là thuốc kê đơn → cột "Rx/OTC" của danh mục quyết định trước; thuốc chưa ghi cột này mới tra OTC_NAMES.
+const drugClass = rec => {
+  const f = String(rec['Rx/OTC'] || '').trim().toLowerCase();
+  if(f === 'rx' || f === 'otc') return f;
+  return OTC_NAMES.has(rec['STT Buổi'] + '|' + (rec._gen || rec['Tên hoạt chất'])) ? 'otc' : 'rx';
+};
 // Thuốc phải kiểm soát đặc biệt — các nhóm theo Luật Dược / Thông tư 18/2026/TT-BYT; thuốc nào thuộc nhóm nào lấy từ cột KSĐB của danh mục
 const M3_KIND = { narc:'Thuốc gây nghiện', psy:'Thuốc hướng thần', pre:'Thuốc tiền chất', combo:'Thuốc dạng phối hợp có chứa dược chất gây nghiện',
   toxic:'Thuốc độc', banned:'Thuốc thuộc danh mục chất bị cấm sử dụng trong một số ngành, lĩnh vực' };
@@ -3001,7 +3006,19 @@ function m2FinishDone(){
 // Chỉ mở khoá khi đã hoàn thành tối thiểu 1 lần nhiệm vụ 2. Thùng hàng (sau kiểm nhập) nằm ở khu chờ kiểm nhập, dán thẻ
 // "Đã kiểm nhập, chờ sắp xếp". Bước 2: phân loại theo điều kiện bảo quản; bước 3: phân loại ngành hàng (tick đúng thì có thùng
 // hàng ở tủ tương ứng); rồi vào tủ bấm thùng để sắp xếp như thiết kế cũ (kéo hộp vào đúng vị trí, FEFO).
-function getM3State(){ try{ const v = JSON.parse(localStorage.getItem('tu-thuoc-mo-phong:mission3')); if(v && v.step) return v; }catch(e){} return { step:'idle' }; }
+// Tủ đúng của một thuốc LUÔN tính lại từ danh mục, không tin giá trị đã lưu trong tiến độ (lượt cũ có thể thiếu hoặc đã lỗi thời).
+function ttFixCab(it, special){
+  const r = it && it.key && m1RecOf(it.key);
+  if(r) it.cabinet = special && !it.cold && ksdbKind(r) ? 'special' : drugClass(r);
+  return it;
+}
+function getM3State(){
+  try{
+    const v = JSON.parse(localStorage.getItem('tu-thuoc-mo-phong:mission3'));
+    if(v && v.step){ [...(v.items || []), ...(v.roomItems || [])].forEach(it => ttFixCab(it, true)); return v; }
+  }catch(e){}
+  return { step:'idle' };
+}
 function saveM3State(x){
   localStorage.setItem('tu-thuoc-mo-phong:mission3', JSON.stringify(x));
   try{ applyM1Highlight(); }catch(e){}
@@ -3033,14 +3050,14 @@ function startM3(){
   const m2 = getM2State();
   const src = (m2.items && m2.items.length ? m2.items.filter(it => !m2Reasons(it).length) : []);
   const all = getM1Items();
-  const toItem = (key, name, cold, cabinet) => { const kind = ksdbKind(m1RecOf(key)); return { key, name, cold: !!cold, cabinet: kind && !cold ? 'special' : cabinet, skind: kind }; };
-  const list = (src.length ? src : all).map(it => { const base = all.find(a => a.key === it.key) || it; return toItem(it.key, it.name, base.cold, base.cabinet); });
+  const toItem = (key, name, cold) => ttFixCab({ key, name, cold: !!cold, skind: ksdbKind(m1RecOf(key)) }, true);
+  const list = (src.length ? src : all).map(it => { const base = all.find(a => a.key === it.key) || it; return toItem(it.key, it.name, base.cold); });
   // req #235: từ mức Dễ trở lên, thùng hàng có thêm hàng nhập: 1 thuốc phải kiểm soát đặc biệt và 1 thuốc bảo quản lạnh
   // (lấy THẬT từ danh mục — cột KSĐB và Điều kiện bảo quản), nếu bộ thuốc của lượt chưa có
   if(m1SharedTier() >= 1){
     const pickRec = f => { const pool = allRecords.filter(r => r['Tên hoạt chất'] && f(r) && !list.some(x => x.key === m1KeyOf(r))); const withPhoto = pool.filter(r => realPhotoUrl(r)); const pl = withPhoto.length ? withPhoto : pool; return pl.length ? pl[Math.floor(Math.random() * pl.length)] : null; };
-    if(!list.some(x => x.cabinet === 'special')){ const r = pickRec(r => ksdbKind(r) && !m1IsCold(r)); if(r) list.push(toItem(m1KeyOf(r), r['Tên hoạt chất'], false, drugClass(r))); }
-    if(!list.some(x => x.cold)){ const r = pickRec(r => m1IsCold(r) && !ksdbKind(r)); if(r) list.push(toItem(m1KeyOf(r), r['Tên hoạt chất'], true, drugClass(r))); }
+    if(!list.some(x => x.cabinet === 'special')){ const r = pickRec(r => ksdbKind(r) && !m1IsCold(r)); if(r) list.push(toItem(m1KeyOf(r), r['Tên hoạt chất'], false)); }
+    if(!list.some(x => x.cold)){ const r = pickRec(r => m1IsCold(r) && !ksdbKind(r)); if(r) list.push(toItem(m1KeyOf(r), r['Tên hoạt chất'], true)); }
   }
   saveM3State({ step:'stored', items:list, cls:{}, done:{}, roomItems:[], fridge:{} });
 }
