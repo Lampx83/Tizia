@@ -98,6 +98,10 @@ export default function SpaceMount() {
   .space-root .r3-ds { position:relative; inset:auto; height:100%; overflow:auto; padding:74px 16px 30px; display:grid; gap:8px; align-content:start; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
   .space-root .r3-muc { display:flex; gap:10px; align-items:center; min-height:48px; padding:8px 14px; border-radius:12px; background:var(--card); border:1px solid var(--border); color:inherit; text-decoration:none; font-size:15px; font-weight:600; text-align:left; cursor:pointer; }
   .space-root .r3-muc i { font-style:normal; font-size:20px; }
+  .space-root .so-tay { display:grid; gap:4px; }
+  .space-root .so-tay button { display:flex; gap:12px; align-items:center; min-height:46px; padding:8px 12px; border:0; border-radius:12px; background:transparent; color:inherit; font:inherit; font-size:15.5px; text-align:left; cursor:pointer; }
+  .space-root .so-tay button:hover { background:hsl(var(--foreground) / .08); }
+  .space-root .so-tay i { font-style:normal; font-size:20px; width:26px; text-align:center; }
   .space-root .doc { margin-top:16px; }
   .space-root .doc > summary { cursor:pointer; padding:10px 14px; border-radius:12px; border:1px solid var(--border); font-weight:650; font-size:14px; }
   @media (max-width:640px) { .space-root .r3-nut span { font-size:12.5px; padding:4px 10px; } .space-root .r3-doi nav { grid-template-columns:1fr; } .space-root .r3-doi h1 { font-size:15px; } }

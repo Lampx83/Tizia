@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=1';
+import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=2';
 import { Kit, makeBuilding, makeTree, makePerson, signBoard, carInto, animal, hedge, mat, matHi, rnd, shade, mixc } from './buildings-3d.js?v=1';
 
 const { PI, sin, cos, max, min, abs, round, hypot } = Math, $ = (s) => document.querySelector(s);

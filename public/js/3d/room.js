@@ -78,12 +78,12 @@ export async function mountRoom({ host, dom, id, accent, items, onReady }) {
 
   /* ---------- chia chỗ: sàn / giá / tường ---------- */
   const floor = [], books = [], pics = []; let board = null;
-  for (const it of items) { it.short = short(it.short || it.name); it.vat = it.sim ? (THEO_SIM[it.sim] || 'may_tinh') : it.board ? 'hop_thu' : it.quiz ? null : THEO_HINH[it.ic]; }
+  for (const it of items) { it.short = short(it.short || it.name); it.vat = it.sim ? (THEO_SIM[it.sim] || 'may_tinh') : it.board ? 'hop_thu' : it.soTay ? 'sach' : it.quiz ? null : THEO_HINH[it.ic]; }
   // tên rút gọn bị trùng thì lấy phần nói rõ hơn ở sau dấu ngăn
   const dem = {}; items.forEach((it) => { dem[it.short] = (dem[it.short] || 0) + 1; });
   for (const it of items) if (dem[it.short] > 1) { const p = it.name.split(/\s+[—–:·|]\s+|:\s+|\s*\(/).map((q) => q.replace(/\)$/, '').trim()).filter(Boolean); if (p[1]) it.short = p[1].length < 9 ? `${p[0]}: ${p[1]}` : p[1].length > 26 ? short(p[1].split(/[,;+]/)[0]) : p[1]; }
   const used = new Set(), khac = { dia_cau: 'he_mat_troi', bien_bao: 'o_to', tablet: 'the_bai', hoa_chat: 'ba_the', ma_lenh: 'ro_bot', may_tinh: 'tablet', nguyen_tu: 'phan_tu', khoi_chu: 'sach', cup: 'la_co', vien_thuoc: 'coi_chay', khang_sinh_do: 'kinh_hien_vi', kinh_hien_vi: 'adn', bong_den: 'lang_kinh', tu_thuoc: 'cap_phat', micro: 'tai_nghe' };
-  for (const it of items) if (it.sim || it.board || it.act) { floor.push(it); it.vat ||= 'tablet'; if (used.has(it.vat) && khac[it.vat] && !used.has(khac[it.vat])) it.vat = khac[it.vat]; used.add(it.vat); }
+  for (const it of items) if (it.sim || it.board || it.act || it.soTay) { floor.push(it); it.vat ||= 'tablet'; if (used.has(it.vat) && khac[it.vat] && !used.has(khac[it.vat])) it.vat = khac[it.vat]; used.add(it.vat); }
   for (const it of items) {
     if (it.quiz) { board = it; continue; } if (floor.includes(it)) continue;
     if (it.vat && !used.has(it.vat) && floor.length < 9 && !(it.mon && items.filter((q) => q.mon).length > 5)) { used.add(it.vat); floor.push(it); } else (it.href ? books : pics).push(it);

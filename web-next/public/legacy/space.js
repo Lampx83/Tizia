@@ -51,7 +51,7 @@ const coLam=(r)=> (r.panel||[]).some(b=>b && typeof b==='object' && Object.keys(
 const simName=Object.fromEntries(((_spaceSetsItems.find(it=>it.domain===dom)||{}).sims||[]).map(x=>[x.sim,x.name]));
 wrap.style.setProperty('--accent', S.accent);
 document.documentElement.style.setProperty('--accent', S.accent);
-const cacPhong=Object.entries(SPACES).map(([k,sp])=>`<a href="/space?b=${k}&domain=${dom}"${sp===S?' aria-current="page"':''}><i>${sp.emoji}</i>${sp.name}</a>`).join('');
+const cacPhong=Object.entries(SPACES).filter(([,sp])=>!sp.canh||sp===S).map(([k,sp])=>`<a href="/space?b=${k}&domain=${dom}"${sp===S?' aria-current="page"':''}><i>${sp.emoji}</i>${sp.name}</a>`).join('');
 wrap.innerHTML = `
   <div class="r3" id="r3"></div>
   <div class="r3-dau"><a class="r3-ve" href="/school?domain=${dom}" aria-label="Quay lại ${DOMAIN_TITLES[dom]||'trường'}">←</a>
@@ -66,11 +66,15 @@ document.getElementById('qm-x').addEventListener('click',dongQm);
 qm.addEventListener('click',e=>{ if(e.target===qm) dongQm(); });
 document.addEventListener('click',e=>{ const d=document.querySelector('.r3-doi[open]'); if(d && !d.contains(e.target)) d.open=false; });
 const moQm=()=>qm.classList.add('show');
-const doVat=S.rooms.map(r=>({ name:r.name, short:(r.sim && simName[r.sim]) || r.name, ic:r.ic, href:r.href, sim:r.sim, board:r.board, act:!r.href&&coLam(r), mon:/^\/(lop|module)/.test(r.href||''), open:()=>openRoom(r) }));
+const chiDoc=(r)=>!r.href&&!coLam(r);
+const soTay=S.rooms.filter(chiDoc);
+function moSoTay(){ openRoom({ ic:'📖', name:'Sổ tay', rd:'', panel:[] }); const b=document.getElementById('m-body'); b.innerHTML=''; const w=document.createElement('div'); w.className='so-tay'; soTay.forEach(r=>{ const n=document.createElement('button'); n.type='button'; n.innerHTML=`<i>${r.ic}</i>`; n.append(r.name); n.addEventListener('click',()=>openRoom(r)); w.append(n); }); b.append(w); }
+const doVat=S.rooms.filter(r=>!chiDoc(r)).map(r=>({ name:r.name, short:((r.sim && simName[r.sim]) || r.name).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,''), ic:r.ic, href:r.href, sim:r.sim, board:r.board, act:!r.href&&coLam(r), mon:/^\/(lop|module)/.test(r.href||''), open:()=>openRoom(r) }));
+if(soTay.length) doVat.push({ name:'Sổ tay: bài đọc ngắn', short:'Sổ tay', ic:'📖', soTay:true, open:soTay.length===1?()=>openRoom(soTay[0]):moSoTay });
 if((S.quiz||[]).length || dom==='primary') doVat.push({ name:'Ôn tập: 5 câu hỏi', short:'Ôn tập', ic:'📝', quiz:true, open:moQm });
 // Máy không dựng được 3D: vẫn có danh sách để vào từng mục.
 const danhSach=()=>{ const h=document.getElementById('r3'); h.className='r3 r3-ds'; h.innerHTML=''; doVat.forEach(it=>{ const a=document.createElement(it.href?'a':'button'); if(it.href) a.href=it.href; a.className='r3-muc'; a.innerHTML=`<i>${it.ic}</i>`; a.append(it.name); if(!it.href) a.addEventListener('click',it.open); h.append(a); }); };
-import('/js/3d/room.js?v=1').then(m=>m.mountRoom({ host:document.getElementById('r3'), dom, id, accent:S.accent, items:doVat }))
+import('/js/3d/room.js?v=2').then(m=>m.mountRoom({ host:document.getElementById('r3'), dom, id, accent:S.accent, items:doVat }))
   .then(p=>{ phong=p; if(!p) danhSach(); }).catch(e=>{ console.warn('[phòng 3D]', e); danhSach(); });
 
 // ---- room detail modal ----

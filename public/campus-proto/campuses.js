@@ -642,18 +642,20 @@ export const CAMPUSES = {
 };
 
 // Toà nhà có nội dung thật ở /space (toà ngoài danh sách chỉ để trang trí)
+// Chỉ gồm toà có mô phỏng hay việc để làm. Toà chỉ có bài đọc là cảnh quan (đọc trong /space vẫn được,
+// cờ sp.canh ở scenarios/_data/space-sets.js), bấm vào không mở gì.
 export const SPACE_KEYS_BY_DOMAIN = {
-  pharmacy:   ['admin','lecture','library','hall','lab_org','lab_qc','lab_micro','gmp','clinpharm','garden','clinic','gpp','sim','canteen','dorm','museum'],
+  pharmacy:   ['library','lab_org','lab_qc','lab_micro','gmp','clinpharm','garden','clinic','gpp','sim'],
   language:   ['main-hall','library-lang','test-center','listening-lab','speaking-room','pronunciation','film-room','drama','intl-cafe'],
   driving:    ['theory-center','signs-room','exam-theory','sim-room','first-aid','admin-drive','canteen-drive'],
-  secondary:  ['grade6','grade7','grade8','grade9','lab','computer','english','artmusic','admin','library','tradition','youthunion','gym','tech','medical','canteen'],
+  secondary:  ['grade6','grade7','grade8','grade9','lab','computer','english','artmusic','tech','medical'],
   // 🪤 03/08: 'cloudcenter' có 4 phòng nội dung trong SPACES_IT nhưng thiếu ở đây
   // nên toà "TT Dữ liệu & Cloud" hiện trên bản đồ mà bấm vào không có gì xảy ra
   // (không lọt vào TARGETS/legend) — phát hiện khi rà lại cả danh sách cho #134.
-  it:         ['admin','lecture','library','hall','codelab','algolab','dblab','netlab','seclab','ailab','webstudio','startuphub','cloudcenter'],
-  primary:    ['g1','g2','g3','g4','g5','library','english','computer','admin','doi','health','art','music','science','canteen','gym'],
+  it:         ['lecture','library','codelab','algolab','dblab','netlab','seclab','ailab','webstudio','cloudcenter'],
+  primary:    ['g1','g2','g3','g4','g5','english','computer','admin','doi','health','art','music','science','gym'],
   preschool:  ['mam','choi','la','canteen'],
-  highschool: ['admin','grade10','grade11','grade12','lab_phys','lab_chem','lab_bio','computer','library','hall','youth','arts','canteen','medical','gym','bike'],
+  highschool: ['grade10','grade11','grade12','lab_phys','lab_chem','lab_bio','computer','library','arts','bike'],
 };
 
 // Toà có trang riêng

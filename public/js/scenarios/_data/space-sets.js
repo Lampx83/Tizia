@@ -2589,6 +2589,12 @@ const SIMS = {
     ['lab_bio', 'Tế bào', '/thi-nghiem/te-bao', '🔬'], ['lab_bio', 'Phân tử ADN', '/thi-nghiem/adn', '🧬'],
     ['grade12', 'Cắt và trải hình khối', '/thi-nghiem/hinh-khoi', '📐'], ['lab_chem', 'Hoá ảo', '/lab-hoa-ao', '🧪'],
     ['grade10', 'Vẽ đồ thị hàm số', '/grapher?domain=highschool&type=quad', '📈'], ['computer', 'Lập trình kéo thả', '/code-quest', '🤖'],
+    ['grade10', 'Ném xiên', '/thi-nghiem/nem-xien', '🎯'], ['grade10', 'Hình dạng phân tử', '/thi-nghiem/phan-tu', '⚛️'],
+    ['grade10', 'Tế bào', '/thi-nghiem/te-bao', '🔬'], ['grade11', 'Con lắc đơn', '/thi-nghiem/con-lac', '🕰️'],
+    ['grade11', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'], ['grade12', 'Phân tử ADN', '/thi-nghiem/adn', '🧬'],
+    ['grade12', 'Ba thể của chất', '/thi-nghiem/the-chat', '🧊'], ['computer', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'],
+    ['computer', 'Mạng nơ-ron', '/thi-nghiem/mang-no-ron', '🧠'], ['bike', 'Biển báo', '/bien-bao-giao-thong', '🚸'],
+    ['bike', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
   ],
   secondary: [
     ['lab', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'], ['lab', 'Khúc xạ ánh sáng', '/thi-nghiem/khuc-xa', '🌈'],
@@ -2596,16 +2602,30 @@ const SIMS = {
     ['grade6', 'Ngày đêm và bốn mùa', '/thi-nghiem/trai-dat', '🌍'], ['lab', 'Hoá ảo', '/lab-hoa-ao', '🧪'],
     ['grade9', 'Vẽ đồ thị hàm số', '/grapher?domain=secondary&type=linear', '📈'], ['computer', 'Lập trình kéo thả', '/code-quest', '🤖'],
     ['grade6', 'Bản đồ 34 tỉnh', '/ban-do-vn', '🗺️'], ['artmusic', 'Vẽ điểm ảnh', '/pixel-art-studio', '🎨'],
+    ['grade7', 'Lắp nguyên tử', '/thi-nghiem/nguyen-tu', '⚛️'], ['grade7', 'Hình dạng phân tử', '/thi-nghiem/phan-tu', '⚛️'],
+    ['grade8', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'], ['grade8', 'Cắt và trải hình khối', '/thi-nghiem/hinh-khoi', '📐'],
+    ['grade9', 'Khúc xạ ánh sáng', '/thi-nghiem/khuc-xa', '🌈'], ['grade9', 'Phân tử ADN', '/thi-nghiem/adn', '🧬'],
+    ['grade6', 'Ba thể của chất', '/thi-nghiem/the-chat', '🧊'], ['grade6', 'Tế bào', '/thi-nghiem/te-bao', '🔬'],
+    ['computer', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'], ['english', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'],
+    ['english', 'Luyện phát âm', '/luyen-phat-am', '🎙️'],
   ],
   primary: [
     ['science', 'Hệ Mặt Trời', '/thi-nghiem/he-mat-troi', '🪐'], ['science', 'Cây lớn lên', '/thi-nghiem/cay-lon', '🌱'],
     ['g4', 'Bản đồ 34 tỉnh', '/ban-do-vn', '🗺️'], ['computer', 'Lập trình kéo thả', '/code-quest', '🤖'],
     ['g1', 'Đố chữ ghép vần', '/do-chu-ghep-van', '🔤'], ['art', 'Vẽ điểm ảnh', '/pixel-art-studio', '🎨'],
     ['doi', 'Nuôi Tiziamon', '/pet-tri-thuc?grade=tieu-hoc', '🐾'],
+    ['g1', 'Nông trại đếm số', '/thi-nghiem/nong-trai', '🐄'], ['g2', 'Bão số học', '/bao-so-hoc', '🔢'],
+    ['g2', 'Cây lớn lên', '/thi-nghiem/cay-lon', '🌱'], ['g3', 'Hệ Mặt Trời', '/thi-nghiem/he-mat-troi', '🪐'],
+    ['g3', 'Bão số học', '/bao-so-hoc', '🔢'], ['g4', 'Cây lớn lên', '/thi-nghiem/cay-lon', '🌱'],
+    ['g4', 'Ba thể của chất', '/thi-nghiem/the-chat', '🧊'], ['g5', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'],
+    ['g5', 'Cắt và trải hình khối', '/thi-nghiem/hinh-khoi', '📐'], ['english', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'],
+    ['english', 'Luyện phát âm', '/luyen-phat-am', '🎙️'], ['science', 'Ngày đêm và bốn mùa', '/thi-nghiem/trai-dat', '🌍'],
   ],
   preschool: [
     ['mam', 'Nông trại đếm số', '/thi-nghiem/nong-trai', '🐄'], ['la', 'Bão số học', '/bao-so-hoc', '🔢'],
     ['la', 'Đố chữ ghép vần', '/do-chu-ghep-van', '🔤'], ['mam', 'Nuôi Tiziamon', '/pet-tri-thuc?grade=mam-non', '🐾'],
+    ['choi', 'Bão số học', '/bao-so-hoc', '🔢'], ['choi', 'Cây lớn lên', '/thi-nghiem/cay-lon', '🌱'],
+    ['choi', 'Vẽ điểm ảnh', '/pixel-art-studio', '🎨'], ['canteen', 'Nuôi Tiziamon', '/pet-tri-thuc?grade=mam-non', '🐾'],
   ],
   it: [
     ['netlab', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'], ['ailab', 'Mạng nơ-ron', '/thi-nghiem/mang-no-ron', '🧠'],
@@ -2613,14 +2633,20 @@ const SIMS = {
     ['seclab', 'Mật mã và CTF', '/it-cipher-ctf?domain=it', '🔐'], ['webstudio', 'Viết web xem ngay', '/it-web-playground?domain=it', '🖥️'],
     ['codelab', 'Lập trình Python', '/it-code-lab?domain=it&contest=325049', '🐍'], ['algolab', 'Lập trình kéo thả', '/code-quest', '🤖'],
     ['museum', 'Bảo tàng công nghệ', '/bao-tang-cong-nghe?domain=it', '🏛️'],
+    ['lecture', 'Mạng nơ-ron', '/thi-nghiem/mang-no-ron', '🧠'], ['lecture', 'Trực quan giải thuật', '/it-algo-viz?domain=it', '📊'],
+    ['cloudcenter', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'], ['seclab', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'],
   ],
   language: [
     ['main-hall', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'], ['speaking-room', 'Luyện phát âm', '/luyen-phat-am', '🎙️'],
     ['library-lang', '2000 từ tiếng Anh', '/tu-vung-tieng-anh', '📖'],
+    ['listening-lab', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'], ['test-center', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'],
+    ['film-room', 'Luyện phát âm', '/luyen-phat-am', '🎙️'], ['intl-cafe', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'],
   ],
   driving: [
     ['sim-room', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'], ['signs-room', 'Biển báo', '/bien-bao-giao-thong', '🚸'],
     ['exam-theory', 'Thi thử 600 câu', '/luat-giao-thong-600?mode=exam', '📝'],
+    ['theory-center', 'Biển báo', '/bien-bao-giao-thong', '🚸'], ['theory-center', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
+    ['exam-theory', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
   ],
 };
 const maPhong = (href) => href.split('?')[0].split('/').pop().replace(/\.html$/, '');
@@ -2633,6 +2659,9 @@ function ganPhong(domain, spaces) {
     const sp = spaces[x.b]; if (!sp) throw new Error(`Không có toà ${domain}/${x.b}`);
     if (!sp.rooms.some((r) => r.sim === x.sim)) sp.rooms.unshift({ ic: x.ic, name: x.name, rd: '', href: x.href, sim: x.sim });
   }
+  // Toà nhà không có gì để thao tác (chỉ có bài đọc) thì là cảnh quan, không đưa vào danh sách phòng.
+  const thaoTac = (r) => r.sim || (r.panel || []).some((b) => b && typeof b === 'object' && ['match', 'order', 'piano', 'rhythm', 'mixer', 'draw'].some((k) => k in b));
+  for (const sp of Object.values(spaces)) if (!sp.rooms.some(thaoTac) && sp.rooms.filter((r) => r.href).length < 5) sp.canh = true;
   return { domain, spaces, sims };
 }
 
