@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -20,6 +20,23 @@ function LoginForm() {
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const oauthExpired = params.get('err') === 'oauth_expired';
+
+  // Hay gặp nhất: đã đăng nhập Google xong rồi bấm Quay lại hoặc tải lại. Khi đó đã có phiên → vào thẳng, khỏi đăng nhập lần nữa.
+  useEffect(() => {
+    if (!oauthExpired) return;
+    let on = true;
+    fetch('/api/auth/me', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!on) return;
+        if (d?.user) window.location.replace('/');
+        else setErr('Lượt đăng nhập Google đã hết hạn. Bạn bấm nút Google để thử lại nhé.');
+      })
+      .catch(() => { if (on) setErr('Lượt đăng nhập Google đã hết hạn. Bạn bấm nút Google để thử lại nhé.'); });
+    return () => { on = false; };
+  }, [oauthExpired]);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(''); setBusy(true);

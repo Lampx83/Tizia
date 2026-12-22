@@ -4,6 +4,7 @@ import express from 'express';
 import { llmGenerate, llmGenerateStream, openaiGenerate, openaiGenerateStream, isOpenAIConfigured } from './ai.js';
 import { SCENARIOS } from '../public/js/pharmacy/scenarios.js';
 import { computeScore } from '../public/js/pharmacy/score.js';
+import { EMPATHY_RE, REASON_RE, REASSURE_RE, updateMoodState } from './pharmacy-mood.js';
 
 const sessions = new Map();
 
@@ -294,29 +295,7 @@ export function stripGuardedFacts(scenario, reply, userText) {
 //    KHÔNG bắt câu hỏi triệu chứng ("anh có đau không ạ?") để khỏi chuyển pha nhầm.
 //  · giải thích = mệnh đề mục đích gắn với dùng thuốc an toàn/phù hợp/hiệu quả, hoặc
 //    lý do gắn với hoạt chất và tiền sử bệnh.
-const EMPATHY_RE = /((em|tôi|mình)\s*(cũng\s*|rất\s*)?(hiểu|biết|thấy|thông cảm|chia sẻ|đồng cảm)|thông cảm|đồng cảm|có vẻ\s*(rất\s*|khá\s*)?(đau|mệt|khó chịu|vội)|chắc\s*(là\s*)?(anh|chị)|(anh|chị)\s*(đang\s*)?(rất|khá|quá|hơi)\s*(đau|khó chịu|mệt|vội|bận|sốt ruột)|xin lỗi vì|làm phiền|mất thời gian|đừng lo|yên tâm)/i;
-const REASON_RE  = /(để[^.?!]{0,40}(an toàn|phù hợp|hiệu quả|đúng thuốc|chọn\s*(đúng\s*)?thuốc|tư vấn|dùng thuốc|đảm bảo|chắc chắn)|(vì|bởi|do)[^.?!]{0,40}(ibuprofen|alaxan|thuốc|dạ dày|gan|thận|dị ứng|tác dụng|tương tác|thận trọng|nguy cơ)|\blý do\b|\bsở dĩ\b|thận trọng|nguy cơ|nên\s*(em|tôi)\s*(phải|cần|xin phép)\s*(hỏi|kiểm tra))/i;
-export function updateMoodState(scenario, s, text) {
-  // GV #264 (21/12): biểu cảm khuôn mặt avatar theo tâm lý bệnh nhân. Trấn an → hết lo lắng/ngại ngùng.
-  if (REASSURE_RE.test(text || '')) s.context.reassured = true;
-  if (Array.isArray(scenario?.impatientLines)) {
-    if (EMPATHY_RE.test(text)) s.context.empathyShown = true;
-    if (REASON_RE.test(text))  s.context.reasonGiven  = true;
-  }
-  s.context.emotion = patientEmotion(scenario, s);
-}
-// Trạng thái cảm xúc của bệnh nhân AI cho avatar 3D: normal | anxious | hurried_grumpy | shy_embarrassed.
-// Gốc = scenario.emotion (tính cách/tâm lý trong hồ sơ tình huống); chuyển về normal khi dược sĩ làm đúng:
-//  · khó tính, vội (có impatientLines): dịu khi VỪA đồng cảm VỪA giải thích lý do (cùng điều kiện với pha 2 ở applyMood)
-//  · lo lắng / e dè: dịu khi dược sĩ trấn an.
-export const PATIENT_EMOTIONS = ['normal', 'anxious', 'hurried_grumpy', 'shy_embarrassed'];
-export function patientEmotion(scenario, s) {
-  const base = PATIENT_EMOTIONS.includes(scenario?.emotion) ? scenario.emotion : 'normal';
-  const ctx = s?.context || {};
-  if (base === 'hurried_grumpy') return (ctx.empathyShown && ctx.reasonGiven) ? 'normal' : base;
-  if (base === 'anxious' || base === 'shy_embarrassed') return ctx.reassured ? 'normal' : base;
-  return base;
-}
+// → các biểu thức và hàm nằm ở pharmacy-mood.js (hàm thuần, test được mà không cần express).
 // Giọng thúc giục ở PHA 1 — dùng để DỌN khỏi câu trả lời sau khi đã chuyển pha hợp
 // tác (#123 §3 & §5: không được dùng lại, không được trộn hai pha trong một lượt).
 // Đo trên prod 01/08: model còn lách bằng "hãy tư vấn nhanh giúp tôi" và "bây giờ
@@ -389,7 +368,6 @@ export function scriptedPhaseReply(scenario, s, text) {
 // dặm… hàng ngày chị cho cháu ăn món gì" bị đáp "cám ơn, yên tâm hơn rồi" (L12) và câu hỏi
 // "bé có sốt hay mệt không ạ" bị đáp cảm ơn (L26). Nay: có CÂU HỎI thật → KHÔNG chen câu cảm ơn
 // (chỉ trả lời câu hỏi); câu nhẹ/không nghiêm trọng cũng tính là trấn an (L14, L30).
-const REASSURE_RE = /(đừng\s*lo|không\s*(cần\s*)?lo|yên\s*tâm|bình\s*tĩnh|không\s*sao|không\s*đáng\s*(ngại|lo)|(tiêu\s*chảy|bệnh|tình\s*trạng|trường\s*hợp)[^.?!]{0,30}(nhẹ|bình\s*thường|thông\s*thường|phổ\s*biến|không\s*nghiêm\s*trọng|không\s*nguy\s*hiểm)|(chưa|không)\s*cần\s*(đi\s*)?(bệnh\s*viện|khám|đi\s*viện)|sẽ\s*(ổn|khỏi)\b|em\s*sẽ\s*tư\s*vấn)/i;
 const EMPATHY_ONLY_RE = /((hiểu|thông\s*cảm|chia\s*sẻ)[^.?!]{0,40}(tâm\s*(lý|lí)|lo\s*lắng|sốt\s*ruột|vất\s*vả|khó\s*khăn|thương|lắng|\blo\b)|thông\s*cảm|đồng\s*cảm)/i;
 // Câu HỎI thật: có "?", từ nghi vấn, hoặc kết bằng không/chưa/hả… (KHÔNG coi "chưa cần…đâu ạ" là hỏi).
 const ASKING_RE = /\?|(?<![A-Za-zÀ-ỹ])(thế nào|ra sao|mấy|bao nhiêu|bao lâu|gì|nào|sao)(?![A-Za-zÀ-ỹ])|\b(không|chưa|phải không|đúng không|hả|nhỉ)\s*(ạ|vậy|thế|nhé|à)?\s*[.!…]*\s*$/i;

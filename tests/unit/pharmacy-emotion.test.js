@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { updateMoodState, patientEmotion } from '../../server/pharmacy.js';
+import { updateMoodState, patientEmotion } from '../../server/pharmacy-mood.js';
 import { SCENARIOS } from '../../public/js/pharmacy/scenarios.js';
 
 const fresh = () => ({ context: {}, messages: [] });

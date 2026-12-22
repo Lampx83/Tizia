@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
-// ── Landing tĩnh cho các domain non-ScoreUp ────────────────────────────
-// GIỮ NGUYÊN từ trang gốc: đây là ĐIỀU HƯỚNG UI (label + link nội bộ), không
-// phải nội dung học. ScoreUp chỉ có câu hỏi Dược/SV nên K-12 + Ngoại ngữ + Lái
-// xe được đưa thẳng sang các app hub thật thay vì quiz adaptive rỗng.
+// ── Landing tĩnh cho các trường chưa có kho câu hỏi luyện từng câu ─────
+// Đây là ĐIỀU HƯỚNG UI (label + link nội bộ), không phải nội dung học. Câu hỏi
+// lấy từ kho của Tizia (/api/learning/subjects: Dược, Tiểu học, THCS, THPT);
+// trường khác (Mầm non, Ngoại ngữ, Lái xe) đi thẳng sang các app chuyên biệt.
 type LandingApp = { ic: string; name: string; rd: string; href: string };
 type Landing = {
   title: string;
@@ -94,10 +94,11 @@ const SUBJ_LANDINGS: Record<string, Landing> = {
   },
 };
 
-const K12_DOMAINS = new Set(['preschool', 'primary', 'secondary', 'highschool']);
+const LAST_SUBJECT_KEY = 'tizia:htm-subject';
 
 // ── Types API ──────────────────────────────────────────────────────────
-type Subject = { id: string | number; name?: string; slug?: string };
+type Subject = { id: string; name: string; grade: number | null; lessons: number };
+type School = { id: string; name: string };
 type Theta = { theta: number; n_attempts: number; level: string };
 type SkillRec = {
   name: string;
@@ -112,12 +113,15 @@ type Question = {
   question?: string;
   body?: string;
   question_type?: string;
+  lesson?: string;
   answers?: QAnswer[];
   options?: QAnswer[];
 };
 type AttemptRes = {
   correct?: boolean;
   correct_answers?: (string | number)[];
+  correct_text?: string;
+  error?: string;
   explanation?: string | null;
 };
 
@@ -125,11 +129,14 @@ type Feedback = { correct: boolean; text: string; explanation?: string | null; c
 
 // ── Component ──────────────────────────────────────────────────────────
 export default function HocThongMinhClient() {
-  const [status, setStatus] = useState<'loading' | 'landing' | 'login' | 'ready' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'landing' | 'login' | 'choose' | 'empty' | 'ready' | 'error'>('loading');
   const [landing, setLanding] = useState<Landing | null>(null);
   const [errMsg, setErrMsg] = useState('');
 
+  const [schools, setSchools] = useState<School[]>([]);
+  const [enrolling, setEnrolling] = useState('');
   const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [progress, setProgress] = useState<{ mastered: number; total: number } | null>(null);
   const [currentSubject, setCurrentSubject] = useState('');
   const [theta, setTheta] = useState<Theta>({ theta: 0, n_attempts: 0, level: 'Trung bình' });
   const [recs, setRecs] = useState<SkillRec[]>([]);
@@ -139,12 +146,14 @@ export default function HocThongMinhClient() {
   const [qError, setQError] = useState('');
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [answered, setAnswered] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
   // Refs để tránh stale closure trong các thao tác tuần tự.
   const excludeIds = useRef<string[]>([]);
   const currentSubjectRef = useRef('');
   currentSubjectRef.current = currentSubject;
+  const shownAt = useRef(0);
 
   const loadTheta = useCallback(async (subjectId: string) => {
     const r = await fetch(`/api/learning/theta?subject_id=${encodeURIComponent(subjectId)}`, { credentials: 'same-origin' });
@@ -176,12 +185,17 @@ export default function HocThongMinhClient() {
     if (!r.ok) {
       let msg = '';
       try { msg = (await r.json()).error || ''; } catch { /* ignore */ }
+      if (currentSubjectRef.current !== subjectId) return;
       setQuestion(null);
-      setQError(msg);
+      setQError(msg === 'no_questions' ? 'Môn này chưa có câu hỏi' : 'Chưa tải được câu hỏi');
       return;
     }
     const data = await r.json();
+    // Người học đã bấm sang môn khác trong lúc chờ → bỏ kết quả của môn cũ.
+    if (currentSubjectRef.current !== subjectId) return;
+    shownAt.current = Date.now();
     setQuestion(data.question || null);
+    setProgress(data.pool_size ? { mastered: data.mastered || 0, total: data.pool_size } : null);
     setExpectedDifficulty(data.expected_difficulty ?? 0);
   }, []);
 
@@ -202,30 +216,35 @@ export default function HocThongMinhClient() {
           if (!cancelled) setStatus('login');
           return;
         }
-        // Auto-landing cho K-12: ScoreUp chưa có câu hỏi cấp phổ thông → adaptive
-        // quiz sẽ trống. Đẩy thẳng sang landing /space?domain=<id>.
-        try {
-          const me = (await meRes.clone().json())?.user;
-          const dom: string | undefined = me?.enrolled_domain;
-          if (dom && K12_DOMAINS.has(dom) && SUBJ_LANDINGS[dom]) {
-            if (!cancelled) {
-              setLanding(SUBJ_LANDINGS[dom]);
-              setStatus('landing');
-            }
-            return;
-          }
-        } catch { /* ignore */ }
-
-        const subjRes = await fetch('/api/quiz/subjects', { credentials: 'same-origin' });
-        let subs: Subject[] = [];
-        let firstSid = '';
-        if (subjRes.ok) {
-          const data = await subjRes.json();
-          const list = data.data || data.items || data || [];
-          subs = (Array.isArray(list) ? list : []).slice(0, 12);
-          if (subs.length > 0) firstSid = String(subs[0].id);
+        const subjRes = await fetch('/api/learning/subjects', { credentials: 'same-origin' });
+        if (subjRes.status === 401) {
+          if (!cancelled) setStatus('login');
+          return;
         }
+        if (!subjRes.ok) throw new Error('chưa tải được danh sách môn, em thử tải lại trang nhé.');
+        const data = await subjRes.json();
         if (cancelled) return;
+        const dom: string | null = data.domain;
+        const subs: Subject[] = data.items || [];
+        if (!dom) {
+          setSchools(data.choices || []);
+          setStatus('choose');
+          return;
+        }
+        if (!subs.length) {
+          if (SUBJ_LANDINGS[dom]) {
+            setLanding(SUBJ_LANDINGS[dom]);
+            setStatus('landing');
+          } else {
+            setErrMsg(dom);
+            setStatus('empty');
+          }
+          return;
+        }
+        // Mở lại đúng môn đang học dở lần trước.
+        let last = '';
+        try { last = localStorage.getItem(LAST_SUBJECT_KEY) || ''; } catch { /* chế độ riêng tư */ }
+        const firstSid = subs.some((s) => s.id === last) ? last : subs[0].id;
         setSubjects(subs);
         setCurrentSubject(firstSid);
         currentSubjectRef.current = firstSid;
@@ -241,7 +260,26 @@ export default function HocThongMinhClient() {
     return () => { cancelled = true; };
   }, [loadTheta, loadRecommendations, loadNextQuestion]);
 
+  // Chọn trường lần đầu — cùng API với modal "Chọn trường" (public/js/enrollment.js).
+  const chooseSchool = useCallback(async (domain: string) => {
+    setEnrolling(domain);
+    try {
+      const r = await fetch('/api/me/enroll', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain }),
+        credentials: 'same-origin',
+      });
+      if (!r.ok && r.status !== 409) throw new Error('chưa chọn được trường, em thử lại nhé.');
+      window.location.reload();
+    } catch (e) {
+      setErrMsg(e instanceof Error ? e.message : String(e));
+      setStatus('error');
+    }
+  }, []);
+
   const pickSubject = useCallback(async (sid: string) => {
+    try { localStorage.setItem(LAST_SUBJECT_KEY, sid); } catch { /* chế độ riêng tư */ }
     setCurrentSubject(sid);
     currentSubjectRef.current = sid;
     excludeIds.current = [];
@@ -250,20 +288,29 @@ export default function HocThongMinhClient() {
 
   const submitAnswer = useCallback(async () => {
     const q = question;
-    if (!q || selectedOption == null || answered) return;
+    if (!q || selectedOption == null || answered || submitting) return;
+    setSubmitting(true);
+    setQError('');
     try {
       const r = await fetch('/api/quiz/attempt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question_id: q.id, answer: selectedOption }),
+        body: JSON.stringify({
+          question_id: q.id,
+          subject_id: currentSubjectRef.current,
+          answer: selectedOption,
+          durationMs: shownAt.current ? Date.now() - shownAt.current : null,
+        }),
         credentials: 'same-origin',
       });
-      const data: AttemptRes = await r.json();
+      const data: AttemptRes = await r.json().catch(() => ({}));
+      // Lỗi mạng/máy chủ KHÔNG được tính là "trả lời sai".
+      if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
       const correctAnswers = (data.correct_answers || []).map(String);
       setAnswered(true);
       setFeedback({
         correct: !!data.correct,
-        text: data.correct ? '✓ Đúng rồi!' : `✗ Chưa đúng. Đáp án: ${correctAnswers.join(', ')}`,
+        text: data.correct ? '✓ Đúng rồi!' : `✗ Chưa đúng. Đáp án: ${data.correct_text || correctAnswers.join(', ')}`,
         explanation: data.explanation,
         correctAnswers,
       });
@@ -271,8 +318,11 @@ export default function HocThongMinhClient() {
       await loadTheta(currentSubjectRef.current);
     } catch (e) {
       console.warn('[hoc-thong-minh] submit error', e);
+      setQError('Chưa gửi được câu trả lời. Em bấm Nộp lại nhé');
+    } finally {
+      setSubmitting(false);
     }
-  }, [question, selectedOption, answered, loadTheta]);
+  }, [question, selectedOption, answered, submitting, loadTheta]);
 
   const skipNext = useCallback(async () => {
     if (!answered && question) excludeIds.current.push(question.id);
@@ -299,12 +349,50 @@ export default function HocThongMinhClient() {
     return <p className="py-16 text-center text-rose-400">Lỗi: {errMsg}</p>;
   }
 
+  if (status === 'choose') {
+    return (
+      <div className="mx-auto max-w-xl py-12 text-center">
+        <h2 className="text-lg font-bold">Em học trường nào?</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Chọn trường để Tizia lấy đúng câu hỏi cho em. Sau này vẫn đổi được trong trang trường học.
+        </p>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          {schools.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              disabled={!!enrolling}
+              onClick={() => chooseSchool(s.id)}
+              className="rounded-2xl border border-border bg-card px-4 py-5 text-base font-bold transition-colors hover:border-violet-400 disabled:opacity-50"
+            >
+              {enrolling === s.id ? 'Đang chọn…' : s.name}
+            </button>
+          ))}
+        </div>
+        <Link href="/school" className="mt-6 inline-block text-sm font-medium text-primary hover:underline">Xem tất cả các trường →</Link>
+      </div>
+    );
+  }
+
+  if (status === 'empty') {
+    return (
+      <div className="py-16 text-center text-muted-foreground">
+        <p>Trường của em chưa có câu hỏi luyện từng câu.</p>
+        <a href={`/space?domain=${encodeURIComponent(errMsg)}`} className="mt-2 inline-block font-medium text-primary hover:underline">Vào không gian học của trường →</a>
+      </div>
+    );
+  }
+
   if (status === 'landing' && landing) {
     return <LandingView landing={landing} />;
   }
 
   // status === 'ready'
   const thetaPct = Math.round(((theta.theta + 3) / 6) * 100);
+  // Học sinh chưa khai lớp thì thấy mọi khối của cấp học → chọn lớp trước, rồi mới tới môn.
+  const grades = [...new Set(subjects.map((s) => s.grade).filter((g): g is number => g != null))];
+  const curGrade = subjects.find((s) => s.id === currentSubject)?.grade ?? null;
+  const shown = grades.length > 1 ? subjects.filter((s) => s.grade === curGrade) : subjects;
   const answers = question ? question.answers || question.options || [] : [];
 
   return (
@@ -316,10 +404,9 @@ export default function HocThongMinhClient() {
         </div>
         <div className="min-w-[200px] flex-1">
           <div className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Trình độ AI đánh giá</div>
-          <div className="my-1 text-2xl font-extrabold text-violet-300">{theta.level || 'Trung bình'}</div>
+          <div className="my-1 text-2xl font-extrabold text-violet-300">{theta.n_attempts ? theta.level : 'Chưa đo'}</div>
           <div className="text-sm text-muted-foreground">
-            θ = <b className="text-amber-400">{(theta.theta || 0).toFixed(2)}</b> · {theta.n_attempts || 0} câu đã làm ·{' '}
-            {currentSubject ? 'môn đang học' : 'tổng quát'}
+            {theta.n_attempts ? `${theta.n_attempts} câu đã làm ở môn này` : 'Làm vài câu để Tizia biết sức em ở môn này'}
           </div>
           <div className="relative mt-2 h-2 overflow-visible rounded-md bg-white/10">
             <span
@@ -335,11 +422,37 @@ export default function HocThongMinhClient() {
       </div>
 
       {/* Subject picker */}
-      <SectionTitle ic="📚">Chọn môn:</SectionTitle>
+      {grades.length > 1 && (
+        <>
+          <SectionTitle ic="🎒">Chọn lớp</SectionTitle>
+          <div className="flex flex-wrap gap-2">
+            {grades.map((g) => (
+              <button
+                key={g}
+                type="button"
+                aria-pressed={g === curGrade}
+                onClick={() => {
+                  // Giữ nguyên môn khi đổi lớp, nếu lớp đó có môn này.
+                  const name = subjects.find((s) => s.id === currentSubject)?.name;
+                  const list = subjects.filter((s) => s.grade === g);
+                  pickSubject((list.find((s) => s.name === name) || list[0]).id);
+                }}
+                className={cn(
+                  'rounded-full border px-3.5 py-1.5 text-sm transition-colors',
+                  g === curGrade ? 'border-violet-400 bg-violet-400 font-bold text-white' : 'border-border bg-white/5 hover:bg-white/10',
+                )}
+              >
+                Lớp {g}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <SectionTitle ic="📚">Chọn môn</SectionTitle>
       <div className="flex flex-wrap gap-2">
         {subjects.length > 0 ? (
-          subjects.map((s) => {
-            const sid = String(s.id);
+          shown.map((s) => {
+            const sid = s.id;
             const cur = sid === currentSubject;
             return (
               <button
@@ -353,7 +466,7 @@ export default function HocThongMinhClient() {
                     : 'border-border bg-white/5 hover:bg-white/10',
                 )}
               >
-                {s.name || s.slug || sid}
+                {s.name}
               </button>
             );
           })
@@ -363,17 +476,21 @@ export default function HocThongMinhClient() {
       </div>
 
       {/* Adaptive question */}
-      <SectionTitle ic="🎯">Câu hỏi tiếp theo (adaptive)</SectionTitle>
-      {qError ? (
-        <div className="py-8 text-center text-muted-foreground">⚠ {qError} — chọn môn khác hoặc thử lại sau.</div>
+      <SectionTitle ic="🎯">Câu hỏi hợp sức em</SectionTitle>
+      {progress && (
+        <p className="text-sm text-muted-foreground">
+          Đã làm đúng <b className="text-foreground">{progress.mastered}</b> / {progress.total} câu của môn này.
+        </p>
+      )}
+      {qError && !question ? (
+        <div className="py-8 text-center text-muted-foreground">⚠ {qError}. Em chọn môn khác hoặc thử lại sau nhé.</div>
       ) : !question ? (
         <div className="py-8 text-center text-muted-foreground">Chưa có câu hỏi.</div>
       ) : (
         <div className="rounded-2xl border border-border bg-card p-6">
-          <div className="mb-2.5 flex gap-3.5 text-2xs text-muted-foreground">
-            <span>Độ khó: <b className="text-amber-400">{(expectedDifficulty ?? 0).toFixed(2)}</b></span>
-            <span>θ của em: <b className="text-amber-400">{(theta.theta ?? 0).toFixed(2)}</b></span>
-            <span>Loại: {question.question_type || 'mcq_single'}</span>
+          <div className="mb-2.5 flex flex-wrap gap-3.5 text-2xs text-muted-foreground">
+            <span>Độ khó: <b className="text-amber-400">{difficultyLabel(expectedDifficulty)}</b></span>
+            {question.lesson && <span>Bài: {question.lesson}</span>}
           </div>
           <div className="my-2 mb-4 text-base font-semibold leading-relaxed">
             {question.question || question.body || '(không có nội dung)'}
@@ -411,10 +528,10 @@ export default function HocThongMinhClient() {
             <button
               type="button"
               onClick={submitAnswer}
-              disabled={answered || selectedOption == null}
+              disabled={answered || submitting || selectedOption == null}
               className="rounded-xl bg-gradient-to-br from-violet-400 to-indigo-500 px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {answered ? '✓ Đã chấm' : 'Nộp câu trả lời'}
+              {answered ? '✓ Đã chấm' : submitting ? 'Đang chấm…' : 'Nộp câu trả lời'}
             </button>
             <button
               type="button"
@@ -424,6 +541,7 @@ export default function HocThongMinhClient() {
               {answered ? 'Câu kế tiếp →' : 'Bỏ qua'}
             </button>
           </div>
+          {qError && <p role="alert" className="mt-3 text-sm text-rose-400">⚠ {qError}.</p>}
           {feedback && (
             <div
               className={cn(
@@ -468,6 +586,12 @@ export default function HocThongMinhClient() {
       </div>
     </div>
   );
+}
+
+function difficultyLabel(b: number) {
+  if (b >= 0.6) return 'Khó';
+  if (b <= -0.6) return 'Dễ';
+  return 'Vừa';
 }
 
 function SectionTitle({ ic, children }: { ic: string; children: React.ReactNode }) {

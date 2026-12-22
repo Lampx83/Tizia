@@ -39,7 +39,8 @@ import { attachAdmin, requireAdmin, requireSchoolAccess } from './contexts/admin
 import { attachAdminDb } from './contexts/admin/db-admin.js';
 import { attachEngagement, trackEngagementProgress, initEngagement } from './contexts/engagement/index.js';
 import { addLeagueWeekXp } from './contexts/engagement/league.js';
-import { attachLearning, updateIrt, initLearning } from './contexts/learning/index.js';
+import { attachLearning, updateIrt, initLearning, gradeBankAnswer } from './contexts/learning/index.js';
+import { isValidVersion, parseAttempt } from './contexts/learning/attempt-input.js';
 import { attachCurriculum } from './contexts/curriculum/index.js';
 import { attachContent } from './contexts/content/index.js';
 import { attachPresence } from './contexts/multiplayer/presence.js';
@@ -77,19 +78,6 @@ const HOST = process.env.HOST || '0.0.0.0';
 // Optional path prefix when deployed behind a reverse proxy at a sub-path
 // e.g. https://tizia.vn/ps/* → set BASE_PATH=/ps so all routes work under /ps.
 const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/$/, '');
-
-const VALID_VERSIONS = new Set([
-  '2d-arcade', '3d-shelf', 'quiz', 'metaverse', 'time-attack', 'race',
-  'sac-ky-2d', 'sac-ky-3d', 'sac-ky-vr-web', 'sac-ky-quiz', 'sac-ky-meta',
-  'compounding-lab',
-]);
-
-// Module L1–L5 scenario IDs từ engine (format "L<year>.<idx>-<slug>") đều hợp lệ.
-// Cho phép qua bằng regex để khỏi phải liệt kê 38 module.
-const SCENARIO_ID_PATTERN = /^L[1-5]\.\d+(-[a-z0-9-]+)?$/;
-function isValidVersion(v) {
-  return VALID_VERSIONS.has(v) || SCENARIO_ID_PATTERN.test(v);
-}
 
 // Badge definitions used by both backend (auto-unlock) and frontend (display).
 // Trục 3: audience phân biệt HS / SV.
@@ -166,7 +154,8 @@ async function checkAndUnlockBadges(playerName, attempt, role = 'student') {
   }
   if (attempt.durationMs && attempt.durationMs < 20000) await tryUnlock('speed-demon');
   const distinct = await db.prepare(`
-    SELECT COUNT(DISTINCT version) AS c FROM attempts WHERE player_name = ?
+    SELECT COUNT(DISTINCT version) AS c FROM attempts
+    WHERE player_name = ? AND version IN ('2d-arcade', '3d-shelf', 'quiz', 'metaverse', 'time-attack', 'race')
   `).get(playerName);
   if ((distinct?.c ?? 0) >= 4) await tryUnlock('all-modes');
   if (attempt.version === 'metaverse') await tryUnlock('metaverse-host');
@@ -431,24 +420,11 @@ attachDashboard(r);
 
 
 r.post('/api/attempts', requireAuth, requireEnrolled, async (req, res) => {
-  const b = req.body ?? {};
-  const version = String(b.version || '');
-  if (!isValidVersion(version)) {
-    return res.status(400).json({ error: `version must be one of ${[...VALID_VERSIONS].join(', ')}` });
-  }
-  const score   = Number.isFinite(b.score)   ? Math.floor(b.score)   : null;
-  const correct = Number.isFinite(b.correct) ? Math.floor(b.correct) : null;
-  const total   = Number.isFinite(b.total)   ? Math.floor(b.total)   : null;
-  if (score === null || correct === null || total === null) {
-    return res.status(400).json({ error: 'score, correct, total are required numbers' });
-  }
+  const parsed = parseAttempt(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  const { version, score, correct, total, durationMs, details, classCode, level: levelN } = parsed.value;
   // playerName lấy từ session — client không thể giả mạo. Không login → 401 ở requireAuth.
   const playerName = String(req.user.display_name || req.user.username || 'Ẩn danh').slice(0, 60);
-  const durationMs = Number.isFinite(b.durationMs) ? Math.floor(b.durationMs) : null;
-  const details = b.details != null ? JSON.stringify(b.details).slice(0, 4000) : null;
-  const classCode = (typeof b.classCode === 'string' && b.classCode.trim())
-    ? b.classCode.trim().slice(0, 16) : null;
-  const levelN = Number.isFinite(b.level) ? Math.floor(b.level) : null;
   const result = await insertAttempt({
     version, player_name: playerName, score, correct, total,
     duration_ms: durationMs, details, created_at: Date.now(),
@@ -657,8 +633,44 @@ r.get('/api/quiz/random', requireAuth, async (req, res) => {
   }
 });
 
+// Câu thuộc ngân hàng Tizia (trang Học thông minh): chấm từ curriculum_content, không cần ScoreUp.
+async function bankAttempt(req, res) {
+  const questionId = String(req.body.question_id), subjectId = String(req.body.subject_id || '');
+  const answer = req.body.answer;
+  if (answer == null) return res.status(400).json({ error: 'answer required' });
+  try {
+    const g = await gradeBankAnswer({ questionId, subjectId, answer });
+    if (!g) return res.status(404).json({ error: 'question_not_found' });
+    if (req.user.role !== 'admin' && g.domain !== req.user.enrolled_domain) return res.status(403).json({ error: 'view_only', viewOnly: true });
+    // XP chỉ cho lần đầu làm đúng câu đó: đã thấy đáp án rồi làm lại thì không cộng nữa.
+    const solved = g.correct && await db.prepare(
+      `SELECT 1 AS x FROM question_attempts WHERE user_id = ? AND question_external_id = ? LIMIT 1`
+    ).get(req.user.id, questionId);
+    const attempt = await recordQuestionAttempt({
+      user_id: req.user.id, question_external_id: questionId, subject_id: subjectId, chapter_id: g.scenarioId,
+      answers: [String(Array.isArray(answer) ? answer[0] : answer)], correct: g.correct, score: g.correct ? 1 : 0,
+      duration_ms: Number.isFinite(req.body.durationMs) ? Math.floor(req.body.durationMs) : null,
+    });
+    if (g.correct && !solved) {
+      try { await trackEngagementProgress(req.user.id, 'quiz', 1); } catch (e) { console.warn('[quiz/bank] quest', e.message); }
+      try { await addLeagueWeekXp(req.user.id, 5); } catch (e) { console.warn('[quiz/bank] league', e.message); }
+    }
+    try {
+      await updateIrt({ user_id: req.user.id, question_id: questionId, subject_id: subjectId, correct: g.correct, b0: g.b0 });
+    } catch (e) { console.warn('[quiz/bank] irt', e.message); }
+    res.json({
+      ok: true, attempt_id: attempt.id, correct: g.correct, score: g.correct ? 1 : 0,
+      correct_answers: [g.correctId], correct_text: g.correctText, explanation: g.explanation,
+    });
+  } catch (e) {
+    console.error('[quiz/bank]', e);
+    res.status(500).json({ error: 'internal' });
+  }
+}
+
 // Submit câu trả lời: server fetch lại câu để chấm (không tin client), lưu attempt.
 r.post('/api/quiz/attempt', requireAuth, requireEnrolled, async (req, res) => {
+  if (String(req.body?.question_id || '').startsWith('tz:')) return bankAttempt(req, res);
   if (!scoreup.isConfigured()) return res.status(503).json({ error: 'scoreup_not_configured' });
   const qid = String(req.body?.question_id || '');
   const userAnswer = req.body?.answer; // string hoặc array (mcq_multi/matching/ordering)

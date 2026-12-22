@@ -54,7 +54,11 @@ const nextConfig = {
         // LUÔN đẩy /api sang Express (kể cả khi có page trùng tên).
         { source: '/api/:path*', destination: `${LEGACY}/api/:path*` },
       ],
-      afterFiles: [],
+      // Trình duyệt và iPhone tự hỏi các đường dẫn gốc này dù HTML đã khai icon ở chỗ khác.
+      afterFiles: [
+        { source: '/favicon.ico', destination: `${LEGACY}/icons/icon-192.png` },
+        { source: '/apple-touch-icon:rest(.*).png', destination: `${LEGACY}/icons/apple-touch-icon.png` },
+      ],
       // fallback: path Next KHÔNG có route/file → phục vụ tạm bằng app vanilla.
       fallback: [{ source: '/:path*', destination: `${LEGACY}/:path*` }],
     };

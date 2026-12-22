@@ -91,17 +91,18 @@ function report() {
     if (l.startsWith('@@ ')) { cur = l.slice(3).trim(); continue; }
     const m = /ERROR:\s+(.*)$/.exec(l);
     if (m && !/current transaction is aborted/.test(m[1])) {
-      // Postgres không suy được kiểu tham số thì đó là giới hạn của phép kiểm tra, không phải lỗi trong SQL.
-      const kind = /could not determine data type of parameter|inconsistent types deduced/.test(m[1]) ? 'note' : 'error';
-      errs.push({ where: cur, msg: m[1].replace(/ at character \d+$/, ''), kind });
+      // Không suy được kiểu tham số CŨNG là lỗi thật: driver pg gửi tham số không kèm kiểu nên lúc chạy lỗi y hệt.
+      // (Trước 22/12/2026 xếp là "note", vì thế /api/skills/next-recommended lỗi 500 suốt từ khi sang Postgres mà CI vẫn xanh.)
+      // Cách sửa: ghi rõ kiểu, vd `?::text IS NULL`.
+      errs.push({ where: cur, msg: m[1].replace(/ at character \d+$/, '') });
     }
   }
-  const real = errs.filter(e => e.kind === 'error');
+  const real = errs;
   const key = e => `${e.where.replace(/:\d+$/, '')} | ${e.msg}`;
   const fresh = real.filter(e => !baseline.has(key(e)));
   const { items, dynamic } = extract();
   console.log(`Đã kiểm tra ${items.length} câu SQL tĩnh; ${dynamic.length} câu có ghép chuỗi chưa kiểm tra được.`);
-  console.log(`Lỗi: ${real.length} (mới so với baseline: ${fresh.length}); không suy được kiểu tham số: ${errs.length - real.length}.`);
+  console.log(`Lỗi: ${real.length} (mới so với baseline: ${fresh.length})`);
   for (const e of fresh) console.log(`  ${e.where}  ${e.msg}`);
   if (process.argv.includes('--write-baseline')) console.error(real.map(key).join('\n'));
   process.exit(fresh.length ? 1 : 0);

@@ -129,8 +129,8 @@ test('CSRF: state sai / thiếu cookie / provider hết hạn đều bị chặn
   const db = makeDb(); const r = makeRouter();
   attachOAuth(r, { deps: { ...db, fetch: googleFetch({ sub: 'g-9', email_verified: true, name: 'X' }) } });
   const { cookie } = await startFlow(r);
-  assert.equal((await callback(r, { cookie, state: 'sai-state' })).code, 400);
-  assert.equal((await callback(r, { cookie: '', state: 'x' })).code, 400);
+  assert.equal((await callback(r, { cookie, state: 'sai-state' })).location, '/login?err=oauth_expired');
+  assert.equal((await callback(r, { cookie: '', state: 'x' })).location, '/login?err=oauth_expired');
   assert.equal(db.users.size, 0); assert.equal(db.sessions.length, 0);
 });
 
