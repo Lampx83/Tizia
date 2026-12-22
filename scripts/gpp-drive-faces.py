@@ -12,7 +12,7 @@ import csv, io, json, os, re, sys, unicodedata, urllib.request
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGE = os.path.join(ROOT, 'public', 'tu-thuoc-mo-phong.html')
+PAGE = os.path.join(ROOT, 'public', '/tu-thuoc-mo-phong')
 OUT = os.path.join(ROOT, 'public', 'hop-thuoc', 'mat')
 SHEET = 'https://docs.google.com/spreadsheets/d/1HAlrv2wHq-hrgf_mC82r9K3SMUr553IOZ2ejjeorMOQ/export?format=csv&gid=1785059940'
 UA = {'User-Agent': 'Mozilla/5.0'}

@@ -17,32 +17,32 @@
 /** Catalog game dùng chung — khai báo 1 lần, gắn nhiều module. */
 const GAME = {
   'dem-ngon-tay': {
-    mode: 'native', icon: '✋', label: 'Đếm ngón tay', tech: 'Tap · TTS · Big Bubble', url: 'dem-ngon-tay.html',
+    mode: 'native', icon: '✋', label: 'Đếm ngón tay', tech: 'Tap · TTS · Big Bubble', url: '/dem-ngon-tay',
     desc: 'Nhìn bàn tay giơ mấy ngón rồi bấm đúng số (1–10). Có đọc to & pháo hoa khi đúng.',
     specs: ['ok:3–5 tuổi', 'Đọc to (TTS)', 'Không cần biết chữ'],
   },
   'dem-qua': {
-    mode: 'native', icon: '🍎', label: 'Đếm quả trên cây', tech: 'Hái quả · SVG · Confetti', url: 'dem-qua.html',
+    mode: 'native', icon: '🍎', label: 'Đếm quả trên cây', tech: 'Hái quả · SVG · Confetti', url: '/dem-qua',
     desc: 'Hái đúng số quả cô yêu cầu trên cây. Rèn đếm 1–10 bằng thao tác chạm.',
     specs: ['ok:3–5 tuổi', 'Đếm 1–10', 'Chạm trực quan'],
   },
   'bao-so-hoc': {
-    mode: '2d', icon: '📦', label: 'Bão Số Học', tech: 'Canvas · phép tính rơi', url: 'bao-so-hoc.html',
+    mode: '2d', icon: '📦', label: 'Bão Số Học', tech: 'Canvas · phép tính rơi', url: '/bao-so-hoc',
     desc: 'Bắt đúng đáp án phép tính đơn giản trong "cơn bão số". Nhanh tay, nhanh mắt.',
     specs: ['ok:4–5 tuổi', 'Đếm & so sánh', 'Phản xạ'],
   },
   'ghep-chu-cai': {
-    mode: 'native', icon: '🔤', label: 'Ghép chữ cái', tech: 'Tap · Bảng chữ cái · TTS', url: 'ghep-chu-cai.html',
+    mode: 'native', icon: '🔤', label: 'Ghép chữ cái', tech: 'Tap · Bảng chữ cái · TTS', url: '/ghep-chu-cai',
     desc: 'Bấm đúng chữ cái cô đọc trong bảng chữ cái Tiếng Việt. Làm quen mặt chữ.',
     specs: ['ok:4–5 tuổi', 'Làm quen 29 chữ cái', 'Đọc to'],
   },
   'do-chu-ghep-van': {
-    mode: 'native', icon: '📝', label: 'Ghép vần', tech: 'Ghép âm–vần · TTS', url: 'do-chu-ghep-van.html',
+    mode: 'native', icon: '📝', label: 'Ghép vần', tech: 'Ghép âm–vần · TTS', url: '/do-chu-ghep-van',
     desc: 'Ghép phụ âm với vần thành tiếng có nghĩa. Bước chuẩn bị đọc – viết vào lớp 1.',
     specs: ['ok:5 tuổi (Lá)', 'Ghép vần', 'Chuẩn bị vào lớp 1'],
   },
   'cay-tri-thuc': {
-    mode: 'native', icon: '🌳', label: 'Cây Tri Thức', tech: 'Khám phá · sưu tầm', url: 'cay-tri-thuc.html',
+    mode: 'native', icon: '🌳', label: 'Cây Tri Thức', tech: 'Khám phá · sưu tầm', url: '/cay-tri-thuc',
     desc: 'Trả lời câu hỏi để cây lớn lên, nở hoa kết quả. Khơi gợi tò mò khám phá.',
     specs: ['ok:3–5 tuổi', 'Khám phá', 'Tích luỹ'],
   },

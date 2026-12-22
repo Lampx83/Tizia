@@ -169,7 +169,7 @@
         <label>Lớp <i>*</i></label>${classField}</div>
       <div id="ttTst" hidden><label>Tên đăng nhập</label><input id="ttUser" autocomplete="username" maxlength="40"><label>Mật khẩu</label><input id="ttPass" type="password" autocomplete="current-password" maxlength="60"></div>
       <div class="tt-err" id="ttErr"></div><button type="button" class="tt-go" id="ttGo">Vào luyện tập →</button>
-      ${cfg.isManager ? `<div class="tt-mgr"><button type="button" id="ttTeacher">👩‍🏫 Vào với tư cách giảng viên</button><a href="/tt-quan-ly.html">📋 Quản lý danh sách &amp; nhật ký</a></div>` : ''}
+      ${cfg.isManager ? `<div class="tt-mgr"><button type="button" id="ttTeacher">👩‍🏫 Vào với tư cách giảng viên</button><a href="/tt-quan-ly">📋 Quản lý danh sách &amp; nhật ký</a></div>` : ''}
       <p class="tt-note">${cfg.rosterOn ? 'Chỉ sinh viên có tên trong danh sách lớp do giảng viên tải lên mới vào được.' : 'Giảng viên chưa tải danh sách lớp nên hiện chưa giới hạn người vào.'}</p></div>`;
     document.body.appendChild(box);
     let mode = 'student';
@@ -221,7 +221,7 @@
           menu.appendChild(b);
         }
         if (menu && !$('ttManage')) {
-          const a = document.createElement('a'); a.id = 'ttManage'; a.href = '/tt-quan-ly.html'; a.textContent = '📋 Quản lý Nhà thuốc';
+          const a = document.createElement('a'); a.id = 'ttManage'; a.href = '/tt-quan-ly'; a.textContent = '📋 Quản lý Nhà thuốc';
           a.style.cssText = 'display:block;text-decoration:none;color:inherit;padding:8px 12px;font-weight:700';
           menu.appendChild(a);
         }
@@ -230,14 +230,14 @@
       const bar = document.createElement('div'); bar.id = 'ttBar';
       const BASE = 'position:fixed;z-index:60;display:flex;flex-direction:column;gap:8px;';
       const ico = 'width:44px;height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:2px solid #2f7fd8;font-size:20px;line-height:1;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #b9d3e6,0 4px 12px rgba(40,80,120,.25)';
-      bar.innerHTML = `${sv ? `<a href="#" id="ttBackTeacher" title="Quay lại giảng viên" aria-label="Quay lại giảng viên" style="${ico}">↩</a>` : ''}<a href="/tt-quan-ly.html" title="Quản lý Nhà thuốc" aria-label="Quản lý Nhà thuốc" style="${ico}">📋</a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" title="Đổi người dùng — vào thử như sinh viên hoặc tài khoản thử" aria-label="Đổi người dùng" style="${ico}">👤</a>`;
+      bar.innerHTML = `${sv ? `<a href="#" id="ttBackTeacher" title="Quay lại giảng viên" aria-label="Quay lại giảng viên" style="${ico}">↩</a>` : ''}<a href="/tt-quan-ly" title="Quản lý Nhà thuốc" aria-label="Quản lý Nhà thuốc" style="${ico}">📋</a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" title="Đổi người dùng — vào thử như sinh viên hoặc tài khoản thử" aria-label="Đổi người dùng" style="${ico}">👤</a>`;
       // Bảng "Hướng dẫn luyện tập" bung ra thì thanh này ẩn (CSS trang); các nút hiện ngay trong bảng, dưới dòng tên.
       const guide = $('mapGuide');
       let gb = null;
       // 08/12/2026 (thầy Lâm): KHÔNG chèn hai nút này vào bảng Hướng dẫn nữa (cho đỡ rối) — chỉ còn 2 icon tròn và menu ⚙️
       if (false && guide && !$('ttGuideBar')) {
         gb = document.createElement('div'); gb.id = 'ttGuideBar';
-        gb.innerHTML = `${sv ? '<a href="#" class="tt-back">↩ Quay lại giảng viên</a>' : ''}<a href="/tt-quan-ly.html">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" class="tt-sw" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
+        gb.innerHTML = `${sv ? '<a href="#" class="tt-back">↩ Quay lại giảng viên</a>' : ''}<a href="/tt-quan-ly">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" class="tt-sw" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
         const top = guide.querySelector('.mg-top'); if (top) top.after(gb); else guide.appendChild(gb);
       }
       [bar, gb].forEach((root) => {

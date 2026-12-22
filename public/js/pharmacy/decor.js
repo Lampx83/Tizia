@@ -28,6 +28,33 @@ export const floorTex = () => tex(1024, 1024, (x, w) => {
   }
 });
 
+/** Gỗ sồi sáng, vân dọc. */
+let goTex = null;
+export const oakTex = () => goTex ||= tex(256, 512, (x, w, h) => {
+  const r = seeded(53); x.fillStyle = '#d6b88f'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) { const a = r() * w, k = 3 + r() * 5; x.strokeStyle = `rgba(${r() < 0.5 ? '150,112,70' : '240,220,186'},${0.08 + r() * 0.16})`; x.lineWidth = 0.6 + r() * 2.2; x.beginPath(); for (let y = 0; y <= h; y += 16) x.lineTo(a + Math.sin(y / 90 + a) * k, y); x.stroke(); }
+});
+
+/** Lòng kệ: tối dần về góc và ngay dưới mỗi đợt (bóng khuất vẽ sẵn, không tốn thêm đèn). */
+export const niche = (n, color) => tex(256, 128 * n, (x, w, h) => {
+  x.fillStyle = color; x.fillRect(0, 0, w, h); const c = h / n;
+  for (let i = 0; i < n; i++) { const g = x.createLinearGradient(0, i * c, 0, (i + 1) * c); g.addColorStop(0, 'rgba(255,246,220,.4)'); g.addColorStop(0.16, 'rgba(255,246,220,.12)'); g.addColorStop(0.45, 'rgba(18,40,44,.06)'); g.addColorStop(1, 'rgba(12,34,38,.5)'); x.fillStyle = g; x.fillRect(0, i * c, w, c); }
+  for (const s of [0, 1]) { const g = x.createLinearGradient(s * w, 0, s ? w - 44 : 44, 0); g.addColorStop(0, 'rgba(18,40,44,.38)'); g.addColorStop(1, 'rgba(18,40,44,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+});
+
+/** Biển đầu tủ: một dòng chữ tự co cho vừa, phần "Rx"/"OTC" nằm trong ô trắng. */
+export const headerTex = (label, accent) => tex(1536, 300, (x, w, h) => {
+  const m = label.match(/^(.*?)\s+(Rx|OTC)$/i), chu = (m ? m[1] : label).toUpperCase(), o = m ? m[2] : '', F = '"Be Vietnam Pro",Inter,system-ui,sans-serif';
+  const c = new THREE.Color(accent), g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#' + c.clone().lerp(new THREE.Color('#ffffff'), 0.04).getHexString()); g.addColorStop(1, '#' + c.clone().lerp(new THREE.Color('#00201e'), 0.34).getHexString());
+  x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.85)'; x.fillRect(0, h - 12, w, 12); x.textBaseline = 'middle'; x.textAlign = 'left';
+  let f = 150; const be = () => { x.font = `800 ${f}px ${F}`; return x.measureText(chu).width; }; const ow = o ? (o.length > 2 ? 320 : 230) : 0; while (be() + (ow ? ow + 60 : 0) > w - 110 && f > 40) f -= 4;
+  const tong = be() + (ow ? ow + 60 : 0); let a = (w - tong) / 2; x.fillStyle = '#ffffff'; x.fillText(chu, a, h / 2 - 2); a += be() + 60;
+  if (o) { x.beginPath(); x.roundRect(a, h / 2 - 84, ow, 160, 34); x.fill(); x.fillStyle = accent; x.textAlign = 'center'; x.font = `800 122px ${F}`; x.fillText(o, a + ow / 2, h / 2 + 2); }
+});
+
+/** Kính trong: chỉ còn ánh phản chiếu nhẹ, không phủ đục đồ bên trong. */
+export const clearGlass = (o = {}) => new THREE.MeshStandardMaterial({ color: '#f2fbfa', transparent: true, opacity: 0.1, roughness: 0.04, metalness: 0, envMapIntensity: 1.6, depthWrite: false, ...o });
+
 /** Mặt quầy đá trắng vân nhạt. */
 export const stoneTex = () => tex(1024, 256, (x, w, h) => {
   const r = seeded(31); x.fillStyle = '#f3f1ec'; x.fillRect(0, 0, w, h);
@@ -50,6 +77,7 @@ const phoTex = () => tex(1024, 360, (x, w, h) => {
   for (let i = 0; i < 8; i++) { const cx = 110 + i * 260 + r() * 60, cy = h - 250 - r() * 40; x.fillStyle = '#6b5442'; x.fillRect(cx - 6, cy, 12, 210); for (let k = 0; k < 42; k++) { x.fillStyle = `hsl(${92 + r() * 22},${34 + r() * 14}%,${34 + r() * 22}%)`; x.beginPath(); x.arc(cx + (r() - 0.5) * 170, cy - 20 + (r() - 0.6) * 130, 18 + r() * 24, 0, 7); x.fill(); } }
   for (let i = 0; i < 9; i++) { const cx = 60 + i * 225 + r() * 90, cy = h - 62, c = ['#b83b34', '#2d5f8a', '#33393d', '#e3e4e2'][i % 4]; x.fillStyle = '#22282b'; for (const d of [-26, 26]) { x.beginPath(); x.arc(cx + d, cy, 14, 0, 7); x.fill(); } x.fillStyle = c; x.beginPath(); x.moveTo(cx - 32, cy - 14); x.quadraticCurveTo(cx - 6, cy - 34, cx + 6, cy - 16); x.lineTo(cx + 20, cy - 38); x.lineTo(cx + 30, cy - 12); x.lineTo(cx - 20, cy - 3); x.fill(); x.fillStyle = '#22282b'; x.fillRect(cx - 30, cy - 33, 34, 7); }
   x.fillStyle = '#b9b3a6'; x.fillRect(0, h - 48, w, 48);
+  x.fillStyle = 'rgba(247,250,248,.3)'; x.fillRect(0, 0, w, h); // nắng ngoài phố hơi loá để người trong phòng nổi lên
 });
 
 /** Bóng tiếp xúc mờ dưới chân đồ đạc. */

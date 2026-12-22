@@ -32,9 +32,9 @@ function formatTimeAgo(epoch: number): string {
 }
 
 const PRESETS: { target: string; label: string }[] = [
-  { target: 'space.html', label: '🌌 Sảnh' },
-  { target: 'quiz.html', label: '📝 Quiz' },
-  { target: 'school.html', label: '🏫 School' },
+  { target: '/space', label: '🌌 Sảnh' },
+  { target: '/quiz', label: '📝 Quiz' },
+  { target: '/school', label: '🏫 School' },
 ];
 
 let logSeq = 0;
@@ -55,7 +55,7 @@ export default function TeacherLive() {
 
   // Control inputs
   const [bcText, setBcText] = useState('');
-  const [gatherTarget, setGatherTarget] = useState('space.html');
+  const [gatherTarget, setGatherTarget] = useState('/space');
   const [pinText, setPinText] = useState('');
   const [quizId, setQuizId] = useState('');
 
@@ -412,7 +412,7 @@ export default function TeacherLive() {
                 <input
                   value={gatherTarget}
                   onChange={(e) => setGatherTarget(e.target.value)}
-                  placeholder="VD: space.html"
+                  placeholder="VD: /space"
                 />
                 <button className="tl-btn-info" onClick={() => onGather()}>
                   Gọi cả lớp

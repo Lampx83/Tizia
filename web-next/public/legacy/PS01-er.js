@@ -822,7 +822,7 @@ async function submitResult() {
 }
 
 document.getElementById('r-again').addEventListener('click', () => location.reload());
-document.getElementById('r-home').addEventListener('click', () => location.href = 'index.html');
+document.getElementById('r-home').addEventListener('click', () => location.href = '/');
 
 // ============================================================
 // RENDER LOOP

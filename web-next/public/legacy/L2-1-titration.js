@@ -554,7 +554,7 @@ async function submitResult() {
 }
 
 document.getElementById('r-again').addEventListener('click', () => resetTitration());
-document.getElementById('r-home').addEventListener('click', () => location.href = '/index.html');
+document.getElementById('r-home').addEventListener('click', () => location.href = '/');
 
 // ============================================================
 // MAIN LOOPS

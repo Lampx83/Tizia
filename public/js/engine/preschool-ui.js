@@ -353,8 +353,8 @@ export function renderQuizPreschool(engine, host) {
 }
 
 // ============================================================
-// renderInlineQuizPreschool — phiên bản đơn 1 câu cho space.html {mcq}.
-// items: [{q, o, a, fb}] giống chuẩn space.html mcq.
+// renderInlineQuizPreschool — phiên bản đơn 1 câu cho /space {mcq}.
+// items: [{q, o, a, fb}] giống chuẩn /space mcq.
 // ============================================================
 export function renderInlineQuizPreschool(host, items) {
   injectPreschoolStyles();

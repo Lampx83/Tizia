@@ -33,7 +33,7 @@ export default function KeThuoc({ items }: { items: Bai[] }) {
   }, [items]);
   return (
     <div ref={box} className={s.ke}>
-      {items.map((b) => <a key={b.id} data-id={b.id} href={`/bao-che-lab.html?recipe=${encodeURIComponent(b.id)}`}><span>{b.ten}</span></a>)}
+      {items.map((b) => <a key={b.id} data-id={b.id} href={`/bao-che-lab?recipe=${encodeURIComponent(b.id)}`}><span>{b.ten}</span></a>)}
     </div>
   );
 }

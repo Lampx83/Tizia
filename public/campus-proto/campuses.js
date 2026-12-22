@@ -1,5 +1,5 @@
 // Cấu hình khuôn viên 8 trường, dùng chung cho bản đồ 2.5D (trình sửa của quản trị)
-// và khuôn viên 3D (campus-3d.html). Quản trị sửa bố cục thì API /api/campus-layout ghi đè.
+// và khuôn viên 3D (/khung/khuon-vien). Quản trị sửa bố cục thì API /api/campus-layout ghi đè.
 export const N=28;
 export const KAY=f=>encodeURI(`assets/kaykit/${f}.gltf`);
 // resolver nhiều pack: "name" → KayKit (.gltf) · "sub:building-type-a" → Kenney Suburban (.glb, nhà thấp tầng) · "com:building-a" → Kenney Commercial
@@ -87,7 +87,7 @@ export const CAMPUSES = {
       {type:'gate', gx:25.25, gy:17.0, label:'CỔNG ĐÔNG'},
       {type:'gate', gx:17.25, gy:0.2,  label:'CỔNG BẮC'},
     ],
-    sportTargets:{ football:'/lop2-the-thao.html', baseball:'/lop2-the-thao.html', track:'/lop2-the-thao.html' },
+    sportTargets:{ football:'/lop2-the-thao', baseball:'/lop2-the-thao', track:'/lop2-the-thao' },
     trees:[[7.6,2],[7.6,6],[7.6,10],[7.6,14],[12.7,4.1],[12.7,8],[21.2,4.1],[21.2,8],[12.7,13],[21.2,13],
       [1.6,10.5],[1.6,16],[4,16.5],[7.6,17.5],[16,8],[24,8.2],[16,16],[26.5,4],[26.5,12],[26.5,18],[9.3,20],[16.2,20.5]],
     cars:[[9.25,7],[17.25,7],[25.25,7],[6,9.25],[21,17.25],[11.4,20],[13.8,20],[11.4,21.5],[13.8,21.5]],
@@ -162,7 +162,7 @@ export const CAMPUSES = {
       {type:'parking', gx:18.4,gy:15.2, w:6,d:2.2},
       {type:'gate', gx:15,gy:18.4, label:'THCS'},
     ],
-    sportTargets:{ football:'/lop2-the-thao.html', court:'/lop2-the-thao.html' },
+    sportTargets:{ football:'/lop2-the-thao', court:'/lop2-the-thao' },
     // Mạng lối đi THIẾT KẾ TAY (tắt auto): mỗi dãy nhà có lối ngắn nối ra đường/sân
     // cờ; TRỤC CHÍNH dọc nối sân chào cờ ra cổng. Hàng nhà ngoài → trục dọc 2 bên;
     // hàng trong → mép sân cờ (sân là lối đi chung) → trục chính → cổng.
@@ -349,7 +349,7 @@ export const CAMPUSES = {
       // Bổ sung cổng THPT (đồng đều với THCS/Tiểu học/Mầm non) — req #2 mở rộng
       {type:'gate', gx:10.2,gy:17.8, label:'THPT'},
     ],
-    sportTargets:{ football:'/lop2-the-thao.html', court:'/lop2-the-thao.html' },
+    sportTargets:{ football:'/lop2-the-thao', court:'/lop2-the-thao' },
     props:(()=>{ const p=[];
       // (Đã BỎ tường rào quanh khuôn viên theo yêu cầu — không còn fenceA/fenceB)
       p.push({k:'light',gx:7.2,gy:18.0},{k:'light',gx:12.6,gy:18.0});   // 2 trụ đèn ở cổng/lối vào
@@ -403,7 +403,7 @@ export const CAMPUSES = {
       B('admin','Hành chính – Hiệu bộ','⚙️',6.5,3.0,'com:building-d',1.05,90,{flag:true}),
       // Trung tâm Hướng nghiệp & Giả lập nghề nghiệp — TÁCH thành toà riêng đứng
       // cạnh Hành chính (req #26, SV Chu Thi Hue). Trỏ thẳng trang chuyên biệt
-      // /tech-career-center.html (không phải /space.html) qua CUSTOM_TARGETS.
+      // /tech-career-center (không phải /space) qua CUSTOM_TARGETS.
       B('career','Trung tâm Hướng nghiệp & Giả lập','🧭',2.9,3.0,'com:building-l',1.0,90,{pin:'#f59e0b'}),
       B('library','Thư viện số','📚',11.5,3.0,'com:building-skyscraper-b',0.85,0),
       B('hall','Hội trường','🎤',18.5,3.0,'com:low-detail-building-wide-a',1.0,0),
@@ -448,7 +448,7 @@ export const CAMPUSES = {
       {type:'gate', gx:13,gy:19.0, label:'CỔNG NAM'},
       {type:'gate', gx:25,gy:19.0, label:'CỔNG ĐÔNG'},
     ],
-    sportTargets:{ court:'/lop2-the-thao.html' },
+    sportTargets:{ court:'/lop2-the-thao' },
     trees:[[14.6,3.6],[16.6,3.6],[14.2,7.6],[16.8,7.6],[15,10.2],[15.4,16.4],
       [26,3.5],[26,9],[26,13],[26,17],[26,20.5],[1.3,4.6],[3,17.6],[4.4,20],[7.9,3.4],[15,18.6]],
     cars:[[9,11],[21,11],[9,15],[21,15],[12,6.0],[18,6.0],[11,20.6],[13,20.6],[11,22],[13,22]],
@@ -661,14 +661,14 @@ export const SPACE_KEYS_BY_DOMAIN = {
 // Toà có trang riêng
 export const CUSTOM_TARGETS = {
   // museum: toà "Bảo tàng Công nghệ" (B ở dòng ~491) có TRANG RIÊNG
-  // /bao-tang-cong-nghe.html. Trước đây toà được VẼ nhưng thiếu target nên bị ẩn
+  // /bao-tang-cong-nghe. Trước đây toà được VẼ nhưng thiếu target nên bị ẩn
   // khỏi chú giải + click noop → SV báo "chưa thấy toà Bảo tàng hiện lên chú giải"
   // (req #95). Khai báo ở đây để legend/hasInteractive/enter() nhận biết.
   it: {
-    career: '/tech-career-center.html?domain=it',
-    museum: '/bao-tang-cong-nghe.html?domain=it',
+    career: '/tech-career-center?domain=it',
+    museum: '/bao-tang-cong-nghe?domain=it',
     // Toà "Từ vựng Tiếng Anh chuyên ngành" (req #134) — trang riêng, không phải
-    // /space.html, giữ nguyên 13 chủ đề để SV tự chọn (không khoá cứng 1 topic).
+    // /space, giữ nguyên 13 chủ đề để SV tự chọn (không khoá cứng 1 topic).
     vocab: '/tu-vung-tieng-anh?domain=it',
   },
 };

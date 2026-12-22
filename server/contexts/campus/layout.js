@@ -1,7 +1,7 @@
 // ============================================================
 // Campus layout context — override 2.5D map config từ DB
 // ============================================================
-// b-iso-canvas.html hardcode CAMPUSES[domain] làm default. Super-admin có thể
+// web-next/public/khung/khuon-vien-sua.js hardcode CAMPUSES[domain] làm default. Super-admin có thể
 // đè qua /admin/campus-editor → POST /api/admin/campus-layout/:domain để lưu.
 // View page (mọi user, kể cả guest) đọc qua GET /api/campus-layout/:domain.
 //
@@ -70,7 +70,7 @@ const stmtDelete = db.prepare(`DELETE FROM campus_layouts WHERE domain = ?`);
 const ALLOWED_DOMAINS = new Set(['preschool', 'primary', 'secondary', 'it', 'pharmacy', 'language', 'driving']);
 
 // Whitelist key cấp 1 — body chỉ giữ đúng các field này.
-// Bám theo schema CAMPUSES trong public/campus-proto/b-iso-canvas.html.
+// Bám theo schema CAMPUSES trong web-next/public/khung/khuon-vien-sua.js.
 const ALLOWED_KEYS = new Set([
   'title', 'credit', 'grass', 'vroads', 'hroads', 'autoPaths', 'roads',
   'buildings', 'facilities', 'fields', 'playthings', 'critters',

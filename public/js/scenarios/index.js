@@ -5,7 +5,7 @@
 // qua /api/curriculum/* — KHÔNG bundle 19MB content nữa.
 //
 // ALL_SCENARIOS khởi tạo RỖNG, được điền dần per-module bởi primeModuleFromDB()
-// (gọi từ module.html trước khi render). Các helper bên dưới thao tác trên những
+// (gọi từ /module trước khi render). Các helper bên dưới thao tác trên những
 // scenario ĐÃ prime.
 //
 // Nguồn seed gốc (data) nằm ở ./_all-content.js — chỉ server/scripts/

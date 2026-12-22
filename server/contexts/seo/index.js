@@ -8,7 +8,7 @@
 //
 // Vấn đề nền: makeAuthGate redirect trang HTML chưa login về /login → Googlebot
 // không đọc được nội dung. Vì vậy trang nào muốn index PHẢI nằm trong
-// PUBLIC_PATH_* ở contexts/identity/auth.js (cả dạng .html lẫn URL sạch).
+// PUBLIC_PATH_* ở contexts/identity/auth.js .
 // ============================================================
 
 
@@ -42,7 +42,7 @@ function publicUrls(origin) {
     ['/apps', '0.8', 'weekly'],
     ['/pricing', '0.8', 'monthly'],
     ['/nang-luc', '0.8', 'monthly'],
-    ['/tinh-nang.html', '0.7', 'monthly'],
+    ['/tinh-nang', '0.7', 'monthly'],
     ['/luyen-de', '0.9', 'weekly'],
     ['/luat-giao-thong-600', '0.9', 'monthly'],
     ['/tra-cuu-bien-bao-gplx', '0.8', 'monthly'],
@@ -84,8 +84,8 @@ export function attachSeo(r, { basePath = '' } = {}) {
       `Disallow: /parent/\n` +
       `Disallow: /gv/\n` +
       `Disallow: /live-quiz/\n` +
-      `Disallow: /pharmacomm-giang-vien.html\n` +
-      `Disallow: /pharmacomm-ket-qua.html\n` +
+      `Disallow: /pharmacomm-giang-vien\n` +
+      `Disallow: /pharmacomm-ket-qua\n` +
       `# Tham số sinh vô số URL trùng nội dung — tránh phí crawl budget\n` +
       `Disallow: /*?return=\n` +
       `Disallow: /*?want=\n` +

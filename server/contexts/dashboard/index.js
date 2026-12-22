@@ -130,7 +130,7 @@ async function getRecommendation(userId, enrolledDomain) {
       subject_name: def.name,
       emoji: def.emoji,
       reason: 'Em chưa làm câu quiz nào trong 30 ngày qua.',
-      url: '/hoc-thong-minh.html',
+      url: '/hoc-thong-minh',
     };
   }
 
@@ -145,7 +145,7 @@ async function getRecommendation(userId, enrolledDomain) {
       subject_name: subj.name,
       emoji: subj.emoji,
       reason: `Đã làm ${recent.n} câu — tiếp tục để giỏi hơn.`,
-      url: '/hoc-thong-minh.html' + (recent.subject_id ? '?subject_id=' + encodeURIComponent(recent.subject_id) : ''),
+      url: '/hoc-thong-minh' + (recent.subject_id ? '?subject_id=' + encodeURIComponent(recent.subject_id) : ''),
     };
   }
   const weakest = candidates.sort((a,b) => a.acc - b.acc)[0];
@@ -157,7 +157,7 @@ async function getRecommendation(userId, enrolledDomain) {
     subject_name: subj.name,
     emoji: accPct < 50 ? '⚠️' : '📈',
     reason: `Độ chính xác ${accPct}% — ${accPct < 50 ? 'cần ôn thêm' : 'gần thành thạo'}.`,
-    url: '/hoc-thong-minh.html' + (weakest.subject_id ? '?subject_id=' + encodeURIComponent(weakest.subject_id) : ''),
+    url: '/hoc-thong-minh' + (weakest.subject_id ? '?subject_id=' + encodeURIComponent(weakest.subject_id) : ''),
   };
 }
 

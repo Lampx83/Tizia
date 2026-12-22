@@ -83,7 +83,7 @@ async function buildReport(childId, weekStartDate) {
   const tips = [];
   if (eng?.streak >= 7) tips.push(`👏 Streak ${eng.streak} ngày — em rất kiên trì! Phụ huynh có thể thưởng nhỏ.`);
   if (eng?.streak < 3) tips.push('🔥 Streak còn ngắn. Hãy nhắc em vào học mỗi tối 15 phút.');
-  if (quizRows.n < 20) tips.push('📝 Tuần này em làm ít câu quiz. Khuyến khích em vào /hoc-thong-minh.html để luyện adaptive.');
+  if (quizRows.n < 20) tips.push('📝 Tuần này em làm ít câu quiz. Khuyến khích em vào /hoc-thong-minh để luyện adaptive.');
   if (sk.new_this_week.length === 0) tips.push('🎯 Tuần này em chưa đạt skill mới. Cần xem lại lộ trình knowledge graph.');
   if (codeRows.accepted > 0) tips.push(`💻 Em vừa pass ${codeRows.accepted} bài lập trình — rất giỏi!`);
   if (tips.length === 0) tips.push('✨ Tuần này em học khá đều — duy trì nhịp này nhé!');

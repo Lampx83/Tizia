@@ -30,7 +30,6 @@ import { attachLessons } from './lessons.js';
 import { attachUser, makeAuthGate, makeProfileGate, requireAuth, requireEnrolled, attachAuth } from './contexts/identity/auth.js';
 import { attachOAuth, listEnabledProviders } from './contexts/identity/oauth.js';
 import { attachSeo } from './contexts/seo/index.js';
-import { injectSeoHead, originOf as seoOriginOf } from './contexts/seo/inject.js';
 import { attachAnalytics } from './contexts/analytics/index.js';
 import { sendGA4Event } from './contexts/analytics/ga4-mp.js';
 import { attachBilling } from './contexts/billing/index.js';
@@ -259,15 +258,11 @@ app.use(['/api/auth/login', '/api/auth/register'], sensitiveAuthLimiter);
 // SEO: Content-Language vi cho mọi response (Tizia là sản phẩm VN), + X-Robots-Tag
 // noindex,nofollow cho trang nội bộ/quản trị/cast (backup ngoài auth gate + meta robots).
 // Áp sớm để cả file static lẫn route động đều nhận header.
-// Cả hai dạng URL: .html (trang legacy do Express phục vụ) và URL sạch (trang đã
-// migrate sang Next nhưng vẫn có thể rơi xuống Express qua fallback).
 const NOINDEX_HEADER_EXACT = new Set([
-  '/admin.html', '/dashboard.html', '/family.html', '/teacher.html',
-  '/complete-profile.html', '/lesson-builder.html', '/cast.html', '/devices.html',
   '/admin', '/dashboard', '/family', '/teacher', '/teacher-live',
   '/complete-profile', '/lesson-builder', '/cast', '/devices',
-  '/admin-curriculum.html', '/admin-grants.html',
-  '/pharmacomm-giang-vien.html', '/pharmacomm-ket-qua.html',
+  '/admin-curriculum', '/admin-grants',
+  '/pharmacomm-giang-vien', '/pharmacomm-ket-qua',
 ]);
 const NOINDEX_HEADER_PREFIXES = ['/admin/', '/parent/', '/gv/', '/live-quiz/', '/api/', '/sim/', '/uploads/'];
 app.use((req, res, next) => {
@@ -280,7 +275,7 @@ app.use((req, res, next) => {
 });
 
 // Đăng nhập là điều kiện tiên quyết để dùng Tizia.
-// attachUser luôn gắn req.user (nullable). makeAuthGate redirect HTML chưa login về /login.html
+// attachUser luôn gắn req.user (nullable). makeAuthGate redirect HTML chưa login về /login
 // và trả 401 cho /api/* (trừ /api/auth/*, /api/health). Phải nằm TRƯỚC attachAppProxies để
 // các app anh em (/scoreup, /codelab, …) cũng được gate trên cùng origin.
 app.use((req, _res, next) => { attachUser(req, _res, next).catch(next); });
@@ -297,7 +292,7 @@ app.use('/api', apiLimiter);
 // friendly). Targets are configurable per deployment via *_TARGET env vars;
 // *_PUBLIC_PATH only when the upstream was built with a basePath != its mount.
 // Apps that aren't running degrade to a graceful "chưa chạy" page. Surfaced to
-// users via public/apps.html. MUST stay before express.json (stream POST bodies).
+// users via trang /apps. MUST stay before express.json (stream POST bodies).
 attachAppProxies(app, [
   {
     id: 'scoreup', label: 'ScoreUp', mount: `${BASE_PATH}/scoreup`,
@@ -323,7 +318,7 @@ attachAppProxies(app, [
     publicPath: process.env.FEEDBACK_PUBLIC_PATH || undefined,
     startHint: 'cd FeedBackMe && pnpm db:up && pnpm dev',
   },
-].map((c) => ({ ...c, publicPath: c.publicPath || c.mount, backHref: `${BASE_PATH || ''}/apps.html` })));
+].map((c) => ({ ...c, publicPath: c.publicPath || c.mount, backHref: `${BASE_PATH || ''}/apps` })));
 
 // ScoreUp webhook receiver — POST /api/webhooks/scoreup với express.raw()
 // (cần raw bytes để verify HMAC). MUST nằm trước express.json. Auth gate đã
@@ -1522,74 +1517,7 @@ r.get('/api/export.csv', requireAuth, requireAdmin, async (_req, res) => {
   res.send('﻿' + lines.join('\n'));
 });
 
-// HTML injection middleware — gắn các widget global vào mọi trang HTML:
-//   • auth-header.js: header chung (logo Tizia + breadcrumb + chuông + chip user)
-//   • feedback-hub.js: hộp góp ý — Feedback Hub khi máy chủ bật hub, không thì nút "🏛️ Đề nghị" cũ (suggestion-fab.js)
-//   • notifications-bell.js: chuông notification (tự mount vào slot trong header)
-// Page muốn opt-out: thêm thuộc tính tương ứng vào <body>:
-//   data-no-auth-header, data-no-notifications-bell, data-no-suggestion-fab.
-// Tránh phải sửa thủ công 59+ file.
-// Đường dẫn TUYỆT ĐỐI (kèm BASE_PATH) — KHÔNG dùng relative "js/...": trang nằm
-// trong thư mục con (vd /campus-proto/b-iso-canvas.html) sẽ phân giải relative
-// thành /campus-proto/js/... → 404. Absolute /js/... đúng cho mọi độ sâu.
-const HEADER_TAG = `<script type="module" src="${BASE_PATH}/js/auth-header.js?v=notts1"></script>`;
-// suggestion-fab.js (?v=data-files cache-bust) + notifications-bell.js được
-// dựng inline trong middleware để áp opt-out per-page (xem bên dưới).
-// Analytics: chỉ gtag loader (analytics.js). Consent banner đã được bỏ theo
-// yêu cầu user (jun 2026) — gây phiền và che nội dung. Analytics vẫn hoạt
-// động theo mặc định "denied" (xem analytics.js) cho đến khi có cơ chế consent
-// khác. `analytics.js` phải là script thường (không module) để global
-// window.tiziaTrack/gtag khả dụng cho mọi inline script + module sau này.
-const ANALYTICS_TAG = `<script src="${BASE_PATH}/js/analytics.js"></script>`;
-r.get(/.*/, async (req, res, next) => {
-  const u = req.path;
-  if (u.startsWith('/api/') || u.startsWith('/vendor/')) return next();
-  let rel;
-  if (u === '/' || u.endsWith('/')) rel = (u + 'index.html').slice(1);
-  else if (u.endsWith('.html')) rel = u.slice(1);
-  else if (/\.[a-z0-9]+$/i.test(u)) return next();        // không phải HTML
-  else rel = u.slice(1) + '.html';                         // express.static({extensions:['html']})
-  const file = path.resolve(PUBLIC_DIR, rel);
-  if (!file.startsWith(PUBLIC_DIR + path.sep)) return next(); // chống path traversal
-  try {
-    const html = await fs.readFile(file, 'utf8');
-    // Tránh nhúng trùng nếu trang đã include sẵn auth-header.js / analytics.js.
-    const hasHeader = /auth-header\.js/i.test(html);
-    const hasAnalytics = /\banalytics\.js/i.test(html);
-    // Opt-out (đúng như phần chú thích trên): trang tự tắt widget global qua
-    //   <body data-no-auth-header|data-no-suggestion-fab|data-no-notifications-bell|data-no-analytics>.
-    // KHÔNG chỉ tự-vô-hiệu ở runtime — phải BỎ HẲN thẻ, vì các script này gọi
-    // fetch('api/...') tương đối; trang ở thư mục con (vd /campus-proto/*) sẽ
-    // phân giải thành /campus-proto/api/... → 404. Ngoài ra ?embed=1 (canvas
-    // nhúng trong iframe) không cần bất kỳ chrome global nào → bỏ tất cả.
-    const bodyOpen = (html.match(/<body[^>]*>/i) || [''])[0];
-    const embed = req.query.embed != null || /\bdata-embed\b/i.test(bodyOpen);
-    const noHeader = embed || /\bdata-no-auth-header\b/i.test(bodyOpen);
-    const noSgf    = embed || /\bdata-no-suggestion-fab\b/i.test(bodyOpen);
-    const noBell   = embed || /\bdata-no-notifications-bell\b/i.test(bodyOpen);
-    const noAnalytics = embed || /\bdata-no-analytics\b/i.test(bodyOpen);
-    const sgfTag =
-      (noSgf ? '' : `<script src="${BASE_PATH}/js/feedback-hub.js?v=1"></script>\n`)
-      + (noBell ? '' : `<script type="module" src="${BASE_PATH}/js/notifications-bell.js?v=oneScroll1"></script>`);
-    const tags =
-      ((hasAnalytics || noAnalytics) ? '' : ANALYTICS_TAG + '\n')
-      + ((hasHeader || noHeader) ? '' : HEADER_TAG + '\n')
-      + sgfTag;
-    const idx = html.lastIndexOf('</body>');
-    let out = idx >= 0 ? html.slice(0, idx) + tags + '\n' + html.slice(idx) : html + tags;
-    // SEO: bổ sung default meta (favicon, og:image, canonical, twitter card, robots)
-    // vào trang nào còn thiếu. Idempotent — không đè meta thủ công đã có.
-    try {
-      const origin = seoOriginOf(req, BASE_PATH);
-      out = injectSeoHead(out, { origin, urlPath: req.path, basePath: BASE_PATH });
-    } catch {}
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
-    res.send(out);
-  } catch {
-    next();
-  }
-});
+// Trang HTML: từ 22/12/2026 mọi trang do Next (web-next/) dựng động, Express không còn phục vụ file .html nào.
 
 // Vendored MediaPipe (mounted as relative path inside the Router)
 // Đính kèm "Ban điều hành AI" — ảnh chụp màn hình + file của HS gửi kèm yêu cầu.
@@ -1621,10 +1549,10 @@ r.use('/vendor/mediapipe', express.static(MEDIAPIPE_DIR, {
 }));
 
 // Static frontend (served last so /api/* wins on conflicts). Cache aggressively
-// cho asset có hash/version, vừa phải cho HTML (HTML đã có middleware riêng phía trên).
+// cho asset có hash/version.
 // SEO bonus: header Cache-Control giúp Lighthouse score + giảm tải server.
 r.use(express.static(PUBLIC_DIR, {
-  extensions: ['html'],
+  index: false,
   setHeaders: (res, filePath) => {
     if (/\.(?:js|css|woff2?|ttf|otf|eot)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
@@ -1636,11 +1564,9 @@ r.use(express.static(PUBLIC_DIR, {
   },
 }));
 
-// 404 fallback → trang 404 chuyên dụng (status 404 + body riêng, không "soft 404").
-// Google phân biệt: 404 + nội dung "không tìm thấy" → drop; 404 + landing page → soft 404
-// và có thể giữ index nhầm. Trang 404.html đã có meta noindex,follow.
+// Không khớp gì → 404 gọn. Người dùng đi qua Next nên thấy trang web-next/app/not-found.tsx.
 r.use((_req, res) => {
-  res.status(404).sendFile(path.join(PUBLIC_DIR, '404.html'));
+  res.status(404).type('text/plain; charset=utf-8').send('Không tìm thấy.');
 });
 
 // Mount the Router. With BASE_PATH='/ps', all routes serve under /ps.

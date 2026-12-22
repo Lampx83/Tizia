@@ -8,7 +8,7 @@
 // `server/scripts/seed-curriculum.mjs` import nó để nạp vào curriculum_content.
 //
 // Khi sửa/ thêm content gốc: sửa các file lop*/, year*, preschool*… rồi chạy
-// seed lại. (Sửa lẻ 1 câu thì dùng admin-curriculum.html — sửa thẳng DB.)
+// seed lại. (Sửa lẻ 1 câu thì dùng /admin-curriculum — sửa thẳng DB.)
 // ============================================================
 
 import { YEAR12_SCENARIOS } from './year1-2.js';

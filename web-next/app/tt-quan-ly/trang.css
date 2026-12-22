@@ -1,0 +1,23 @@
+.trang-cu,main:has(> .trang-cu) ~ div{--bg:#f4f8fc;--card:#fff;--ink:#1f3b63;--mut:#5d7391;--line:#dce8fa;--pri:#2f7fd8;--ok:#2c8f55;--bad:#b03a2e}
+  :where(.trang-cu) *{box-sizing:border-box} .trang-cu{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Nunito',system-ui,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+  :where(.trang-cu) h1{margin:0 0 2px;font-size:1.5rem} .sub{color:var(--mut);margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 2px 10px rgba(40,80,120,.06)}
+  :where(.trang-cu) h2{margin:0 0 8px;font-size:1.1rem} .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  :where(.trang-cu) button,.btn{border:0;border-radius:10px;padding:8px 14px;background:var(--pri);color:#fff;font:800 .85rem 'Nunito',sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+  :where(.trang-cu) button.ghost,.btn.ghost{background:#fff;color:var(--pri);border:2px solid var(--pri)} :where(.trang-cu) button.bad{background:var(--bad)}
+  :where(.trang-cu) table{width:100%;border-collapse:collapse;font-size:.86rem} :where(.trang-cu) th,:where(.trang-cu) td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  :where(.trang-cu) th{background:#f0f6ff;font-weight:800;position:sticky;top:0} :where(.trang-cu) tbody tr.click{cursor:pointer} :where(.trang-cu) tbody tr.click:hover{background:#f7fbff}
+  .msg{margin:8px 0 0;font-weight:700} .msg.ok{color:var(--ok)} .msg.err{color:var(--bad)} .mut{color:var(--mut);font-size:.84rem}
+  .scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .bac{display:inline-block;min-width:26px;text-align:center;border-radius:8px;padding:1px 6px;font-weight:900;font-size:.78rem}
+  .bac.b0{background:#eef2f6;color:#9aa8b8} .bac.b1{background:#fff4d6;color:#8a5a00} .bac.b2{background:#e3f0ff;color:#1d5fae} .bac.b3{background:#e2f5e8;color:#1f6e3d}
+  .unl td,.unl th{text-align:center} .unl td:first-child,.unl th:first-child{text-align:left}
+  .stat{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px} .stat span{background:#f0f6ff;border-radius:10px;padding:4px 10px;font-size:.8rem} .stat b{font-size:.95rem}
+  .fbimgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px} .fbimgs img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block} .fbimgs a:hover img{outline:2px solid var(--pri)}
+  .fbmsg{white-space:pre-wrap;max-width:420px} .fbctx{color:var(--mut);font-size:.74rem} :where(.trang-cu) tr.st-new td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
+  :where(.trang-cu) td select,:where(.trang-cu) td input{font:inherit;font-size:.8rem;border:1px solid var(--line);border-radius:8px;padding:3px 6px;max-width:100%}
+  .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.74rem;font-weight:800;background:#eaf4ff;color:var(--pri)} .pill.test{background:#fff4d6;color:#8a5a00} .pill.teacher{background:#e6f6ec;color:var(--ok)}
+  :where(.trang-cu) dialog{border:0;border-radius:16px;padding:0;width:min(780px,94vw);max-height:88vh;box-shadow:0 20px 60px rgba(0,0,0,.4)} :where(.trang-cu) dialog::backdrop{background:rgba(10,20,40,.5)}
+  .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)} .db{padding:0 16px 16px;overflow:auto;max-height:72vh}
+  :where(.trang-cu) code{background:#f0f6ff;border-radius:6px;padding:1px 6px}

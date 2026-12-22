@@ -95,17 +95,17 @@ Trường có nội dung đầy đủ nhất hiện tại:
 
 | Mục | URL | Mô tả |
 |---|---|---|
-| **2D Arcade Sắp xếp ATC** | `/2d-arcade.html` | Canvas 2D · MediaPipe hoặc chuột · 10 cấp độ · combo + SFX |
-| **3D Realistic Sắp xếp** | `/3d-shelf.html` | Three.js + WebXR Hand Tracking native (Quest/Vision Pro) |
-| **3D Phòng bào chế GMP** | `/compounding-lab.html` | PBR + glass refraction + cân điện tử + multiplayer (`/ws-lab`) |
-| **3D Sắc ký TLC** | `/sac-ky-3d.html` | 6 bước TLC · UV inspection · đo Rf |
-| **A-Frame VR Sắc ký** | `/sac-ky-vr-web.html` | Declarative WebXR cho Meta Quest browser |
-| **3D Cấp cứu phản vệ** | `/PS01-er.html` | ER monitor động · ADRENALIN 0.5mg IM · BYT 51/2017 |
-| **3D Tour nhà máy GMP** | `/PS15-gmp-factory.html` | Tour 4 phòng ISO 5/7/8/9 · 12 challenges |
-| **OSCE Championship** | `/GC07-osce-championship.html` | 10 trạm × 5-10' · timer · chứng chỉ in được |
-| **🌐 Metaverse** | `/metaverse.html` | WebSocket multiplayer (`/ws`) · Quest + Vision Pro |
-| **🧠 Quiz nhanh** | `/quiz.html` | 10 MCQ · 15s/câu · streak bonus |
-| **📊 Dashboard giảng viên** | `/dashboard.html` | Stats + histogram + ma trận nhầm · export CSV |
+| **2D Arcade Sắp xếp ATC** | `/2d-arcade` | Canvas 2D · MediaPipe hoặc chuột · 10 cấp độ · combo + SFX |
+| **3D Realistic Sắp xếp** | `/3d-shelf` | Three.js + WebXR Hand Tracking native (Quest/Vision Pro) |
+| **3D Phòng bào chế GMP** | `/compounding-lab` | PBR + glass refraction + cân điện tử + multiplayer (`/ws-lab`) |
+| **3D Sắc ký TLC** | `/sac-ky-3d` | 6 bước TLC · UV inspection · đo Rf |
+| **A-Frame VR Sắc ký** | `/sac-ky-vr-web` | Declarative WebXR cho Meta Quest browser |
+| **3D Cấp cứu phản vệ** | `/PS01-er` | ER monitor động · ADRENALIN 0.5mg IM · BYT 51/2017 |
+| **3D Tour nhà máy GMP** | `/PS15-gmp-factory` | Tour 4 phòng ISO 5/7/8/9 · 12 challenges |
+| **OSCE Championship** | `/GC07-osce-championship` | 10 trạm × 5-10' · timer · chứng chỉ in được |
+| **🌐 Metaverse** | `/metaverse` | WebSocket multiplayer (`/ws`) · Quest + Vision Pro |
+| **🧠 Quiz nhanh** | `/quiz` | 10 MCQ · 15s/câu · streak bonus |
+| **📊 Dashboard giảng viên** | `/dashboard` | Stats + histogram + ma trận nhầm · export CSV |
 
 Bộ data: 81 thuốc, 30 dược liệu, 10 ca lâm sàng, 85+ scenarios theo Dược điển VN V + giáo trình
 ĐH Dược HN. **AI tutor vLLM** (qwen3.5-35b-a3b-int4) nội bộ chấm SOAP + role-play AI patient.

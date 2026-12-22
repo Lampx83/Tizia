@@ -1,5 +1,5 @@
 // TỰ SINH từ tài liệu "Chương trình Cử nhân CNTT" (req #107 Chu Thi Hue).
-// Nguồn nội dung ở DB collection it-program (seed từ file này). Trang /it-curriculum.html đọc qua /api/content/it-program.
+// Nguồn nội dung ở DB collection it-program (seed từ file này). Trang /it-curriculum đọc qua /api/content/it-program.
 // Mỗi item = 1 NĂM: { key:"year-N", year, theme, subjects:[{name,goal,chapters:[{title,theory,example,resources:[{url,label}]}]}] }
 export const IT_PROGRAM = [
   {

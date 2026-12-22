@@ -1,5 +1,5 @@
 // Client-side helper cho hệ thống đăng nhập Tizia.
-// Mọi page đã được server-side gate (chưa login → redirect /login.html), nên ở đây
+// Mọi page đã được server-side gate (chưa login → redirect /login), nên ở đây
 // chỉ cần helpers gọi API + cache user (đồng bộ) cho UI.
 
 import { KEYS, lsGet, lsSet } from './engine/storage.js';
@@ -100,7 +100,7 @@ export async function logout() {
   // cùng browser. Server vẫn giữ wallet/srs/scn-runs/attempts → user đăng nhập
   // lại trên bất kỳ máy nào sẽ được pull nguyên trạng.
   clearAccountScopedKeys();
-  location.replace('login.html');
+  location.replace('/login');
 }
 
 // Mọi key sống ngoài cookie phiên (chứa progress, identity, draft, history…)
@@ -233,7 +233,7 @@ export async function bootstrapMe({ redirectOnFail = true } = {}) {
   const user = await fetchMe();
   if (!user && redirectOnFail) {
     const ret = encodeURIComponent(location.pathname + location.search);
-    location.replace('login.html?return=' + ret);
+    location.replace('/login?return=' + ret);
   }
   return user;
 }

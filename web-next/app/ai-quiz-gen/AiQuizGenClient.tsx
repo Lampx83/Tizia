@@ -18,7 +18,7 @@ type GenResponse = {
   detail?: string;
 };
 
-// Bám đúng option của trang gốc ai-quiz-gen.html
+// Bám đúng option của trang gốc /ai-quiz-gen
 const GRADES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 const SUBJECTS = [
   { value: 'Toán', label: '📐 Toán' },
@@ -150,7 +150,7 @@ export default function AiQuizGenClient() {
         node: (
           <>
             ✓ Đăng thành công!{' '}
-            <a href="/ugc/index.html" className="text-primary underline">
+            <a href="/ugc" className="text-primary underline">
               Xem trong marketplace →
             </a>
           </>
@@ -182,7 +182,7 @@ export default function AiQuizGenClient() {
         });
         return;
       }
-      window.location.href = `/live-quiz/host.html?pin=${d.pin}`;
+      window.location.href = `/live-quiz/host?pin=${d.pin}`;
     } catch (e) {
       setPubMsg({ kind: 'err', node: (e as Error).message });
     }
@@ -208,7 +208,7 @@ export default function AiQuizGenClient() {
     <div className="w-full space-y-4">
       <div className="flex items-center gap-3.5">
         <a
-          href="/ugc/index.html"
+          href="/ugc"
           className="rounded-[18px] border border-border bg-white/10 px-3.5 py-1.5 text-sm font-semibold"
         >
           ← Marketplace

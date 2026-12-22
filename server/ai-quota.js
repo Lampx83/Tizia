@@ -110,10 +110,10 @@ export async function checkAiQuota({ user_id, user_plan, user_role }) {
   if (user_id) {
     const dayCap = dailyAiQuotaForUser({ plan: user_plan, role: user_role });
     if (dayCap <= 0) {
-      return { allowed: false, reason: 'plan_no_ai', retry_after: 60, upgrade_url: '/pricing.html' };
+      return { allowed: false, reason: 'plan_no_ai', retry_after: 60, upgrade_url: '/pricing' };
     }
     if (userU.req >= dayCap) {
-      return { allowed: false, reason: `user_day_cap (${dayCap}/ngày, gói ${user_plan})`, retry_after: 3600, upgrade_url: '/pricing.html' };
+      return { allowed: false, reason: `user_day_cap (${dayCap}/ngày, gói ${user_plan})`, retry_after: 3600, upgrade_url: '/pricing' };
     }
     if (userU.tokens >= QUOTA.perUserTokensHour * 4) {  // 4× hour cap ≈ day token cap (sanity)
       return { allowed: false, reason: 'user_token_day_cap', retry_after: 3600 };

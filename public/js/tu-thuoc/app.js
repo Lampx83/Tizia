@@ -1,5 +1,5 @@
-/* Nhà thuốc thực hành (tu-thuoc-mo-phong.html) — mã chính. Tách khỏi HTML 14/11/2026 để trình duyệt lưu đệm.
-   Sửa file này / style.css thì đổi ?v= tương ứng trong tu-thuoc-mo-phong.html — không đổi thì
+/* Nhà thuốc thực hành (/tu-thuoc-mo-phong) — mã chính. Tách khỏi HTML 14/11/2026 để trình duyệt lưu đệm.
+   Sửa file này / style.css thì đổi ?v= tương ứng trong /tu-thuoc-mo-phong — không đổi thì
    người học giữ bản cũ tới 1 ngày (Cache-Control max-age=86400). */
 
 /* Danh mục thuốc nằm trong DB (collection "tu-thuoc-catalog"), nạp sẵn bởi <script src="/api/content/tu-thuoc-catalog/script.js">
@@ -4118,12 +4118,8 @@ function renderKeyGuide(){
   if(hasKey){ el.innerHTML = ''; return; }
   const passed = k => Math.max(0, Math.min(KEY_LEVEL, gameMax(k) - 1));
   const c = passed('pharma_crush_progress_v1'), so = passed('pharma_sort_progress_v1');
-  el.innerHTML = `<h4>🔒 Cửa nhà thuốc đang khóa — cách nhận 🔑 chìa khóa</h4>
-    <ol><li>Chơi <b>Pharma Crush</b> hoặc <b>Pharma Sort</b> và qua hết <b>màn ${KEY_LEVEL}</b> ở <b>một</b> trong hai trò (chỉ cần một trò).<br>
-      <small>Tiến độ của bạn: Pharma Crush đã qua <b>${c}/${KEY_LEVEL}</b> màn · Pharma Sort đã qua <b>${so}/${KEY_LEVEL}</b> màn.</small></li>
-      <li>Quay lại trang này: cửa tự mở, bấm vào cánh cửa để vào nhà thuốc.</li>
-      <li>Nếu giảng viên đã cho <b>mật khẩu</b>: bấm "Nhập mật khẩu" để vào ngay.</li></ol>
-    <div class="kg-btns"><a href="/pharma-crush.html">💊 Chơi Pharma Crush</a><a href="/pharma-sort.html">🗂️ Chơi Pharma Sort</a><button type="button" id="kgPw">🔑 Nhập mật khẩu</button></div>`;
+  el.innerHTML = `<h4>Cửa đang khoá. Qua màn ${KEY_LEVEL} của một trong hai trò để nhận chìa khoá.</h4>
+    <div class="kg-btns"><a class="c" href="/pharma-crush">Pharma Crush <small>${c}/${KEY_LEVEL}</small></a><a href="/pharma-sort">Pharma Sort <small>${so}/${KEY_LEVEL}</small></a><button type="button" id="kgPw" title="Mật khẩu do giảng viên cấp">Nhập mật khẩu</button></div>`;
   el.querySelector('#kgPw').addEventListener('click', () => openDoorPw());
 }
 
@@ -4154,8 +4150,8 @@ function showFacade(){
   try{ m2Sync(); }catch(e){}
 }
 document.getElementById('fDoorHit')?.addEventListener('click', enterThroughDoors);
-document.getElementById('fGoCrush')?.addEventListener('click', (e) => { e.stopPropagation(); location.href = '/pharma-crush.html'; });
-document.getElementById('fGoSort')?.addEventListener('click',  (e) => { e.stopPropagation(); location.href = '/pharma-sort.html'; });
+document.getElementById('fGoCrush')?.addEventListener('click', (e) => { e.stopPropagation(); location.href = '/pharma-crush'; });
+document.getElementById('fGoSort')?.addEventListener('click',  (e) => { e.stopPropagation(); location.href = '/pharma-sort'; });
 
 function showMap(){
   stopHandTracking(); document.body.classList.remove('view-pharmacy','view-facade'); document.body.classList.add('view-map');
@@ -4497,7 +4493,7 @@ document.addEventListener('keydown', e=>{
 
 /* ---- hand tracking: pinch (ngón cái + ngón trỏ) qua webcam để kéo hộp
    thuốc vào tủ mà không cần chuột/chạm. Dùng chung @mediapipe/tasks-vision
-   đã có sẵn ở /vendor/mediapipe (như compounding-lab.html) nhưng ở đây
+   đã có sẵn ở /vendor/mediapipe (như /compounding-lab) nhưng ở đây
    không có scene 3D — chụm tay được ánh xạ THẲNG sang toạ độ màn hình
    (clientX/clientY), rồi PHÁT LẠI làm PointerEvent thật lên đúng cơ chế
    kéo-thả pointerdown/move/up mà makeBoxDraggable() đã dùng cho chuột/chạm

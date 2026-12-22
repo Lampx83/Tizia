@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
  * KHÔNG có nút điều khiển → tránh HS đi qua bấm linh tinh.
  *
  * Query params:
- *   target=<file html không kèm .html>  vd: space, school, dashboard, herb-garden-3d
+ *   target=<tên trang>  vd: space, school, dashboard, herb-garden-3d
  *   room=<code 6 ký tự>                  optional — gán xuống iframe qua hash
  *   bare=1                                ẩn cả header + clock
  *   autoreload=<số giây>                  refresh iframe (mặc định 0 = tắt)
@@ -27,21 +27,12 @@ const ALLOWED = new Set([
   'apps', 'assets', 'subject', 'module',
   'it-algo-viz', 'it-cipher-ctf', 'it-code-lab', 'it-sql-playground', 'it-web-playground',
   'bao-che-hub', 'sap-xep-hub',
-  // phòng mô phỏng mới (chỉ có bản Next — xem NEXT_ONLY bên dưới)
-  'doc-pho', 'can-phan-tich', 'do-hoa-tan', 'qc-vien-nen', 'do-on-dinh', 'theo-doi-inr', 'chinh-lieu-than', 'khang-sinh-pkpd', 'tuong-ky-tiem', 'kinh-hien-vi', 'phan-tich-hoa', 'soi-don', 'day-chuyen-lanh', 'mo-phong-duoc',
-]);
-
-// Phần lớn trang target là HTML vanilla — vẫn phục vụ từ Express (không phải Next),
-// nên iframe trỏ thẳng file .html gốc.
-//
-// Riêng các phòng mô phỏng làm mới (từ 22/12/2026) CHỈ có bản Next, không có file
-// .html nào ở Express — thêm '.html' vào sẽ ra 404. Những trang đó dùng URL sạch.
-const NEXT_ONLY = new Set([
+  // phòng mô phỏng mới 
   'doc-pho', 'can-phan-tich', 'do-hoa-tan', 'qc-vien-nen', 'do-on-dinh', 'theo-doi-inr', 'chinh-lieu-than', 'khang-sinh-pkpd', 'tuong-ky-tiem', 'kinh-hien-vi', 'phan-tich-hoa', 'soi-don', 'day-chuyen-lanh', 'mo-phong-duoc',
 ]);
 
 function targetUrl(target: string, room: string): string {
-  const base = '/' + encodeURIComponent(target) + (NEXT_ONLY.has(target) ? '' : '.html');
+  const base = '/' + encodeURIComponent(target);
   return base + (room ? '#room=' + encodeURIComponent(room) : '');
 }
 

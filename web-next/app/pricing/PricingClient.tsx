@@ -50,7 +50,7 @@ export default function PricingClient({ me }: { me: Me }) {
     setMsg(null);
     if (!me) {
       const ret = encodeURIComponent('/pricing?want=' + plan);
-      window.location.href = 'login.html?return=' + ret;
+      window.location.href = '/login?return=' + ret;
       return;
     }
     setBusyPlan(plan);
@@ -132,7 +132,7 @@ export default function PricingClient({ me }: { me: Me }) {
               ? (currentPlan === 'free'
                 ? <button className="cta muted" disabled>Gói hiện tại</button>
                 : <button className="cta muted" disabled>Bao gồm sẵn</button>)
-              : <a className="cta muted" href="register.html">Đăng ký miễn phí</a>;
+              : <a className="cta muted" href="/register">Đăng ký miễn phí</a>;
           } else {
             const same = currentPlan === planId;
             cta = same

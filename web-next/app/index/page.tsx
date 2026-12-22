@@ -44,7 +44,7 @@ type Dashboard = {
   recommendation: { action: string; subject_name: string; emoji: string; reason: string; url: string } | null;
 };
 
-// Trường chưa mở: chỉ nêu tên. Tám trường đang mở là tám hòn đảo trong /campus-proto/dao-truong.html.
+// Trường chưa mở: chỉ nêu tên. Tám trường đang mở là tám hòn đảo trong /khung/dao-truong.
 const SAP_MO = [
   'Kinh tế', 'Kinh doanh', 'Tài chính – Ngân hàng', 'Y', 'Điều dưỡng', 'Luật', 'Sư phạm', 'Kỹ thuật – Công nghệ', 'Kiến trúc – Xây dựng', 'Nông nghiệp', 'Du lịch – Khách sạn', 'Mỹ thuật – Thiết kế', 'Báo chí – Truyền thông', 'Khoa học Xã hội & Nhân văn', 'Khoa học Tự nhiên', 'Logistics – Chuỗi cung ứng', 'Quản trị Nhà nước',
 ];

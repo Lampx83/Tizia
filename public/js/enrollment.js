@@ -217,7 +217,7 @@ export async function applyViewOnlyGate(domain) {
            style="margin-left:6px;background:#fef9c3;color:#92400e;border:0;border-radius:999px;padding:4px 12px;font:inherit;font-weight:800;cursor:pointer">${hasSchool ? `Chuyển sang ${targetName}` : `Vào ${targetName}`}</button>`
       : '';
     b.innerHTML = hasSchool
-      ? `👀 Bạn đang tham quan trường khác. <a href="/school.html?domain=${encodeURIComponent(me.enrolled_domain)}">Về trường của bạn ↩</a> ${actBtn}`
+      ? `👀 Bạn đang tham quan trường khác. <a href="/school?domain=${encodeURIComponent(me.enrolled_domain)}">Về trường của bạn ↩</a> ${actBtn}`
       : `👋 Bạn chưa chọn trường. ${actBtn}`;
     b.addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-act]');

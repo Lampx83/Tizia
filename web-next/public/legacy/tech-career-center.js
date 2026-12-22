@@ -221,7 +221,7 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   // Link tới một KHÔNG GIAN kiến thức có sẵn trên campus Trường CNTT (req #41 Chu Thi Hue:
   // "kiến thức mỗi vị trí phải link ngay tới trang kiến thức có sẵn trên campus"). Trước đây
-  // skill trỏ /module.html?module=Ix.x — nhưng các module đó là placeholder RỖNG (chưa có nội
+  // skill trỏ /module?module=Ix.x — nhưng các module đó là placeholder RỖNG (chưa có nội
   // dung) nên bấm vào trống trơn. Nay mỗi skill trỏ THẲNG tới trang thực hành thật (href) hoặc
   // không gian có bài kiến thức tương tác (space → /space?b=<key>&domain=it).
   const spaceHref = key => '/space?b=' + encodeURIComponent(key) + '&domain=it';
@@ -230,25 +230,25 @@
   //   `href` = trang thực hành trực tiếp · `space` = không gian kiến thức trên campus ·
   //   `res`  = kỹ năng chưa có sẵn trên campus → lý thuyết nhanh + nguồn tự học uy tín.
   const SKILLS = {
-    py:    { ic: '🐍', label: 'Nhập môn Python',     href: '/it-code-lab.html?domain=it&contest=325049', d: 'Ngôn ngữ lập trình phổ biến, dễ học — nền tảng cho mọi nhánh CNTT. Học biến, vòng lặp, hàm, cấu trúc dữ liệu cơ bản.' },
+    py:    { ic: '🐍', label: 'Nhập môn Python',     href: '/it-code-lab?domain=it&contest=325049', d: 'Ngôn ngữ lập trình phổ biến, dễ học — nền tảng cho mọi nhánh CNTT. Học biến, vòng lặp, hàm, cấu trúc dữ liệu cơ bản.' },
     math:  { ic: '➗', label: 'Toán & Logic',        d: 'Toán rời rạc, logic, xác suất–thống kê: nền tảng tư duy cho giải thuật, AI và phân tích dữ liệu.',
              res: [['Khan Academy — Toán rời rạc', 'https://vi.khanacademy.org/math'], ['roadmap.sh — Computer Science', 'https://roadmap.sh/computer-science']] },
     arch:  { ic: '🖥️', label: 'Kiến trúc máy tính',  d: 'Cách máy tính hoạt động: CPU, bộ nhớ, biểu diễn nhị phân — hiểu để viết code hiệu quả.',
              res: [['roadmap.sh — Computer Science', 'https://roadmap.sh/computer-science'], ['CS50 — Harvard (miễn phí)', 'https://cs50.harvard.edu/x/']] },
     linux: { ic: '🐧', label: 'Hệ điều hành Linux',  space: 'netlab', d: 'Dòng lệnh, quản lý tiến trình, file, quyền. Kỹ năng bắt buộc cho DevOps, bảo mật và server.',
              res: [['Linux Journey (căn bản)', 'https://linuxjourney.com/'], ['roadmap.sh — Linux', 'https://roadmap.sh/linux']] },
-    ctdl:  { ic: '🧮', label: 'CTDL & Giải thuật',   href: '/it-algo-viz.html?domain=it', d: 'Mảng, danh sách, cây, đồ thị + thuật toán sắp xếp, tìm kiếm. "Xương sống" của lập trình viên giỏi.' },
+    ctdl:  { ic: '🧮', label: 'CTDL & Giải thuật',   href: '/it-algo-viz?domain=it', d: 'Mảng, danh sách, cây, đồ thị + thuật toán sắp xếp, tìm kiếm. "Xương sống" của lập trình viên giỏi.' },
     oop:   { ic: '🧩', label: 'Lập trình HĐT (OOP)', space: 'codelab', d: 'Tư duy hướng đối tượng: lớp, kế thừa, đa hình — cách tổ chức code lớn, dễ bảo trì.' },
-    sql:   { ic: '🗃️', label: 'Cơ sở dữ liệu SQL',   href: '/it-sql-playground.html?domain=it', d: 'Thiết kế bảng, truy vấn SELECT/JOIN, tối ưu. Mọi ứng dụng đều cần lưu và truy xuất dữ liệu.' },
+    sql:   { ic: '🗃️', label: 'Cơ sở dữ liệu SQL',   href: '/it-sql-playground?domain=it', d: 'Thiết kế bảng, truy vấn SELECT/JOIN, tối ưu. Mọi ứng dụng đều cần lưu và truy xuất dữ liệu.' },
     net:   { ic: '🌐', label: 'Mạng máy tính',       space: 'netlab', d: 'TCP/IP, HTTP, DNS, mô hình OSI. Hiểu mạng để làm web, cloud, và đặc biệt là an toàn thông tin.' },
-    web:   { ic: '🎨', label: 'Thiết kế Web',        href: '/it-web-playground.html?domain=it', d: 'HTML, CSS, JavaScript — dựng giao diện chạy trên trình duyệt, bước đầu của web & mobile.' },
+    web:   { ic: '🎨', label: 'Thiết kế Web',        href: '/it-web-playground?domain=it', d: 'HTML, CSS, JavaScript — dựng giao diện chạy trên trình duyệt, bước đầu của web & mobile.' },
     ktpm:  { ic: '🏗️', label: 'Kỹ thuật phần mềm',   space: 'library', d: 'Quy trình phát triển phần mềm: phân tích yêu cầu, thiết kế, kiểm thử, làm việc nhóm theo Agile.' },
     ai:    { ic: '🧠', label: 'Trí tuệ nhân tạo',    space: 'ailab', d: 'Tìm kiếm, suy luận, học máy cơ bản — nền tảng để xây dựng hệ thống thông minh.' },
     ml:    { ic: '🤖', label: 'Machine Learning',    space: 'ailab', d: 'Mô hình học từ dữ liệu: hồi quy, phân loại, mạng nơ-ron. Kỹ năng lõi của AI/ML Engineer.' },
-    full:  { ic: '🧱', label: 'Web Full-stack',      href: '/it-web-playground.html?domain=it', d: 'Node.js + React: làm cả backend lẫn frontend, dựng ứng dụng web hoàn chỉnh đầu–cuối.' },
+    full:  { ic: '🧱', label: 'Web Full-stack',      href: '/it-web-playground?domain=it', d: 'Node.js + React: làm cả backend lẫn frontend, dựng ứng dụng web hoàn chỉnh đầu–cuối.' },
     mob:   { ic: '📱', label: 'Mobile Dev',          space: 'webstudio', d: 'Xây ứng dụng Android/iOS: vòng đời màn hình, gọi API, lưu dữ liệu, đưa app lên store.' },
     devops:{ ic: '☁️', label: 'DevOps & Cloud',      space: 'cloudcenter', d: 'Tự động hoá build–deploy, container, giám sát hệ thống trên cloud (AWS/GCP).' },
-    sec:   { ic: '🛡️', label: 'An toàn thông tin',   href: '/it-cipher-ctf.html?domain=it', d: 'Lỗ hổng web, mã hoá, phòng thủ & tấn công có đạo đức. Nghề đang rất khát nhân lực.' },
+    sec:   { ic: '🛡️', label: 'An toàn thông tin',   href: '/it-cipher-ctf?domain=it', d: 'Lỗ hổng web, mã hoá, phòng thủ & tấn công có đạo đức. Nghề đang rất khát nhân lực.' },
     patt:  { ic: '📐', label: 'Design Patterns',     d: 'Mẫu thiết kế tái sử dụng (Singleton, Factory, Observer…) giúp code sạch, mở rộng dễ.',
              res: [['refactoring.guru — Design Patterns', 'https://refactoring.guru/design-patterns'], ['roadmap.sh — Software Design', 'https://roadmap.sh/software-design-architecture']] },
     cloud: { ic: '⛅', label: 'Điện toán đám mây',    space: 'cloudcenter', d: 'Triển khai và vận hành dịch vụ trên AWS/GCP/Azure: máy ảo, lưu trữ, mở rộng tự động.' },
@@ -260,7 +260,7 @@
     docker:{ ic: '🐳', label: 'Docker & Container',  space: 'cloudcenter', d: 'Đóng gói ứng dụng vào container để chạy giống nhau ở mọi nơi — kỹ năng cốt lõi của DevOps.' },
     cicd:  { ic: '🔁', label: 'CI/CD', d: 'Tự động build, test, triển khai mỗi khi code thay đổi — giúp ra mắt nhanh và an toàn.',
              res: [['roadmap.sh — DevOps', 'https://roadmap.sh/devops'], ['GitHub Actions — tài liệu', 'https://docs.github.com/actions']] },
-    ctf:   { ic: '🚩', label: 'Pentest & CTF', href: '/it-ctf-web.html', d: 'Thực hành tìm và khai thác lỗ hổng có đạo đức qua các thử thách Capture-The-Flag.' },
+    ctf:   { ic: '🚩', label: 'Pentest & CTF', href: '/it-ctf-web', d: 'Thực hành tìm và khai thác lỗ hổng có đạo đức qua các thử thách Capture-The-Flag.' },
   };
 
   // Mỗi nghề: thông tin thị trường (insights) + cây kỹ năng theo tầng (cơ bản → nâng cao).
@@ -361,6 +361,6 @@
   // back link theo domain — nút "← Khuôn viên Trường CNTT" trong root
   const backLink = el('back');
   const _dom = new URLSearchParams(location.search).get('domain');
-  if (backLink && _dom) backLink.href = '/school.html?domain=' + encodeURIComponent(_dom);
+  if (backLink && _dom) backLink.href = '/school?domain=' + encodeURIComponent(_dom);
   renderXP();
 })();

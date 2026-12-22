@@ -47,7 +47,7 @@ export async function acknowledgeNewRequest({ requestId, domain, title, student 
       kind: 'reply',
       title: 'Ban điều hành đã ghi nhận góp ý của bạn',
       body: `「${String(title || '').slice(0, 80)}」 — ${note}`,
-      url: `/space.html?domain=${encodeURIComponent(domain || '')}#requests`,
+      url: `/space?domain=${encodeURIComponent(domain || '')}#requests`,
     });
   } catch (e) { console.warn('[ai-agent] notify failed:', e?.message || e); }
   return { status: 'pending', acknowledged: true };

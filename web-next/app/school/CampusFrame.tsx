@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 // Khung iframe khuôn viên 3D — tài nguyên do Express phục vụ,
 // truy cập qua đường tuyệt đối /campus-proto/... (Next fallback proxy sang :8041/:8042).
 // Port lại hành vi inline <script> của public/school.html:99-134:
-//   • src = campus-proto/campus-3d.html?domain=<dom> (bản 2.5D b-iso-canvas.html nay chỉ dùng cho trình sửa)
+//   • src = /khung/khuon-vien?domain=<dom> (bản 2.5D /khung/khuon-vien-sua nay chỉ dùng cho trình sửa)
 //   • GA4 school_enter khi vào trang + campus_building_click khi bấm toà nhà
 //   • banner cảnh báo khi truy cập qua HTTP IP LAN (webcam bị chặn)
 
@@ -84,7 +84,7 @@ export default function CampusFrame({ domain }: { domain: string }) {
           id="campus-frame"
           title="Khuôn viên trường"
           loading="lazy"
-          src={`/campus-proto/campus-3d.html?domain=${encodeURIComponent(domain)}`}
+          src={`/khung/khuon-vien?domain=${encodeURIComponent(domain)}`}
           style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
         />
       </div>

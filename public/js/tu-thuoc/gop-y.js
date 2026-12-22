@@ -1,7 +1,7 @@
 /* =====================================================================
    GÓP Ý MÔ PHỎNG — 08/12/2026 (thầy Lâm)
    Học viên ghi phản hồi / góp ý chỉnh sửa mô phỏng nhà thuốc. Gửi về /api/tt/feedback (định danh lấy từ phiên
-   máy chủ của trang); giảng viên xem, thống kê và đánh dấu đã xử lý ở trang Quản lý Nhà thuốc (tt-quan-ly.html).
+   máy chủ của trang); giảng viên xem, thống kê và đánh dấu đã xử lý ở trang Quản lý Nhà thuốc (/tt-quan-ly).
    Nút nổi "💬 Góp ý" nằm ngay trên nút Trợ lý AI. Trang tự đính kèm nhiệm vụ + bước đang làm.
    ===================================================================== */
 (function(){

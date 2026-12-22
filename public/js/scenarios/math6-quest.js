@@ -2,7 +2,7 @@
 // math6-quest.js — LOGIC ONLY (data trong DB).
 // ============================================================
 // Chủ đề Toán lớp 6 lưu ở content_datasets collection 'math6-topics'
-// (seed từ _data/math6-quest.js). Trang math-fun.html gọi loadMath6Topics().
+// (seed từ _data/math6-quest.js). Trang /math-fun gọi loadMath6Topics().
 // ============================================================
 
 let _cache = null;

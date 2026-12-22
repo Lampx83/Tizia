@@ -1,0 +1,23 @@
+import type { Metadata, Viewport } from 'next';
+import { pageMeta } from '@/lib/seo';
+import TrangCu from '@/components/trang-cu/TrangCu';
+import { HTML } from './noi-dung';
+import './trang.css';
+
+export const metadata: Metadata = pageMeta({
+  title: "Pharma Crush · Ghép đúng nhóm – Nhớ đúng thuốc",
+  description: "Game ghép 3 học nhóm thuốc: ghép các thuốc CÙNG NHÓM TÁC DỤNG DƯỢC LÝ để ghi điểm. Ôn phân loại thuốc cho sinh viên Dược.",
+  path: '/pharma-crush',
+});
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, maximumScale: 1, userScalable: false };
+
+const SCRIPTS = [
+  {
+    src: '/trang/pharma-crush.js',
+    module: true
+  }
+];
+
+export default function Trang() {
+  return <TrangCu ma="/pharma-crush" html={HTML} scripts={SCRIPTS} tran />;
+}

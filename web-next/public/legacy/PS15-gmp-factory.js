@@ -972,7 +972,7 @@ document.getElementById('r-again').addEventListener('click', () => {
   setRoom('D');
   updateProgress();
 });
-document.getElementById('r-home').addEventListener('click', () => location.href = '/index.html');
+document.getElementById('r-home').addEventListener('click', () => location.href = '/');
 
 // ============================================================
 // RAYCAST — click hotspots in 3D

@@ -80,7 +80,7 @@ function evalDragMatch(scenario, { pairs }) {
 }
 
 function evalCompoundLab(scenario, { steps, errors }) {
-  // Reuse logic từ compounding-lab.html — tạm trả về placeholder
+  // Reuse logic từ /compounding-lab — tạm trả về placeholder
   return {
     score: 100 - (errors?.length || 0) * 10,
     breakdown: (steps || []).map((s, i) => ({

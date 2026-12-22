@@ -1,6 +1,6 @@
 // === WRAP-MOUNT: nội dung NGUYÊN VĂN khối <script type="module"> của
 // public/assets.html — chỉ đổi 1 chỗ: fetch('./api/assets') → fetch('/api/assets')
-// vì trang Next phục vụ ở /assets (không phải /assets.html), path tương đối
+// vì trang Next phục vụ ở /assets (không phải /assets), path tương đối
 // './api/assets' sẽ trỏ sai sang /assets/api/assets. Import bare 'three' /
 // 'three/addons/' được resolve bởi <script type="importmap"> mà page.tsx chèn.
 import * as THREE from 'three';

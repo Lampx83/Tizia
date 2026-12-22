@@ -182,7 +182,7 @@ async function renderSessions(p) {
       <td>${vn(s.started_at)}</td><td><b>${esc(s.student_code)}</b></td><td>${esc(s.student_name)}</td>
       <td>${esc(s.class_name)}</td><td>${esc(s.scenario_code)}</td><td>${dur(s.duration_ms)}</td>
       <td><b>${s.total_score ?? '—'}</b></td><td>${statusPill(s.status)}</td>
-      <td style="text-align:right"><a class="pill" href="/pharmacomm-ket-qua.html?session=${encodeURIComponent(s.session_id)}" target="_blank">Xem chi tiết →</a></td>
+      <td style="text-align:right"><a class="pill" href="/pharmacomm-ket-qua?session=${encodeURIComponent(s.session_id)}" target="_blank">Xem chi tiết →</a></td>
     </tr>`).join('')}
     </tbody></table>` : '<div class="empty">Không có lượt thực hành nào khớp bộ lọc.</div>');
   wireFilters();

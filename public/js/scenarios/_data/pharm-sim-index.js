@@ -7,7 +7,7 @@
 //   ic     biểu tượng
 //   name   tên hiển thị
 //   rd     một câu nói rõ SINH VIÊN LÀM GÌ (không quảng cáo)
-//   href   đường dẫn (trang đã chuyển sang Next dùng URL sạch, trang cũ giữ .html)
+//   href   đường dẫn sạch của trang
 //   b      mã toà nhà trong khuôn viên (khớp space-sets.js)
 //   year   năm học gợi ý trong chương trình 5 năm
 //   tag    nhãn ngắn: 'moi' (mới), '3d', 'vr', 'tinh-toan', 'thuc-hanh'
@@ -92,9 +92,9 @@ export const PHARM_SIM_INDEX = [
   { id: 'nha-thuoc-3d', ic: '🏪', name: 'Nhà thuốc GPP 3D', b: 'gpp', year: 5, tag: '3d',
     rd: 'Đứng sau quầy bán thuốc: nghe khách kể, tra danh mục, tư vấn và bán đúng.', href: '/nha-thuoc-3d' },
   { id: 'tu-thuoc-mo-phong', ic: '💊', name: 'Nhà thuốc thực hành', b: 'gpp', year: 5, tag: 'thuc-hanh',
-    rd: 'Làm năm nhiệm vụ nghiệp vụ nhà thuốc: nhận hàng, sắp xếp, phân loại, bán và kiểm kê.', href: '/tu-thuoc-mo-phong.html' },
+    rd: 'Làm năm nhiệm vụ nghiệp vụ nhà thuốc: nhận hàng, sắp xếp, phân loại, bán và kiểm kê.', href: '/tu-thuoc-mo-phong' },
   { id: 'gpp', ic: '🏬', name: 'Phòng GPP', b: 'gpp', year: 5, tag: 'thuc-hanh',
-    rd: 'Thực hành bốn nghiệp vụ của nhà thuốc đạt chuẩn thực hành tốt.', href: '/gpp.html' },
+    rd: 'Thực hành bốn nghiệp vụ của nhà thuốc đạt chuẩn thực hành tốt.', href: '/gpp' },
   { id: 'sap-xep-hub', ic: '📦', name: 'Sắp xếp thuốc theo nhóm', b: 'gpp', year: 3, tag: '',
     rd: 'Xếp thuốc vào đúng ngăn theo nhóm điều trị, nhiều phiên bản từ 2D tới thực tế ảo.', href: '/sap-xep-hub' },
   { id: 'dispense', ic: '🧾', name: 'Cấp phát thuốc theo năm đúng', b: 'gpp', year: 4, tag: 'thuc-hanh',

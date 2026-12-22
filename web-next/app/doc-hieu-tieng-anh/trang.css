@@ -1,0 +1,57 @@
+.trang-cu, main:has(> .trang-cu) ~ div { --bg:#0a1326; --card:rgba(255,255,255,.05); --card2:#141f38; --accent:#22d3ee; --accent2:#6366f1;
+    --green:#10b981; --red:#ef4444; --amber:#fbbf24; --text:#e6eefb; --muted:#93a4c0; --border:rgba(255,255,255,.12); }
+  :where(.trang-cu) * { box-sizing:border-box; }
+  .trang-cu { margin:0; min-height:100vh; font-family:'Inter',system-ui,sans-serif; color:var(--text);
+    background-color:var(--bg);
+    background-image: radial-gradient(ellipse 70% 50% at 50% -5%, rgba(34,211,238,.14), transparent),
+      radial-gradient(ellipse 60% 40% at 88% 8%, rgba(99,102,241,.13), transparent),
+      linear-gradient(180deg,var(--bg),#0d1a33);
+    background-attachment:fixed; padding:0 0 60px; }
+  :where(.trang-cu) a.back { display:inline-flex; align-items:center; gap:6px; position:fixed; left:16px; top:14px; z-index:30;
+    background:rgba(10,19,38,.85); color:#bfe9ff; text-decoration:none; padding:7px 13px; border-radius:20px;
+    font-size:12.5px; backdrop-filter:blur(8px); border:1px solid var(--border); }
+  :where(.trang-cu) a.back:hover { border-color:var(--accent); }
+  .wrap { max-width:800px; margin:0 auto; padding:60px 18px 0; }
+  :where(.trang-cu) header.hero { text-align:center; margin-bottom:14px; }
+  :where(.trang-cu) header.hero h1 { font-size:26px; margin:0 0 6px;
+    background:linear-gradient(120deg,#22d3ee,#818cf8); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  :where(.trang-cu) header.hero p { color:var(--muted); font-size:13.5px; max-width:600px; margin:0 auto; line-height:1.6; }
+
+  /* Danh sách bài */
+  .list { display:grid; gap:12px; margin-top:8px; }
+  .pcard { text-align:left; font-family:inherit; cursor:pointer; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:16px 18px; color:var(--text); transition:.15s; }
+  .pcard:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .pcard .meta { display:flex; gap:8px; align-items:center; margin-bottom:5px; }
+  .pcard .lv { font-size:11px; font-weight:800; color:var(--accent); background:rgba(34,211,238,.12);
+    border:1px solid rgba(34,211,238,.3); border-radius:20px; padding:2px 9px; }
+  .pcard .qn { font-size:11.5px; color:var(--muted); }
+  .pcard h3 { margin:0; font-size:16px; }
+
+  /* Màn làm bài */
+  #reader { display:none; }
+  .passage { background:var(--card2); border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+  .passage h2 { margin:0 0 10px; font-size:19px; }
+  .passage .en { font-size:15.5px; line-height:1.85; color:#dbe6f5; }
+  .q { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .q .qt { font-weight:700; font-size:14.5px; margin-bottom:10px; }
+  .opt { display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border:1px solid var(--border); border-radius:9px;
+    margin:6px 0; cursor:pointer; font-size:14px; transition:.12s; }
+  .opt:hover { border-color:rgba(255,255,255,.28); background:rgba(255,255,255,.03); }
+  .opt input { margin-top:3px; }
+  .opt.right { background:rgba(16,185,129,.16); border-color:rgba(16,185,129,.55); color:#6ee7b7; }
+  .opt.wrong { background:rgba(239,68,68,.14); border-color:rgba(239,68,68,.55); color:#fca5a5; }
+  .opt.locked { cursor:default; }
+  .ex { display:none; margin-top:10px; font-size:13px; color:var(--muted); line-height:1.6;
+    background:rgba(0,0,0,.2); border-left:3px solid var(--accent2); border-radius:0 8px 8px 0; padding:9px 12px; }
+  .ex.show { display:block; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:18px 0; }
+  .btn { font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; border:0; border-radius:10px; padding:11px 22px; }
+  .btn.primary { background:var(--accent); color:#062330; }
+  .btn.ghost { background:var(--card); color:var(--text); border:1px solid var(--border); }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  #scoreBox { display:none; text-align:center; background:var(--card2); border:1px solid var(--border); border-radius:14px;
+    padding:16px; margin-bottom:16px; }
+  #scoreBox .big { font-size:34px; font-weight:800; }
+  #scoreBox .big.good { color:var(--green); } #scoreBox .big.bad { color:var(--amber); }
+  .loading, .err { text-align:center; color:var(--muted); padding:30px 0; }

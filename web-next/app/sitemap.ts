@@ -25,7 +25,7 @@ const CORE: Entry[] = [
   { path: '/apps', priority: 0.8, freq: 'weekly' },
   { path: '/pricing', priority: 0.8, freq: 'monthly' },
   { path: '/nang-luc', priority: 0.8, freq: 'monthly' },
-  { path: '/tinh-nang.html', priority: 0.7, freq: 'monthly' },
+  { path: '/tinh-nang', priority: 0.7, freq: 'monthly' },
   { path: '/dev', priority: 0.6, freq: 'monthly' },
   { path: '/chinh-sach-bao-mat', priority: 0.3, freq: 'yearly' },
   { path: '/marketplace', priority: 0.6, freq: 'weekly' },
@@ -65,11 +65,11 @@ const LEARNING: Entry[] = [
   { path: '/soi-don', priority: 0.6, freq: 'monthly' },
   { path: '/day-chuyen-lanh', priority: 0.6, freq: 'monthly' },
   { path: '/bao-che-hub', priority: 0.6, freq: 'monthly' },
-  { path: '/gpp.html', priority: 0.6, freq: 'monthly' },
-  { path: '/nha-thuoc-2d.html', priority: 0.5, freq: 'monthly' },
-  { path: '/tu-thuoc-mo-phong.html', priority: 0.5, freq: 'monthly' },
-  { path: '/pharma-crush.html', priority: 0.5, freq: 'monthly' },
-  { path: '/pharma-sort.html', priority: 0.5, freq: 'monthly' },
+  { path: '/gpp', priority: 0.6, freq: 'monthly' },
+  { path: '/nha-thuoc-2d', priority: 0.5, freq: 'monthly' },
+  { path: '/tu-thuoc-mo-phong', priority: 0.5, freq: 'monthly' },
+  { path: '/pharma-crush', priority: 0.5, freq: 'monthly' },
+  { path: '/pharma-sort', priority: 0.5, freq: 'monthly' },
 ];
 
 // Mini-game / phòng thí nghiệm ảo — khách chơi được, mỗi trang một từ khoá riêng.

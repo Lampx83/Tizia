@@ -1,0 +1,18 @@
+/* Trả kiểu mặc định của trình duyệt cho phần thân các trang JavaScript thuần (Tailwind đã xoá).
+   Nạp TRƯỚC trang.css của từng trang; độ ưu tiên bằng đúng luật reset để CSS của trang vẫn thắng. */
+main:has(> .trang-cu) { padding: 0; }
+main:has(> .trang-cu) ~ footer { display: none; }
+body:has(.trang-cu[data-tran]) > header { display: none; }
+.trang-cu { min-height: calc(100dvh - 57px); line-height: normal; }
+.trang-cu[data-tran] { min-height: 100dvh; }
+:where(.trang-cu) *, :where(.trang-cu) ::before, :where(.trang-cu) ::after { box-sizing: revert; border: revert; }
+:is(h1, h2, h3, h4, h5, h6):where(.trang-cu *) { font-size: revert; font-weight: revert; margin: revert; }
+:is(p, dl, dd, hr, figure, blockquote, pre, fieldset, legend, ol, ul, menu, dialog):where(.trang-cu *) { margin: revert; padding: revert; list-style: revert; }
+:is(button, input, select, textarea, optgroup):where(.trang-cu *) { font: revert; letter-spacing: revert; color: revert; margin: revert; padding: revert; text-transform: revert; background: revert; }
+textarea:where(.trang-cu *) { resize: revert; }
+a:where(.trang-cu *) { color: revert; text-decoration: revert; }
+:is(img, svg, video, canvas, audio, iframe, embed, object):where(.trang-cu *) { display: revert; vertical-align: revert; max-width: revert; height: revert; }
+table:where(.trang-cu *) { border-collapse: revert; text-indent: revert; border-color: revert; }
+:is(code, kbd, samp, pre):where(.trang-cu *) { font-family: revert; font-size: revert; }
+small:where(.trang-cu *) { font-size: revert; }
+.trang-cu [hidden] { display: none; }

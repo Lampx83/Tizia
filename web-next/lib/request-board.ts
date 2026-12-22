@@ -98,12 +98,12 @@ const GLOBAL_PATHS = new Set([
   '/', '/',
   '/kham-pha', '/kham-pha',
   '/league', '/league',
-  '/leaderboard', '/leaderboard.html',
+  '/leaderboard', '/leaderboard',
   '/pricing', '/pricing',
   '/login', '/login',
   '/register', '/register',
   '/complete-profile', '/complete-profile',
-  '/dashboard', '/dashboard.html',
+  '/dashboard', '/dashboard',
 ]);
 
 function domainByPath(p: string): string | null {

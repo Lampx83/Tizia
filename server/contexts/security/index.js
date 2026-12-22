@@ -19,7 +19,7 @@ function clientIp(req) {
 // ── R6: Security headers ──
 export function securityHeaders(_req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'SAMEORIGIN');              // khớp thiết kế iframe same-origin (apps.html)
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');              // khớp thiết kế iframe same-origin (/apps)
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(self), camera=(self)'); // mic/cam cho VR/voice
   res.setHeader('X-XSS-Protection', '0');                      // tắt bộ lọc cũ (đã deprecated, dùng CSP)

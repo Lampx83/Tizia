@@ -271,7 +271,7 @@ export default function PS01ErPage() {
     <div className="ps01-root">
       <style dangerouslySetInnerHTML={{ __html: SCOPED_CSS }} />
 
-      <a className="back" href="index.html">← Trang chủ</a>
+      <a className="back" href="/">← Trang chủ</a>
 
       <div id="topbar">
         <span className="pill">PS01</span>

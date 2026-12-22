@@ -84,7 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Đặt ở layout để mọi trang đều mang, Google dựng knowledge panel/sitelinks. */}
         <JsonLd data={[organizationLd(), websiteLd()]} />
       </head>
-      <body className="min-h-screen bg-background text-foreground antialiased">
+      <body suppressHydrationWarning className="min-h-screen bg-background text-foreground antialiased">
         <RouteThemeGuard />
         <SiteHeader />
         <main className="w-full px-4 py-6 sm:px-6">{children}</main>

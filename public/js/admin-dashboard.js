@@ -14,7 +14,7 @@ const fmtNum = (n) => (n == null) ? '—' : Number(n).toLocaleString('vi-VN');
 // ─────────── API helper ───────────
 async function api(path, opts) {
   const r = await fetch(path, { credentials:'same-origin', headers:{'Content-Type':'application/json'}, ...opts });
-  if (r.status === 401) { location.href = '/login.html?return=' + encodeURIComponent('/admin.html'); throw new Error('login'); }
+  if (r.status === 401) { location.href = '/login?return=' + encodeURIComponent('/admin'); throw new Error('login'); }
   const data = await r.json().catch(()=>({}));
   return { status: r.status, ok: r.ok, data };
 }
@@ -1138,7 +1138,7 @@ async function loadSchoolsCampus() {
 // ─────────── SCHOOL ADMIN OVERLAY ───────────
 // Bấm "Sửa" trên 1 trường → mở overlay full-screen 5 tab:
 //   campus | apps | curriculum | admins | users
-// Tab campus nhúng /admin/campus-editor.html (giữ postMessage dirty/state cũ);
+// Tab campus nhúng /admin/campus-editor (giữ postMessage dirty/state cũ);
 // các tab khác render inline trong #school-tab-content.
 const SCHOOL_TABS = [
   { id: 'campus',     label: '🗺️ Campus',         hint: 'Bố cục bản đồ 2.5D' },
@@ -1211,7 +1211,7 @@ function switchSchoolTab(tabId) {
     content.style.display = 'none';
     iframe.style.display = 'block';
     if (!iframe.src || !iframe.src.includes(`domain=${_campusEditorDomain}`)) {
-      iframe.src = `/admin/campus-editor.html?domain=${encodeURIComponent(_campusEditorDomain)}&embed=1`;
+      iframe.src = `/admin/campus-editor?domain=${encodeURIComponent(_campusEditorDomain)}&embed=1`;
     }
     return;
   }
@@ -1388,7 +1388,7 @@ async function renderSchoolCurriculumTab(domain, host) {
       }).join('') || '<div style="padding:18px;text-align:center;color:var(--muted)">Chưa có môn nào.</div>'}
     </div>
     <p style="font-size:11.5px;color:var(--muted);margin-top:12px">
-      Full view all domains: <a href="/admin/curriculum-gap.html" style="color:var(--brand)">📊 Curriculum Gap Dashboard</a>.
+      Full view all domains: <a href="/admin/curriculum-gap" style="color:var(--brand)">📊 Curriculum Gap Dashboard</a>.
     </p>
   `;
 }
@@ -1556,7 +1556,7 @@ async function renderSchoolUsersTab(domain, host) {
 
 // Curriculum gap dashboard mở trang riêng — không cần phải nhúng heatmap nặng
 // vào tab khi nó cần load 6 domain modules song song. Click tab Curriculum sẽ
-// hiện shortcut + preview stats; full view ở /admin/curriculum-gap.html.
+// hiện shortcut + preview stats; full view ở /admin/curriculum-gap.
 async function loadCurriculumTab() {
   $('#tabbody').innerHTML = `
     <h2 class="section-title">📊 Curriculum Gap Dashboard <span class="line"></span></h2>
@@ -1568,7 +1568,7 @@ async function loadCurriculumTab() {
           Sau khi anh chạy upgrade <code style="background:#020617;color:var(--accent);padding:2px 6px;border-radius:4px;font-size:11.5px">SCOREUP-UPGRADE.md</code> Phase 4, dashboard tự lấy coverage thực từ ScoreUp.
         </div>
       </div>
-      <a class="btn primary" href="/admin/curriculum-gap.html" style="font-weight:700">📊 Mở Dashboard →</a>
+      <a class="btn primary" href="/admin/curriculum-gap" style="font-weight:700">📊 Mở Dashboard →</a>
     </div>
     <div style="margin-top:24px;color:var(--muted);font-size:12.5px;line-height:1.6">
       🧪 <b>Quick refs:</b><br>
@@ -2029,7 +2029,7 @@ async function loadAppsAgentsTab() {
     <div class="toolbar" style="gap:8px;flex-wrap:wrap;margin-bottom:6px">
       <input id="libAlias" placeholder="alias" style="width:120px">
       <input id="libName" placeholder="Tên app" style="width:150px">
-      <input id="libUrl" placeholder="target_url (/trang.html hoặc https://…)" style="flex:1;min-width:200px">
+      <input id="libUrl" placeholder="target_url (/trang hoặc https://…)" style="flex:1;min-width:200px">
       <input id="libIcon" placeholder="icon 🧩" style="width:70px">
       <select id="libDomain" title="Cấp học / campus">
         <option value="">— mọi cấp —</option>
@@ -2494,7 +2494,7 @@ function renderTabBar() {
     return `<button class="tab ${k === currentTab ? 'active' : ''}" data-k="${k}">${v.label}${badge}</button>`;
   }).join('')
     // Link ra trang sửa nội dung học (curriculum_content) — chỉ super-admin.
-    + (isSchoolAdminMode() ? '' : `<a class="tab" href="/admin-curriculum.html" title="Sửa nóng quiz + lý thuyết trong DB">✏️ Sửa nội dung</a>`);
+    + (isSchoolAdminMode() ? '' : `<a class="tab" href="/admin-curriculum" title="Sửa nóng quiz + lý thuyết trong DB">✏️ Sửa nội dung</a>`);
   const bar = $('#tabs');
   if (bar) bar.innerHTML = tabsHtml;
 }
@@ -2621,7 +2621,7 @@ async function init() {
   $('#logoutBtn')?.addEventListener('click', async (e) => {
     e.preventDefault();
     await fetch('/api/auth/logout', { method:'POST', credentials:'same-origin' });
-    location.href = '/login.html';
+    location.href = '/login';
   });
 }
 

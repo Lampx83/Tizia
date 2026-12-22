@@ -34,7 +34,7 @@ const S=SPACES[id]||SPACES[Object.keys(SPACES)[0]];
 document.title=`${S.emoji} ${S.name} · ${DOMAIN_TITLES[dom]||'Tizia'}`;
 
 // CSS cho block code {code} (req #106) — chèn runtime để chạy trên CẢ trang Express
-// (space.html) lẫn Next (SpaceMount) mà KHÔNG cần rebuild Next.
+// (/space) lẫn Next (SpaceMount) mà KHÔNG cần rebuild Next.
 if(!document.getElementById('mb-code-style')){
   const _st=document.createElement('style'); _st.id='mb-code-style';
   // Kèm luôn fix nền modal phòng (req #111 Enderboy): bản Next để modal-card nền
@@ -667,7 +667,7 @@ function shuffleArray(arr){
 }
 
 // ----- Pool mở rộng: nạp ngân hàng câu hỏi tuần (lop2..lop5) -----
-// S.quiz chỉ có ~3 câu seed mỗi grade — không đủ random. Trang module.html dùng
+// S.quiz chỉ có ~3 câu seed mỗi grade — không đủ random. Trang /module dùng
 // ngân hàng /js/scenarios/lopN/_index.js (~1700 câu/grade). Ở đây ta lazy-load
 // cùng nguồn đó, flatten về shape {q,o,a,id} để feed picker SRS.
 // Content lưu trong DB (curriculum_content) — load qua /api/curriculum/grade.
@@ -744,7 +744,7 @@ async function refreshSkillChips(){
   try{
     const res = await fetch(`/api/skills/space?domain=${encodeURIComponent(dom)}&space_id=${encodeURIComponent(id)}`, { credentials:'same-origin' });
     if (!res.ok) {
-      if (res.status === 401 && meta) meta.innerHTML = '<a href="/login.html" style="color:var(--accent);text-decoration:none">🔐 Đăng nhập</a> để theo dõi kỹ năng đã đạt theo khung GDPT 2018';
+      if (res.status === 401 && meta) meta.innerHTML = '<a href="/login" style="color:var(--accent);text-decoration:none">🔐 Đăng nhập</a> để theo dõi kỹ năng đã đạt theo khung GDPT 2018';
       return; // giữ nguyên chip pending
     }
     const data = await res.json();
@@ -754,7 +754,7 @@ async function refreshSkillChips(){
       return;
     }
     const earnedCount = skills.filter(s => s.earned).length;
-    if (meta) meta.innerHTML = `Đã đạt <b style="color:#34d399">${earnedCount}/${skills.length}</b> kỹ năng tại đây · theo khung GDPT 2018 · <a href="/nang-luc.html" style="color:var(--accent);text-decoration:none">xem cây năng lực →</a>`;
+    if (meta) meta.innerHTML = `Đã đạt <b style="color:#34d399">${earnedCount}/${skills.length}</b> kỹ năng tại đây · theo khung GDPT 2018 · <a href="/nang-luc" style="color:var(--accent);text-decoration:none">xem cây năng lực →</a>`;
     list.innerHTML = skills.map(s => {
       const icon = s.earned ? '✔️' : '⬜';
       const cls  = s.earned ? 'earned' : 'pending';

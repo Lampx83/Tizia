@@ -5,7 +5,7 @@
 // by reverse-proxying each under a sub-path of its single origin, e.g.
 //   <BASE_PATH>/codelab/*  →  http://127.0.0.1:8024/*
 //
-// Same-origin proxying is what makes iframe embedding (apps.html) and
+// Same-origin proxying is what makes iframe embedding (/apps) and
 // cookie/auth sharing work: the browser sees one host. We also STRIP the
 // upstream's X-Frame-Options / CSP frame-ancestors so apps that default to
 // DENY (e.g. Codelab via Helmet) can still render inside Tizia's iframe.
@@ -37,7 +37,7 @@ import http from 'node:http';
  * @param {AppProxyConfig} cfg
  */
 export function attachAppProxy(app, cfg) {
-  const { id, mount, label = id, publicPath = mount, startHint, backHref = '../apps.html' } = cfg;
+  const { id, mount, label = id, publicPath = mount, startHint, backHref = '/apps' } = cfg;
   const target = String(cfg.target || '').replace(/\/+$/, '');
   const { hostname, port } = new URL(target);
   const rewrite = mount !== publicPath;

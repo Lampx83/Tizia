@@ -45,60 +45,60 @@ const FEATURES = {
                      unlock_text: 'Mở khi giữ streak 2 ngày' },
 
   // ───── Tier 2: Bắt đầu kiên trì ─────
-  'pet':           { tier: 2, name: 'Pet đồng hành 🐲', url: '/index.html', scope: 'global',
+  'pet':           { tier: 2, name: 'Pet đồng hành 🐲', url: '/', scope: 'global',
                      unlock_text: 'Mở khi giữ streak 3 ngày' },
-  'league':        { tier: 2, name: 'League tuần 🏆', url: '/league.html', scope: 'global',
+  'league':        { tier: 2, name: 'League tuần 🏆', url: '/league', scope: 'global',
                      unlock_text: 'Mở khi streak ≥ 3 ngày' },
   'school-thcs':   { tier: 2, name: 'Trường THCS', scope: 'global' },
   'school-thpt':   { tier: 2, name: 'Trường THPT', scope: 'global' },
 
   // ───── Tier 3: HS chăm chỉ ─────
-  'skills':        { tier: 3, name: 'Cây năng lực 🎯', url: '/nang-luc.html', scope: 'school',
+  'skills':        { tier: 3, name: 'Cây năng lực 🎯', url: '/nang-luc', scope: 'school',
                      unlock_text: 'Mở khi đã đúng 30 câu quiz' },
-  'combat':        { tier: 3, name: 'Trận đấu kiến thức ⚔', url: '/tran-dau.html', scope: 'school',
+  'combat':        { tier: 3, name: 'Trận đấu kiến thức ⚔', url: '/tran-dau', scope: 'school',
                      unlock_text: 'Mở khi đã đúng 30 câu quiz' },
-  'shop':          { tier: 3, name: 'Cửa hàng skin 🛒', url: '/cua-hang.html', scope: 'global',
+  'shop':          { tier: 3, name: 'Cửa hàng skin 🛒', url: '/cua-hang', scope: 'global',
                      unlock_text: 'Mở khi đã đúng 30 câu quiz' },
 
   // ───── Tier 4: Học sâu ─────
-  'adaptive':      { tier: 4, name: 'Học thông minh 🧠', url: '/hoc-thong-minh.html', scope: 'school',
+  'adaptive':      { tier: 4, name: 'Học thông minh 🧠', url: '/hoc-thong-minh', scope: 'school',
                      unlock_text: 'Mở khi đạt 10 kỹ năng' },
-  'srs':           { tier: 4, name: 'Flashcards SRS 🃏', url: '/srs.html', scope: 'school',
+  'srs':           { tier: 4, name: 'Flashcards SRS 🃏', url: '/srs', scope: 'school',
                      unlock_text: 'Mở khi đạt 10 kỹ năng' },
-  'campus-mp':     { tier: 4, name: 'Campus đa người chơi 🌍', url: '/campus-mp.html', scope: 'global',
+  'campus-mp':     { tier: 4, name: 'Campus đa người chơi 🌍', url: '/campus-mp', scope: 'global',
                      unlock_text: 'Mở khi đạt 10 kỹ năng' },
 
   // ───── Tier 5: Học dài hạn ─────
-  'battle-pass':   { tier: 5, name: 'Battle Pass 🎖', url: '/battle-pass.html', scope: 'global',
+  'battle-pass':   { tier: 5, name: 'Battle Pass 🎖', url: '/battle-pass', scope: 'global',
                      unlock_text: 'Mở khi học 30 ngày' },
-  'ugc-play':      { tier: 5, name: 'Quest Marketplace 🎨', url: '/ugc/index.html', scope: 'school',
+  'ugc-play':      { tier: 5, name: 'Quest Marketplace 🎨', url: '/ugc', scope: 'school',
                      unlock_text: 'Mở khi học 30 ngày' },
-  'code-game':     { tier: 5, name: 'Lập trình game 💻', url: '/lap-trinh-game.html', scope: 'school',
+  'code-game':     { tier: 5, name: 'Lập trình game 💻', url: '/lap-trinh-game', scope: 'school',
                      // chỉ school CNTT + tiểu học/THCS/THPT
                      domains: ['it', 'primary', 'secondary', 'highschool'],
                      unlock_text: 'Mở khi học 30 ngày' },
 
   // ───── Tier 6: Creator (cần Pro hoặc role teacher) ─────
-  'ugc-create':    { tier: 6, name: 'Tạo quest 🎨+', url: '/ugc/create.html', scope: 'school',
+  'ugc-create':    { tier: 6, name: 'Tạo quest 🎨+', url: '/ugc/create', scope: 'school',
                      unlock_text: 'Cần gói Pro hoặc role GV' },
-  'ai-quiz-gen':   { tier: 6, name: 'AI Quiz Generator 🤖', url: '/ai-quiz-gen.html', scope: 'school',
+  'ai-quiz-gen':   { tier: 6, name: 'AI Quiz Generator 🤖', url: '/ai-quiz-gen', scope: 'school',
                      unlock_text: 'Cần role GV/Admin' },
-  'live-quiz':     { tier: 6, name: 'Live Quiz host 🎤', url: '/live-quiz/host.html', scope: 'school',
+  'live-quiz':     { tier: 6, name: 'Live Quiz host 🎤', url: '/live-quiz/host', scope: 'school',
                      unlock_text: 'Cần role GV/Admin' },
 
   // ───── Role-based: Parent ─────
-  'parent-dash':   { tier: 0, name: 'Bảng theo dõi con 👨‍👩‍👧', url: '/parent/dashboard.html', scope: 'global',
+  'parent-dash':   { tier: 0, name: 'Bảng theo dõi con 👨‍👩‍👧', url: '/parent/dashboard', scope: 'global',
                      roles: ['student', 'teacher', 'admin'],
                      desc: 'Phụ huynh xem tiến độ con (cần link con)' },
-  'parent-report': { tier: 0, name: 'Báo cáo PDF tuần 📄', url: '/parent/report.html', scope: 'global',
+  'parent-report': { tier: 0, name: 'Báo cáo PDF tuần 📄', url: '/parent/report', scope: 'global',
                      roles: ['student', 'teacher', 'admin'] },
 
   // ───── Role-based: Teacher ─────
-  'team-quest':    { tier: 0, name: 'Team Quest GV 👨‍🏫', url: '/gv/team-quest.html', scope: 'school',
+  'team-quest':    { tier: 0, name: 'Team Quest GV 👨‍🏫', url: '/gv/team-quest', scope: 'school',
                      roles: ['teacher', 'admin'] },
 
   // ───── Role-based: Admin ─────
-  'admin-panel':   { tier: 0, name: 'Quản trị Tizia ⚙', url: '/admin.html', scope: 'global',
+  'admin-panel':   { tier: 0, name: 'Quản trị Tizia ⚙', url: '/admin', scope: 'global',
                      roles: ['admin'] },
 };
 

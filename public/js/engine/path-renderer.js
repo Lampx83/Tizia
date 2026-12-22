@@ -18,7 +18,7 @@ import {
 
 /** Link đích của 1 module: ưu tiên pathHref (cổng lộ trình con) nếu có. */
 function moduleHref(mod) {
-  return mod?.pathHref || `module.html?module=${encodeURIComponent(mod.id)}`;
+  return mod?.pathHref || `/module?module=${encodeURIComponent(mod.id)}`;
 }
 
 const MODE_ICONS = {
@@ -244,7 +244,7 @@ function renderNode(mod, { subjects, progress, locked, hasContent, nodeFlags }) 
   const bossBadge = isBoss ? `<span class="pn-boss" title="Boss môn ${subj.label}">👑</span>` : '';
 
   // Quiz badge (luôn có) + experiences. Node khoá → CSS pointer-events:none làm badge trơ.
-  const modes = [{ mode: 'quiz', icon: '📚', label: MODE_LABEL.quiz, tech: 'Quiz', url: `module.html?module=${encodeURIComponent(mod.id)}` }];
+  const modes = [{ mode: 'quiz', icon: '📚', label: MODE_LABEL.quiz, tech: 'Quiz', url: `/module?module=${encodeURIComponent(mod.id)}` }];
   for (const e of (mod.experiences || [])) modes.push(e);
 
   const badgesHtml = modes.map(e => {
@@ -697,7 +697,7 @@ export function renderContinueCard(host, { rec, domain, milestone }) {
       </span>
       <span class="jh-cta-go">Học ngay →</span>
     </a>${ms}
-    <a class="dash-mappath" href="school.html?domain=${encodeURIComponent(domain?.id || '')}">🗺️ Xem toàn bộ lộ trình ${dn} →</a>`;
+    <a class="dash-mappath" href="/school?domain=${encodeURIComponent(domain?.id || '')}">🗺️ Xem toàn bộ lộ trình ${dn} →</a>`;
 }
 
 /**

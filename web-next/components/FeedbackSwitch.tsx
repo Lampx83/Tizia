@@ -19,7 +19,7 @@ import { feedbackContext } from '@/lib/feedback-hub-paths';
 type HubCfg = { enabled: boolean; hub?: string; project?: string };
 
 type FeedbackHubApi = {
-  init: (o: Record<string, unknown>) => void;
+  init: (o: Record<string, unknown>) => unknown;
   open: () => void;
 };
 
@@ -40,7 +40,7 @@ function HubWidget({ hub, project }: { hub: string; project: string }) {
 
   useEffect(() => {
     const init = () => {
-      window.FeedbackHub?.init({
+      Promise.resolve(window.FeedbackHub?.init({
         project,
         hub,
         tokenUrl: '/api/feedback-token',
@@ -49,6 +49,9 @@ function HubWidget({ hub, project }: { hub: string; project: string }) {
         locale: 'vi',
         getContext: () =>
           feedbackContext(location.pathname, domainRef.current, `${window.innerWidth}x${window.innerHeight}`),
+      })).then((ok) => {
+        // Chưa đăng nhập thì widget không dựng: giữ ẩn các nút mở hộp góp ý nằm sẵn trong trang.
+        if (ok) document.querySelectorAll<HTMLElement>('[data-feedbackhub-open][hidden]').forEach((b) => { b.hidden = false; });
       });
     };
     if (window.FeedbackHub) {

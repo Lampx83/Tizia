@@ -7,7 +7,7 @@
 //   3. ♾️ AI "Học thêm" — POST /api/ai/practice-more (Ollama sinh thêm câu)
 //   4. 🦉 AI "Hỏi gia sư" — POST /api/ai/lesson-coach (Ollama giảng lại)
 //
-// Render thuần DOM, không phụ thuộc framework. module.html gọi:
+// Render thuần DOM, không phụ thuộc framework. /module gọi:
 //   renderWeeklyLesson({ host, scenario, grade, subjectLabel,
 //                        onStartQuiz, onStartBonus })
 // ============================================================
@@ -93,7 +93,7 @@ export function renderWeeklyLesson({ host, scenario, grade = 2, subjectLabel = '
           📚 Kho câu hỏi
         </button>
         <!-- "Trồng lá" CTA — bấm vào Cây Tri Thức xem các tuần đã hoàn thành dưới dạng visual -->
-        <a class="wl-btn" id="wl-tree" href="/cay-tri-thuc.html" target="_blank" rel="noopener"
+        <a class="wl-btn" id="wl-tree" href="/cay-tri-thuc" target="_blank" rel="noopener"
            style="background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(132,204,22,.2));color:#15803d;border:1px solid rgba(34,197,94,.5);text-decoration:none;display:inline-flex;align-items:center;gap:6px">
           🌳 Cây Tri Thức của em
         </a>

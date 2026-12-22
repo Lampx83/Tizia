@@ -1211,7 +1211,7 @@ export default function NhaThuoc3DPage() {
     };
   }, []);
 
-  // Khung DOM tĩnh gốc (markup <body> của nha-thuoc-3d.html) — GIỮ NGUYÊN mọi
+  // Khung DOM tĩnh gốc (markup <body> của /nha-thuoc-3d) — GIỮ NGUYÊN mọi
   // id/class/hidden để simulation.js querySelector trúng. Mọi modal (POS, nhãn,
   // đơn thuốc, inspector 3D, phone, chat BS…) do engine tạo động rồi append vào
   // document.body — giữ NGUYÊN hành vi gốc.

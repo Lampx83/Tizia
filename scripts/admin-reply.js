@@ -61,7 +61,7 @@ const notif = await createNotification({
   kind: 'reply',
   title: titleByStatus[status],
   body: `「${reqRow.title}」 — ${message}`,
-  url: `/space.html?domain=${encodeURIComponent(reqRow.domain || '')}#requests`,
+  url: `/space?domain=${encodeURIComponent(reqRow.domain || '')}#requests`,
 });
 
 const actionByStatus = { done: 'approve', rejected: 'reject', reviewing: 'approve', awaiting_user: 'approve' };

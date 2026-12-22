@@ -3,7 +3,7 @@
 //   streak · hearts · league tier · mastery % · quest hôm nay  CỦA TỪNG CON.
 // ============================================================
 // Tận dụng family_links sẵn có + read-only API engagement/skills/league.
-// FE: /parent/dashboard.html.
+// FE: /parent/dashboard.
 // ============================================================
 
 import {

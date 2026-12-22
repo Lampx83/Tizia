@@ -2,7 +2,7 @@
 // negotiation-vn.js — LOGIC ONLY (data trong DB).
 // ============================================================
 // Kịch bản đàm phán lưu ở content_datasets collection 'negotiation'
-// (seed từ _data/negotiation.js). Trang negotiation.html gọi loadNegotiation().
+// (seed từ _data/negotiation.js). Trang /negotiation gọi loadNegotiation().
 // ============================================================
 
 let _cache = null;

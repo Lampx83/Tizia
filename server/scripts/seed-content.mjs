@@ -84,9 +84,9 @@ const REGISTRY = [
   // 2026-07-16: từ vựng trường Ngoại ngữ — trước kẹt trong inline script của
   // trang HTML cũ, trang Next scrape lại nên vỡ khi .html bị 308 → nay vào DB.
   { collection: 'vocab-en',           file: 'vocab-en.js',            export: 'VOCAB_EN_TOPICS', key: 'topic' },
-  // Chương trình đào tạo Cử nhân CNTT 4 năm (req #107) — trang /it-curriculum.html.
+  // Chương trình đào tạo Cử nhân CNTT 4 năm (req #107) — trang /it-curriculum.
   { collection: 'it-program',         file: 'it-program.js',          export: 'IT_PROGRAM',     key: 'key' },
-  // Đọc hiểu tiếng Anh chuyên ngành (req #82 SV Duc anh) — trang doc-hieu-tieng-anh.html.
+  // Đọc hiểu tiếng Anh chuyên ngành (req #82 SV Duc anh) — trang /doc-hieu-tieng-anh.
   { collection: 'reading-en',         file: 'reading-en.js',          export: 'READING_EN', key: 'id' },
   // Danh mục thuốc của Nhà thuốc thực hành (trang nạp qua /api/content/tu-thuoc-catalog/script.js).
   { collection: 'tu-thuoc-catalog',   file: 'tu-thuoc-catalog.js',    export: 'TU_THUOC_CATALOG', key: 'id' },

@@ -1,7 +1,7 @@
 // DATA seed — cấu hình 8 trường (space + quiz nhúng). Chỉ seed-content.mjs import.
 const SPACES_PHARMACY = {
   admin:{emoji:'⚙️',name:'Hành chính – Hiệu bộ',accent:'#94a3b8',intro:'Trung tâm điều hành & thông tin của Trường Dược: theo dõi tiến độ, tiếp nhận yêu cầu cải tiến, tìm hiểu về trường.',
-    rooms:[{ic:'📊',name:'Bảng điều khiển',rd:'Thống kê tiến độ học tập, phổ điểm, huy hiệu.',href:'/dashboard.html'},
+    rooms:[{ic:'📊',name:'Bảng điều khiển',rd:'Thống kê tiến độ học tập, phổ điểm, huy hiệu.',href:'/dashboard'},
       {ic:'🏛️',name:'Ban điều hành AI',rd:'Gửi đề xuất để trường (AI) cải tiến & bình chọn.',board:true},
       {ic:'📜',name:'Sảnh giới thiệu',rd:'Cơ cấu & chương trình đào tạo Dược.',panel:[
         {h:'Chương trình đào tạo Dược sĩ đại học'},
@@ -29,15 +29,15 @@ const SPACES_PHARMACY = {
         {mcq:[{q:'Gặp một ADR nghiêm trọng, dược sĩ cần làm gì?',o:['Báo cáo về Trung tâm DI & ADR Quốc gia','Giấu đi để tránh phiền','Chỉ ghi sổ cá nhân','Bỏ qua nếu BN đã ổn'],a:0,fb:'Báo cáo ADR (kể cả nghi ngờ) giúp phát hiện tín hiệu an toàn — gửi Trung tâm DI & ADR Quốc gia.'}]},
         {note:'Thang WHO-UMC đánh giá mối liên quan thuốc–ADR (chắc chắn → có thể → không chắc).'}]},
       // Trải nghiệm cá nhân — Cây Tri Thức + Bảng Phong Thần cho SV Dược
-      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Trực quan hoá tiến độ học 5 năm Dược — mỗi module hoàn thành = 1 chiếc lá.',href:'/cay-tri-thuc.html'},
-      {ic:'🏆',name:'Bảng Phong Thần Tizia',rd:'Xếp hạng SV Dược theo điểm tổng — cao thủ Dược điển!',href:'/bang-phong-than.html'}],
+      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Trực quan hoá tiến độ học 5 năm Dược — mỗi module hoàn thành = 1 chiếc lá.',href:'/cay-tri-thuc'},
+      {ic:'🏆',name:'Bảng Phong Thần Tizia',rd:'Xếp hạng SV Dược theo điểm tổng — cao thủ Dược điển!',href:'/bang-phong-than'}],
     skills:['Hiểu cơ cấu trường','Pháp chế & đăng ký thuốc','Cảnh giác dược'],
     quiz:[{q:'Dược sĩ đại học ở Việt Nam đào tạo mấy năm?',o:['3 năm','4 năm','5 năm','6 năm'],a:2},
       {q:'Cơ quan ban hành Dược điển Việt Nam?',o:['Bộ Y tế','Bộ Giáo dục','WHO','FDA'],a:0},
       {q:'Tốt nghiệp Dược sĩ ĐH có thể làm ở?',o:['Nhà thuốc, bệnh viện, công ty dược, kiểm nghiệm','Chỉ bán lẻ','Chỉ giảng dạy','Không nơi nào'],a:0}]},
 
   lecture:{emoji:'🏛️',name:'Giảng đường',accent:'#c2703d',intro:'Không gian học lý thuyết nền tảng ngành Dược: bài giảng và kiểm tra nhanh.',
-    rooms:[{ic:'🧠',name:'Quiz lý thuyết',rd:'10 câu MCQ, 15s/câu, phản hồi tức thì.',href:'/quiz.html'},
+    rooms:[{ic:'🧠',name:'Quiz lý thuyết',rd:'10 câu MCQ, 15s/câu, phản hồi tức thì.',href:'/quiz'},
       {ic:'📽️',name:'Bài giảng',rd:'Các môn nền tảng ngành Dược.',panel:[
         {h:'Các môn nền tảng'},
         {cards:[{ic:'⚗️',t:'Hoá dược',d:'Cấu trúc – tác dụng của hoạt chất.'},
@@ -73,7 +73,7 @@ const SPACES_PHARMACY = {
         {h:'Quy trình tra cứu'},
         {ol:['Xác định hoạt chất (tên gốc), không chỉ tên thương mại','Tra phân loại ATC: Giải phẫu – Điều trị – Hoá học','Đối chiếu chỉ định, liều, chống chỉ định, tương tác','Ghi lại nguồn & ngày tra cứu']},
         {note:'Tránh nguồn không chính thống (mạng xã hội, quảng cáo). CSDL nội bộ Tizia: 81 thuốc, 30 dược liệu.'}]},
-      {ic:'🧠',name:'Quiz ôn tập',rd:'Củng cố kiến thức đã học.',href:'/quiz.html'},
+      {ic:'🧠',name:'Quiz ôn tập',rd:'Củng cố kiến thức đã học.',href:'/quiz'},
       {ic:'📊',name:'Thống kê y học',rd:'p-value, CI, chọn test.',panel:[
         {h:'Thống kê y học cơ bản'},
         {ul:['p < 0.05: khác biệt có ý nghĩa thống kê (theo quy ước)','Khoảng tin cậy 95% (CI): độ chính xác của ước lượng','Biến định lượng → t-test/ANOVA; định tính → Chi-square','Tương quan KHÔNG đồng nghĩa nhân quả']},
@@ -105,8 +105,8 @@ const SPACES_PHARMACY = {
       {q:'Tờ HDSD thuốc KHÔNG bắt buộc mục nào?',o:['Giá khuyến mãi','Chỉ định','Liều dùng','Chống chỉ định'],a:0}]},
 
   hall:{emoji:'🎤',name:'Hội trường',accent:'#8b5cf6',intro:'Sự kiện, hội thảo và học tập đa người trong không gian Metaverse.',
-    rooms:[{ic:'🌐',name:'Metaverse',rd:'Phòng đa người real-time (Quest/Vision Pro).',href:'/metaverse.html'},
-      {ic:'🎓',name:'Hội thảo chuyên đề',rd:'SOAP Writer Studio — viết báo cáo ca thật, AI giảng viên chấm theo rubric.',href:'/duoc-soap.html'},
+    rooms:[{ic:'🌐',name:'Metaverse',rd:'Phòng đa người real-time (Quest/Vision Pro).',href:'/metaverse'},
+      {ic:'🎓',name:'Hội thảo chuyên đề',rd:'SOAP Writer Studio — viết báo cáo ca thật, AI giảng viên chấm theo rubric.',href:'/duoc-soap'},
       {ic:'🪧',name:'Hội nghị khoa học SV',rd:'Làm & thuyết minh poster.',panel:[
         {h:'Báo cáo & poster khoa học'},
         {ul:['Poster gồm: tiêu đề – mục tiêu – phương pháp – kết quả – kết luận','Một thông điệp chính; hình/biểu đồ rõ ràng','Tập "thuyết minh poster" gọn trong 2–3 phút','Chuẩn bị trả lời câu hỏi của hội đồng']},
@@ -117,7 +117,7 @@ const SPACES_PHARMACY = {
       {q:'Lắng nghe tích cực thể hiện rõ nhất qua?',o:['Tóm tắt lại ý người bệnh','Ngắt lời','Nhìn điện thoại','Nói liên tục'],a:0}]},
 
   lab_org:{emoji:'🧪',name:'PTN Hoá hữu cơ',accent:'#4fc3c7',intro:'Thí nghiệm hoá học: định lượng bằng chuẩn độ, an toàn phòng thí nghiệm.',
-    rooms:[{ic:'⚗️',name:'Chuẩn độ acid–base',rd:'Mô phỏng buret, đường cong chuẩn độ.',href:'/L2-1-titration.html'},
+    rooms:[{ic:'⚗️',name:'Chuẩn độ acid–base',rd:'Mô phỏng buret, đường cong chuẩn độ.',href:'/L2-1-titration'},
       {ic:'🥽',name:'An toàn PTN',rd:'Tự kiểm PPE & quy tắc trước khi vào.',panel:[
         {h:'Checklist trước khi vào phòng thí nghiệm'},
         {check:['Đeo kính bảo hộ','Mặc áo blouse cài kín','Đeo găng tay phù hợp hoá chất','Buộc gọn tóc, bỏ trang sức lủng lẳng','Xác định vị trí vòi rửa mắt & vòi sen khẩn cấp','Đọc SDS (phiếu an toàn) của hoá chất sẽ dùng']},
@@ -137,7 +137,7 @@ const SPACES_PHARMACY = {
         {ul:['Nhóm chức quyết định tính chất & tác dụng của phân tử thuốc','Hay gặp: -OH (hydroxyl), -COOH (carboxyl), -NH₂ (amin)','Đồng phân quang học có thể khác hẳn tác dụng dược lý']},
         {mcq:[{q:'Vì sao cấu trúc hoá học quan trọng với thuốc?',o:['Quyết định gắn đích tác dụng & dược tính (SAR)','Chỉ để đặt tên','Không liên quan tác dụng','Chỉ ảnh hưởng màu sắc'],a:0,fb:'Quan hệ cấu trúc–tác dụng (SAR): thay đổi nhỏ cấu trúc → thay đổi tác dụng/độc tính.'}]}]},
       // Lab Hoá ảo — sandbox phản ứng đơn giản, bổ trợ ôn cơ sở
-      {ic:'🧪',name:'Lab Hoá ảo (sandbox)',rd:'15 cặp phản ứng kéo thả (kết tủa, sủi khí, đổi màu, toả nhiệt) — ôn cơ sở hoá vô cơ.',href:'/lab-hoa-ao.html'},
+      {ic:'🧪',name:'Lab Hoá ảo (sandbox)',rd:'15 cặp phản ứng kéo thả (kết tủa, sủi khí, đổi màu, toả nhiệt) — ôn cơ sở hoá vô cơ.',href:'/lab-hoa-ao'},
       {ic:'📉',name:'Đọc phổ hồng ngoại và tử ngoại',rd:'Rê lên từng đỉnh phổ, gán nhóm chức rồi chọn đúng cấu trúc của chất chưa biết.',href:'/doc-pho'}],
     skills:['Kỹ năng chuẩn độ','An toàn phòng thí nghiệm','Nhận biết dụng cụ'],
     quiz:[{q:'pH tại điểm tương đương khi chuẩn độ acid mạnh – base mạnh ≈?',o:['7','2','12','4'],a:0},
@@ -145,11 +145,11 @@ const SPACES_PHARMACY = {
       {q:'Dụng cụ đong & nhỏ chính xác thể tích khi chuẩn độ?',o:['Buret','Cốc có mỏ','Ống nghiệm','Phễu'],a:0}]},
 
   lab_qc:{emoji:'⚗️',name:'PTN Kiểm nghiệm',accent:'#0ea5e9',intro:'Kiểm nghiệm chất lượng thuốc: sắc ký lớp mỏng (TLC), định tính & độ tinh khiết.',
-    rooms:[{ic:'🧫',name:'Sắc ký TLC 3D',rd:'6 bước chấm – chạy – soi UV – đo Rf.',href:'/sac-ky-3d.html'},
-      {ic:'🖼️',name:'Sắc ký 2D',rd:'Phiên bản nhẹ trên mọi máy.',href:'/sac-ky-2d.html'},
-      {ic:'🥽',name:'Sắc ký VR/XR',rd:'Vào kính Quest chạy TLC bằng tay.',href:'/sac-ky-vr-web.html'},
-      {ic:'🌐',name:'Lab Metaverse',rd:'Phòng lab 3D nhiều người.',href:'/sac-ky-meta.html'},
-      {ic:'🧠',name:'Quiz sắc ký',rd:'Củng cố lý thuyết TLC.',href:'/sac-ky-quiz.html'},
+    rooms:[{ic:'🧫',name:'Sắc ký TLC 3D',rd:'6 bước chấm – chạy – soi UV – đo Rf.',href:'/sac-ky-3d'},
+      {ic:'🖼️',name:'Sắc ký 2D',rd:'Phiên bản nhẹ trên mọi máy.',href:'/sac-ky-2d'},
+      {ic:'🥽',name:'Sắc ký VR/XR',rd:'Vào kính Quest chạy TLC bằng tay.',href:'/sac-ky-vr-web'},
+      {ic:'🌐',name:'Lab Metaverse',rd:'Phòng lab 3D nhiều người.',href:'/sac-ky-meta'},
+      {ic:'🧠',name:'Quiz sắc ký',rd:'Củng cố lý thuyết TLC.',href:'/sac-ky-quiz'},
       {ic:'🔬',name:'Phương pháp định lượng',rd:'HPLC · UV-Vis · GC · IR.',panel:[
         {h:'Các phương pháp kiểm nghiệm hiện đại'},
         {cards:[{ic:'💧',t:'HPLC',d:'Sắc ký lỏng hiệu năng cao — định lượng hoạt chất.'},
@@ -165,8 +165,8 @@ const SPACES_PHARMACY = {
         {h:'QA – Đảm bảo chất lượng'},
         {ul:['QA = hệ thống phòng ngừa lỗi (toàn quy trình); QC = kiểm tra sản phẩm','SOP – quy trình thao tác chuẩn cho từng việc','Hồ sơ lô (batch record) giúp truy xuất nguồn gốc','Đào tạo & audit định kỳ']},
         {note:'GMP nhấn mạnh: "chất lượng được thiết kế vào quy trình", không chỉ kiểm ở khâu cuối.'}]},
-      {ic:'🧪',name:'Pha loãng dung dịch (tương tác)',rd:'C₁V₁=C₂V₂ — tính V₁ & dung môi, có becher minh hoạ.',href:'/dilution.html'},
-      {ic:'📈',name:'Đường chuẩn UV-Vis (tương tác)',rd:'Hồi quy A–C, R², suy nồng độ mẫu thử.',href:'/calibration-curve.html'},
+      {ic:'🧪',name:'Pha loãng dung dịch (tương tác)',rd:'C₁V₁=C₂V₂ — tính V₁ & dung môi, có becher minh hoạ.',href:'/dilution'},
+      {ic:'📈',name:'Đường chuẩn UV-Vis (tương tác)',rd:'Hồi quy A–C, R², suy nồng độ mẫu thử.',href:'/calibration-curve'},
       {ic:'⚖️',name:'Cân phân tích và pha dung dịch chuẩn',rd:'Cân chất chuẩn trên cân phân tích, chuyển định lượng vào bình định mức và tính sai số thật của mình.',href:'/can-phan-tich'},
       {ic:'🧫',name:'Thử độ hoà tan',rd:'Lắp phép thử, chạy đủ số cốc, xét ba giai đoạn chấp nhận và so hồ sơ hoà tan bằng hệ số f2.',href:'/do-hoa-tan'},
       {ic:'🔎',name:'Kiểm nghiệm viên nén',rd:'Chạy trọn bộ chỉ tiêu một lô viên nén rồi kết luận đạt hay không đạt.',href:'/qc-vien-nen'}],
@@ -176,8 +176,8 @@ const SPACES_PHARMACY = {
       {q:'Trong TLC, "pha động" là?',o:['Dung môi di chuyển kéo theo chất phân tích','Bản mỏng silica','Đèn UV','Mao quản chấm mẫu'],a:0}]},
 
   lab_micro:{emoji:'🦠',name:'PTN Vi sinh',accent:'#22c55e',intro:'Vi sinh – ký sinh: kỹ thuật vô khuẩn và thử kháng sinh đồ.',
-    rooms:[{ic:'🧫',name:'Kháng sinh đồ (tương tác)',rd:'Đặt khoanh → ủ → đo vòng → phân loại S/I/R.',href:'/antibiogram-2d.html'},
-      {ic:'🧠',name:'Quiz vi sinh',rd:'Vô khuẩn, tiệt khuẩn.',href:'/quiz.html'},
+    rooms:[{ic:'🧫',name:'Kháng sinh đồ (tương tác)',rd:'Đặt khoanh → ủ → đo vòng → phân loại S/I/R.',href:'/antibiogram-2d'},
+      {ic:'🧠',name:'Quiz vi sinh',rd:'Vô khuẩn, tiệt khuẩn.',href:'/quiz'},
       {ic:'🧤',name:'Kỹ thuật vô khuẩn',rd:'Checklist thao tác sạch.',panel:[
         {h:'Checklist kỹ thuật vô khuẩn'},
         {check:['Rửa tay & sát khuẩn trước thao tác','Làm việc trong tủ cấy / gần ngọn lửa đèn cồn','Khử trùng que cấy trước & sau khi dùng','Mở nắp ống nghiệm gần ngọn lửa, không đặt nắp xuống bàn','Hấp tiệt trùng dụng cụ trước khi dùng (autoclave)']},
@@ -188,9 +188,9 @@ const SPACES_PHARMACY = {
       {q:'Môi trường rắn nuôi cấy vi khuẩn phổ biến?',o:['Thạch (agar)','Nước cất','Cồn 90°','Dầu ăn'],a:0}]},
 
   gmp:{emoji:'🏭',name:'Xưởng Bào chế – GMP',accent:'#9aa6b2',intro:'Bào chế thuốc và tham quan dây chuyền sản xuất đạt GMP.',
-    rooms:[{ic:'🧴',name:'Hub Bào chế',rd:'Danh mục bài bào chế (cao, cồn, viên…).',href:'/bao-che-hub.html'},
-      {ic:'🫙',name:'Bào chế: Cao gừng ngâm',rd:'Quy trình chiết – cô đặc.',href:'/compounding-lab.html?recipe=cao-gung-ngam'},
-      {ic:'🏭',name:'Tour nhà máy GMP',rd:'Tham quan 4 phòng ISO 5/7/8/9.',href:'/PS15-gmp-factory.html'},
+    rooms:[{ic:'🧴',name:'Hub Bào chế',rd:'Danh mục bài bào chế (cao, cồn, viên…).',href:'/bao-che-hub'},
+      {ic:'🫙',name:'Bào chế: Cao gừng ngâm',rd:'Quy trình chiết – cô đặc.',href:'/compounding-lab?recipe=cao-gung-ngam'},
+      {ic:'🏭',name:'Tour nhà máy GMP',rd:'Tham quan 4 phòng ISO 5/7/8/9.',href:'/PS15-gmp-factory'},
       {ic:'💊',name:'8 dạng bào chế',rd:'Lật thẻ nhận diện dạng thuốc.',panel:[
         {p:'Lật thẻ để ôn đặc điểm 8 dạng bào chế thường gặp.'},
         {flash:[{e:'⚪',f:'Viên nén',b:'Bột nén — phổ biến, liều chính xác, dễ bảo quản'},
@@ -212,7 +212,7 @@ const SPACES_PHARMACY = {
       {q:'Phòng sạch ISO 5 so với ISO 8 thì?',o:['Sạch hơn (ít hạt bụi hơn)','Bẩn hơn','Như nhau','Không liên quan'],a:0}]},
 
   clinpharm:{emoji:'💉',name:'Dược lý – Lâm sàng',accent:'#ec4899',intro:'Cơ chế tác dụng thuốc, tương tác thuốc và tư duy ca lâm sàng.',
-    rooms:[{ic:'⚠️',name:'Tương tác thuốc',rd:'Phát hiện & xử trí tương tác.',href:'/L3-3-tuong-tac.html'},
+    rooms:[{ic:'⚠️',name:'Tương tác thuốc',rd:'Phát hiện & xử trí tương tác.',href:'/L3-3-tuong-tac'},
       {ic:'🩺',name:'Ca lâm sàng',rd:'Phân tích bệnh án theo SOAP.',panel:[
         {h:'Khung phân tích SOAP'},
         {ul:['S (Subjective): triệu chứng & lời kể người bệnh','O (Objective): dấu hiệu, xét nghiệm, thuốc đang dùng','A (Assessment): xác định vấn đề liên quan dùng thuốc (DRP)','P (Plan): đề xuất can thiệp & theo dõi']},
@@ -245,7 +245,7 @@ const SPACES_PHARMACY = {
           {ic:'🟠',t:'M – Chuyển hoá',d:'Chủ yếu ở gan (enzyme CYP450).'},
           {ic:'🔴',t:'E – Thải trừ',d:'Qua thận/mật (độ thanh thải Cl, t½).'}]},
         {note:'t½ (bán thải) quyết định khoảng cách liều; suy gan/thận → cần chỉnh liều.'}]},
-      {ic:'📈',name:'Đường cong PK/TDM (tương tác)',rd:'Chỉnh liều/khoảng cách → xem nồng độ & cửa sổ điều trị.',href:'/pk-curve.html'},
+      {ic:'📈',name:'Đường cong PK/TDM (tương tác)',rd:'Chỉnh liều/khoảng cách → xem nồng độ & cửa sổ điều trị.',href:'/pk-curve'},
       {ic:'🩸',name:'Phòng khám chống đông',rd:'Mỗi tuần đọc kết quả đông máu, tìm nguyên nhân làm lệch chỉ số và chỉnh liều cho bệnh nhân ảo.',href:'/theo-doi-inr'}],
     skills:['Phát hiện tương tác & DRP','Tư duy lâm sàng (SOAP)','Hiểu PK & TDM'],
     quiz:[{q:'Phối hợp Warfarin + Aspirin làm tăng nguy cơ?',o:['Chảy máu','Tăng huyết áp','Táo bón','Buồn ngủ'],a:0},
@@ -253,7 +253,7 @@ const SPACES_PHARMACY = {
       {q:'Thuốc "khoảng điều trị hẹp" (vd warfarin) đòi hỏi?',o:['Theo dõi nồng độ/đáp ứng chặt chẽ','Dùng tuỳ ý','Không cần theo dõi','Tăng liều liên tục'],a:0}]},
 
   garden:{emoji:'🌿',name:'Vườn dược liệu',accent:'#5bbd7c',intro:'Nhận diện cây thuốc, bộ phận dùng và công dụng.',
-    rooms:[{ic:'🌳',name:'Vườn 3D (đi dạo & khám phá)',rd:'Bấm vào cây xem bộ phận dùng & công dụng · có đố vui.',href:'/herb-garden-3d.html'},
+    rooms:[{ic:'🌳',name:'Vườn 3D (đi dạo & khám phá)',rd:'Bấm vào cây xem bộ phận dùng & công dụng · có đố vui.',href:'/herb-garden-3d'},
       {ic:'🌱',name:'Nhận diện dược liệu',rd:'Lật thẻ ôn bộ phận dùng + công dụng.',panel:[
         {p:'Lật từng thẻ để ôn BỘ PHẬN DÙNG & CÔNG DỤNG của 6 dược liệu quen thuộc.'},
         {flash:[{e:'🫚',f:'Gừng',b:'Thân rễ — ấm bụng, chống nôn'},
@@ -263,7 +263,7 @@ const SPACES_PHARMACY = {
           {e:'🌼',f:'Cúc hoa',b:'Hoa — mát gan, sáng mắt'},
           {e:'🍃',f:'Diếp cá',b:'Lá — kháng khuẩn, lợi tiểu'}]},
         {note:'Nguyên tắc: dùng đúng bộ phận, đúng liều — sai bộ phận có thể giảm hiệu lực hoặc gây độc.'}]},
-      {ic:'🧠',name:'Quiz dược liệu',rd:'Công dụng & bộ phận dùng.',href:'/quiz.html'},
+      {ic:'🧠',name:'Quiz dược liệu',rd:'Công dụng & bộ phận dùng.',href:'/quiz'},
       {ic:'🔬',name:'Hoạt chất dược liệu',rd:'Nhóm hoạt chất tự nhiên.',panel:[
         {h:'Các nhóm hoạt chất chính'},
         {cards:[{ic:'💊',t:'Alkaloid',d:'VD morphin, quinin — tác dụng mạnh, độc tính cao.'},
@@ -283,7 +283,7 @@ const SPACES_PHARMACY = {
       {q:'Cam thảo thường được dùng để?',o:['Giảm ho, điều vị, giải độc','Gây mê','Hạ sốt mạnh','Lợi tiểu mạnh'],a:0}]},
 
   clinic:{emoji:'🏥',name:'BV Thực hành',accent:'#6aa0d6',intro:'Bệnh viện thực hành — đi vào từng khoa, phân tích ca thật và ra quyết định dùng thuốc.',
-    rooms:[{ic:'🚑',name:'Cấp cứu (ER)',rd:'Mô phỏng 3D sốc phản vệ — ADRENALIN, BYT 51/2017.',href:'/PS01-er.html'},
+    rooms:[{ic:'🚑',name:'Cấp cứu (ER)',rd:'Mô phỏng 3D sốc phản vệ — ADRENALIN, BYT 51/2017.',href:'/PS01-er'},
       {ic:'🫀',name:'ICU – Hồi sức',rd:'Vận mạch & truyền tĩnh mạch an toàn.',panel:[
         {h:'Tình huống ICU'},{p:'Bệnh nhân nặng, nhiều thuốc truyền đồng thời — ra quyết định:'},
         {mcq:[{q:'Sốc nhiễm khuẩn, tụt HA dù đã bù đủ dịch. Vận mạch đầu tay?',o:['Noradrenalin (norepinephrine)','Dopamin liều thấp','Dobutamin đơn độc','Adrenalin khí dung'],a:0,fb:'Noradrenalin là vận mạch đầu tay trong sốc nhiễm khuẩn (Surviving Sepsis).'},
@@ -314,8 +314,8 @@ const SPACES_PHARMACY = {
         {mcq:[{q:'Nguyên tắc cốt lõi điều trị lao để tránh kháng thuốc?',o:['Phối hợp nhiều thuốc, đủ liều, đủ thời gian, tuân thủ (DOTS)','Một thuốc, ngắn ngày','Ngừng khi hết triệu chứng','Đổi thuốc liên tục'],a:0,fb:'Lao cần phác đồ phối hợp đủ liều/thời gian; DOTS giúp tuân thủ, tránh lao kháng thuốc.'},
           {q:'Thuốc ARV trong HIV cần dùng thế nào?',o:['Đều đặn suốt đời, tuân thủ cao giữ tải lượng dưới ngưỡng','Khi nào nhớ thì uống','Ngừng khi thấy khoẻ','Chỉ uống lúc ốm'],a:0,fb:'Tuân thủ ARV cao giữ tải lượng virus thấp (U=U) — giảm kháng thuốc & lây truyền.'}]},
         {note:'Dược sĩ tư vấn tuân thủ & sàng lọc tương tác (vd rifampicin cảm ứng CYP mạnh).'}]},
-      {ic:'🧮',name:'Máy tính liều Nhi (tương tác)',rd:'Theo cân nặng → liều & thể tích siro; có tự kiểm tra.',href:'/pediatric-dose.html'},
-      {ic:'💧',name:'Tốc độ truyền dịch (tương tác)',rd:'Tính mL/h & giọt/phút; buồng đếm giọt động.',href:'/iv-infusion.html'},
+      {ic:'🧮',name:'Máy tính liều Nhi (tương tác)',rd:'Theo cân nặng → liều & thể tích siro; có tự kiểm tra.',href:'/pediatric-dose'},
+      {ic:'💧',name:'Tốc độ truyền dịch (tương tác)',rd:'Tính mL/h & giọt/phút; buồng đếm giọt động.',href:'/iv-infusion'},
       {ic:'🫘',name:'Chỉnh liều theo chức năng thận',rd:'Ước tính chức năng thận bằng hai công thức rồi tra đúng bảng chỉnh liều của từng thuốc.',href:'/chinh-lieu-than'},
       {ic:'🧬',name:'Chỉ số PK/PD của kháng sinh',rd:'Chỉnh liều, khoảng cách liều và thời gian truyền để đạt đích của từng nhóm kháng sinh.',href:'/khang-sinh-pkpd'},
       {ic:'🧯',name:'Pha thuốc tiêm và tương kỵ',rd:'Hoàn nguyên lọ bột, pha vào chai dịch và bắt lỗi tương kỵ trước khi thuốc lên buồng bệnh.',href:'/tuong-ky-tiem'}],
@@ -325,16 +325,16 @@ const SPACES_PHARMACY = {
       {q:'Sau tiêm Adrenalin xử trí phản vệ, cần?',o:['Theo dõi sát, có thể nhắc lại sau 5–15 phút','Cho về ngay','Ngừng theo dõi','Cho ăn uống'],a:0}]},
 
   gpp:{emoji:'💊',name:'Nhà thuốc GPP',accent:'#16a34a',intro:'Quầy thuốc đạt chuẩn GPP — sắp xếp, cấp phát đúng, tư vấn OTC và sàng lọc cờ đỏ.',
-    rooms:[{ic:'🏪',name:'Nhà thuốc 3D đầy đủ (Pharmacy-AI port)',rd:'Vào quầy ảo: 180 thuốc, 4 tủ Rx/OTC + tủ kiểm soát đặc biệt, POS, dán nhãn HDSD, tư vấn AI theo SEGUE.',href:'/nha-thuoc-3d.html'},
-      {ic:'🏬',name:'Nhà thuốc thực hành',rd:'Quầy thực hành tổng hợp: nhận diện & sắp xếp thuốc theo tủ Rx/OTC/kiểm soát đặc biệt, tra nhanh theo hoạt chất, kéo-thả cất hàng — kèm hai trò luyện tập Pharma Crush và Pharma Sort.',href:'/tu-thuoc-mo-phong.html'},
-      {ic:'🗂️',name:'Sắp xếp thuốc ATC',rd:'Phân loại & xếp kệ.',href:'/sap-xep-hub.html'},
-      {ic:'🕹️',name:'Arcade 2D',rd:'Luyện tốc độ phân loại.',href:'/2d-arcade.html'},
+    rooms:[{ic:'🏪',name:'Nhà thuốc 3D đầy đủ (Pharmacy-AI port)',rd:'Vào quầy ảo: 180 thuốc, 4 tủ Rx/OTC + tủ kiểm soát đặc biệt, POS, dán nhãn HDSD, tư vấn AI theo SEGUE.',href:'/nha-thuoc-3d'},
+      {ic:'🏬',name:'Nhà thuốc thực hành',rd:'Quầy thực hành tổng hợp: nhận diện & sắp xếp thuốc theo tủ Rx/OTC/kiểm soát đặc biệt, tra nhanh theo hoạt chất, kéo-thả cất hàng — kèm hai trò luyện tập Pharma Crush và Pharma Sort.',href:'/tu-thuoc-mo-phong'},
+      {ic:'🗂️',name:'Sắp xếp thuốc ATC',rd:'Phân loại & xếp kệ.',href:'/sap-xep-hub'},
+      {ic:'🕹️',name:'Arcade 2D',rd:'Luyện tốc độ phân loại.',href:'/2d-arcade'},
       {ic:'🩸',name:'Đo HA & đường huyết',rd:'Dịch vụ sàng lọc tại nhà thuốc.',panel:[
         {h:'Quy trình đo huyết áp đúng'},
         {ol:['Cho khách nghỉ 5 phút, ngồi tựa lưng, chân chạm đất','Quấn băng đo ngang tim, không nói chuyện khi đo','Đo 2 lần cách 1–2 phút rồi lấy trung bình','Ghi lại kết quả & so với ngưỡng']},
         {note:'HA ≥140/90 mmHg nhiều lần → khuyên khám. Đường huyết đói ≥126 mg/dL (7.0 mmol/L) gợi ý đái tháo đường, cần xác nhận y tế.'}]},
-      {ic:'🩺',name:'Đo huyết áp (tương tác)',rd:'Bơm – xả – nghe Korotkoff – đọc & phân loại HA.',href:'/bp-measure.html'},
-      {ic:'💊',name:'Cấp phát thuốc (tương tác)',rd:'Đếm đúng số viên + kiểm 5 Đúng, bắt lỗi nhãn.',href:'/dispense.html'},
+      {ic:'🩺',name:'Đo huyết áp (tương tác)',rd:'Bơm – xả – nghe Korotkoff – đọc & phân loại HA.',href:'/bp-measure'},
+      {ic:'💊',name:'Cấp phát thuốc (tương tác)',rd:'Đếm đúng số viên + kiểm 5 Đúng, bắt lỗi nhãn.',href:'/dispense'},
       {ic:'🔍',name:'Soi đơn phát hiện vấn đề dùng thuốc',rd:'Bắt vấn đề trên đơn thuốc ảo — kể cả đơn đúng, vì báo bừa cũng bị trừ điểm.',href:'/soi-don'},
       {ic:'❄️',name:'Dây chuyền lạnh và bảo quản vắc xin',rd:'Xếp tủ lạnh, xử trí sự cố nhiệt độ, đọc chỉ thị lọ và làm thử nghiệm lắc.',href:'/day-chuyen-lanh'}],
     skills:['Sắp xếp thuốc theo ATC','Cấp phát & tư vấn GPP','Sàng lọc cờ đỏ → chuyển khám'],
@@ -343,8 +343,8 @@ const SPACES_PHARMACY = {
       {q:'Thuốc cần bảo quản lạnh 2–8°C, ví dụ?',o:['Vaccine, insulin','Paracetamol viên','Than hoạt','Oresol gói'],a:0}]},
 
   sim:{emoji:'🎭',name:'TT Mô phỏng – OSCE',accent:'#f59e0b',intro:'Mô phỏng kỹ năng lâm sàng & giao tiếp dược – bệnh nhân: thi OSCE, đóng vai, sơ cấp cứu.',
-    rooms:[{ic:'🏆',name:'OSCE Championship',rd:'10 trạm, timer, chứng chỉ.',href:'/GC07-osce-championship.html'},
-      {ic:'🌐',name:'Phòng học chung (Metaverse)',rd:'Tình huống đa người real-time.',href:'/metaverse.html'},
+    rooms:[{ic:'🏆',name:'OSCE Championship',rd:'10 trạm, timer, chứng chỉ.',href:'/GC07-osce-championship'},
+      {ic:'🌐',name:'Phòng học chung (Metaverse)',rd:'Tình huống đa người real-time.',href:'/metaverse'},
       {ic:'🗣️',name:'Khung giao tiếp SEGUE',rd:'5 bước hội thoại dược – bệnh nhân.',panel:[
         {h:'Khung SEGUE đánh giá giao tiếp'},
         {cards:[{ic:'🎬',t:'S – Set the stage',d:'Chào hỏi, tạo bối cảnh, đảm bảo riêng tư.'},
@@ -367,7 +367,7 @@ const SPACES_PHARMACY = {
       {q:'OSCE đánh giá điều gì?',o:['Kỹ năng thực hành lâm sàng theo trạm','Chỉ lý thuyết','Ngoại hình','Tốc độ gõ phím'],a:0}]},
 
   canteen:{emoji:'🍜',name:'Căng tin',accent:'#fb7185',intro:'Nghỉ ngơi, nạp năng lượng và thư giãn giữa các giờ học.',
-    rooms:[{ic:'⏱️',name:'Time Attack',rd:'Mini-game ôn nhanh, giải trí.',href:'/time-attack.html'},
+    rooms:[{ic:'⏱️',name:'Time Attack',rd:'Mini-game ôn nhanh, giải trí.',href:'/time-attack'},
       {ic:'☕',name:'Góc thư giãn',rd:'Mẹo học hiệu quả & giữ sức.',panel:[
         {h:'Mẹo học hiệu quả'},
         {ul:['Lặp lại ngắt quãng (spaced repetition) để nhớ lâu','Pomodoro: 25\' học – 5\' nghỉ','Ngủ đủ 7–8 giờ để củng cố trí nhớ','Uống đủ nước, vận động nhẹ giữa giờ']},
@@ -446,22 +446,22 @@ const SPACES_SECONDARY = {
         {p:'Mỗi môn bên dưới (Toán, Ngữ văn, Tiếng Anh, KHTN…) đều có phần Bài học — lý thuyết + ví dụ giải mẫu — hiện ra TRƯỚC khi làm quiz của tuần đó, đúng kiểu một cuốn sách giáo khoa điện tử.'},
         {ol:['Bấm vào một môn bất kỳ, ví dụ Toán 6.','Chọn một Tuần trong danh sách 36 tuần.','Đọc phần 📖 Bài học rồi mới làm quiz bên dưới nó.']},
         {note:'Áp dụng cho cả 12 môn của khối lớp 6, không riêng môn nào.'}]},
-      {ic:'📐',name:'Toán 6',rd:'36 tuần: số tự nhiên, lũy thừa, ƯCLN-BCNN, số nguyên, phân số, tỉ số %, hình học cơ bản.',href:'/module.html?domain=secondary&module=S6TOAN'},
-      {ic:'📖',name:'Ngữ văn 6',rd:'36 tuần: truyện đồng thoại, cổ tích, truyền thuyết, thơ lục bát, biện pháp tu từ, từ Hán Việt.',href:'/module.html?domain=secondary&module=S6NV'},
-      {ic:'🇬🇧',name:'Tiếng Anh 6',rd:'36 tuần CEFR A1-A2: school, family, neighbourhood, modal verbs, past simple, future, sports, cities.',href:'/module.html?domain=secondary&module=S6TA'},
-      {ic:'🔬',name:'Khoa học tự nhiên 6',rd:'36 tuần tích hợp Vật lý-Hoá-Sinh: dụng cụ đo, chất, tế bào, lực, năng lượng, Trái Đất-Mặt Trời.',href:'/module.html?domain=secondary&module=S6KHTN'},
+      {ic:'📐',name:'Toán 6',rd:'36 tuần: số tự nhiên, lũy thừa, ƯCLN-BCNN, số nguyên, phân số, tỉ số %, hình học cơ bản.',href:'/module?domain=secondary&module=S6TOAN'},
+      {ic:'📖',name:'Ngữ văn 6',rd:'36 tuần: truyện đồng thoại, cổ tích, truyền thuyết, thơ lục bát, biện pháp tu từ, từ Hán Việt.',href:'/module?domain=secondary&module=S6NV'},
+      {ic:'🇬🇧',name:'Tiếng Anh 6',rd:'36 tuần CEFR A1-A2: school, family, neighbourhood, modal verbs, past simple, future, sports, cities.',href:'/module?domain=secondary&module=S6TA'},
+      {ic:'🔬',name:'Khoa học tự nhiên 6',rd:'36 tuần tích hợp Vật lý-Hoá-Sinh: dụng cụ đo, chất, tế bào, lực, năng lượng, Trái Đất-Mặt Trời.',href:'/module?domain=secondary&module=S6KHTN'},
       // Lab Hoá ảo — mô phỏng 15 phản ứng hoá học bằng kéo thả, bổ trợ KHTN
-      {ic:'🧪',name:'Lab Hoá học ảo',rd:'Kéo thả 10 hoá chất (HCl, NaOH, AgNO₃, CuSO₄…) để khám phá 15 phản ứng — có kết tủa, sủi khí, đổi màu.',href:'/lab-hoa-ao.html'},
-      {ic:'🗺️',name:'Lịch sử & Địa lí 6',rd:'36 tuần (HK1 Lịch sử nguyên thuỷ→Bắc thuộc; HK2 Địa lí bản đồ, Trái Đất, địa hình, khí hậu).',href:'/module.html?domain=secondary&module=S6LSDL'},
-      {ic:'⚖️',name:'GDCD 6',rd:'36 tuần · 12 chủ đề: truyền thống, yêu thương, tự lập, quyền-nghĩa vụ công dân, quyền trẻ em.',href:'/module.html?domain=secondary&module=S6GDCD'},
-      {ic:'⚙️',name:'Công nghệ 6',rd:'36 tuần · 4 chương: Nhà ở · Bảo quản-chế biến thực phẩm · Trang phục · Đồ dùng điện gia đình.',href:'/module.html?domain=secondary&module=S6CN'},
-      {ic:'💻',name:'Tin học 6',rd:'36 tuần · 6 chủ đề A-F: máy tính, Internet, file, đạo đức số, Word-PowerPoint, thuật toán.',href:'/module.html?domain=secondary&module=S6TH'},
-      {ic:'⚽',name:'Giáo dục thể chất 6',rd:'36 tuần: đội hình, TD liên hoàn, chạy ngắn-bền, nhảy xa, ném bóng, bóng đá-rổ-cầu lông, sơ cứu.',href:'/module.html?domain=secondary&module=S6GDTC'},
-      {ic:'🎨',name:'Nghệ thuật 6',rd:'36 tuần (HK1 Âm nhạc nốt-nhịp-dân ca; HK2 Mỹ thuật yếu tố tạo hình, màu, tranh Đông Hồ).',href:'/module.html?domain=secondary&module=S6NT'},
-      {ic:'🧭',name:'Trải nghiệm — hướng nghiệp',rd:'36 tuần · 4 mạch: Bản thân · Xã hội · Tự nhiên · Hướng nghiệp.',href:'/module.html?domain=secondary&module=S6HDTN'},
-      {ic:'🏯',name:'GD địa phương Hà Nội',rd:'36 tuần: Thăng Long-Hà Nội từ Lý Thái Tổ đến đô thị thông minh; phố cổ, làng nghề, danh nhân.',href:'/module.html?domain=secondary&module=S6GDDP'},
+      {ic:'🧪',name:'Lab Hoá học ảo',rd:'Kéo thả 10 hoá chất (HCl, NaOH, AgNO₃, CuSO₄…) để khám phá 15 phản ứng — có kết tủa, sủi khí, đổi màu.',href:'/lab-hoa-ao'},
+      {ic:'🗺️',name:'Lịch sử & Địa lí 6',rd:'36 tuần (HK1 Lịch sử nguyên thuỷ→Bắc thuộc; HK2 Địa lí bản đồ, Trái Đất, địa hình, khí hậu).',href:'/module?domain=secondary&module=S6LSDL'},
+      {ic:'⚖️',name:'GDCD 6',rd:'36 tuần · 12 chủ đề: truyền thống, yêu thương, tự lập, quyền-nghĩa vụ công dân, quyền trẻ em.',href:'/module?domain=secondary&module=S6GDCD'},
+      {ic:'⚙️',name:'Công nghệ 6',rd:'36 tuần · 4 chương: Nhà ở · Bảo quản-chế biến thực phẩm · Trang phục · Đồ dùng điện gia đình.',href:'/module?domain=secondary&module=S6CN'},
+      {ic:'💻',name:'Tin học 6',rd:'36 tuần · 6 chủ đề A-F: máy tính, Internet, file, đạo đức số, Word-PowerPoint, thuật toán.',href:'/module?domain=secondary&module=S6TH'},
+      {ic:'⚽',name:'Giáo dục thể chất 6',rd:'36 tuần: đội hình, TD liên hoàn, chạy ngắn-bền, nhảy xa, ném bóng, bóng đá-rổ-cầu lông, sơ cứu.',href:'/module?domain=secondary&module=S6GDTC'},
+      {ic:'🎨',name:'Nghệ thuật 6',rd:'36 tuần (HK1 Âm nhạc nốt-nhịp-dân ca; HK2 Mỹ thuật yếu tố tạo hình, màu, tranh Đông Hồ).',href:'/module?domain=secondary&module=S6NT'},
+      {ic:'🧭',name:'Trải nghiệm — hướng nghiệp',rd:'36 tuần · 4 mạch: Bản thân · Xã hội · Tự nhiên · Hướng nghiệp.',href:'/module?domain=secondary&module=S6HDTN'},
+      {ic:'🏯',name:'GD địa phương Hà Nội',rd:'36 tuần: Thăng Long-Hà Nội từ Lý Thái Tổ đến đô thị thông minh; phố cổ, làng nghề, danh nhân.',href:'/module?domain=secondary&module=S6GDDP'},
       // Bản đồ VN — bổ trợ LSDL Lớp 6 (Bão Số Học đã bỏ vì Lớp 6 không luyện nhẩm cơ bản nữa)
-      {ic:'🗺️',name:'Bản đồ Tri thức 34 tỉnh',rd:'Khám phá 34 tỉnh thành VN (sau sáp nhập 2025) — đặc sản, danh lam, sự kiện lịch sử + quiz.',href:'/ban-do-vn.html'}],
+      {ic:'🗺️',name:'Bản đồ Tri thức 34 tỉnh',rd:'Khám phá 34 tỉnh thành VN (sau sáp nhập 2025) — đặc sản, danh lam, sự kiện lịch sử + quiz.',href:'/ban-do-vn'}],
     skills:['Làm quen cấp THCS','Tự học có kế hoạch'],
     quiz:[{q:'Số đối của 7 là?',o:['-7','7','0','1/7'],a:0},
       {q:'Thơ lục bát có cặp câu gồm?',o:['Một câu 6 chữ & một câu 8 chữ','Hai câu 7 chữ','Câu 5 chữ','Câu tự do'],a:0},
@@ -472,18 +472,18 @@ const SPACES_SECONDARY = {
     // trỏ tới 2 module cũ nên SV không tìm thấy — req #108 + #111 (Enderboy):
     // "thêm kiến thức lớp 7,8,9" / "bổ sung nhiều môn và bài giống lớp 6 cho lớp 7".
     rooms:[
-      {ic:'📐',name:'Toán 7',rd:'35 tuần: số hữu tỉ, làm tròn & sai số, tỉ lệ thức, thống kê – biểu đồ, tam giác bằng nhau, quan hệ các yếu tố trong tam giác, đa thức một biến.',href:'/module.html?domain=secondary&module=S7TOAN'},
-      {ic:'📖',name:'Ngữ văn 7',rd:'35 tuần: thơ trữ tình hiện đại, truyện ngụ ngôn, tục ngữ, nghị luận, văn biểu cảm; từ ghép – từ láy, dấu chấm phẩy – chấm lửng.',href:'/module.html?domain=secondary&module=S7NV'},
-      {ic:'🇬🇧',name:'Tiếng Anh 7',rd:'35 tuần theo Global Success Unit 1–12: hiện tại đơn – tiếp diễn, trạng từ chỉ cách thức, giao thông, âm nhạc – nghệ thuật, dân số.',href:'/module.html?domain=secondary&module=S7TA'},
-      {ic:'🔬',name:'Khoa học tự nhiên 7',rd:'35 tuần tích hợp Lí – Hoá – Sinh: nguyên tử, bảng tuần hoàn, phân tử, tốc độ, âm thanh, ánh sáng, từ, trao đổi chất, cảm ứng, sinh sản.',href:'/module.html?domain=secondary&module=S7KHTN'},
-      {ic:'🗺️',name:'Lịch sử & Địa lí 7',rd:'35 tuần: phong kiến châu Âu – Trung Quốc, Đại Việt thời Lý – Trần – Lê, kháng chiến chống Tống; châu Á, châu Mỹ, khí hậu – sông ngòi.',href:'/module.html?domain=secondary&module=S7LSDL'},
-      {ic:'⚖️',name:'GD công dân 7',rd:'35 tuần: tự hào truyền thống quê hương, quan tâm chia sẻ, giữ chữ tín, bạo lực học đường, tệ nạn xã hội, quyền trẻ em.',href:'/module.html?domain=secondary&module=S7GDCD'},
-      {ic:'⚙️',name:'Công nghệ 7',rd:'35 tuần: trồng trọt & lâm nghiệp (nhóm cây trồng, phân bón, trồng – bảo vệ rừng), chăn nuôi và thuỷ sản.',href:'/module.html?domain=secondary&module=S7CN'},
-      {ic:'💻',name:'Tin học 7',rd:'35 tuần: mạng máy tính, tổ chức lưu trữ dữ liệu, soạn thảo nâng cao, bảng tính & biểu đồ, cấu trúc lặp.',href:'/module.html?domain=secondary&module=S7TIN'},
-      {ic:'⚽',name:'GD thể chất 7',rd:'35 tuần: chạy ngắn – xuất phát thấp, nhảy xa, bóng đá, đá cầu, tinh thần fair-play.',href:'/module.html?domain=secondary&module=S7GDTC'},
-      {ic:'🎨',name:'Nghệ thuật 7',rd:'35 tuần: gam Đô trưởng, hát chủ điểm, cảm thụ tác phẩm; màu nóng – lạnh, tranh Đông Hồ, sản phẩm thủ công.',href:'/module.html?domain=secondary&module=S7NT'},
-      {ic:'🧭',name:'HĐ trải nghiệm – hướng nghiệp 7',rd:'35 tuần: đặt mục tiêu cá nhân, kỹ năng giao tiếp, văn hoá nhà trường, quản lý cảm xúc, tiết kiệm năng lượng, bình đẳng giới.',href:'/module.html?domain=secondary&module=S7HDTN'},
-      {ic:'🏯',name:'GD địa phương Hà Nội 7',rd:'35 tuần: Văn Miếu – Quốc Tử Giám, danh nhân Chu Văn An, Hội Gióng, đền Cổ Loa, làng nghề, Hà Nội đô thị hoá.',href:'/module.html?domain=secondary&module=S7GDDP'},
+      {ic:'📐',name:'Toán 7',rd:'35 tuần: số hữu tỉ, làm tròn & sai số, tỉ lệ thức, thống kê – biểu đồ, tam giác bằng nhau, quan hệ các yếu tố trong tam giác, đa thức một biến.',href:'/module?domain=secondary&module=S7TOAN'},
+      {ic:'📖',name:'Ngữ văn 7',rd:'35 tuần: thơ trữ tình hiện đại, truyện ngụ ngôn, tục ngữ, nghị luận, văn biểu cảm; từ ghép – từ láy, dấu chấm phẩy – chấm lửng.',href:'/module?domain=secondary&module=S7NV'},
+      {ic:'🇬🇧',name:'Tiếng Anh 7',rd:'35 tuần theo Global Success Unit 1–12: hiện tại đơn – tiếp diễn, trạng từ chỉ cách thức, giao thông, âm nhạc – nghệ thuật, dân số.',href:'/module?domain=secondary&module=S7TA'},
+      {ic:'🔬',name:'Khoa học tự nhiên 7',rd:'35 tuần tích hợp Lí – Hoá – Sinh: nguyên tử, bảng tuần hoàn, phân tử, tốc độ, âm thanh, ánh sáng, từ, trao đổi chất, cảm ứng, sinh sản.',href:'/module?domain=secondary&module=S7KHTN'},
+      {ic:'🗺️',name:'Lịch sử & Địa lí 7',rd:'35 tuần: phong kiến châu Âu – Trung Quốc, Đại Việt thời Lý – Trần – Lê, kháng chiến chống Tống; châu Á, châu Mỹ, khí hậu – sông ngòi.',href:'/module?domain=secondary&module=S7LSDL'},
+      {ic:'⚖️',name:'GD công dân 7',rd:'35 tuần: tự hào truyền thống quê hương, quan tâm chia sẻ, giữ chữ tín, bạo lực học đường, tệ nạn xã hội, quyền trẻ em.',href:'/module?domain=secondary&module=S7GDCD'},
+      {ic:'⚙️',name:'Công nghệ 7',rd:'35 tuần: trồng trọt & lâm nghiệp (nhóm cây trồng, phân bón, trồng – bảo vệ rừng), chăn nuôi và thuỷ sản.',href:'/module?domain=secondary&module=S7CN'},
+      {ic:'💻',name:'Tin học 7',rd:'35 tuần: mạng máy tính, tổ chức lưu trữ dữ liệu, soạn thảo nâng cao, bảng tính & biểu đồ, cấu trúc lặp.',href:'/module?domain=secondary&module=S7TIN'},
+      {ic:'⚽',name:'GD thể chất 7',rd:'35 tuần: chạy ngắn – xuất phát thấp, nhảy xa, bóng đá, đá cầu, tinh thần fair-play.',href:'/module?domain=secondary&module=S7GDTC'},
+      {ic:'🎨',name:'Nghệ thuật 7',rd:'35 tuần: gam Đô trưởng, hát chủ điểm, cảm thụ tác phẩm; màu nóng – lạnh, tranh Đông Hồ, sản phẩm thủ công.',href:'/module?domain=secondary&module=S7NT'},
+      {ic:'🧭',name:'HĐ trải nghiệm – hướng nghiệp 7',rd:'35 tuần: đặt mục tiêu cá nhân, kỹ năng giao tiếp, văn hoá nhà trường, quản lý cảm xúc, tiết kiệm năng lượng, bình đẳng giới.',href:'/module?domain=secondary&module=S7HDTN'},
+      {ic:'🏯',name:'GD địa phương Hà Nội 7',rd:'35 tuần: Văn Miếu – Quốc Tử Giám, danh nhân Chu Văn An, Hội Gióng, đền Cổ Loa, làng nghề, Hà Nội đô thị hoá.',href:'/module?domain=secondary&module=S7GDDP'},
       {ic:'🇬🇧',name:'Tiếng Anh 7 — ôn nhanh',rd:'Lật nhanh 4 thì cơ bản trước khi vào bài tuần.',panel:[
         {h:'Các thì thường gặp lớp 7'},
         {cards:[{ic:'⏱️',t:'Present simple',d:'Thói quen, sự thật: I go / She goes.'},
@@ -505,18 +505,18 @@ const SPACES_SECONDARY = {
   grade8:{emoji:'8️⃣',name:'Khối lớp 8',accent:'#a78bfa',intro:'Lớp 8 — 12 môn × 35 tuần theo Chương trình GDPT 2018, củng cố nền tảng vững trước năm cuối cấp.',
     // 12 môn × 35 tuần từ DB (module S8*) — mở lối vào giống lớp 6, req #108.
     rooms:[
-      {ic:'📐',name:'Toán 8',rd:'35 tuần: nhân đa thức, phân thức đại số, định lí Talet, tam giác đồng dạng, xác suất của biến cố.',href:'/module.html?domain=secondary&module=S8TOAN'},
-      {ic:'📖',name:'Ngữ văn 8',rd:'35 tuần: Tức nước vỡ bờ, Hai cây phong, thơ Hồ Chí Minh; trợ từ – thán từ, hội thoại và lượt lời.',href:'/module.html?domain=secondary&module=S8NV'},
-      {ic:'🇬🇧',name:'Tiếng Anh 8',rd:'35 tuần Unit 1–12: quá khứ đơn & used to, câu tường thuật, giới thiệu địa danh, luyện nói nêu quan điểm.',href:'/module.html?domain=secondary&module=S8TA'},
-      {ic:'🔬',name:'Khoa học tự nhiên 8',rd:'35 tuần: mol & khối lượng mol, kim loại, cơ thể người (tiêu hoá, bệnh và cách phòng bệnh).',href:'/module.html?domain=secondary&module=S8KHTN'},
-      {ic:'🗺️',name:'Lịch sử & Địa lí 8',rd:'35 tuần: cách mạng tư sản Pháp, Việt Nam thời Pháp thuộc (Hiệp ước Nhâm Tuất, khai thác thuộc địa); địa lí sông ngòi Việt Nam.',href:'/module.html?domain=secondary&module=S8LSDL'},
-      {ic:'⚖️',name:'GD công dân 8',rd:'35 tuần: tôn trọng người khác, quyền khiếu nại – tố cáo, quyền và nghĩa vụ học tập, phòng chống bạo lực học đường.',href:'/module.html?domain=secondary&module=S8GDCD'},
-      {ic:'⚙️',name:'Công nghệ 8',rd:'35 tuần: hình chiếu & bản vẽ kĩ thuật, truyền chuyển động, đồ dùng điện gia đình, sơ đồ điện.',href:'/module.html?domain=secondary&module=S8CN'},
-      {ic:'💻',name:'Tin học 8',rd:'35 tuần: toán tử, kiểu danh sách, bảng tính & biểu đồ, tìm kiếm nhị phân, quyền tác giả trong môi trường số.',href:'/module.html?domain=secondary&module=S8TIN'},
-      {ic:'⚽',name:'GD thể chất 8',rd:'35 tuần: chạy bền theo phương pháp Cooper, chiến thuật bóng đá, bóng chuyền, đi bộ thể thao.',href:'/module.html?domain=secondary&module=S8GDTC'},
-      {ic:'🎨',name:'Nghệ thuật 8',rd:'35 tuần: hợp âm 7, dân ca quốc tế, nhạc lãng mạn (Chopin, Schubert); ký hoạ chân dung.',href:'/module.html?domain=secondary&module=S8NT'},
-      {ic:'🧭',name:'HĐ trải nghiệm – hướng nghiệp 8',rd:'35 tuần: quản lý thời gian, an toàn mạng & quyền riêng tư, định hướng học tập THPT, tài chính cá nhân.',href:'/module.html?domain=secondary&module=S8HDTN'},
-      {ic:'🏯',name:'GD địa phương Hà Nội 8',rd:'35 tuần: Pháp đánh Hà Nội 1882 – Hoàng Diệu, vụ Hà thành đầu độc 1908, Cách mạng tháng Tám, môi trường đô thị.',href:'/module.html?domain=secondary&module=S8GDDP'},
+      {ic:'📐',name:'Toán 8',rd:'35 tuần: nhân đa thức, phân thức đại số, định lí Talet, tam giác đồng dạng, xác suất của biến cố.',href:'/module?domain=secondary&module=S8TOAN'},
+      {ic:'📖',name:'Ngữ văn 8',rd:'35 tuần: Tức nước vỡ bờ, Hai cây phong, thơ Hồ Chí Minh; trợ từ – thán từ, hội thoại và lượt lời.',href:'/module?domain=secondary&module=S8NV'},
+      {ic:'🇬🇧',name:'Tiếng Anh 8',rd:'35 tuần Unit 1–12: quá khứ đơn & used to, câu tường thuật, giới thiệu địa danh, luyện nói nêu quan điểm.',href:'/module?domain=secondary&module=S8TA'},
+      {ic:'🔬',name:'Khoa học tự nhiên 8',rd:'35 tuần: mol & khối lượng mol, kim loại, cơ thể người (tiêu hoá, bệnh và cách phòng bệnh).',href:'/module?domain=secondary&module=S8KHTN'},
+      {ic:'🗺️',name:'Lịch sử & Địa lí 8',rd:'35 tuần: cách mạng tư sản Pháp, Việt Nam thời Pháp thuộc (Hiệp ước Nhâm Tuất, khai thác thuộc địa); địa lí sông ngòi Việt Nam.',href:'/module?domain=secondary&module=S8LSDL'},
+      {ic:'⚖️',name:'GD công dân 8',rd:'35 tuần: tôn trọng người khác, quyền khiếu nại – tố cáo, quyền và nghĩa vụ học tập, phòng chống bạo lực học đường.',href:'/module?domain=secondary&module=S8GDCD'},
+      {ic:'⚙️',name:'Công nghệ 8',rd:'35 tuần: hình chiếu & bản vẽ kĩ thuật, truyền chuyển động, đồ dùng điện gia đình, sơ đồ điện.',href:'/module?domain=secondary&module=S8CN'},
+      {ic:'💻',name:'Tin học 8',rd:'35 tuần: toán tử, kiểu danh sách, bảng tính & biểu đồ, tìm kiếm nhị phân, quyền tác giả trong môi trường số.',href:'/module?domain=secondary&module=S8TIN'},
+      {ic:'⚽',name:'GD thể chất 8',rd:'35 tuần: chạy bền theo phương pháp Cooper, chiến thuật bóng đá, bóng chuyền, đi bộ thể thao.',href:'/module?domain=secondary&module=S8GDTC'},
+      {ic:'🎨',name:'Nghệ thuật 8',rd:'35 tuần: hợp âm 7, dân ca quốc tế, nhạc lãng mạn (Chopin, Schubert); ký hoạ chân dung.',href:'/module?domain=secondary&module=S8NT'},
+      {ic:'🧭',name:'HĐ trải nghiệm – hướng nghiệp 8',rd:'35 tuần: quản lý thời gian, an toàn mạng & quyền riêng tư, định hướng học tập THPT, tài chính cá nhân.',href:'/module?domain=secondary&module=S8HDTN'},
+      {ic:'🏯',name:'GD địa phương Hà Nội 8',rd:'35 tuần: Pháp đánh Hà Nội 1882 – Hoàng Diệu, vụ Hà thành đầu độc 1908, Cách mạng tháng Tám, môi trường đô thị.',href:'/module?domain=secondary&module=S8GDDP'},
       {ic:'🔬',name:'KHTN 8 — ghi nhớ nhanh',rd:'Lật thẻ Lí – Hoá – Sinh (bài học đầy đủ ở thẻ Khoa học tự nhiên 8).',panel:[
         {p:'Lật thẻ ôn nhanh kiến thức Khoa học tự nhiên lớp 8.'},
         {flash:[{e:'⚖️',f:'Định luật bảo toàn khối lượng',b:'Tổng khối lượng chất phản ứng = tổng khối lượng sản phẩm'},
@@ -535,19 +535,19 @@ const SPACES_SECONDARY = {
   grade9:{emoji:'9️⃣',name:'Khối lớp 9',accent:'#fb7185',intro:'Lớp 9 — 12 môn × 35 tuần theo Chương trình GDPT 2018, năm cuối cấp: học chắc từng môn và lập kế hoạch ôn thi vào lớp 10.',
     // 12 môn × 35 tuần từ DB (module S9*) — mở lối vào giống lớp 6, req #108.
     rooms:[
-      {ic:'📐',name:'Toán 9',rd:'35 tuần: căn bậc hai, hệ phương trình, phương trình bậc hai, hệ thức lượng – đường tròn, hình nón.',href:'/module.html?domain=secondary&module=S9TOAN'},
-      {ic:'📖',name:'Ngữ văn 9',rd:'35 tuần: Truyện Kiều (Kiều ở lầu Ngưng Bích), thơ hiện đại (Đoàn thuyền đánh cá, Nói với con), cách dẫn trực tiếp – gián tiếp.',href:'/module.html?domain=secondary&module=S9NV'},
-      {ic:'🇬🇧',name:'Tiếng Anh 9',rd:'35 tuần: City Life, Wonders of Viet Nam, câu điều kiện loại 3, mệnh đề quan hệ xác định, ẩm thực – sức khoẻ.',href:'/module.html?domain=secondary&module=S9TA'},
-      {ic:'🔬',name:'Khoa học tự nhiên 9',rd:'35 tuần: kim loại (nhôm), mạch nối tiếp – song song, thấu kính hội tụ, hoá hữu cơ, gen và protein.',href:'/module.html?domain=secondary&module=S9KHTN'},
-      {ic:'🗺️',name:'Lịch sử & Địa lí 9',rd:'35 tuần: thế giới sau 1945, Cách mạng tháng Tám 1945; nông nghiệp Việt Nam và các vùng kinh tế.',href:'/module.html?domain=secondary&module=S9LSDL'},
-      {ic:'⚖️',name:'GD công dân 9',rd:'35 tuần: dân chủ và kỉ luật, lý tưởng sống của thanh niên, vi phạm pháp luật & trách nhiệm pháp lý, quyền – nghĩa vụ lao động, bảo vệ Tổ quốc.',href:'/module.html?domain=secondary&module=S9GDCD'},
-      {ic:'⚙️',name:'Công nghệ 9',rd:'35 tuần: lắp đặt mạng điện trong nhà, kỹ thuật ghép cây, nấu ăn, khởi nghiệp và tinh thần doanh nhân.',href:'/module.html?domain=secondary&module=S9CN'},
-      {ic:'💻',name:'Tin học 9',rd:'35 tuần: Python (list, slicing), làm trang web đơn giản, bảo vệ thông tin cá nhân, nghề nghiệp ngành CNTT.',href:'/module.html?domain=secondary&module=S9TIN'},
-      {ic:'⚽',name:'GD thể chất 9',rd:'35 tuần: chạy bền 1500 m, bóng rổ, karatedo, phối hợp đội trong bóng chuyền.',href:'/module.html?domain=secondary&module=S9GDTC'},
-      {ic:'🎨',name:'Nghệ thuật 9',rd:'35 tuần: hợp âm 7, hip-hop – rap, mỹ thuật Baroque – Rococo, mỹ thuật Việt Nam thời Đổi mới.',href:'/module.html?domain=secondary&module=S9NT'},
-      {ic:'🧭',name:'HĐ trải nghiệm – hướng nghiệp 9',rd:'35 tuần: quản lý thời gian time-block, định hướng nghề, quản lý tiền, tự lập và trách nhiệm với gia đình.',href:'/module.html?domain=secondary&module=S9HDTN'},
-      {ic:'🏯',name:'GD địa phương Hà Nội 9',rd:'35 tuần: Trung đoàn Thủ đô, Hà Nội thời bao cấp, làng nghề truyền thống, du lịch và quảng bá Thủ đô.',href:'/module.html?domain=secondary&module=S9GDDP'},
-      {ic:'📈',name:'Đồ thị hàm số bậc nhất (tương tác)',rd:'Vẽ y=ax+b: kéo hệ số góc, xem đồng biến/nghịch biến & giao trục.',href:'/grapher.html?domain=secondary&type=linear'},
+      {ic:'📐',name:'Toán 9',rd:'35 tuần: căn bậc hai, hệ phương trình, phương trình bậc hai, hệ thức lượng – đường tròn, hình nón.',href:'/module?domain=secondary&module=S9TOAN'},
+      {ic:'📖',name:'Ngữ văn 9',rd:'35 tuần: Truyện Kiều (Kiều ở lầu Ngưng Bích), thơ hiện đại (Đoàn thuyền đánh cá, Nói với con), cách dẫn trực tiếp – gián tiếp.',href:'/module?domain=secondary&module=S9NV'},
+      {ic:'🇬🇧',name:'Tiếng Anh 9',rd:'35 tuần: City Life, Wonders of Viet Nam, câu điều kiện loại 3, mệnh đề quan hệ xác định, ẩm thực – sức khoẻ.',href:'/module?domain=secondary&module=S9TA'},
+      {ic:'🔬',name:'Khoa học tự nhiên 9',rd:'35 tuần: kim loại (nhôm), mạch nối tiếp – song song, thấu kính hội tụ, hoá hữu cơ, gen và protein.',href:'/module?domain=secondary&module=S9KHTN'},
+      {ic:'🗺️',name:'Lịch sử & Địa lí 9',rd:'35 tuần: thế giới sau 1945, Cách mạng tháng Tám 1945; nông nghiệp Việt Nam và các vùng kinh tế.',href:'/module?domain=secondary&module=S9LSDL'},
+      {ic:'⚖️',name:'GD công dân 9',rd:'35 tuần: dân chủ và kỉ luật, lý tưởng sống của thanh niên, vi phạm pháp luật & trách nhiệm pháp lý, quyền – nghĩa vụ lao động, bảo vệ Tổ quốc.',href:'/module?domain=secondary&module=S9GDCD'},
+      {ic:'⚙️',name:'Công nghệ 9',rd:'35 tuần: lắp đặt mạng điện trong nhà, kỹ thuật ghép cây, nấu ăn, khởi nghiệp và tinh thần doanh nhân.',href:'/module?domain=secondary&module=S9CN'},
+      {ic:'💻',name:'Tin học 9',rd:'35 tuần: Python (list, slicing), làm trang web đơn giản, bảo vệ thông tin cá nhân, nghề nghiệp ngành CNTT.',href:'/module?domain=secondary&module=S9TIN'},
+      {ic:'⚽',name:'GD thể chất 9',rd:'35 tuần: chạy bền 1500 m, bóng rổ, karatedo, phối hợp đội trong bóng chuyền.',href:'/module?domain=secondary&module=S9GDTC'},
+      {ic:'🎨',name:'Nghệ thuật 9',rd:'35 tuần: hợp âm 7, hip-hop – rap, mỹ thuật Baroque – Rococo, mỹ thuật Việt Nam thời Đổi mới.',href:'/module?domain=secondary&module=S9NT'},
+      {ic:'🧭',name:'HĐ trải nghiệm – hướng nghiệp 9',rd:'35 tuần: quản lý thời gian time-block, định hướng nghề, quản lý tiền, tự lập và trách nhiệm với gia đình.',href:'/module?domain=secondary&module=S9HDTN'},
+      {ic:'🏯',name:'GD địa phương Hà Nội 9',rd:'35 tuần: Trung đoàn Thủ đô, Hà Nội thời bao cấp, làng nghề truyền thống, du lịch và quảng bá Thủ đô.',href:'/module?domain=secondary&module=S9GDDP'},
+      {ic:'📈',name:'Đồ thị hàm số bậc nhất (tương tác)',rd:'Vẽ y=ax+b: kéo hệ số góc, xem đồng biến/nghịch biến & giao trục.',href:'/grapher?domain=secondary&type=linear'},
       {ic:'🎯',name:'Kế hoạch ôn thi vào 10',rd:'Tự lập lộ trình ôn tập.',panel:[
         {h:'Lộ trình ôn thi tuyển sinh lớp 10'},
         {check:['Lập thời khoá biểu ôn theo 3 môn thi (Toán, Văn, Anh)','Hệ thống lại kiến thức trọng tâm từng môn','Luyện đề theo cấu trúc đề thi của tỉnh/thành','Bấm giờ làm đề & soát lỗi sai','Giữ sức khoẻ: ngủ đủ, ăn uống điều độ']},
@@ -572,7 +572,7 @@ const SPACES_SECONDARY = {
       // đây không phòng nào trỏ tới → thêm lối vào + 4 phòng tóm tắt theo 4 mạch
       // nội dung CT GDPT 2018 để đọc ngay tại lab: lý thuyết → nhầm lẫn thường
       // gặp → tự kiểm bằng câu hỏi.
-      {ic:'📚',name:'Sách giáo khoa điện tử KHTN 7 — 35 tuần',rd:'Toàn bộ bài học KHTN lớp 7 theo tuần: lý thuyết → ví dụ giải mẫu → quiz có phản hồi. Học sâu từng chủ đề.',href:'/module.html?domain=secondary&module=S7KHTN'},
+      {ic:'📚',name:'Sách giáo khoa điện tử KHTN 7 — 35 tuần',rd:'Toàn bộ bài học KHTN lớp 7 theo tuần: lý thuyết → ví dụ giải mẫu → quiz có phản hồi. Học sâu từng chủ đề.',href:'/module?domain=secondary&module=S7KHTN'},
 
       {ic:'🧭',name:'📖 KHTN 7 — Mở đầu: học KHTN thế nào?',rd:'Tuần 1 · Phương pháp tìm hiểu tự nhiên 5 bước, kĩ năng tiến trình và dụng cụ hay dùng.',panel:[
         {h:'Phương pháp tìm hiểu tự nhiên — 5 bước'},
@@ -687,7 +687,7 @@ const SPACES_SECONDARY = {
         {ul:['Kiểm chứng thông tin từ nhiều nguồn trước khi tin & chia sẻ','Tôn trọng bản quyền: ghi nguồn, không sao chép trái phép','Cân bằng thời gian dùng thiết bị, bảo vệ mắt & sức khoẻ']},
         {note:'Là công dân số có trách nhiệm: lịch sự, trung thực và an toàn khi lên mạng.'}]},
       // Code Quest — sandbox block-based programming kiểu Scratch
-      {ic:'🤖',name:'Code Quest — Lập trình kéo thả',rd:'10 level từ "Đi 3 ô tới đích" → mê cung có if-else. Luyện tư duy thuật toán.',href:'/code-quest.html'}],
+      {ic:'🤖',name:'Code Quest — Lập trình kéo thả',rd:'10 level từ "Đi 3 ô tới đích" → mê cung có if-else. Luyện tư duy thuật toán.',href:'/code-quest'}],
     skills:['An toàn số','Tư duy thuật toán'],
     quiz:[{q:'Tổ hợp phím lưu văn bản nhanh?',o:['Ctrl + S','Ctrl + P','Ctrl + C','Alt + F4'],a:0},
       {q:'Khi gặp nội dung xấu/độc trên mạng, em nên?',o:['Không tương tác & báo người lớn/giáo viên','Chia sẻ cho nhiều bạn','Bình luận tranh cãi','Lưu lại để xem tiếp'],a:0},
@@ -731,14 +731,14 @@ const SPACES_SECONDARY = {
         {order:{title:'Sắp xếp 4 bước quan sát một tác phẩm nghệ thuật',items:['Quan sát tổng thể: chủ đề, bố cục, không khí chung','Phân tích chi tiết: màu sắc, đường nét, sắc độ','Cảm nhận cảm xúc tác phẩm gợi lên trong em','Diễn đạt cảm nhận bằng lời của chính em']}},
         {note:'Không có cảm nhận "sai" — quan trọng là biết quan sát kĩ và diễn đạt được suy nghĩ riêng.'}]},
       // Pixel Art Studio — sáng tạo digital art cho HS THCS
-      {ic:'🎨',name:'Pixel Art Studio',rd:'Studio vẽ pixel art 16×16/32×32 với 16 màu, undo/redo, flood-fill, share PNG.',href:'/pixel-art-studio.html'}],
+      {ic:'🎨',name:'Pixel Art Studio',rd:'Studio vẽ pixel art 16×16/32×32 với 16 màu, undo/redo, flood-fill, share PNG.',href:'/pixel-art-studio'}],
     skills:['Chơi đàn cơ bản','Cảm thụ thẩm mỹ','Pha màu & vẽ tự do'],
     quiz:[{q:'Ba màu cơ bản là?',o:['Đỏ, vàng, lam','Đỏ, lục, lam','Cam, tím, lục','Đen, trắng, xám'],a:0},
       {q:'Nhịp 4/4 có mấy phách trong một ô nhịp?',o:['4 phách','2 phách','3 phách','1 phách'],a:0},
       {q:'Pha màu vàng với lam được màu?',o:['Lục (xanh lá)','Cam','Tím','Nâu'],a:0}]},
 
   admin:{emoji:'🏫',name:'Phòng Hiệu bộ',accent:'#64748b',intro:'Khu điều hành nhà trường: nội quy, bảng tin, sơ đồ trường và nơi gửi ý kiến đề xuất.',
-    rooms:[{ic:'📊',name:'Bảng điều khiển học tập',rd:'Theo dõi tiến độ & thành tích.',href:'/dashboard.html'},
+    rooms:[{ic:'📊',name:'Bảng điều khiển học tập',rd:'Theo dõi tiến độ & thành tích.',href:'/dashboard'},
       {ic:'📜',name:'Nội quy học sinh',rd:'Tự kiểm việc thực hiện nội quy.',panel:[
         {h:'Nội quy cơ bản của học sinh THCS'},
         {check:['Đi học đúng giờ, mặc đồng phục đúng quy định','Lễ phép với thầy cô, hoà nhã với bạn bè','Giữ gìn vệ sinh trường lớp, bảo vệ của công','Học bài & làm bài đầy đủ trước khi đến lớp','Không sử dụng điện thoại sai quy định trong giờ học']},
@@ -749,8 +749,8 @@ const SPACES_SECONDARY = {
         {ul:['Dãy phòng học theo khối lớp 6 – 7 – 8 – 9','Phòng học bộ môn: KHTN, Tin học, Ngoại ngữ, Nghệ thuật, Công nghệ','Khu hỗ trợ: Thư viện, Phòng Y tế, Phòng Đoàn – Đội, Phòng truyền thống','Khu thể chất: Nhà đa năng, sân bóng đá, sân bóng rổ','Sân chào cờ, vườn trường, căng tin & bãi xe đạp']},
         {note:'Bấm từng toà nhà trên bản đồ khuôn viên để vào không gian học tương ứng.'}]},
       // Cây Tri Thức — dashboard cá nhân của HS THCS, đặt ở Hiệu bộ là entry chính
-      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Trực quan hoá tiến độ học: mỗi tuần hoàn thành = 1 lá xanh. Lá đầy đủ → cây xum xuê!',href:'/cay-tri-thuc.html'},
-      {ic:'🏆',name:'Bảng Phong Thần Tizia',rd:'Xếp hạng học tập theo tuần / tháng / mọi thời điểm — đặt mục tiêu lên top!',href:'/bang-phong-than.html'}],
+      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Trực quan hoá tiến độ học: mỗi tuần hoàn thành = 1 lá xanh. Lá đầy đủ → cây xum xuê!',href:'/cay-tri-thuc'},
+      {ic:'🏆',name:'Bảng Phong Thần Tizia',rd:'Xếp hạng học tập theo tuần / tháng / mọi thời điểm — đặt mục tiêu lên top!',href:'/bang-phong-than'}],
     skills:['Hiểu nội quy nhà trường','Tham gia xây dựng trường lớp'],
     quiz:[{q:'Khi đến lớp, học sinh nên?',o:['Đi học đúng giờ, chuẩn bị bài đầy đủ','Đến muộn cũng được','Bỏ đồng phục','Không cần soạn bài'],a:0},
       {q:'Của công trong trường (bàn ghế, thiết bị) cần được?',o:['Giữ gìn & bảo vệ','Vẽ bậy lên','Dùng tuỳ tiện rồi bỏ','Mang về nhà'],a:0},
@@ -794,7 +794,7 @@ const SPACES_SECONDARY = {
         {ul:['Học sinh vượt khó học giỏi, gương người tốt việc tốt','Thầy cô tận tâm với nghề, hết lòng vì học sinh','Cựu học sinh thành đạt quay về đóng góp cho trường']},
         {note:'Noi gương người tốt là cách rèn luyện bản thân mỗi ngày.'}]},
       // Bảng Phong Thần — đặt ở Phòng truyền thống vì là nơi ghi danh học sinh giỏi
-      {ic:'🏆',name:'Bảng Phong Thần Tizia',rd:'Xếp hạng học tập theo tuần / tháng / mọi thời kỳ. Trở thành cao thủ luyện thi!',href:'/bang-phong-than.html'}],
+      {ic:'🏆',name:'Bảng Phong Thần Tizia',rd:'Xếp hạng học tập theo tuần / tháng / mọi thời kỳ. Trở thành cao thủ luyện thi!',href:'/bang-phong-than'}],
     skills:['Tự hào truyền thống','Noi gương người tốt'],
     quiz:[{q:'Phòng truyền thống dùng để?',o:['Lưu giữ lịch sử & thành tích nhà trường','Học thể dục','Ăn trưa','Để xe đạp'],a:0},
       {q:'"Kế hoạch nhỏ" là phong trào?',o:['Thu gom giấy vụn/phế liệu gây quỹ Đội','Thi chạy','Thi hát','Thi vẽ'],a:0},
@@ -815,7 +815,7 @@ const SPACES_SECONDARY = {
         {mcq:[{q:'Thấy bạn bị bắt nạt ở trường, em nên?',o:['Can ngăn nếu an toàn & báo thầy cô','Quay video đăng mạng','Hùa theo trêu chọc','Mặc kệ, không liên quan'],a:0,fb:'Không thờ ơ với bạo lực học đường: hỗ trợ bạn & báo người lớn để được giúp đỡ.'},
           {q:'Để làm việc nhóm hiệu quả, cần?',o:['Lắng nghe, phân công & tôn trọng ý kiến','Tự làm hết một mình','Ai nói to thì nghe','Tranh cãi cho thắng'],a:0,fb:'Làm việc nhóm tốt: phân công rõ, lắng nghe và tôn trọng lẫn nhau.'}]}]},
       // Pet Tri Thức — linh vật Đội. THCS thì pet đã ở stage "teen"
-      {ic:'🐉',name:'Tiziamon — linh vật của em',rd:'Pet Tri Thức tiến hoá theo XP. Sinh hoạt Đội đều đặn → Pet thành dragon!',href:'/pet-tri-thuc.html?grade=thcs'}],
+      {ic:'🐉',name:'Tiziamon — linh vật của em',rd:'Pet Tri Thức tiến hoá theo XP. Sinh hoạt Đội đều đặn → Pet thành dragon!',href:'/pet-tri-thuc?grade=thcs'}],
     skills:['Tinh thần đồng đội','Kĩ năng sống tích cực'],
     quiz:[{q:'Điều thứ hai trong 5 điều Bác Hồ dạy?',o:['Học tập tốt, lao động tốt','Yêu Tổ quốc, yêu đồng bào','Khiêm tốn, thật thà, dũng cảm','Giữ gìn vệ sinh thật tốt'],a:0},
       {q:'Tên đầy đủ của Đội?',o:['Đội Thiếu niên Tiền phong Hồ Chí Minh','Đoàn Thanh niên','Hội Sinh viên','Hội Chữ thập đỏ'],a:0},
@@ -878,7 +878,7 @@ const SPACES_SECONDARY = {
       {q:'Cách phòng bệnh đơn giản & hiệu quả nhất?',o:['Rửa tay bằng xà phòng','Nhịn ăn','Thức khuya','Ít vận động'],a:0}]},
 
   canteen:{emoji:'🍜',name:'Căng tin',accent:'#fb7185',intro:'Nơi nghỉ ngơi, ăn uống giữa giờ và rèn nếp sống văn minh, lành mạnh.',
-    rooms:[{ic:'⏱️',name:'Mini-game ôn nhanh',rd:'Giải trí & ôn bài.',href:'/time-attack.html'},
+    rooms:[{ic:'⏱️',name:'Mini-game ôn nhanh',rd:'Giải trí & ôn bài.',href:'/time-attack'},
       {ic:'🥪',name:'Ăn uống lành mạnh',rd:'Chọn món tốt cho sức khoẻ.',panel:[
         {h:'Ăn vặt thông minh'},
         {ul:['Ưu tiên trái cây, sữa, bánh mì thay vì đồ chiên/ngọt nhiều','Hạn chế nước ngọt có ga, đồ ăn nhanh','Không bỏ bữa chính để ăn quà vặt','Giữ vệ sinh: rửa tay trước khi ăn']},
@@ -897,11 +897,11 @@ const SPACES_SECONDARY = {
 
 // ============================================================
 // TRƯỜNG CÔNG NGHỆ THÔNG TIN — không gian bên trong mỗi toà nhà
-// (keyed theo building.id của campus IT trong b-iso-canvas.html)
+// (keyed theo building.id của campus IT trong campuses.js)
 // ============================================================
 const SPACES_IT = {
   admin:{emoji:'⚙️',name:'Hành chính – Hiệu bộ',accent:'#94a3b8',intro:'Trung tâm điều hành Trường CNTT: theo dõi tiến độ, chương trình đào tạo 4 năm, hướng nghiệp và tiếp nhận yêu cầu cải tiến.',
-    rooms:[{ic:'📊',name:'Bảng điều khiển',rd:'Tiến độ, điểm, huy hiệu.',href:'/dashboard.html'},
+    rooms:[{ic:'📊',name:'Bảng điều khiển',rd:'Tiến độ, điểm, huy hiệu.',href:'/dashboard'},
       {ic:'🏛️',name:'Ban điều hành AI',rd:'Gửi đề xuất cải tiến môn học/lab & bình chọn.',board:true},
       {ic:'🧭',name:'Hướng nghiệp CNTT',rd:'Các vị trí nghề nghiệp.',panel:[
         {h:'Một tấm bằng CNTT — nhiều hướng đi'},
@@ -913,8 +913,8 @@ const SPACES_IT = {
           {ic:'🤖',t:'AI/ML Engineer',d:'Huấn luyện & triển khai mô hình AI.'}]},
         {note:'Chọn hướng theo thế mạnh — đặt mục tiêu học phù hợp ở Ký túc xá.'}]},
       // Cây Tri Thức + Bảng Phong Thần — SV CNTT cũng cần dashboard cá nhân
-      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Trực quan hoá tiến độ 4 năm CNTT — mỗi môn hoàn thành = 1 lá.',href:'/cay-tri-thuc.html'},
-      {ic:'🏆',name:'Bảng Phong Thần',rd:'Xếp hạng SV CNTT theo điểm tổng + thành tích hackathon.',href:'/bang-phong-than.html'}],
+      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Trực quan hoá tiến độ 4 năm CNTT — mỗi môn hoàn thành = 1 lá.',href:'/cay-tri-thuc'},
+      {ic:'🏆',name:'Bảng Phong Thần',rd:'Xếp hạng SV CNTT theo điểm tổng + thành tích hackathon.',href:'/bang-phong-than'}],
     skills:['Hiểu chương trình đào tạo','Định hướng nghề nghiệp CNTT'],
     quiz:[{q:'Cử nhân CNTT ở Việt Nam thường đào tạo mấy năm?',o:['3 năm','4 năm','5 năm','6 năm'],a:1},
       {q:'Môn lập trình nhập môn phổ biến hiện nay hay dùng ngôn ngữ?',o:['Python','COBOL','Assembly','Fortran'],a:0},
@@ -924,7 +924,7 @@ const SPACES_IT = {
     rooms:[
       // Chương trình đào tạo Cử nhân CNTT 4 năm (req #107) — chuyển từ Hành chính về
       // Giảng Đường theo đề xuất SV; trang riêng dạng bậc thang tiến trình.
-      {ic:'🎓',name:'Chương trình đào tạo Cử nhân CNTT',rd:'Lộ trình 4 năm dạng bậc thang: mỗi môn có lý thuyết + ví dụ code + nguồn tự học.',href:'/it-curriculum.html?domain=it'},
+      {ic:'🎓',name:'Chương trình đào tạo Cử nhân CNTT',rd:'Lộ trình 4 năm dạng bậc thang: mỗi môn có lý thuyết + ví dụ code + nguồn tự học.',href:'/it-curriculum?domain=it'},
       {ic:'🐍',name:'Thực hành Python',rd:'Đọc code & đoán kết quả.',panel:[{h:'Đọc hiểu code Python'},{p:'Chọn kết quả đúng cho từng đoạn code.'},{mcq:[{q:'print(2 ** 3) in ra gì?',o:['8','6','9','23'],a:0,fb:'** là phép luỹ thừa: 2^3 = 8.'},{q:'len("Tizia") trả về?',o:['8','7','9','Báo lỗi'],a:0,fb:'Chuỗi "Tizia" có 8 ký tự.'},{q:'[1,2,3][-1] trả về?',o:['3','1','-1','Báo lỗi'],a:0,fb:'Chỉ số âm đếm từ cuối: [-1] là phần tử cuối = 3.'}]}]},
       {ic:'📽️',name:'Bài giảng nền tảng',rd:'Các môn cốt lõi năm 1–2.',panel:[
         {h:'Các môn nền tảng'},
@@ -940,7 +940,7 @@ const SPACES_IT = {
         {flash:[{e:'🐞',f:'Bug',b:'Lỗi phần mềm'},{e:'🔁',f:'Loop',b:'Vòng lặp'},
           {e:'🧮',f:'Algorithm',b:'Thuật toán'},{e:'🗃️',f:'Database',b:'Cơ sở dữ liệu'},
           {e:'🔌',f:'API',b:'Giao diện lập trình ứng dụng'},{e:'☁️',f:'Deploy',b:'Triển khai (đưa lên chạy)'}]}]},
-      {ic:'📖',name:'Đọc hiểu tiếng Anh chuyên ngành',rd:'Đọc đoạn văn theo chủ đề, chọn đáp án, nộp bài rồi xem đáp án + giải thích (req #82).',href:'/doc-hieu-tieng-anh.html?domain=it'},
+      {ic:'📖',name:'Đọc hiểu tiếng Anh chuyên ngành',rd:'Đọc đoạn văn theo chủ đề, chọn đáp án, nộp bài rồi xem đáp án + giải thích (req #82).',href:'/doc-hieu-tieng-anh?domain=it'},
       {ic:'⚖️',name:'Đạo đức nghề CNTT',rd:'Tình huống đạo đức số.',panel:[
         {h:'Đạo đức nghề nghiệp'},
         {mcq:[{q:'Khi debug, bạn vô tình truy cập được dữ liệu cá nhân người dùng. Nên?',o:['Không xem/sao chép, báo nhóm & xử lý theo quy định','Lưu lại để dùng sau','Đăng lên mạng cho vui','Bán cho bên thứ ba'],a:0,fb:'Tôn trọng quyền riêng tư & bảo mật dữ liệu là nguyên tắc cốt lõi (Nghị định 13/2023, GDPR).'},
@@ -1045,7 +1045,7 @@ const SPACES_IT = {
         {h:'Module 9 — Dự án tổng hợp: Quản lý chi tiêu'},
         {p:'Kết hợp toàn bộ kỹ năng: dùng list/dict lưu khoản chi, hàm tách chức năng (thêm/tổng/hiển thị theo danh mục), try/except nhập liệu an toàn, file lưu dữ liệu, class KhoanChi. Tiêu chí chấm: chạy không lỗi, code tổ chức rõ ràng, xử lý input sai.'},
         {note:'Đây là bài tổng hợp — hãy chia nhỏ thành các hàm, mỗi hàm một nhiệm vụ; kiểm thử từng phần trước khi ghép.'}]},
-      {ic:'💻',name:'Code Lab — Python nhập môn (thực hành)',rd:'Đọc lý thuyết ở trên xong thì vào đây code: bài Python cơ bản, chấm trên NEU Codelab.',href:'/it-code-lab.html?domain=it&contest=325049'},
+      {ic:'💻',name:'Code Lab — Python nhập môn (thực hành)',rd:'Đọc lý thuyết ở trên xong thì vào đây code: bài Python cơ bản, chấm trên NEU Codelab.',href:'/it-code-lab?domain=it&contest=325049'},
       {ic:'⚡',name:'Thử thách giải thuật',rd:'Giải nhanh bài nhỏ.',panel:[{h:'Khởi động tư duy lập trình'},{mcq:[{q:'Đảo ngược chuỗi "abc" được?',o:['"cba"','"abc"','"bca"','Báo lỗi'],a:0,fb:'Đảo ngược thứ tự: c-b-a.'},{q:'Tổng 1+2+…+100 bằng?',o:['5050','100','1000','5000'],a:0,fb:'Công thức n(n+1)/2 = 100×101/2 = 5050.'},{q:'Kiểm tra một số là chẵn dùng phép?',o:['n % 2 == 0','n / 2','n * 2','n + 2'],a:0,fb:'Số dư khi chia 2 bằng 0 ⇒ số chẵn.'}]}]},
       {ic:'🐞',name:'Quy trình debug',rd:'4 kỹ thuật cốt lõi + 5 đoạn code lỗi thật để luyện.',panel:[
         {h:'4 kỹ thuật debug cốt lõi'},
@@ -1090,10 +1090,10 @@ const SPACES_IT = {
       {q:'Cách tốt để lỗi đã sửa không tái phát?',o:['Viết test tự động cho trường hợp đó','Xoá file','Ẩn thông báo lỗi','Khởi động lại máy'],a:0}]},
 
   algolab:{emoji:'🌳',name:'Lab Giải thuật & CTDL',accent:'#4ade80',intro:'Cấu trúc dữ liệu và giải thuật: chọn đúng cấu trúc, phân tích độ phức tạp, luyện tư duy giải bài.',
-    rooms:[{ic:'📊',name:'Trực quan giải thuật — xem từng bước',rd:'Bubble/Selection/Insertion/Merge/Quick chạy động: so sánh, hoán đổi, Big-O + củng cố.',href:'/it-algo-viz.html?domain=it'},
-      {ic:'🧮',name:'Code Lab — CTDL & Giải thuật',rd:'6 bài Python (đệ quy, sắp xếp, hai con trỏ, GCD) — chấm trên NEU Codelab.',href:'/it-code-lab.html?domain=it&contest=255760'},
+    rooms:[{ic:'📊',name:'Trực quan giải thuật — xem từng bước',rd:'Bubble/Selection/Insertion/Merge/Quick chạy động: so sánh, hoán đổi, Big-O + củng cố.',href:'/it-algo-viz?domain=it'},
+      {ic:'🧮',name:'Code Lab — CTDL & Giải thuật',rd:'6 bài Python (đệ quy, sắp xếp, hai con trỏ, GCD) — chấm trên NEU Codelab.',href:'/it-code-lab?domain=it&contest=255760'},
       // Code Quest — game block-based dành cho SV CNTT khởi động tư duy thuật toán
-      {ic:'🤖',name:'Code Quest — sandbox tư duy',rd:'Block-based puzzle 10 level — luyện tư duy phân tích bài + cấu trúc lặp/rẽ nhánh.',href:'/code-quest.html'},
+      {ic:'🤖',name:'Code Quest — sandbox tư duy',rd:'Block-based puzzle 10 level — luyện tư duy phân tích bài + cấu trúc lặp/rẽ nhánh.',href:'/code-quest'},
       {ic:'🧗',name:'Luyện giải bài',rd:'Chọn thuật toán & cấu trúc đúng.',panel:[{h:'Chọn đúng công cụ cho bài toán'},{mcq:[{q:'Tìm một phần tử trong MẢNG ĐÃ SẮP XẾP nhanh nhất bằng?',o:['Tìm kiếm nhị phân O(log n)','Duyệt tuyến tính O(n)','Sắp xếp lại rồi duyệt','Chọn ngẫu nhiên'],a:0,fb:'Mảng đã sắp xếp ⇒ binary search O(log n).'},{q:'Hàng đợi công việc xử lý theo thứ tự đến nên dùng?',o:['Queue (FIFO)','Stack (LIFO)','Mảng ngẫu nhiên','Cây nhị phân'],a:0,fb:'Đến trước xử lý trước ⇒ Queue.'},{q:'Liên tục lấy phần tử NHỎ NHẤT nên dùng?',o:['Min-heap (priority queue)','Mảng thường','Stack','Hash map'],a:0,fb:'Heap cho lấy min/max ở O(log n).'}]}]},
       {ic:'🧱',name:'Cấu trúc dữ liệu',rd:'Lật thẻ đặc điểm & ứng dụng.',panel:[
         {p:'Lật thẻ ôn các cấu trúc dữ liệu nền tảng.'},
@@ -1114,7 +1114,7 @@ const SPACES_IT = {
       {q:'Duyệt đồ thị theo chiều rộng (BFS) dùng cấu trúc?',o:['Queue','Stack','Heap','Cây nhị phân'],a:0}]},
 
   dblab:{emoji:'🗄️',name:'Trung tâm CSDL',accent:'#60a5fa',intro:'Cơ sở dữ liệu quan hệ: thiết kế bảng, viết SQL, chuẩn hoá và phòng tránh SQL injection.',
-    rooms:[{ic:'⌨️',name:'SQL Playground — viết & chạy truy vấn',rd:'Bảng thật trong bộ nhớ: viết SELECT/WHERE/JOIN/GROUP BY, 5 thử thách chấm tự động.',href:'/it-sql-playground.html?domain=it'},
+    rooms:[{ic:'⌨️',name:'SQL Playground — viết & chạy truy vấn',rd:'Bảng thật trong bộ nhớ: viết SELECT/WHERE/JOIN/GROUP BY, 5 thử thách chấm tự động.',href:'/it-sql-playground?domain=it'},
       // Nội dung chi tiết 3 phòng CSDL do cô Chu Thi Hue soạn (req #126, #127, #128 · 02/08).
       {ic:'🔎',name:'SQL căn bản',rd:'6 câu lệnh cốt lõi: cú pháp, ví dụ, lỗi thường gặp.',panel:[
         {h:'Bộ lệnh SQL thường dùng'},
@@ -1259,7 +1259,7 @@ const SPACES_IT = {
       {q:'TCP khác UDP ở điểm chính?',o:['TCP tin cậy, có thứ tự; UDP nhanh, không đảm bảo','UDP an toàn hơn','TCP không cần kết nối','Giống hệt nhau'],a:0}]},
 
   seclab:{emoji:'🔒',name:'TT An toàn thông tin – CTF',accent:'#ef4444',intro:'An toàn thông tin theo hướng phòng thủ: OWASP Top 10, mật mã cơ bản và sân chơi Capture The Flag có đạo đức.',
-    rooms:[{ic:'🔓',name:'Mật mã & CTF — giải cờ tương tác',rd:'Bàn làm việc Caesar, phân tích tần suất & 3 thử thách bắt cờ (mã cổ điển).',href:'/it-cipher-ctf.html?domain=it'},
+    rooms:[{ic:'🔓',name:'Mật mã & CTF — giải cờ tương tác',rd:'Bàn làm việc Caesar, phân tích tần suất & 3 thử thách bắt cờ (mã cổ điển).',href:'/it-cipher-ctf?domain=it'},
       {ic:'🚩',name:'Các dạng đề CTF',rd:'Làm quen sân chơi CTF.',panel:[
         {h:'Các thể loại Capture The Flag'},
         {cards:[{ic:'🌐',t:'Web',d:'Lỗ hổng ứng dụng web (XSS, SQLi…).'},
@@ -1362,7 +1362,7 @@ const SPACES_IT = {
       {q:'Phân cụm khách hàng thành nhóm (không nhãn) là?',o:['Học không giám sát','Học có giám sát','Hồi quy','Phân loại nhị phân'],a:0}]},
 
   webstudio:{emoji:'🎨',name:'Studio Web & Mobile',accent:'#f472b6',intro:'Phát triển web và mobile: HTML/CSS/JS, responsive, REST API, khả năng truy cập và ứng dụng di động.',
-    rooms:[{ic:'🎨',name:'Web Playground — code & xem ngay',rd:'Viết HTML/CSS/JS, xem trước trực tiếp.',href:'/it-web-playground.html?domain=it'},
+    rooms:[{ic:'🎨',name:'Web Playground — code & xem ngay',rd:'Viết HTML/CSS/JS, xem trước trực tiếp.',href:'/it-web-playground?domain=it'},
       {ic:'🧱',name:'Bộ ba nền tảng web',rd:'HTML · CSS · JavaScript.',panel:[
         {h:'Ba lớp của một trang web'},
         {cards:[{ic:'📄',t:'HTML',d:'Cấu trúc & nội dung.'},{ic:'🎨',t:'CSS',d:'Trình bày, bố cục, màu.'},
@@ -1382,7 +1382,7 @@ const SPACES_IT = {
           {ic:'🦋',t:'Flutter',d:'Một codebase, đa nền tảng (Dart).'},{ic:'⚛️',t:'React Native',d:'JS/TS, đa nền tảng.'}]},
         {note:'Cross-platform tiết kiệm công sức; native tối ưu hiệu năng & tính năng đặc thù.'}]},
       // Pixel Art Studio — UI/UX cho dev: thiết kế icon, sprite game, ảnh placeholder
-      {ic:'🎨',name:'Pixel Art Studio',rd:'Tool vẽ pixel cho dev — design icon app, sprite game, asset PNG retro.',href:'/pixel-art-studio.html'}],
+      {ic:'🎨',name:'Pixel Art Studio',rd:'Tool vẽ pixel cho dev — design icon app, sprite game, asset PNG retro.',href:'/pixel-art-studio'}],
     skills:['Làm chủ HTML/CSS/JS','Responsive & a11y','Hiểu mobile dev'],
     quiz:[{q:'CSS chịu trách nhiệm gì trên trang web?',o:['Trình bày & bố cục','Lưu cơ sở dữ liệu','Định tuyến mạng','Biên dịch mã'],a:0},
       {q:'Kỹ thuật bố cục linh hoạt hiện đại của CSS?',o:['Flexbox / Grid','Bảng (table) lồng nhau','Thẻ font','iframe'],a:0},
@@ -1468,7 +1468,7 @@ const SPACES_IT = {
       {q:'Chuỗi ngày học (streak) khuyến khích thói quen?',o:['Học/code đều mỗi ngày','Học 1 lần/tháng','Bỏ học','Học ngẫu nhiên'],a:0}]},
 
   museum:{emoji:'🖥️',name:'Bảo tàng Công nghệ',accent:'#9aa6b2',intro:'Lịch sử ngành máy tính và những con người đặt nền móng cho công nghệ thông tin.',
-    rooms:[{ic:'🚀',name:'Khám phá Bảo tàng đầy đủ',rd:'Trục tiến trình phát triển · thành tựu đột phá · thuật ngữ mới · case study thực tế (req #92/#93).',href:'/bao-tang-cong-nghe.html?domain=it'},
+    rooms:[{ic:'🚀',name:'Khám phá Bảo tàng đầy đủ',rd:'Trục tiến trình phát triển · thành tựu đột phá · thuật ngữ mới · case study thực tế (req #92/#93).',href:'/bao-tang-cong-nghe?domain=it'},
       {ic:'🏛️',name:'Lịch sử máy tính',rd:'Dòng thời gian các cột mốc.',panel:[
         {h:'Dòng thời gian máy tính'},
         {timeline:[{t:'1843 — Ada Lovelace',d:'Thuật toán đầu tiên cho máy của Babbage.'},
@@ -1497,13 +1497,13 @@ const SPACES_IT = {
 // ====== TRƯỜNG TIỂU HỌC — không gian bên trong từng toà (lớp 1–5 + phòng chức năng) ======
 const SPACES_PRIMARY = {
   g1:{emoji:'1️⃣',name:'Lớp 1',accent:'#ef4444',intro:'Lớp 1 — những bước đầu tiên: tập đếm, tập đọc và làm quen trường lớp. Học mà chơi, chơi mà học!',
-    rooms:[{ic:'➗',name:'Toán lớp 1',rd:'Đếm & so sánh số trong 100, cộng trừ không nhớ, hình cơ bản. Có mini-game Bão Số Học bên trong.',href:'/module.html?domain=primary&module=P1'},
+    rooms:[{ic:'➗',name:'Toán lớp 1',rd:'Đếm & so sánh số trong 100, cộng trừ không nhớ, hình cơ bản. Có mini-game Bão Số Học bên trong.',href:'/module?domain=primary&module=P1'},
       {ic:'📖',name:'Tiếng Việt 1 — Học vần',rd:'Học âm, vần và tập đọc trơn.',panel:[
         {h:'Bắt đầu biết đọc'},
         {ul:['Học các âm và vần, ghép lại thành tiếng','Đánh vần rồi đọc trơn cả tiếng','Đọc to, rõ ràng từng câu ngắn','Tập viết chữ thường và chữ hoa']},
         {note:'Mỗi tối đọc vài câu cùng bố mẹ, em sẽ mau biết đọc!'}]},
       // Đố Chữ Ghép Vần — luyện ghép chữ tiếng Việt, phù hợp lớp 1-3
-      {ic:'🔤',name:'Đố Chữ Ghép Vần',rd:'Kéo thả các chữ để ghép thành từ — 60 từ chia 3 cấp từ dễ đến khó.',href:'/do-chu-ghep-van.html'},
+      {ic:'🔤',name:'Đố Chữ Ghép Vần',rd:'Kéo thả các chữ để ghép thành từ — 60 từ chia 3 cấp từ dễ đến khó.',href:'/do-chu-ghep-van'},
       {ic:'🔤',name:'Tiếng Anh 1 — Lật thẻ',rd:'Chào hỏi, màu sắc và con vật.',panel:[
         {p:'Bấm vào thẻ để học những từ tiếng Anh đầu tiên.'},
         {flash:[{e:'👋',f:'Hello',b:'Xin chào'},{e:'🔴',f:'Red',b:'Màu đỏ'},{e:'🔵',f:'Blue',b:'Màu xanh'},{e:'1️⃣',f:'One',b:'Số một'},{e:'🐱',f:'Cat',b:'Con mèo'},{e:'🐶',f:'Dog',b:'Con chó'}]}]},
@@ -1512,7 +1512,7 @@ const SPACES_PRIMARY = {
         {ul:['Các thành viên trong gia đình em','Trường lớp: thầy cô, bạn bè, đồ dùng học tập','Giữ vệ sinh: rửa tay, đánh răng, mặc ấm khi trời lạnh']},
         {mcq:[{q:'Trước khi ăn và sau khi đi vệ sinh, em cần làm gì?',o:['Rửa tay bằng xà phòng','Lau tay vào áo','Không cần làm gì','Chỉ thổi cho sạch'],a:0,fb:'Rửa tay với xà phòng giúp phòng bệnh — nhớ rửa đủ các bước nhé!'}]}]},
       // Bản đồ VN — game khám phá 34 tỉnh/thành, phù hợp HS lớp 1 khám phá quê hương
-      {ic:'🗺️',name:'Bản đồ Việt Nam Tri thức',rd:'34 tỉnh thành — 34 câu chuyện. Click vào tỉnh để xem đặc sản + làm quiz.',href:'/ban-do-vn.html'}],
+      {ic:'🗺️',name:'Bản đồ Việt Nam Tri thức',rd:'34 tỉnh thành — 34 câu chuyện. Click vào tỉnh để xem đặc sản + làm quiz.',href:'/ban-do-vn'}],
     skills:['Đếm & cộng trừ trong 100','Bắt đầu biết đọc'],
     quiz:[{q:'Số liền sau của 9 là số nào?',o:['10','8','11','0'],a:0},
       {q:'5 + 3 = ?',o:['8','7','9','6'],a:0},
@@ -1520,37 +1520,37 @@ const SPACES_PRIMARY = {
 
   g2:{emoji:'2️⃣',name:'Lớp 2',accent:'#f59e0b',intro:'Lớp 2 — Đầy đủ 9 môn theo GDPT 2018 (mỗi môn 36 tuần) · Mỗi môn BÊN TRONG có 1 mini-game riêng phù hợp: Bão Số Học, Ghép Vần, Memory Match, Phản Xạ Cầu Thủ, Đô-Rê-Mi Bay, Pixel Art, Phân Loại Rác, Bản đồ 34 tỉnh, Đúng hay Sai.',
     rooms:[
-      // Mỗi môn lớp 2 chứa SẴN 1 mini-game riêng bên trong (xem MODULE_GAMES ở module.html).
-      {ic:'➗',name:'Toán lớp 2',rd:'HK1: Cộng trừ có nhớ, bảng nhân 2-5. HK2: Bảng chia, đơn vị đo, số đến 1000, tiền VN, chu vi. ⛈️ Mini-game bên trong: Bão Số Học.',href:'/module.html?domain=primary&module=P2'},
-      {ic:'📖',name:'Tiếng Việt lớp 2',rd:'HK1: Đọc-hiểu, từ chỉ sự vật/hoạt động/đặc điểm, mẫu câu Ai là gì?. HK2: Dấu câu, mở rộng vốn từ, viết đoạn 3-5 câu. 🔤 Mini-game bên trong: Ghép Vần.',href:'/module.html?domain=primary&module=P2TV'},
-      {ic:'🇬🇧',name:'Tiếng Anh lớp 2',rd:'HK1: Greetings, numbers 1-10, colors, body, family. HK2: Animals, food, classroom, weekdays, weather. 🎴 Mini-game bên trong: Memory Match.',href:'/module.html?domain=primary&module=P2TA'},
-      {ic:'⚽',name:'Giáo dục thể chất lớp 2',rd:'HK1: Đội hình đội ngũ, bài thể dục phát triển chung, đi-chạy-nhảy. HK2: Ném-bắt bóng, tâng cầu, trò chơi dân gian. 🏃 Mini-game bên trong: Phản Xạ Cầu Thủ.',href:'/module.html?domain=primary&module=P2GDTC'},
-      {ic:'🎵',name:'Âm nhạc lớp 2',rd:'HK1: Bài hát thiếu nhi, cao độ-trường độ, tiết tấu. HK2: Đọc nhạc Đô-Rê-Mi, vận động theo nhạc, trống-mõ-thanh phách. 🎶 Mini-game bên trong: Đô-Rê-Mi Bay.',href:'/module.html?domain=primary&module=P2AN'},
-      {ic:'🎨',name:'Mĩ thuật lớp 2',rd:'HK1: Màu cơ bản, trang trí, vẽ gia đình-trường học, nặn đất. HK2: Xé dán, tranh dân gian Đông Hồ, đề tài lễ hội. 🖌️ Mini-game bên trong: Pixel Art Studio.',href:'/module.html?domain=primary&module=P2MT'},
-      {ic:'🎪',name:'Hoạt động trải nghiệm lớp 2',rd:'HK1: Tự phục vụ, vệ sinh cá nhân, ứng xử trong gia đình-nhà trường. HK2: An toàn giao thông, môi trường, làm việc nhà, định hướng nghề. ♻️ Mini-game bên trong: Phân Loại Rác.',href:'/module.html?domain=primary&module=P2HDTN'},
-      {ic:'🌍',name:'Tự nhiên & Xã hội lớp 2',rd:'HK1: Gia đình (thế hệ, nghề người thân), trường học, cộng đồng địa phương. HK2: Thực-động vật, cơ thể người, Mặt Trời-Mặt Trăng. 🗺️ Mini-game bên trong: Bản đồ 34 tỉnh.',href:'/module.html?domain=primary&module=P2TNXH'},
-      {ic:'🤝',name:'Đạo đức lớp 2',rd:'HK1: Yêu lao động, kính trọng thầy cô, yêu ông bà cha mẹ, giúp bạn. HK2: Trung thực, bảo vệ của công, yêu quê hương, vệ sinh công cộng. ✅ Mini-game bên trong: Đúng hay Sai.',href:'/module.html?domain=primary&module=P2DD'}],
+      // Mỗi môn lớp 2 chứa SẴN 1 mini-game riêng bên trong (xem MODULE_GAMES ở /module).
+      {ic:'➗',name:'Toán lớp 2',rd:'HK1: Cộng trừ có nhớ, bảng nhân 2-5. HK2: Bảng chia, đơn vị đo, số đến 1000, tiền VN, chu vi. ⛈️ Mini-game bên trong: Bão Số Học.',href:'/module?domain=primary&module=P2'},
+      {ic:'📖',name:'Tiếng Việt lớp 2',rd:'HK1: Đọc-hiểu, từ chỉ sự vật/hoạt động/đặc điểm, mẫu câu Ai là gì?. HK2: Dấu câu, mở rộng vốn từ, viết đoạn 3-5 câu. 🔤 Mini-game bên trong: Ghép Vần.',href:'/module?domain=primary&module=P2TV'},
+      {ic:'🇬🇧',name:'Tiếng Anh lớp 2',rd:'HK1: Greetings, numbers 1-10, colors, body, family. HK2: Animals, food, classroom, weekdays, weather. 🎴 Mini-game bên trong: Memory Match.',href:'/module?domain=primary&module=P2TA'},
+      {ic:'⚽',name:'Giáo dục thể chất lớp 2',rd:'HK1: Đội hình đội ngũ, bài thể dục phát triển chung, đi-chạy-nhảy. HK2: Ném-bắt bóng, tâng cầu, trò chơi dân gian. 🏃 Mini-game bên trong: Phản Xạ Cầu Thủ.',href:'/module?domain=primary&module=P2GDTC'},
+      {ic:'🎵',name:'Âm nhạc lớp 2',rd:'HK1: Bài hát thiếu nhi, cao độ-trường độ, tiết tấu. HK2: Đọc nhạc Đô-Rê-Mi, vận động theo nhạc, trống-mõ-thanh phách. 🎶 Mini-game bên trong: Đô-Rê-Mi Bay.',href:'/module?domain=primary&module=P2AN'},
+      {ic:'🎨',name:'Mĩ thuật lớp 2',rd:'HK1: Màu cơ bản, trang trí, vẽ gia đình-trường học, nặn đất. HK2: Xé dán, tranh dân gian Đông Hồ, đề tài lễ hội. 🖌️ Mini-game bên trong: Pixel Art Studio.',href:'/module?domain=primary&module=P2MT'},
+      {ic:'🎪',name:'Hoạt động trải nghiệm lớp 2',rd:'HK1: Tự phục vụ, vệ sinh cá nhân, ứng xử trong gia đình-nhà trường. HK2: An toàn giao thông, môi trường, làm việc nhà, định hướng nghề. ♻️ Mini-game bên trong: Phân Loại Rác.',href:'/module?domain=primary&module=P2HDTN'},
+      {ic:'🌍',name:'Tự nhiên & Xã hội lớp 2',rd:'HK1: Gia đình (thế hệ, nghề người thân), trường học, cộng đồng địa phương. HK2: Thực-động vật, cơ thể người, Mặt Trời-Mặt Trăng. 🗺️ Mini-game bên trong: Bản đồ 34 tỉnh.',href:'/module?domain=primary&module=P2TNXH'},
+      {ic:'🤝',name:'Đạo đức lớp 2',rd:'HK1: Yêu lao động, kính trọng thầy cô, yêu ông bà cha mẹ, giúp bạn. HK2: Trung thực, bảo vệ của công, yêu quê hương, vệ sinh công cộng. ✅ Mini-game bên trong: Đúng hay Sai.',href:'/module?domain=primary&module=P2DD'}],
     skills:['9 môn GDPT 2018 đầy đủ','Mỗi môn 36 tuần (HK1+HK2)','~1700 câu hỏi cả năm học'],
     quiz:[{q:'2 × 4 = ?',o:['8','6','10','24'],a:0},
       {q:'27 + 5 = ?',o:['32','22','31','37'],a:0},
       {q:'Từ nào chỉ con vật?',o:['Con gà','Cái bàn','Chạy','Xanh'],a:0}]},
 
   g3:{emoji:'3️⃣',name:'Lớp 3',accent:'#22c55e',intro:'Lớp 3 — đầy đủ 9 môn × 35 tuần theo GDPT 2018. Thành thạo bảng nhân chia, tính chu vi và viết đoạn văn ngắn.',
-    rooms:[{ic:'➗',name:'Toán lớp 3',rd:'Bảng nhân/chia 6–9, chu vi, số đến 100 000, kg-g, ml-lít, tiền VN, hình hộp. Có mini-game Bão Số Học bên trong.',href:'/module.html?domain=primary&module=P3'},
-      {ic:'📖',name:'Tiếng Việt lớp 3',rd:'Đọc hiểu, từ loại, kiểu câu Ai-làm gì/thế nào, MRVT, viết thư - biên bản.',href:'/module.html?domain=primary&module=P3TV'},
-      {ic:'🇬🇧',name:'Tiếng Anh lớp 3',rd:'Greetings, family, friends, body, toys, school subjects, food, animals.',href:'/module.html?domain=primary&module=P3TA'},
-      {ic:'🌏',name:'TN-XH lớp 3',rd:'Họ hàng, cộng đồng, ATGT, phòng chống xâm hại, thực-động vật, hệ tuần hoàn.',href:'/module.html?domain=primary&module=P3TNXH'},
-      {ic:'💝',name:'Đạo đức lớp 3',rd:'Yêu Tổ quốc, kính thầy cô, tự lập, trung thực, an toàn mạng.',href:'/module.html?domain=primary&module=P3DD'},
-      {ic:'🎵',name:'Âm nhạc lớp 3',rd:'Nhịp 3/4, móc đơn, recorder, gõ đệm, dân ca 3 miền.',href:'/module.html?domain=primary&module=P3AN'},
-      {ic:'🎨',name:'Mĩ thuật lớp 3',rd:'Màu nóng-lạnh, in mộc bản, phong cảnh, Origami, tranh Tết.',href:'/module.html?domain=primary&module=P3MT'},
-      {ic:'⚽',name:'GDTC lớp 3',rd:'Bài thể dục liên hoàn, chạy 30m, bật xa, nhảy dây, đá cầu, trò chơi dân gian.',href:'/module.html?domain=primary&module=P3GDTC'},
-      {ic:'🌟',name:'HĐ trải nghiệm lớp 3',rd:'Kế hoạch tuần, sinh nhật, an toàn xe đạp, Đội Thiếu niên, dã ngoại.',href:'/module.html?domain=primary&module=P3HDTN'},
+    rooms:[{ic:'➗',name:'Toán lớp 3',rd:'Bảng nhân/chia 6–9, chu vi, số đến 100 000, kg-g, ml-lít, tiền VN, hình hộp. Có mini-game Bão Số Học bên trong.',href:'/module?domain=primary&module=P3'},
+      {ic:'📖',name:'Tiếng Việt lớp 3',rd:'Đọc hiểu, từ loại, kiểu câu Ai-làm gì/thế nào, MRVT, viết thư - biên bản.',href:'/module?domain=primary&module=P3TV'},
+      {ic:'🇬🇧',name:'Tiếng Anh lớp 3',rd:'Greetings, family, friends, body, toys, school subjects, food, animals.',href:'/module?domain=primary&module=P3TA'},
+      {ic:'🌏',name:'TN-XH lớp 3',rd:'Họ hàng, cộng đồng, ATGT, phòng chống xâm hại, thực-động vật, hệ tuần hoàn.',href:'/module?domain=primary&module=P3TNXH'},
+      {ic:'💝',name:'Đạo đức lớp 3',rd:'Yêu Tổ quốc, kính thầy cô, tự lập, trung thực, an toàn mạng.',href:'/module?domain=primary&module=P3DD'},
+      {ic:'🎵',name:'Âm nhạc lớp 3',rd:'Nhịp 3/4, móc đơn, recorder, gõ đệm, dân ca 3 miền.',href:'/module?domain=primary&module=P3AN'},
+      {ic:'🎨',name:'Mĩ thuật lớp 3',rd:'Màu nóng-lạnh, in mộc bản, phong cảnh, Origami, tranh Tết.',href:'/module?domain=primary&module=P3MT'},
+      {ic:'⚽',name:'GDTC lớp 3',rd:'Bài thể dục liên hoàn, chạy 30m, bật xa, nhảy dây, đá cầu, trò chơi dân gian.',href:'/module?domain=primary&module=P3GDTC'},
+      {ic:'🌟',name:'HĐ trải nghiệm lớp 3',rd:'Kế hoạch tuần, sinh nhật, an toàn xe đạp, Đội Thiếu niên, dã ngoại.',href:'/module?domain=primary&module=P3HDTN'},
       {ic:'📖',name:'Tiếng Việt 3 — Từ & câu',rd:'Từ chỉ sự vật, hoạt động, đặc điểm.',panel:[
         {h:'Luyện từ và câu'},
         {cards:[{ic:'🍎',t:'Từ chỉ sự vật',d:'bàn, cây, mẹ, con mèo…'},{ic:'🏃',t:'Từ chỉ hoạt động',d:'chạy, đọc, hát…'},{ic:'🌈',t:'Từ chỉ đặc điểm',d:'cao, xanh, ngoan…'}]},
         {note:'Mẫu câu: "Ai là gì?", "Ai làm gì?", "Ai thế nào?".'}]},
       // Đố Chữ Ghép Vần — cấp medium phù hợp lớp 3 (từ 5-7 chữ cái)
-      {ic:'🔤',name:'Đố Chữ Ghép Vần (Medium)',rd:'Ghép từ 5-7 chữ cái: trường học, biển xanh, mặt trời… có gợi ý.',href:'/do-chu-ghep-van.html'},
+      {ic:'🔤',name:'Đố Chữ Ghép Vần (Medium)',rd:'Ghép từ 5-7 chữ cái: trường học, biển xanh, mặt trời… có gợi ý.',href:'/do-chu-ghep-van'},
       {ic:'🔤',name:'Tiếng Anh 3 — Lật thẻ',rd:'Gia đình và cơ thể.',panel:[
         {flash:[{e:'👩',f:'Mother',b:'Mẹ'},{e:'👨',f:'Father',b:'Bố'},{e:'✋',f:'Hand',b:'Bàn tay'},{e:'👀',f:'Eyes',b:'Đôi mắt'},{e:'😀',f:'Happy',b:'Vui'},{e:'🟢',f:'Green',b:'Màu xanh lá'}]}]},
       {ic:'🌏',name:'TN&XH — Cơ thể & họ hàng',rd:'Giữ gìn sức khoẻ.',panel:[
@@ -1562,17 +1562,17 @@ const SPACES_PRIMARY = {
       {q:'Từ "ngoan" là từ chỉ?',o:['Đặc điểm','Sự vật','Hoạt động','Số lượng'],a:0}]},
 
   g4:{emoji:'4️⃣',name:'Lớp 4',accent:'#0ea5e9',intro:'Lớp 4 — đầy đủ 11 môn × 35 tuần theo GDPT 2018. Phân số, dấu hiệu chia hết và bắt đầu môn Khoa học, Lịch sử & Địa lí, Công nghệ.',
-    rooms:[{ic:'➗',name:'Toán lớp 4',rd:'Số đến lớp triệu, phân số (4 phép), dấu hiệu chia hết, góc, hình bình hành.',href:'/module.html?domain=primary&module=P4'},
-      {ic:'📖',name:'Tiếng Việt lớp 4',rd:'Danh-động-tính từ, kiểu câu, MRVT, văn miêu tả đồ vật-cây cối-con vật.',href:'/module.html?domain=primary&module=P4TV'},
-      {ic:'🇬🇧',name:'Tiếng Anh lớp 4',rd:'Present simple/continuous, can/can\'t, past simple, future will/going to.',href:'/module.html?domain=primary&module=P4TA'},
-      {ic:'🔬',name:'Khoa học lớp 4',rd:'Nước, không khí, ánh sáng, nhiệt, âm thanh, thực-động vật, dinh dưỡng.',href:'/module.html?domain=primary&module=P4KH'},
-      {ic:'🗺️',name:'Lịch sử & Địa lý 4',rd:'Bản đồ, các vùng VN, Văn Lang-Âu Lạc, Lý-Trần, Lê Lợi, Quang Trung.',href:'/module.html?domain=primary&module=P4LSDL'},
-      {ic:'💝',name:'Đạo đức lớp 4',rd:'Yêu thương, kính thầy cô, biết ơn người lao động, trung thực, tiết kiệm.',href:'/module.html?domain=primary&module=P4DD'},
-      {ic:'🎵',name:'Âm nhạc lớp 4',rd:'Nhịp 2/4 - 3/4, recorder, dân ca vùng, Em yêu hòa bình, Bàn tay mẹ.',href:'/module.html?domain=primary&module=P4AN'},
-      {ic:'🎨',name:'Mĩ thuật lớp 4',rd:'Bố cục cân đối, tĩnh vật, chân dung, in mộc bản, thiết kế logo.',href:'/module.html?domain=primary&module=P4MT'},
-      {ic:'⚽',name:'GDTC lớp 4',rd:'Bài thể dục 8 động tác, chạy 60m, bật xa, nhảy dây tập thể, đá cầu.',href:'/module.html?domain=primary&module=P4GDTC'},
-      {ic:'🌟',name:'HĐ trải nghiệm lớp 4',rd:'Kỹ năng học tập, làm việc nhóm, dã ngoại, các nghề, ngày lễ lớn.',href:'/module.html?domain=primary&module=P4HDTN'},
-      {ic:'🔧',name:'Công nghệ lớp 4',rd:'Hoa cây cảnh, chậu cây tự chế, an toàn lao động, lắp ghép, máy tính cá nhân.',href:'/module.html?domain=primary&module=P4CN'},
+    rooms:[{ic:'➗',name:'Toán lớp 4',rd:'Số đến lớp triệu, phân số (4 phép), dấu hiệu chia hết, góc, hình bình hành.',href:'/module?domain=primary&module=P4'},
+      {ic:'📖',name:'Tiếng Việt lớp 4',rd:'Danh-động-tính từ, kiểu câu, MRVT, văn miêu tả đồ vật-cây cối-con vật.',href:'/module?domain=primary&module=P4TV'},
+      {ic:'🇬🇧',name:'Tiếng Anh lớp 4',rd:'Present simple/continuous, can/can\'t, past simple, future will/going to.',href:'/module?domain=primary&module=P4TA'},
+      {ic:'🔬',name:'Khoa học lớp 4',rd:'Nước, không khí, ánh sáng, nhiệt, âm thanh, thực-động vật, dinh dưỡng.',href:'/module?domain=primary&module=P4KH'},
+      {ic:'🗺️',name:'Lịch sử & Địa lý 4',rd:'Bản đồ, các vùng VN, Văn Lang-Âu Lạc, Lý-Trần, Lê Lợi, Quang Trung.',href:'/module?domain=primary&module=P4LSDL'},
+      {ic:'💝',name:'Đạo đức lớp 4',rd:'Yêu thương, kính thầy cô, biết ơn người lao động, trung thực, tiết kiệm.',href:'/module?domain=primary&module=P4DD'},
+      {ic:'🎵',name:'Âm nhạc lớp 4',rd:'Nhịp 2/4 - 3/4, recorder, dân ca vùng, Em yêu hòa bình, Bàn tay mẹ.',href:'/module?domain=primary&module=P4AN'},
+      {ic:'🎨',name:'Mĩ thuật lớp 4',rd:'Bố cục cân đối, tĩnh vật, chân dung, in mộc bản, thiết kế logo.',href:'/module?domain=primary&module=P4MT'},
+      {ic:'⚽',name:'GDTC lớp 4',rd:'Bài thể dục 8 động tác, chạy 60m, bật xa, nhảy dây tập thể, đá cầu.',href:'/module?domain=primary&module=P4GDTC'},
+      {ic:'🌟',name:'HĐ trải nghiệm lớp 4',rd:'Kỹ năng học tập, làm việc nhóm, dã ngoại, các nghề, ngày lễ lớn.',href:'/module?domain=primary&module=P4HDTN'},
+      {ic:'🔧',name:'Công nghệ lớp 4',rd:'Hoa cây cảnh, chậu cây tự chế, an toàn lao động, lắp ghép, máy tính cá nhân.',href:'/module?domain=primary&module=P4CN'},
       {ic:'📖',name:'Tiếng Việt 4 — Câu & văn',rd:'Câu kể, câu hỏi, câu cảm; viết bài văn.',panel:[
         {h:'Các kiểu câu'},
         {ul:['Câu kể: thuật lại sự việc, kết thúc bằng dấu chấm','Câu hỏi: hỏi điều chưa biết, kết thúc bằng dấu chấm hỏi','Câu cảm: bộc lộ cảm xúc, thường có "ôi, chao, biết bao!"']},
@@ -1585,24 +1585,24 @@ const SPACES_PRIMARY = {
         {ul:['Nhà nước Văn Lang – Âu Lạc: buổi đầu dựng nước','Truyền thuyết Con Rồng cháu Tiên, Sơn Tinh – Thuỷ Tinh','Việt Nam hình chữ S, có đồng bằng, núi và biển']},
         {note:'Bản đồ giúp em biết phương hướng và vị trí các vùng miền.'}]},
       // Bản đồ VN game — bổ trợ LSDL lớp 4 (vùng miền + đặc sản)
-      {ic:'🗺️',name:'Bản đồ Tri thức 34 tỉnh',rd:'Khám phá đặc sản, danh lam và làm quiz về 34 tỉnh thành Việt Nam (sau sáp nhập 2025).',href:'/ban-do-vn.html'}],
+      {ic:'🗺️',name:'Bản đồ Tri thức 34 tỉnh',rd:'Khám phá đặc sản, danh lam và làm quiz về 34 tỉnh thành Việt Nam (sau sáp nhập 2025).',href:'/ban-do-vn'}],
     skills:['Phân số & hình học','Bắt đầu Khoa học – Sử – Địa'],
     quiz:[{q:'Phân số nào bằng một nửa?',o:['1/2','1/3','2/3','3/4'],a:0},
       {q:'Số nào chia hết cho 5?',o:['25','22','13','9'],a:0},
       {q:'Nước sôi và bốc hơi khi nào?',o:['Khi bị đun nóng (100°C)','Khi gặp lạnh','Khi để trong tủ đá','Khi trộn muối'],a:0}]},
 
   g5:{emoji:'5️⃣',name:'Lớp 5',accent:'#8b5cf6',intro:'Lớp 5 — đầy đủ 11 môn × 35 tuần. Số thập phân, tỉ số phần trăm, hình học; chuẩn bị hành trang lên THCS.',
-    rooms:[{ic:'➗',name:'Toán lớp 5',rd:'Phân số, số thập phân (4 phép), thể tích, tam giác/thang/tròn, %, vận tốc. Có mini-game Bão Số Học bên trong.',href:'/module.html?domain=primary&module=P5'},
-      {ic:'📖',name:'Tiếng Việt lớp 5',rd:'Đại từ, quan hệ từ, câu ghép, liên kết câu, tả người-cảnh, viết đơn-báo cáo.',href:'/module.html?domain=primary&module=P5TV'},
-      {ic:'🇬🇧',name:'Tiếng Anh lớp 5',rd:'Past simple full, will/going to, so sánh, can/should, daily routine, jobs.',href:'/module.html?domain=primary&module=P5TA'},
-      {ic:'🔬',name:'Khoa học lớp 5',rd:'Sự sinh sản, dậy thì, an toàn dùng thuốc, năng lượng, hỗn hợp, môi trường.',href:'/module.html?domain=primary&module=P5KH'},
-      {ic:'🗺️',name:'Lịch sử & Địa lý 5',rd:'Pháp xâm lược, Đảng CSVN, CMT8, 2/9/1945, ĐBP, 30/4/1975, đổi mới.',href:'/module.html?domain=primary&module=P5LSDL'},
-      {ic:'💝',name:'Đạo đức lớp 5',rd:'Biết ơn tổ tiên, tự lập, có trách nhiệm, tôn trọng phụ nữ, yêu hoà bình.',href:'/module.html?domain=primary&module=P5DD'},
-      {ic:'🎵',name:'Âm nhạc lớp 5',rd:'Recorder nâng cao, hợp xướng, nhạc cụ dân tộc, nhịp 4/4, Reo vang bình minh.',href:'/module.html?domain=primary&module=P5AN'},
-      {ic:'🎨',name:'Mĩ thuật lớp 5',rd:'Phối cảnh, tĩnh vật nâng cao, chân dung tự hoạ, in tranh khắc gỗ, thiệp 3D.',href:'/module.html?domain=primary&module=P5MT'},
-      {ic:'⚽',name:'GDTC lớp 5',rd:'Thể dục 10 động tác, chạy 80m, đá cầu 3 người, cầu lông, bơi sải, kéo co.',href:'/module.html?domain=primary&module=P5GDTC'},
-      {ic:'🌟',name:'HĐ trải nghiệm lớp 5',rd:'Chuẩn bị lên cấp 2, tự lập, dã ngoại, ngày lễ lớn, tổng kết cấp 1.',href:'/module.html?domain=primary&module=P5HDTN'},
-      {ic:'🔧',name:'Công nghệ lớp 5',rd:'Trồng rau, chăm gà-cá cảnh, an toàn điện, máy vi tính, làm bếp đơn giản.',href:'/module.html?domain=primary&module=P5CN'},
+    rooms:[{ic:'➗',name:'Toán lớp 5',rd:'Phân số, số thập phân (4 phép), thể tích, tam giác/thang/tròn, %, vận tốc. Có mini-game Bão Số Học bên trong.',href:'/module?domain=primary&module=P5'},
+      {ic:'📖',name:'Tiếng Việt lớp 5',rd:'Đại từ, quan hệ từ, câu ghép, liên kết câu, tả người-cảnh, viết đơn-báo cáo.',href:'/module?domain=primary&module=P5TV'},
+      {ic:'🇬🇧',name:'Tiếng Anh lớp 5',rd:'Past simple full, will/going to, so sánh, can/should, daily routine, jobs.',href:'/module?domain=primary&module=P5TA'},
+      {ic:'🔬',name:'Khoa học lớp 5',rd:'Sự sinh sản, dậy thì, an toàn dùng thuốc, năng lượng, hỗn hợp, môi trường.',href:'/module?domain=primary&module=P5KH'},
+      {ic:'🗺️',name:'Lịch sử & Địa lý 5',rd:'Pháp xâm lược, Đảng CSVN, CMT8, 2/9/1945, ĐBP, 30/4/1975, đổi mới.',href:'/module?domain=primary&module=P5LSDL'},
+      {ic:'💝',name:'Đạo đức lớp 5',rd:'Biết ơn tổ tiên, tự lập, có trách nhiệm, tôn trọng phụ nữ, yêu hoà bình.',href:'/module?domain=primary&module=P5DD'},
+      {ic:'🎵',name:'Âm nhạc lớp 5',rd:'Recorder nâng cao, hợp xướng, nhạc cụ dân tộc, nhịp 4/4, Reo vang bình minh.',href:'/module?domain=primary&module=P5AN'},
+      {ic:'🎨',name:'Mĩ thuật lớp 5',rd:'Phối cảnh, tĩnh vật nâng cao, chân dung tự hoạ, in tranh khắc gỗ, thiệp 3D.',href:'/module?domain=primary&module=P5MT'},
+      {ic:'⚽',name:'GDTC lớp 5',rd:'Thể dục 10 động tác, chạy 80m, đá cầu 3 người, cầu lông, bơi sải, kéo co.',href:'/module?domain=primary&module=P5GDTC'},
+      {ic:'🌟',name:'HĐ trải nghiệm lớp 5',rd:'Chuẩn bị lên cấp 2, tự lập, dã ngoại, ngày lễ lớn, tổng kết cấp 1.',href:'/module?domain=primary&module=P5HDTN'},
+      {ic:'🔧',name:'Công nghệ lớp 5',rd:'Trồng rau, chăm gà-cá cảnh, an toàn điện, máy vi tính, làm bếp đơn giản.',href:'/module?domain=primary&module=P5CN'},
       {ic:'📖',name:'Tiếng Việt 5 — Viết văn',rd:'Liên kết câu; văn tả & kể.',panel:[
         {h:'Viết bài văn hay'},
         {ul:['Liên kết câu bằng từ nối, lặp từ, thay thế từ','Văn tả: tả người, tả cảnh có quan sát & cảm xúc','Văn kể: kể lại sự việc theo trình tự']},
@@ -1615,7 +1615,7 @@ const SPACES_PRIMARY = {
         {timeline:[{t:'Dựng nước',d:'Văn Lang – Âu Lạc.'},{t:'Đấu tranh giữ nước',d:'Các cuộc kháng chiến chống ngoại xâm.'},{t:'1945',d:'Bác Hồ đọc Tuyên ngôn Độc lập.'},{t:'1975',d:'Đất nước thống nhất.'}]},
         {note:'Việt Nam nằm ở Đông Nam Á, có nhiều dân tộc cùng chung sống.'}]},
       // Bản đồ VN — ôn LS-ĐL lớp 5
-      {ic:'🗺️',name:'Bản đồ Tri thức 34 tỉnh',rd:'34 tỉnh thành — đặc sản, danh lam, quiz địa lý. Ôn lại trước khi lên cấp 2.',href:'/ban-do-vn.html'}],
+      {ic:'🗺️',name:'Bản đồ Tri thức 34 tỉnh',rd:'34 tỉnh thành — đặc sản, danh lam, quiz địa lý. Ôn lại trước khi lên cấp 2.',href:'/ban-do-vn'}],
     skills:['Số thập phân & phần trăm','Sẵn sàng lên lớp 6'],
     quiz:[{q:'Số thập phân 0,5 bằng phân số nào?',o:['1/2','1/5','5','1/50'],a:0},
       {q:'25% của 100 là?',o:['25','50','75','10'],a:0},
@@ -1660,7 +1660,7 @@ const SPACES_PRIMARY = {
         {cards:[{ic:'🖥️',t:'Màn hình',d:'Hiển thị hình ảnh.'},{ic:'⌨️',t:'Bàn phím',d:'Gõ chữ và số.'},{ic:'🖱️',t:'Chuột',d:'Di chuyển & chọn.'},{ic:'🔊',t:'Loa',d:'Phát âm thanh.'}]},
         {note:'Ngồi thẳng lưng, mắt cách màn hình một sải tay và nghỉ mắt sau 20 phút.'}]},
       // Code Quest — lập trình kéo thả như Scratch, làm quen tư duy thuật toán
-      {ic:'🤖',name:'Code Quest — Lập trình vui',rd:'Kéo thả khối lệnh để điều khiển robot 🤖 giải puzzle. 10 level từ dễ đến khó.',href:'/code-quest.html'}],
+      {ic:'🤖',name:'Code Quest — Lập trình vui',rd:'Kéo thả khối lệnh để điều khiển robot 🤖 giải puzzle. 10 level từ dễ đến khó.',href:'/code-quest'}],
     skills:['Dùng internet an toàn','Biết các bộ phận máy tính'],
     quiz:[{q:'Bộ phận nào dùng để gõ chữ?',o:['Bàn phím','Màn hình','Loa','Chuột'],a:0},
       {q:'Người lạ trên mạng xin ảnh và địa chỉ, em nên?',o:['Từ chối và báo người lớn','Gửi ngay','Gửi cho vui','Đăng công khai'],a:0},
@@ -1677,8 +1677,8 @@ const SPACES_PRIMARY = {
         {note:'Em hãy chọn một điều để cố gắng thực hiện trong tuần này nhé!'}]},
       {ic:'🏛️',name:'Ban điều hành AI',rd:'Nói điều em mong muốn ở trường & bình chọn.',board:true},
       // Cây Tri Thức + Bảng Phong Thần — dashboard cá nhân + xếp hạng, đặt ở Ban giám hiệu
-      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Mỗi tuần em hoàn thành = 1 chiếc lá lên cây. Lá đầy đủ → cây xum xuê!',href:'/cay-tri-thuc.html'},
-      {ic:'🏆',name:'Bảng Phong Thần',rd:'Xem em đứng thứ mấy theo tuần / tháng / mọi thời điểm. Cố lên!',href:'/bang-phong-than.html'}],
+      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Mỗi tuần em hoàn thành = 1 chiếc lá lên cây. Lá đầy đủ → cây xum xuê!',href:'/cay-tri-thuc'},
+      {ic:'🏆',name:'Bảng Phong Thần',rd:'Xem em đứng thứ mấy theo tuần / tháng / mọi thời điểm. Cố lên!',href:'/bang-phong-than'}],
     skills:['Hiểu nội quy trường','Ghi nhớ 5 điều Bác Hồ dạy'],
     quiz:[{q:'5 điều Bác Hồ dạy, điều đầu tiên là?',o:['Yêu Tổ quốc, yêu đồng bào','Giữ gìn vệ sinh','Khiêm tốn, thật thà','Học tập tốt'],a:0},
       {q:'Đến trường, em nên?',o:['Đi học đúng giờ, lễ phép','Đi muộn cũng được','Nói chuyện riêng trong giờ','Vứt rác ra sân'],a:0},
@@ -1696,7 +1696,7 @@ const SPACES_PRIMARY = {
       {ic:'🤝',name:'Kĩ năng & hoạt động',rd:'Làm việc tốt mỗi ngày.',panel:[
         {mcq:[{q:'"Làm nghìn việc tốt" — việc nào là việc tốt?',o:['Giúp bạn, nhặt được của rơi trả lại','Nói dối thầy cô','Bắt nạt bạn nhỏ','Bỏ học đi chơi'],a:0,fb:'Việc tốt là giúp đỡ mọi người, thật thà và trung thực.'}]}]},
       // Pet Tri Thức — Tiziamon là "linh vật Đội" của em
-      {ic:'🐉',name:'Tiziamon — linh vật của em',rd:'Nuôi Tiziamon — sinh vật ảo tiến hoá theo XP. Trả lời quiz để cho Pet ăn!',href:'/pet-tri-thuc.html?grade=tieu-hoc'}],
+      {ic:'🐉',name:'Tiziamon — linh vật của em',rd:'Nuôi Tiziamon — sinh vật ảo tiến hoá theo XP. Trả lời quiz để cho Pet ăn!',href:'/pet-tri-thuc?grade=tieu-hoc'}],
     skills:['Sinh hoạt tập thể','Tinh thần Đội viên'],
     quiz:[{q:'Khăn quàng đỏ tượng trưng cho?',o:['Một phần lá cờ Tổ quốc','Một chiếc khăn bình thường','Đồng phục thể thao','Khăn lau bảng'],a:0},
       {q:'Tên đầy đủ của Đội là?',o:['Đội Thiếu niên Tiền phong Hồ Chí Minh','Đội bóng đá','Đội văn nghệ','Đội trực nhật'],a:0},
@@ -1730,7 +1730,7 @@ const SPACES_PRIMARY = {
         {draw:true},
         {note:'Không có bức tranh nào là sai — quan trọng là em sáng tạo và vui!'}]},
       // Pixel Art Studio — vẽ pixel sáng tạo
-      {ic:'🎨',name:'Pixel Art Studio',rd:'Vẽ pixel art 16×16 với 16 màu, lưu PNG và share cho bạn.',href:'/pixel-art-studio.html'}],
+      {ic:'🎨',name:'Pixel Art Studio',rd:'Vẽ pixel art 16×16 với 16 màu, lưu PNG và share cho bạn.',href:'/pixel-art-studio'}],
     skills:['Nhận biết & pha màu','Sáng tạo nghệ thuật'],
     quiz:[{q:'Đỏ pha với Vàng ra màu gì?',o:['Cam','Tím','Xanh lá','Đen'],a:0},
       {q:'Đâu là ba màu cơ bản?',o:['Đỏ, Vàng, Lam','Cam, Lục, Tím','Đen, Trắng, Xám','Hồng, Nâu, Be'],a:0},
@@ -1808,16 +1808,16 @@ const SPACES_PRESCHOOL = {
     intro:'Lớp Mầm — các bé 3 tuổi mới đến trường. Cô và các bạn cùng học qua hình ảnh, bài hát và những trò ngộ nghĩnh.',
     rooms:[
       {ic:'🔢',name:'Làm quen Toán · Đếm & Màu',rd:'Đếm 1–5 và nhận biết màu sắc qua đồ vật.',
-        href:'/module.html?domain=preschool&module=N1'},
+        href:'/module?domain=preschool&module=N1'},
       // 4 lĩnh vực phát triển còn lại (TT 51/2020) — mỗi thẻ mở module đầy đủ.
       {ic:'🤸',name:'Phát triển thể chất',rd:'Vận động, ăn ngủ vệ sinh, giữ an toàn.',
-        href:'/module.html?domain=preschool&module=N1TC'},
+        href:'/module?domain=preschool&module=N1TC'},
       {ic:'🗣️',name:'Phát triển ngôn ngữ',rd:'Chào hỏi, gọi tên đồ vật, nghe kể chuyện.',
-        href:'/module.html?domain=preschool&module=N1NN'},
+        href:'/module?domain=preschool&module=N1NN'},
       {ic:'😊',name:'Tình cảm – Xã hội',rd:'Nhận biết cảm xúc, lễ phép, chơi cùng bạn.',
-        href:'/module.html?domain=preschool&module=N1TX'},
+        href:'/module?domain=preschool&module=N1TX'},
       {ic:'🎨',name:'Phát triển thẩm mỹ',rd:'Hát, tô màu, tập tạo hình cùng cô.',
-        href:'/module.html?domain=preschool&module=N1TM'},
+        href:'/module?domain=preschool&module=N1TM'},
       {ic:'🃏',name:'Lật thẻ con vật',rd:'Bé bấm thẻ để gọi tên con vật.',panel:[
         {p:'Bấm vào thẻ để xem tên con vật và bé bắt chước tiếng kêu của chúng nhé!'},
         {flash:[{e:'🐶',f:'Con chó',b:'Kêu "gâu gâu"'},{e:'🐱',f:'Con mèo',b:'Kêu "meo meo"'},{e:'🐤',f:'Gà con',b:'Kêu "chiếp chiếp"'},{e:'🦆',f:'Con vịt',b:'Kêu "cạp cạp"'},{e:'🐰',f:'Con thỏ',b:'Có hai tai dài'},{e:'🐢',f:'Con rùa',b:'Bò chậm rãi'}]}]},
@@ -1833,7 +1833,7 @@ const SPACES_PRESCHOOL = {
         {check:['Chào cô khi đến lớp','Rửa tay trước khi ăn','Cất giày dép gọn gàng','Đi vệ sinh đúng nơi','Ngủ trưa không nói chuyện']},
         {note:'Mỗi việc tốt cô sẽ tặng bé một bông hoa bé ngoan!'}]},
       // Pet Tri Thức — Tiziamon là "thú cưng" của bé, dễ tương tác đầu đời
-      {ic:'🐉',name:'Bé nuôi Tiziamon',rd:'Sinh vật ảo của bé — bé trả lời câu hỏi để cho Tiziamon ăn và lớn lên.',href:'/pet-tri-thuc.html?grade=mam-non'}],
+      {ic:'🐉',name:'Bé nuôi Tiziamon',rd:'Sinh vật ảo của bé — bé trả lời câu hỏi để cho Tiziamon ăn và lớn lên.',href:'/pet-tri-thuc?grade=mam-non'}],
     skills:['Đếm 1–5','Nhận biết màu sắc'],
     // 18 câu cho lớp Mầm — đếm 1-5, màu, ngón tay, con vật quen. id ổn định
     // cho spaced-quiz.js (KHÔNG đổi id cũ — đổi sẽ mất state SRS của bé).
@@ -1861,16 +1861,16 @@ const SPACES_PRESCHOOL = {
     intro:'Lớp Chồi — các bé 4 tuổi đã đếm được tới 10, nhận biết hình tròn–vuông–tam giác và bắt đầu kể chuyện cùng cô.',
     rooms:[
       {ic:'🔟',name:'Đếm tới 10 & Hình khối',rd:'Đếm tới 10 và nhận biết các hình cơ bản.',
-        href:'/module.html?domain=preschool&module=N2'},
+        href:'/module?domain=preschool&module=N2'},
       // 4 lĩnh vực phát triển còn lại (TT 51/2020) — mỗi thẻ mở module đầy đủ.
       {ic:'🤾',name:'Phát triển thể chất',rd:'Khéo tay, thăng bằng, dinh dưỡng, an toàn.',
-        href:'/module.html?domain=preschool&module=N2TC'},
+        href:'/module?domain=preschool&module=N2TC'},
       {ic:'📖',name:'Phát triển ngôn ngữ',rd:'Kể chuyện theo tranh, làm quen âm chữ cái.',
-        href:'/module.html?domain=preschool&module=N2NN'},
+        href:'/module?domain=preschool&module=N2NN'},
       {ic:'🤝',name:'Tình cảm – Xã hội',rd:'Chia sẻ, hợp tác nhóm, yêu gia đình.',
-        href:'/module.html?domain=preschool&module=N2TX'},
+        href:'/module?domain=preschool&module=N2TX'},
       {ic:'🖌️',name:'Phát triển thẩm mỹ',rd:'Vẽ, pha màu, nhận biết nhạc cụ, nhịp điệu.',
-        href:'/module.html?domain=preschool&module=N2TM'},
+        href:'/module?domain=preschool&module=N2TM'},
       {ic:'⭕',name:'Lật thẻ hình khối',rd:'Bé bấm để gọi tên hình.',panel:[
         {flash:[{e:'⭕',f:'Hình tròn',b:'Quả bóng, ông mặt trời'},{e:'⬛',f:'Hình vuông',b:'Quân xúc xắc, bánh chưng'},{e:'🔺',f:'Hình tam giác',b:'Cái nón, miếng dưa hấu'},{e:'⭐',f:'Ngôi sao',b:'Trên lá cờ Tổ quốc'},{e:'❤️',f:'Trái tim',b:'Yêu thương cô và bạn'}]},
         {note:'Bé tìm thử quanh lớp xem có đồ vật nào giống các hình này không.'}]},
@@ -1910,16 +1910,16 @@ const SPACES_PRESCHOOL = {
     intro:'Lớp Lá — các bé 5 tuổi đã lớn, sẵn sàng vào lớp 1! So sánh nhiều–ít, tập tô chữ-số và biết tự lập những việc nhỏ.',
     rooms:[
       {ic:'🎒',name:'Sẵn sàng vào lớp 1 · Toán',rd:'So sánh nhiều/ít, đếm tới 20, ghép số với số lượng.',
-        href:'/module.html?domain=preschool&module=N3'},
+        href:'/module?domain=preschool&module=N3'},
       // 4 lĩnh vực phát triển còn lại (TT 51/2020) — mỗi thẻ mở module đầy đủ.
       {ic:'🚦',name:'Phát triển thể chất',rd:'Vận động phối hợp, cầm bút, an toàn giao thông.',
-        href:'/module.html?domain=preschool&module=N3TC'},
+        href:'/module?domain=preschool&module=N3TC'},
       {ic:'📚',name:'Phát triển ngôn ngữ',rd:'29 chữ cái, ghép vần, đọc thơ, kể chuyện.',
-        href:'/module.html?domain=preschool&module=N3NN'},
+        href:'/module?domain=preschool&module=N3NN'},
       {ic:'🇻🇳',name:'Tình cảm – Xã hội',rd:'Giải quyết xung đột, tự hào Việt Nam, vào lớp 1.',
-        href:'/module.html?domain=preschool&module=N3TX'},
+        href:'/module?domain=preschool&module=N3TX'},
       {ic:'🎭',name:'Phát triển thẩm mỹ',rd:'Biểu diễn tự tin, cảm nhận dân ca Việt Nam.',
-        href:'/module.html?domain=preschool&module=N3TM'},
+        href:'/module?domain=preschool&module=N3TM'},
       {ic:'✏️',name:'Tập tô chữ & số',rd:'Bé tập cầm bút và tô theo nét.',panel:[
         {h:'Bé cầm bút đúng cách'},
         {ol:['Cầm bút bằng 3 ngón tay (cái – trỏ – giữa)','Đặt tay nhẹ trên bàn, lưng thẳng','Tô từ trên xuống, từ trái sang phải','Tô chậm theo nét đứt rồi đậm dần']},
@@ -1938,9 +1938,9 @@ const SPACES_PRESCHOOL = {
         {goal:true},
         {note:'Cô sẽ nhớ ước mơ của bé và động viên bé học giỏi mỗi ngày.'}]},
       // 3 mini-game chuẩn bị vào lớp 1
-      {ic:'⛈️',name:'Bão Số Học (Easy)',rd:'Phép tính trong 10 rơi nhẹ — bé chọn đáp án đúng để né bão.',href:'/bao-so-hoc.html'},
-      {ic:'🔤',name:'Đố Chữ Ghép Vần',rd:'Bé kéo các chữ để ghép thành từ — chuẩn bị đọc trôi chảy ở lớp 1.',href:'/do-chu-ghep-van.html'},
-      {ic:'🌳',name:'Cây Tri Thức của bé',rd:'Mỗi tuần học = 1 chiếc lá lên cây. Cây xanh tốt → bé sẵn sàng vào lớp 1!',href:'/cay-tri-thuc.html'}],
+      {ic:'⛈️',name:'Bão Số Học (Easy)',rd:'Phép tính trong 10 rơi nhẹ — bé chọn đáp án đúng để né bão.',href:'/bao-so-hoc'},
+      {ic:'🔤',name:'Đố Chữ Ghép Vần',rd:'Bé kéo các chữ để ghép thành từ — chuẩn bị đọc trôi chảy ở lớp 1.',href:'/do-chu-ghep-van'},
+      {ic:'🌳',name:'Cây Tri Thức của bé',rd:'Mỗi tuần học = 1 chiếc lá lên cây. Cây xanh tốt → bé sẵn sàng vào lớp 1!',href:'/cay-tri-thuc'}],
     skills:['Đếm tới 20 · So sánh nhiều/ít','Sẵn sàng vào lớp 1'],
     quiz:[
       {id:'la-c01',q:'Sau số 9 là số mấy?',o:['8','10','11','19'],a:1},
@@ -1981,7 +1981,7 @@ const SPACES_PRESCHOOL = {
         {mcq:[{q:'Khi nhận cơm từ cô bác cấp dưỡng, bé nên nói gì?',o:['"Cháu cảm ơn cô (bác) ạ"','Không cần nói gì','"Đưa nhanh lên"','Chạy đi luôn'],a:0,fb:'Bé lễ phép cảm ơn cô bác đã chuẩn bị bữa ăn ngon cho mình nhé!'}]},
         {note:'Cảm ơn người lớn là một thói quen rất đẹp của bé ngoan.'}]},
       // Bảng Phong Thần phiên bản "Bé ngoan của tuần" — Mầm non cũng cần được xếp hạng vui
-      {ic:'🏆',name:'Bảng Bé Ngoan',rd:'Bé ngoan của tuần / tháng — cô ghi nhận bé nào chăm chỉ, lễ phép, đoàn kết nhất.',href:'/bang-phong-than.html'}],
+      {ic:'🏆',name:'Bảng Bé Ngoan',rd:'Bé ngoan của tuần / tháng — cô ghi nhận bé nào chăm chỉ, lễ phép, đoàn kết nhất.',href:'/bang-phong-than'}],
     skills:['Ăn uống đủ chất','Vệ sinh & nề nếp'],
     quiz:[
       {id:'canteen-c01',q:'Trước khi ăn cơm, bé cần làm gì?',o:['Rửa tay sạch','Ăn ngay không cần rửa','Xem tivi','Chạy nhảy'],a:0},
@@ -2009,8 +2009,8 @@ const SPACES_LANGUAGE = {
   'main-hall':{emoji:'🏛️',name:'Sảnh chính · Lễ tân',accent:'#0ea5e9',
     intro:'Cổng giới thiệu vào Trường Ngoại ngữ: lộ trình học, kỳ thi quốc tế, mẹo học từ vựng theo CEFR.',
     rooms:[
-      {ic:'🎓',name:'Học Ngoại ngữ thông minh',rd:'Landing chọn nhanh: từ vựng / phát âm / flashcards. Trỏ tới app phù hợp ngay.',href:'/hoc-thong-minh.html?subject=language'},
-      {ic:'📚',name:'2000 từ vựng tiếng Anh',rd:'5 chủ đề (cơ bản → IELTS) — spaced repetition + phát âm.',href:'/tu-vung-tieng-anh.html'},
+      {ic:'🎓',name:'Học Ngoại ngữ thông minh',rd:'Landing chọn nhanh: từ vựng / phát âm / flashcards. Trỏ tới app phù hợp ngay.',href:'/hoc-thong-minh?subject=language'},
+      {ic:'📚',name:'2000 từ vựng tiếng Anh',rd:'5 chủ đề (cơ bản → IELTS) — spaced repetition + phát âm.',href:'/tu-vung-tieng-anh'},
     ],
     skills:['Tự đặt mục tiêu CEFR','Quản lý lộ trình học từ vựng','Hiểu cấu trúc các kỳ thi quốc tế'],
     quiz:[
@@ -2021,7 +2021,7 @@ const SPACES_LANGUAGE = {
   'library-lang':{emoji:'📚',name:'Thư viện đa ngữ',accent:'#3b82f6',
     intro:'Kho từ vựng theo chủ đề: cơ bản, du lịch, kinh doanh, học thuật, IELTS. Spaced repetition + flashcards.',
     rooms:[
-      {ic:'📚',name:'Từ vựng Tiếng Anh (2000 từ)',rd:'5 chủ đề: cơ bản, du lịch, kinh doanh, học thuật, IELTS. Phát âm tự động + spaced repetition.',href:'/tu-vung-tieng-anh.html'},
+      {ic:'📚',name:'Từ vựng Tiếng Anh (2000 từ)',rd:'5 chủ đề: cơ bản, du lịch, kinh doanh, học thuật, IELTS. Phát âm tự động + spaced repetition.',href:'/tu-vung-tieng-anh'},
       {ic:'🃏',name:'Flashcards đa ngôn ngữ',rd:'Tự nhập bộ thẻ riêng (Anh/Nhật/Hàn/Trung). Lưu localStorage, lật thẻ 3D.',href:'/portal-apps/u/4/flashcards/'},
     ],
     skills:['Học từ vựng theo chủ đề','Spaced repetition','Quản lý bộ thẻ cá nhân'],
@@ -2032,8 +2032,8 @@ const SPACES_LANGUAGE = {
   'test-center':{emoji:'🏆',name:'Trung tâm Thi quốc tế',accent:'#f59e0b',
     intro:'Mô phỏng đề thi IELTS / TOEFL / HSK. Bấm giờ, chấm tự động, phân tích kỹ năng yếu.',
     rooms:[
-      {ic:'🧠',name:'AI sinh đề IELTS Reading',rd:'AI tạo đoạn văn + câu hỏi theo dạng IELTS Reading Part 1-3.',href:'/ai-quiz-gen.html?topic=ielts-reading'},
-      {ic:'🧠',name:'AI sinh đề TOEFL Listening',rd:'AI tạo đoạn nghe ngắn + 4 câu hỏi như TOEFL section 2.',href:'/ai-quiz-gen.html?topic=toefl-listening'},
+      {ic:'🧠',name:'AI sinh đề IELTS Reading',rd:'AI tạo đoạn văn + câu hỏi theo dạng IELTS Reading Part 1-3.',href:'/ai-quiz-gen?topic=ielts-reading'},
+      {ic:'🧠',name:'AI sinh đề TOEFL Listening',rd:'AI tạo đoạn nghe ngắn + 4 câu hỏi như TOEFL section 2.',href:'/ai-quiz-gen?topic=toefl-listening'},
     ],
     skills:['Quản lý thời gian thi','Đọc hiểu IELTS Reading','Phân tích sai lầm'],
     quiz:[
@@ -2044,8 +2044,8 @@ const SPACES_LANGUAGE = {
   'listening-lab':{emoji:'🎧',name:'Phòng nghe (headset lab)',accent:'#8b5cf6',
     intro:'Luyện nghe với phụ đề + tốc độ điều chỉnh. Phát âm tự động giúp tai quen accent chuẩn.',
     rooms:[
-      {ic:'📚',name:'Từ vựng nghe (audio)',rd:'Mọi thẻ từ vựng đều có nút 🔊 phát âm Mỹ/Anh. Nghe trước, nhớ sau.',href:'/tu-vung-tieng-anh.html'},
-      {ic:'🎓',name:'Học Ngoại ngữ thông minh',rd:'Chọn nhanh hoạt động nghe — từ vựng audio, phát âm chuẩn.',href:'/hoc-thong-minh.html?subject=language'},
+      {ic:'📚',name:'Từ vựng nghe (audio)',rd:'Mọi thẻ từ vựng đều có nút 🔊 phát âm Mỹ/Anh. Nghe trước, nhớ sau.',href:'/tu-vung-tieng-anh'},
+      {ic:'🎓',name:'Học Ngoại ngữ thông minh',rd:'Chọn nhanh hoạt động nghe — từ vựng audio, phát âm chuẩn.',href:'/hoc-thong-minh?subject=language'},
     ],
     skills:['Phân biệt accent UK/US','Nghe chậm/nhanh','Đoán nghĩa qua ngữ cảnh'],
     quiz:[
@@ -2055,8 +2055,8 @@ const SPACES_LANGUAGE = {
   'speaking-room':{emoji:'💬',name:'Phòng hội thoại',accent:'#ec4899',
     intro:'Phòng thực hành giao tiếp 1-1 với AI. Đặt tình huống (du lịch, phỏng vấn, IELTS Speaking) rồi luyện.',
     rooms:[
-      {ic:'🎤',name:'Luyện phát âm AI',rd:'Đọc câu mẫu — AI chấm phát âm bằng Speech Recognition, score 0-100% theo từng từ.',href:'/luyen-phat-am.html'},
-      {ic:'📚',name:'Từ vựng giao tiếp',rd:'Chủ đề du lịch + kinh doanh — câu thông dụng có ví dụ tình huống.',href:'/tu-vung-tieng-anh.html'},
+      {ic:'🎤',name:'Luyện phát âm AI',rd:'Đọc câu mẫu — AI chấm phát âm bằng Speech Recognition, score 0-100% theo từng từ.',href:'/luyen-phat-am'},
+      {ic:'📚',name:'Từ vựng giao tiếp',rd:'Chủ đề du lịch + kinh doanh — câu thông dụng có ví dụ tình huống.',href:'/tu-vung-tieng-anh'},
     ],
     skills:['Phát âm chuẩn','Giữ luồng hội thoại','Đáp ứng tình huống bất ngờ'],
     quiz:[
@@ -2066,8 +2066,8 @@ const SPACES_LANGUAGE = {
   'pronunciation':{emoji:'🎤',name:'Studio Phát âm',accent:'#a855f7',
     intro:'Phòng thu hiện đại để luyện từng âm IPA, intonation, stress. AI chấm chi tiết từng từ.',
     rooms:[
-      {ic:'🎤',name:'Luyện phát âm AI (chi tiết)',rd:'3 cấp độ: dễ (câu ngắn), vừa (thông dụng), khó (câu phức). AI diff theo token.',href:'/luyen-phat-am.html'},
-      {ic:'📚',name:'Từ vựng + phát âm',rd:'Mỗi từ có IPA + nút phát âm — luyện từ trước khi luyện câu.',href:'/tu-vung-tieng-anh.html'},
+      {ic:'🎤',name:'Luyện phát âm AI (chi tiết)',rd:'3 cấp độ: dễ (câu ngắn), vừa (thông dụng), khó (câu phức). AI diff theo token.',href:'/luyen-phat-am'},
+      {ic:'📚',name:'Từ vựng + phát âm',rd:'Mỗi từ có IPA + nút phát âm — luyện từ trước khi luyện câu.',href:'/tu-vung-tieng-anh'},
     ],
     skills:['Phát âm IPA','Stress trong từ đa âm tiết','Intonation câu hỏi/khẳng định'],
     quiz:[
@@ -2078,7 +2078,7 @@ const SPACES_LANGUAGE = {
     intro:'Xem clip ngắn có phụ đề Anh-Việt song song. Luyện nghe + mở rộng từ vựng đời thực qua phim.',
     rooms:[
       {ic:'🃏',name:'Flashcards trích từ phim',rd:'Tự nhập câu thoại từ phim yêu thích, lưu thành bộ thẻ học.',href:'/portal-apps/u/4/flashcards/'},
-      {ic:'🧠',name:'AI sinh quiz từ vựng phim',rd:'Dán đoạn hội thoại, AI sinh quiz từ vựng + slang + giải nghĩa.',href:'/ai-quiz-gen.html?topic=movie-vocab'},
+      {ic:'🧠',name:'AI sinh quiz từ vựng phim',rd:'Dán đoạn hội thoại, AI sinh quiz từ vựng + slang + giải nghĩa.',href:'/ai-quiz-gen?topic=movie-vocab'},
     ],
     skills:['Nghe slang & idiom','Hiểu ngữ cảnh văn hoá','Bắt chước intonation tự nhiên'],
     quiz:[]},
@@ -2086,8 +2086,8 @@ const SPACES_LANGUAGE = {
   'drama':{emoji:'🎭',name:'Sân khấu kịch',accent:'#ec4899',
     intro:'Đóng kịch tiếng Anh: học sinh đọc kịch bản, ghi âm vai diễn, cùng nhau diễn 1 cảnh.',
     rooms:[
-      {ic:'🎤',name:'Luyện đọc kịch bản (phát âm AI)',rd:'Chọn câu kịch bản, đọc theo, AI chấm phát âm + biểu cảm.',href:'/luyen-phat-am.html?level=hard'},
-      {ic:'📚',name:'Từ vựng học thuật + IELTS',rd:'Vốn từ phong phú cho monologue và dialogue dài.',href:'/tu-vung-tieng-anh.html'},
+      {ic:'🎤',name:'Luyện đọc kịch bản (phát âm AI)',rd:'Chọn câu kịch bản, đọc theo, AI chấm phát âm + biểu cảm.',href:'/luyen-phat-am?level=hard'},
+      {ic:'📚',name:'Từ vựng học thuật + IELTS',rd:'Vốn từ phong phú cho monologue và dialogue dài.',href:'/tu-vung-tieng-anh'},
     ],
     skills:['Trình diễn ngôn ngữ','Biểu cảm khi nói','Phối hợp nhóm'],
     quiz:[]},
@@ -2095,7 +2095,7 @@ const SPACES_LANGUAGE = {
   'intl-cafe':{emoji:'🌍',name:'Cafe Quốc tế',accent:'#10b981',
     intro:'Quán cà phê ảo nơi học viên gặp gỡ AI native từ nhiều nước. Thử giọng Anh/Mỹ/Úc/Sing/Ấn.',
     rooms:[
-      {ic:'🎓',name:'Học Ngoại ngữ thông minh',rd:'Vào cổng hoạt động — chat AI sẽ về sau (đang biên soạn).',href:'/hoc-thong-minh.html?subject=language'},
+      {ic:'🎓',name:'Học Ngoại ngữ thông minh',rd:'Vào cổng hoạt động — chat AI sẽ về sau (đang biên soạn).',href:'/hoc-thong-minh?subject=language'},
       {ic:'🃏',name:'Flashcards chủ đề "đi du lịch"',rd:'Tự nhập câu thoại du lịch, lưu bộ thẻ cá nhân để học nhanh.',href:'/portal-apps/u/4/flashcards/'},
     ],
     skills:['Giao tiếp tự nhiên','Quản lý cảm xúc khi nói sai','Mở rộng vốn từ qua trò chuyện'],
@@ -2110,8 +2110,8 @@ const SPACES_DRIVING = {
   'theory-center':{emoji:'📖',name:'Trung tâm Lý thuyết',accent:'#dc2626',
     intro:'Nơi học 600 câu lý thuyết Luật giao thông đường bộ theo Bộ GTVT. Có chế độ luyện + thi thử.',
     rooms:[
-      {ic:'📖',name:'600 câu lý thuyết B1/B2',rd:'Luyện theo chương: khái niệm, văn hoá, kỹ thuật, biển báo, sa hình, cấu tạo. Đánh dấu CÂU LIỆT.',href:'/luat-giao-thong-600.html'},
-      {ic:'🎓',name:'Học Lái xe thông minh',rd:'Cổng vào nhanh các hoạt động học lý thuyết + biển báo + tình huống.',href:'/hoc-thong-minh.html?subject=driving'},
+      {ic:'📖',name:'600 câu lý thuyết B1/B2',rd:'Luyện theo chương: khái niệm, văn hoá, kỹ thuật, biển báo, sa hình, cấu tạo. Đánh dấu CÂU LIỆT.',href:'/luat-giao-thong-600'},
+      {ic:'🎓',name:'Học Lái xe thông minh',rd:'Cổng vào nhanh các hoạt động học lý thuyết + biển báo + tình huống.',href:'/hoc-thong-minh?subject=driving'},
     ],
     skills:['Hiểu khái niệm cơ bản','Quy tắc nhường đường','Văn hoá lái xe an toàn'],
     quiz:[
@@ -2123,8 +2123,8 @@ const SPACES_DRIVING = {
   'signs-room':{emoji:'🚸',name:'Phòng Biển báo',accent:'#f97316',
     intro:'Học 4 nhóm biển báo QCVN 41:2019: cấm (đỏ), nguy hiểm (vàng tam giác), hiệu lệnh (xanh), chỉ dẫn (chữ nhật).',
     rooms:[
-      {ic:'🚸',name:'Học biển báo (4 nhóm)',rd:'SVG vẽ tay, bấm vào biển để xem ý nghĩa chi tiết. Filter theo nhóm.',href:'/bien-bao-giao-thong.html'},
-      {ic:'🎯',name:'Đố vui biển báo',rd:'Random biển + 4 đáp án, đếm streak đúng liên tiếp.',href:'/bien-bao-giao-thong.html?mode=quiz'},
+      {ic:'🚸',name:'Học biển báo (4 nhóm)',rd:'SVG vẽ tay, bấm vào biển để xem ý nghĩa chi tiết. Filter theo nhóm.',href:'/bien-bao-giao-thong'},
+      {ic:'🎯',name:'Đố vui biển báo',rd:'Random biển + 4 đáp án, đếm streak đúng liên tiếp.',href:'/bien-bao-giao-thong?mode=quiz'},
     ],
     skills:['Phân biệt 4 nhóm biển QCVN','Đọc biển nhanh khi đang lái','Hiểu cấu trúc biển báo'],
     quiz:[
@@ -2136,8 +2136,8 @@ const SPACES_DRIVING = {
   'exam-theory':{emoji:'📝',name:'Phòng Thi Lý thuyết',accent:'#f59e0b',
     intro:'Mô phỏng kỳ thi sát hạch theo hạng GPLX (B, C1, C, D1, D2, D…). Mỗi hạng có 15 đề ngẫu nhiên cố định. Sai 1 câu LIỆT là trượt dù tổng điểm đủ.',
     rooms:[
-      {ic:'📝',name:'Thi sát hạch theo hạng — 15 đề',rd:'Chọn hạng bằng (B/C1/C/D…) rồi chọn 1 trong 15 đề ngẫu nhiên cố định: số câu & thời gian đúng theo hạng, có câu điểm liệt, đồng hồ đếm ngược.',href:'/luat-giao-thong-600.html?mode=exam'},
-      {ic:'⚠️',name:'Chỉ luyện câu LIỆT',rd:'Tập trung vào những câu có thể khiến trượt: nồng độ cồn, sương mù, lùi xe, làn buýt.',href:'/luat-giao-thong-600.html?mode=critical'},
+      {ic:'📝',name:'Thi sát hạch theo hạng — 15 đề',rd:'Chọn hạng bằng (B/C1/C/D…) rồi chọn 1 trong 15 đề ngẫu nhiên cố định: số câu & thời gian đúng theo hạng, có câu điểm liệt, đồng hồ đếm ngược.',href:'/luat-giao-thong-600?mode=exam'},
+      {ic:'⚠️',name:'Chỉ luyện câu LIỆT',rd:'Tập trung vào những câu có thể khiến trượt: nồng độ cồn, sương mù, lùi xe, làn buýt.',href:'/luat-giao-thong-600?mode=critical'},
     ],
     skills:['Quản lý thời gian thi','Tránh câu LIỆT','Đọc câu hỏi cẩn thận'],
     quiz:[
@@ -2148,8 +2148,8 @@ const SPACES_DRIVING = {
   'sim-room':{emoji:'🎮',name:'Phòng Mô phỏng (cabin lái)',accent:'#8b5cf6',
     intro:'Cabin ảo mô phỏng tình huống lái: đường mưa, đường sắt, ngã tư, dốc xuống nguy hiểm. Phản ứng đúng = điểm.',
     rooms:[
-      {ic:'🧠',name:'AI Quiz tình huống động',rd:'Tình huống động trên đường — AI tạo case study từ camera hành trình, học cách xử lý.',href:'/ai-quiz-gen.html?topic=driving-situation'},
-      {ic:'🚸',name:'Ôn biển báo trước khi mô phỏng',rd:'Nhớ ý nghĩa biển báo giúp phản ứng đúng tình huống.',href:'/bien-bao-giao-thong.html'},
+      {ic:'🧠',name:'AI Quiz tình huống động',rd:'Tình huống động trên đường — AI tạo case study từ camera hành trình, học cách xử lý.',href:'/ai-quiz-gen?topic=driving-situation'},
+      {ic:'🚸',name:'Ôn biển báo trước khi mô phỏng',rd:'Nhớ ý nghĩa biển báo giúp phản ứng đúng tình huống.',href:'/bien-bao-giao-thong'},
     ],
     skills:['Phản xạ trong tình huống nguy hiểm','Phán đoán khoảng cách','Quan sát qua kính chiếu hậu'],
     quiz:[
@@ -2159,8 +2159,8 @@ const SPACES_DRIVING = {
   'first-aid':{emoji:'🏥',name:'Trạm Sơ cứu',accent:'#ef4444',
     intro:'Học sơ cứu tai nạn giao thông cơ bản: cầm máu, kê chân, hô hấp nhân tạo. Bắt buộc trong giáo trình B2+.',
     rooms:[
-      {ic:'🧠',name:'AI Quiz sơ cứu giao thông',rd:'AI sinh tình huống tai nạn — chọn hành động đúng theo thứ tự ưu tiên.',href:'/ai-quiz-gen.html?topic=first-aid'},
-      {ic:'📖',name:'Lý thuyết liên quan',rd:'Chương Văn hoá & đạo đức trong 600 câu — nghĩa vụ khi gặp tai nạn.',href:'/luat-giao-thong-600.html'},
+      {ic:'🧠',name:'AI Quiz sơ cứu giao thông',rd:'AI sinh tình huống tai nạn — chọn hành động đúng theo thứ tự ưu tiên.',href:'/ai-quiz-gen?topic=first-aid'},
+      {ic:'📖',name:'Lý thuyết liên quan',rd:'Chương Văn hoá & đạo đức trong 600 câu — nghĩa vụ khi gặp tai nạn.',href:'/luat-giao-thong-600'},
     ],
     skills:['Phản ứng đúng tai nạn','Cầm máu','Hô hấp nhân tạo cơ bản'],
     quiz:[
@@ -2170,8 +2170,8 @@ const SPACES_DRIVING = {
   'admin-drive':{emoji:'📋',name:'Văn phòng cấp giấy phép',accent:'#94a3b8',
     intro:'Thông tin hành chính: hồ sơ đăng ký thi, lịch thi, thủ tục cấp đổi GPLX, gia hạn.',
     rooms:[
-      {ic:'🎓',name:'AI tư vấn thủ tục',rd:'Hỏi AI về quy trình đăng ký thi, đóng lệ phí, cấp đổi GPLX cũ.',href:'/hoc-thong-minh.html?subject=driving-admin'},
-      {ic:'📖',name:'600 câu lý thuyết',rd:'Phải đạt mới được nộp hồ sơ thi. Học luôn trước khi xin lịch.',href:'/luat-giao-thong-600.html'},
+      {ic:'🎓',name:'AI tư vấn thủ tục',rd:'Hỏi AI về quy trình đăng ký thi, đóng lệ phí, cấp đổi GPLX cũ.',href:'/hoc-thong-minh?subject=driving-admin'},
+      {ic:'📖',name:'600 câu lý thuyết',rd:'Phải đạt mới được nộp hồ sơ thi. Học luôn trước khi xin lịch.',href:'/luat-giao-thong-600'},
     ],
     skills:['Hiểu quy trình hành chính','Chuẩn bị hồ sơ thi','Kiểm tra hạn GPLX'],
     quiz:[
@@ -2181,8 +2181,8 @@ const SPACES_DRIVING = {
   'canteen-drive':{emoji:'☕',name:'Căng tin học viên',accent:'#10b981',
     intro:'Nghỉ giữa buổi học. Ôn nhẹ + xem lại các chương đã học.',
     rooms:[
-      {ic:'🚸',name:'Ôn nhanh biển báo',rd:'Random 1 biển + 4 đáp án — luyện giữa giờ giải lao.',href:'/bien-bao-giao-thong.html?mode=quiz'},
-      {ic:'🧠',name:'AI Quiz tình huống ngắn',rd:'AI sinh 1 tình huống — chọn đáp án + xem giải thích chi tiết.',href:'/ai-quiz-gen.html?topic=driving'},
+      {ic:'🚸',name:'Ôn nhanh biển báo',rd:'Random 1 biển + 4 đáp án — luyện giữa giờ giải lao.',href:'/bien-bao-giao-thong?mode=quiz'},
+      {ic:'🧠',name:'AI Quiz tình huống ngắn',rd:'AI sinh 1 tình huống — chọn đáp án + xem giải thích chi tiết.',href:'/ai-quiz-gen?topic=driving'},
     ],
     skills:['Học cùng cộng đồng','Giải toả căng thẳng','Chia sẻ kinh nghiệm thi'],
     quiz:[]},
@@ -2190,7 +2190,7 @@ const SPACES_DRIVING = {
 
 const SPACES_HIGHSCHOOL = {
   admin:{emoji:'🏫',name:'Nhà Hiệu bộ – BGH',accent:'#6366f1',intro:'Trung tâm điều hành Trường THPT: theo dõi học tập, nội quy, tư vấn phân ban – hướng nghiệp và thông tin tuyển sinh.',
-    rooms:[{ic:'📊',name:'Bảng điều khiển học tập',rd:'Theo dõi tiến độ & điểm các môn.',href:'/dashboard.html'},
+    rooms:[{ic:'📊',name:'Bảng điều khiển học tập',rd:'Theo dõi tiến độ & điểm các môn.',href:'/dashboard'},
       {ic:'📜',name:'Nội quy nhà trường',rd:'Quy định & văn hoá học đường.',panel:[
         {h:'Nội quy học sinh THPT'},
         {ul:['Đi học đúng giờ, mặc đồng phục đúng quy định','Lễ phép, trung thực, giữ gìn vệ sinh chung','Không gian lận trong kiểm tra – thi cử','Sử dụng điện thoại theo hướng dẫn của giáo viên','Tham gia đầy đủ hoạt động tập thể & sinh hoạt dưới cờ']},
@@ -2208,8 +2208,8 @@ const SPACES_HIGHSCHOOL = {
         {note:'Theo dõi đề án tuyển sinh của từng trường để biết tổ hợp & điểm chuẩn các năm.'}]},
       {ic:'🏛️',name:'Ban điều hành AI',rd:'Đề xuất cải tiến cho nhà trường & bình chọn.',board:true},
       // Cây Tri Thức + Bảng Phong Thần — dashboard cá nhân + xếp hạng cho HS THPT
-      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Trực quan hoá tiến độ 3 năm THPT — mỗi tuần học = 1 lá. Lớp 12 cây vào mùa hoa quả.',href:'/cay-tri-thuc.html'},
-      {ic:'🏆',name:'Bảng Phong Thần Tizia',rd:'Xếp hạng HS THPT theo điểm tổng + thành tích thi cấp tỉnh/quốc gia.',href:'/bang-phong-than.html'}],
+      {ic:'🌳',name:'Cây Tri Thức của em',rd:'Trực quan hoá tiến độ 3 năm THPT — mỗi tuần học = 1 lá. Lớp 12 cây vào mùa hoa quả.',href:'/cay-tri-thuc'},
+      {ic:'🏆',name:'Bảng Phong Thần Tizia',rd:'Xếp hạng HS THPT theo điểm tổng + thành tích thi cấp tỉnh/quốc gia.',href:'/bang-phong-than'}],
     skills:['Hiểu cơ cấu trường','Chọn phân ban phù hợp','Định hướng nghề nghiệp'],
     quiz:[{q:'Cấp THPT ở Việt Nam gồm những lớp nào?',o:['Lớp 10, 11, 12','Lớp 6–9','Lớp 1–5','Lớp 10–13'],a:0},
       {q:'Theo GDPT 2018, từ lớp 10 học sinh bắt đầu?',o:['Chọn môn theo định hướng nghề (phân ban)','Học tất cả mọi môn như nhau','Chỉ học 3 môn','Nghỉ học các môn xã hội'],a:0},
@@ -2230,19 +2230,19 @@ const SPACES_HIGHSCHOOL = {
         {check:['Lập thời gian biểu mỗi tuần','Học bài ngay sau buổi học','Tự đặt câu hỏi khi đọc','Ôn lại trước khi ngủ']}]},
       {ic:'🎯',name:'Đặt mục tiêu học kì',rd:'Ghi mục tiêu của bạn.',panel:[
         {h:'Mục tiêu học kì của em'},{p:'Mục tiêu rõ ràng giúp em học có động lực hơn.'},{goal:true}]},
-      {ic:'📈',name:'Vẽ đồ thị hàm số (tương tác)',rd:'Hàm bậc nhất & bậc hai: kéo hệ số, xem đỉnh – nghiệm – tính đơn điệu ngay.',href:'/grapher.html?domain=highschool&type=quad'},
+      {ic:'📈',name:'Vẽ đồ thị hàm số (tương tác)',rd:'Hàm bậc nhất & bậc hai: kéo hệ số, xem đỉnh – nghiệm – tính đơn điệu ngay.',href:'/grapher?domain=highschool&type=quad'},
       // ── 11 môn Lớp 10 (link tới module curriculum) ──
-      {ic:'➗',name:'Toán 10',         rd:'Mệnh đề, tập hợp, BPT bậc nhất 2 ẩn, hàm số bậc 2, vectơ, thống kê & xác suất.',href:'/module.html?domain=highschool&module=H10TOAN'},
-      {ic:'📖',name:'Ngữ văn 10',      rd:'Thần thoại, sử thi, thơ Đường luật, Nguyễn Trãi, Truyện Kiều, nghị luận.',href:'/module.html?domain=highschool&module=H10NV'},
-      {ic:'🇬🇧',name:'Tiếng Anh 10',   rd:'Global Success: 10 units. Tenses + passive + conditional 1-3 + modals.',href:'/module.html?domain=highschool&module=H10TA'},
-      {ic:'⚛️',name:'Vật lí 10',       rd:'Động học, 3 định luật Newton, công - năng lượng, va chạm, chất khí.',href:'/module.html?domain=highschool&module=H10LY'},
-      {ic:'🧪',name:'Hoá học 10',      rd:'Cấu tạo nguyên tử, BTH, liên kết hoá học, oxi hoá - khử, halogen.',href:'/module.html?domain=highschool&module=H10HOA'},
-      {ic:'🧬',name:'Sinh học 10',     rd:'Thành phần hoá học của tế bào, cấu trúc tế bào, phân bào, công nghệ vi sinh.',href:'/module.html?domain=highschool&module=H10SINH'},
-      {ic:'🏛️',name:'Lịch sử 10',     rd:'Sử học là gì, văn minh thế giới cổ-trung đại, VN cổ đại → Tây Sơn.',href:'/module.html?domain=highschool&module=H10SU'},
-      {ic:'🌐',name:'Địa lí 10',       rd:'Trái Đất, khí hậu, dân cư, nông-công-dịch vụ, môi trường - tài nguyên.',href:'/module.html?domain=highschool&module=H10DIA'},
-      {ic:'⚖️',name:'GDKT & Pháp luật 10',rd:'Nền kinh tế, thị trường, ngân sách-thuế, Hiến pháp & pháp luật VN.',href:'/module.html?domain=highschool&module=H10GDCD'},
-      {ic:'💻',name:'Tin học 10',      rd:'Máy tính & xã hội, mạng - Internet an toàn, lập trình Python cơ bản.',href:'/module.html?domain=highschool&module=H10TIN'},
-      {ic:'⚔️',name:'GDQP-AN 10',      rd:'Lịch sử QĐND VN, truyền thống binh chủng, kỹ thuật cơ bản, an ninh QG.',href:'/module.html?domain=highschool&module=H10GDQP'}],
+      {ic:'➗',name:'Toán 10',         rd:'Mệnh đề, tập hợp, BPT bậc nhất 2 ẩn, hàm số bậc 2, vectơ, thống kê & xác suất.',href:'/module?domain=highschool&module=H10TOAN'},
+      {ic:'📖',name:'Ngữ văn 10',      rd:'Thần thoại, sử thi, thơ Đường luật, Nguyễn Trãi, Truyện Kiều, nghị luận.',href:'/module?domain=highschool&module=H10NV'},
+      {ic:'🇬🇧',name:'Tiếng Anh 10',   rd:'Global Success: 10 units. Tenses + passive + conditional 1-3 + modals.',href:'/module?domain=highschool&module=H10TA'},
+      {ic:'⚛️',name:'Vật lí 10',       rd:'Động học, 3 định luật Newton, công - năng lượng, va chạm, chất khí.',href:'/module?domain=highschool&module=H10LY'},
+      {ic:'🧪',name:'Hoá học 10',      rd:'Cấu tạo nguyên tử, BTH, liên kết hoá học, oxi hoá - khử, halogen.',href:'/module?domain=highschool&module=H10HOA'},
+      {ic:'🧬',name:'Sinh học 10',     rd:'Thành phần hoá học của tế bào, cấu trúc tế bào, phân bào, công nghệ vi sinh.',href:'/module?domain=highschool&module=H10SINH'},
+      {ic:'🏛️',name:'Lịch sử 10',     rd:'Sử học là gì, văn minh thế giới cổ-trung đại, VN cổ đại → Tây Sơn.',href:'/module?domain=highschool&module=H10SU'},
+      {ic:'🌐',name:'Địa lí 10',       rd:'Trái Đất, khí hậu, dân cư, nông-công-dịch vụ, môi trường - tài nguyên.',href:'/module?domain=highschool&module=H10DIA'},
+      {ic:'⚖️',name:'GDKT & Pháp luật 10',rd:'Nền kinh tế, thị trường, ngân sách-thuế, Hiến pháp & pháp luật VN.',href:'/module?domain=highschool&module=H10GDCD'},
+      {ic:'💻',name:'Tin học 10',      rd:'Máy tính & xã hội, mạng - Internet an toàn, lập trình Python cơ bản.',href:'/module?domain=highschool&module=H10TIN'},
+      {ic:'⚔️',name:'GDQP-AN 10',      rd:'Lịch sử QĐND VN, truyền thống binh chủng, kỹ thuật cơ bản, an ninh QG.',href:'/module?domain=highschool&module=H10GDQP'}],
     skills:['Học chủ động','Định hướng phân ban','Học đủ 11 môn lớp 10'],
     quiz:[{q:'Mệnh đề "Mọi số tự nhiên đều lớn hơn 0" là?',o:['Mệnh đề sai (vì 0 không lớn hơn 0)','Mệnh đề đúng','Không phải mệnh đề','Câu hỏi'],a:0},
       {q:'Tập hợp A = {1;2;3}. Số tập con của A là?',o:['8','3','6','9'],a:0},
@@ -2258,18 +2258,18 @@ const SPACES_HIGHSCHOOL = {
         {ol:['Xác định vấn đề / chủ đề','Lập kế hoạch & phân công','Thực hiện, thu thập dữ liệu','Tạo sản phẩm & báo cáo','Đánh giá – rút kinh nghiệm']},
         {order:{title:'Sắp xếp 5 bước làm dự án học tập (HĐTN)',items:['Xác định vấn đề / chủ đề','Lập kế hoạch & phân công','Thực hiện, thu thập dữ liệu','Tạo sản phẩm & báo cáo','Đánh giá – rút kinh nghiệm']}},
         {note:'Hoạt động trải nghiệm – hướng nghiệp giúp em rèn kĩ năng làm việc nhóm & giải quyết vấn đề.'}]},
-      {ic:'📈',name:'Đồ thị lượng giác (tương tác)',rd:'Hàm y=a·sin(bx+c): biên độ, chu kì, dịch pha — kéo hệ số xem ngay.',href:'/grapher.html?domain=highschool&type=sin'},
+      {ic:'📈',name:'Đồ thị lượng giác (tương tác)',rd:'Hàm y=a·sin(bx+c): biên độ, chu kì, dịch pha — kéo hệ số xem ngay.',href:'/grapher?domain=highschool&type=sin'},
       // ── 9 môn Lớp 11 (chuyên sâu) ──
-      {ic:'➗',name:'Toán 11',        rd:'Lượng giác, dãy số - cấp số, giới hạn, đạo hàm, hình học không gian.',href:'/module.html?domain=highschool&module=H11TOAN'},
-      {ic:'📖',name:'Ngữ văn 11',     rd:'Hai đứa trẻ, Chí Phèo, Vội vàng, Tràng giang, Đây thôn Vĩ Dạ + nghị luận.',href:'/module.html?domain=highschool&module=H11NV'},
-      {ic:'🇬🇧',name:'Tiếng Anh 11',  rd:'Generation Gap, Caring, ASEAN, Global Warming + inversion, cleft.',href:'/module.html?domain=highschool&module=H11TA'},
-      {ic:'⚛️',name:'Vật lí 11',      rd:'Dao động cơ điều hoà, sóng, điện trường, dòng điện, cảm ứng điện từ.',href:'/module.html?domain=highschool&module=H11LY'},
-      {ic:'🧪',name:'Hoá học 11',     rd:'Cân bằng hoá học, pH, hữu cơ: hidrocarbon, ancol-phenol, andehit-axit.',href:'/module.html?domain=highschool&module=H11HOA'},
-      {ic:'🧬',name:'Sinh học 11',    rd:'Trao đổi chất, cảm ứng, sinh trưởng - phát triển, sinh sản TV/ĐV.',href:'/module.html?domain=highschool&module=H11SINH'},
-      {ic:'🏛️',name:'Lịch sử 11',    rd:'CMTS, CNXH 1917, ĐNA giành độc lập, cải cách & bảo vệ Tổ quốc.',href:'/module.html?domain=highschool&module=H11SU'},
-      {ic:'🌐',name:'Địa lí 11',      rd:'Toàn cầu hoá, địa lí Hoa Kỳ - TQ - Nhật Bản - EU - ASEAN.',href:'/module.html?domain=highschool&module=H11DIA'},
-      {ic:'⚖️',name:'GDKT & Pháp luật 11',rd:'Cạnh tranh - cung cầu, lạm phát, đạo đức kinh doanh, quyền bình đẳng.',href:'/module.html?domain=highschool&module=H11GDCD'},
-      {ic:'💻',name:'Tin học 11',     rd:'CSDL & hệ quản trị, kỹ thuật lập trình, thiết kế web hoặc CTDL & thuật toán.',href:'/module.html?domain=highschool&module=H11TIN'}],
+      {ic:'➗',name:'Toán 11',        rd:'Lượng giác, dãy số - cấp số, giới hạn, đạo hàm, hình học không gian.',href:'/module?domain=highschool&module=H11TOAN'},
+      {ic:'📖',name:'Ngữ văn 11',     rd:'Hai đứa trẻ, Chí Phèo, Vội vàng, Tràng giang, Đây thôn Vĩ Dạ + nghị luận.',href:'/module?domain=highschool&module=H11NV'},
+      {ic:'🇬🇧',name:'Tiếng Anh 11',  rd:'Generation Gap, Caring, ASEAN, Global Warming + inversion, cleft.',href:'/module?domain=highschool&module=H11TA'},
+      {ic:'⚛️',name:'Vật lí 11',      rd:'Dao động cơ điều hoà, sóng, điện trường, dòng điện, cảm ứng điện từ.',href:'/module?domain=highschool&module=H11LY'},
+      {ic:'🧪',name:'Hoá học 11',     rd:'Cân bằng hoá học, pH, hữu cơ: hidrocarbon, ancol-phenol, andehit-axit.',href:'/module?domain=highschool&module=H11HOA'},
+      {ic:'🧬',name:'Sinh học 11',    rd:'Trao đổi chất, cảm ứng, sinh trưởng - phát triển, sinh sản TV/ĐV.',href:'/module?domain=highschool&module=H11SINH'},
+      {ic:'🏛️',name:'Lịch sử 11',    rd:'CMTS, CNXH 1917, ĐNA giành độc lập, cải cách & bảo vệ Tổ quốc.',href:'/module?domain=highschool&module=H11SU'},
+      {ic:'🌐',name:'Địa lí 11',      rd:'Toàn cầu hoá, địa lí Hoa Kỳ - TQ - Nhật Bản - EU - ASEAN.',href:'/module?domain=highschool&module=H11DIA'},
+      {ic:'⚖️',name:'GDKT & Pháp luật 11',rd:'Cạnh tranh - cung cầu, lạm phát, đạo đức kinh doanh, quyền bình đẳng.',href:'/module?domain=highschool&module=H11GDCD'},
+      {ic:'💻',name:'Tin học 11',     rd:'CSDL & hệ quản trị, kỹ thuật lập trình, thiết kế web hoặc CTDL & thuật toán.',href:'/module?domain=highschool&module=H11TIN'}],
     skills:['Học chuyên sâu','Làm dự án & làm việc nhóm','Học đủ 10 môn lớp 11'],
     quiz:[{q:'Đạo hàm của hàm số y = x² là?',o:['2x','x','x²/2','2'],a:0},
       {q:'Giá trị của sin90° bằng?',o:['1','0','0,5','-1'],a:0},
@@ -2285,18 +2285,18 @@ const SPACES_HIGHSCHOOL = {
         {ol:['Tìm hiểu ngành – trường phù hợp năng lực & sở thích','Đối chiếu điểm chuẩn các năm gần đây','Sắp xếp nguyện vọng yêu thích nhất lên trên','Đăng kí trên hệ thống tuyển sinh của Bộ GD&ĐT','Nộp lệ phí & xác nhận nhập học']},
         {order:{title:'Sắp xếp 5 bước đăng kí xét tuyển đại học',items:['Tìm hiểu ngành – trường phù hợp năng lực & sở thích','Đối chiếu điểm chuẩn các năm gần đây','Sắp xếp nguyện vọng yêu thích nhất lên trên','Đăng kí trên hệ thống tuyển sinh của Bộ GD&ĐT','Nộp lệ phí & xác nhận nhập học']}},
         {note:'Không giới hạn số nguyện vọng — nên có NV "cao", "vừa sức" và "an toàn".'}]},
-      {ic:'⏱️',name:'Luyện đề bấm giờ',rd:'Rèn tốc độ & tâm lí phòng thi.',href:'/time-attack.html'},
+      {ic:'⏱️',name:'Luyện đề bấm giờ',rd:'Rèn tốc độ & tâm lí phòng thi.',href:'/time-attack'},
       {ic:'🎯',name:'Đặt mục tiêu thi',rd:'Ghi mục tiêu điểm số.',panel:[{h:'Mục tiêu kì thi của em'},{goal:true}]},
       // ── 9 môn Lớp 12 (năm cuối — ôn thi tốt nghiệp THPT) ──
-      {ic:'➗',name:'Toán 12 (ôn thi)',  rd:'Khảo sát đồ thị, mũ-logarit, tích phân, số phức, toạ độ không gian.',href:'/module.html?domain=highschool&module=H12TOAN'},
-      {ic:'📖',name:'Ngữ văn 12 (ôn thi)',rd:'Tây Tiến, Việt Bắc, Đất Nước, Sóng, Vợ chồng A Phủ, Rừng xà nu, Chiếc thuyền.',href:'/module.html?domain=highschool&module=H12NV'},
-      {ic:'🇬🇧',name:'Tiếng Anh 12 (ôn thi)',rd:'Life Stories, AI, Career - reported speech, mixed conditionals, phrasal verbs.',href:'/module.html?domain=highschool&module=H12TA'},
-      {ic:'⚛️',name:'Vật lí 12 (ôn thi)',rd:'Dao động & giao thoa, DĐ xoay chiều RLC, sóng ánh sáng, lượng tử, hạt nhân.',href:'/module.html?domain=highschool&module=H12LY'},
-      {ic:'🧪',name:'Hoá học 12 (ôn thi)',rd:'Ester-lipid, carbohydrate, amine-protein, polymer, kim loại.',href:'/module.html?domain=highschool&module=H12HOA'},
-      {ic:'🧬',name:'Sinh học 12 (ôn thi)',rd:'ADN-gen-NST, quy luật di truyền Mendel, tiến hoá, sinh thái học.',href:'/module.html?domain=highschool&module=H12SINH'},
-      {ic:'🏛️',name:'Lịch sử 12 (ôn thi)',rd:'Trật tự thế giới 1945, ASEAN, CMVN 1930-1975, Đổi mới, hội nhập.',href:'/module.html?domain=highschool&module=H12SU'},
-      {ic:'🌐',name:'Địa lí 12 (ôn thi)',rd:'Địa lý tự nhiên & dân cư VN, các vùng kinh tế, biển đảo.',href:'/module.html?domain=highschool&module=H12DIA'},
-      {ic:'⚖️',name:'GDKT & Pháp luật 12',rd:'Tăng trưởng & phát triển, hội nhập kinh tế, pháp luật lao động & quyền con người.',href:'/module.html?domain=highschool&module=H12GDCD'}],
+      {ic:'➗',name:'Toán 12 (ôn thi)',  rd:'Khảo sát đồ thị, mũ-logarit, tích phân, số phức, toạ độ không gian.',href:'/module?domain=highschool&module=H12TOAN'},
+      {ic:'📖',name:'Ngữ văn 12 (ôn thi)',rd:'Tây Tiến, Việt Bắc, Đất Nước, Sóng, Vợ chồng A Phủ, Rừng xà nu, Chiếc thuyền.',href:'/module?domain=highschool&module=H12NV'},
+      {ic:'🇬🇧',name:'Tiếng Anh 12 (ôn thi)',rd:'Life Stories, AI, Career - reported speech, mixed conditionals, phrasal verbs.',href:'/module?domain=highschool&module=H12TA'},
+      {ic:'⚛️',name:'Vật lí 12 (ôn thi)',rd:'Dao động & giao thoa, DĐ xoay chiều RLC, sóng ánh sáng, lượng tử, hạt nhân.',href:'/module?domain=highschool&module=H12LY'},
+      {ic:'🧪',name:'Hoá học 12 (ôn thi)',rd:'Ester-lipid, carbohydrate, amine-protein, polymer, kim loại.',href:'/module?domain=highschool&module=H12HOA'},
+      {ic:'🧬',name:'Sinh học 12 (ôn thi)',rd:'ADN-gen-NST, quy luật di truyền Mendel, tiến hoá, sinh thái học.',href:'/module?domain=highschool&module=H12SINH'},
+      {ic:'🏛️',name:'Lịch sử 12 (ôn thi)',rd:'Trật tự thế giới 1945, ASEAN, CMVN 1930-1975, Đổi mới, hội nhập.',href:'/module?domain=highschool&module=H12SU'},
+      {ic:'🌐',name:'Địa lí 12 (ôn thi)',rd:'Địa lý tự nhiên & dân cư VN, các vùng kinh tế, biển đảo.',href:'/module?domain=highschool&module=H12DIA'},
+      {ic:'⚖️',name:'GDKT & Pháp luật 12',rd:'Tăng trưởng & phát triển, hội nhập kinh tế, pháp luật lao động & quyền con người.',href:'/module?domain=highschool&module=H12GDCD'}],
     skills:['Chiến lược ôn thi','Đăng kí xét tuyển','Ôn 9 môn thi tốt nghiệp'],
     quiz:[{q:'Nguyên hàm của f(x) = 2x là?',o:['x² + C','2 + C','x + C','2x² + C'],a:0},
       {q:'Khi sắp xếp nguyện vọng xét tuyển, nên đặt ngành yêu thích nhất ở?',o:['Nguyện vọng 1 (trên cùng)','Nguyện vọng cuối','Không quan trọng thứ tự','Bỏ trống'],a:0},
@@ -2348,7 +2348,7 @@ const SPACES_HIGHSCHOOL = {
         {order:{title:'Sắp xếp 4 bước cân bằng phương trình hoá học',items:['Viết đúng công thức các chất','Cân bằng số nguyên tử mỗi nguyên tố hai vế','Kiểm tra lại điện tích (nếu là ion)','Tối giản hệ số']}},
         {mcq:[{q:'Cân bằng: H₂ + O₂ → H₂O. Hệ số đúng lần lượt là?',o:['2 ; 1 ; 2','1 ; 1 ; 1','2 ; 2 ; 2','1 ; 2 ; 1'],a:0,fb:'2H₂ + O₂ → 2H₂O — số nguyên tử H và O cân bằng hai vế.'}]}]},
       // Lab Hoá ảo — 15 phản ứng kéo thả, ôn nhanh cho HS THPT
-      {ic:'🧪',name:'Lab Hoá ảo (15 phản ứng)',rd:'Kéo thả 10 hoá chất khám phá 15 phản ứng — kết tủa, sủi khí, đổi màu, toả nhiệt.',href:'/lab-hoa-ao.html'}],
+      {ic:'🧪',name:'Lab Hoá ảo (15 phản ứng)',rd:'Kéo thả 10 hoá chất khám phá 15 phản ứng — kết tủa, sủi khí, đổi màu, toả nhiệt.',href:'/lab-hoa-ao'}],
     skills:['Thí nghiệm hoá học','An toàn hoá chất','Đọc bảng tuần hoàn'],
     quiz:[{q:'Trong phản ứng oxi hoá – khử, chất khử là chất?',o:['Nhường electron','Nhận electron','Không thay đổi','Luôn là kim loại quý'],a:0},
       {q:'Số hiệu nguyên tử Z cho biết?',o:['Số proton trong hạt nhân','Số neutron','Khối lượng mol','Số phân tử'],a:0},
@@ -2388,7 +2388,7 @@ const SPACES_HIGHSCHOOL = {
           {ic:'🫧',t:'Sắp xếp nổi bọt',d:'Đổi chỗ cặp kề nhau nhiều lượt.'},{ic:'📌',t:'Sắp xếp chọn',d:'Chọn phần tử nhỏ nhất mỗi lượt.'}]},
         {match:{title:'Nối tên thuật toán với cách làm',pairs:[['Tìm kiếm tuần tự','Duyệt lần lượt đến khi gặp phần tử cần tìm'],['Tìm kiếm nhị phân','Chia đôi dãy đã sắp xếp để thu hẹp vùng tìm'],['Sắp xếp nổi bọt','Đổi chỗ cặp kề nhau nhiều lượt cho tới khi xong'],['Sắp xếp chọn','Mỗi lượt chọn phần tử nhỏ nhất đưa về đầu']]}}]},
       // Code Quest — luyện tư duy lập trình bằng block-based
-      {ic:'🤖',name:'Code Quest — Lập trình kéo thả',rd:'10 level Scratch-style: lặp, rẽ nhánh, biến — luyện tư duy thuật toán trước khi viết Python.',href:'/code-quest.html'}],
+      {ic:'🤖',name:'Code Quest — Lập trình kéo thả',rd:'10 level Scratch-style: lặp, rẽ nhánh, biến — luyện tư duy thuật toán trước khi viết Python.',href:'/code-quest'}],
     skills:['Lập trình Python cơ bản','An toàn mạng','Tư duy thuật toán'],
     quiz:[{q:'Số nhị phân 1010 bằng số thập phân nào?',o:['10','8','12','5'],a:0},
       {q:'Trong Python, lệnh in ra màn hình là?',o:['print()','echo()','printf()','write()'],a:0},
@@ -2418,7 +2418,7 @@ const SPACES_HIGHSCHOOL = {
       {q:'Khi trích dẫn thông tin, em cần?',o:['Ghi rõ nguồn & tác giả','Giấu nguồn','Chép y nguyên không ghi gì','Tự nhận là của mình'],a:0}]},
 
   hall:{emoji:'🎭',name:'Hội trường – Nhà đa năng',accent:'#8b5cf6',intro:'Nơi sinh hoạt dưới cờ, sự kiện, văn nghệ và rèn kĩ năng thuyết trình – hoạt động câu lạc bộ.',
-    rooms:[{ic:'🌐',name:'Sự kiện Metaverse',rd:'Phòng đa người real-time.',href:'/metaverse.html'},
+    rooms:[{ic:'🌐',name:'Sự kiện Metaverse',rd:'Phòng đa người real-time.',href:'/metaverse'},
       {ic:'🎤',name:'Kĩ năng thuyết trình',rd:'Nói trước đám đông.',panel:[
         {h:'Thuyết trình tự tin'},
         {ul:['Mở đầu nêu rõ thông điệp chính','Mỗi slide một ý, hình ảnh rõ ràng','Giao tiếp bằng mắt, nói chậm – rõ','Luyện tập trước & chuẩn bị trả lời câu hỏi']},
@@ -2474,7 +2474,7 @@ const SPACES_HIGHSCHOOL = {
         {p:'Nghệ thuật giúp em thể hiện ý tưởng, cảm xúc và nhìn cái đẹp quanh mình — nền tảng cho thiết kế, truyền thông, kiến trúc.'},
         {order:{title:'Sắp xếp 5 bước quy trình thiết kế sáng tạo',items:['Thấu hiểu vấn đề & người dùng','Lên ý tưởng đa dạng (brainstorm)','Phác thảo & chọn phương án','Làm mẫu thử (prototype) & thử nghiệm','Hoàn thiện & chia sẻ tác phẩm']}}]},
       // Pixel Art Studio — sáng tạo digital art kiểu retro
-      {ic:'🎨',name:'Pixel Art Studio',rd:'Studio vẽ pixel — luyện bố cục, phối màu, sáng tạo ý tưởng kiểu retro game.',href:'/pixel-art-studio.html'}],
+      {ic:'🎨',name:'Pixel Art Studio',rd:'Studio vẽ pixel — luyện bố cục, phối màu, sáng tạo ý tưởng kiểu retro game.',href:'/pixel-art-studio'}],
     skills:['Cảm thụ nghệ thuật','Tư duy thẩm mĩ'],
     quiz:[{q:'Nhịp 2/4 có mấy phách trong một ô nhịp?',o:['2 phách','4 phách','3 phách','1 phách'],a:0},
       {q:'Đàn bầu là nhạc cụ?',o:['Dân tộc Việt Nam','Phương Tây','Điện tử hiện đại','Của Ấn Độ'],a:0},
@@ -2531,7 +2531,7 @@ const SPACES_HIGHSCHOOL = {
         {note:'Tập thể dục đều đặn giúp tăng sức khoẻ, giảm căng thẳng và học tập tốt hơn.'}]},
       {ic:'🪖',name:'Giáo dục QP – AN',rd:'Kiến thức quốc phòng – an ninh.',panel:[
         {ul:['Đội ngũ từng người không có súng','Hiểu biết chung về quốc phòng toàn dân','Kĩ thuật bắn súng tiểu liên AK (lí thuyết & an toàn)','Phòng tránh tai nạn bom mìn, vật liệu nổ','Trách nhiệm bảo vệ Tổ quốc của công dân']}]},
-      {ic:'⚡',name:'Phản xạ & thể lực',rd:'Phản Xạ Cầu Thủ — mini-game thể thao.',href:'/lop2-the-thao.html'}],
+      {ic:'⚡',name:'Phản xạ & thể lực',rd:'Phản Xạ Cầu Thủ — mini-game thể thao.',href:'/lop2-the-thao'}],
     skills:['Rèn luyện thể chất','Kiến thức QP – AN'],
     quiz:[{q:'Lợi ích của tập thể dục đều đặn?',o:['Tăng sức khoẻ & tinh thần','Gây mệt mỏi kéo dài','Giảm trí nhớ','Không có lợi ích'],a:0},
       {q:'Môn Giáo dục QP – AN ở THPT giúp học sinh?',o:['Hiểu trách nhiệm bảo vệ Tổ quốc','Trở thành quân nhân chuyên nghiệp','Được miễn học các môn khác','Không học gì hữu ích'],a:0},
@@ -2562,7 +2562,7 @@ const SPACES_HIGHSCHOOL = {
 };
 
 // Phòng mô phỏng của từng trường: hiện ngay trên trang trường, bấm một lần là vào.
-// [toà nhà, tên thẻ, đường dẫn, biểu tượng]. Ảnh thẻ: /sim-thumb/<mã>.jpg (mã = phần cuối đường dẫn, bỏ .html).
+// [toà nhà, tên thẻ, đường dẫn, biểu tượng]. Ảnh thẻ: /sim-thumb/<mã>.jpg (mã = phần cuối đường dẫn).
 const SIMS = {
   pharmacy: [
     ['gpp', 'Nhà thuốc 3D', '/nha-thuoc-3d?sandbox=1&xem=1', '💊'], ['garden', 'Phân tích hoa', '/phan-tich-hoa', '🌺'],
@@ -2649,7 +2649,7 @@ const SIMS = {
     ['exam-theory', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
   ],
 };
-const maPhong = (href) => href.split('?')[0].split('/').pop().replace(/\.html$/, '');
+const maPhong = (href) => href.split('?')[0].split('/').pop();
 /** Gắn mã phòng (sim) vào thẻ sẵn có trong toà nhà; toà chưa có thì thêm thẻ mới lên đầu. */
 function ganPhong(domain, spaces) {
   const sims = SIMS[domain].map(([b, name, href, ic]) => ({ b, name, href, ic, sim: maPhong(href) }));

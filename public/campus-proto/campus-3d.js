@@ -1,11 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────
 // Khuôn viên 3D của mỗi trường. Bố cục lấy từ campuses.js (quản trị sửa ở
-// /admin/campus-editor.html thì API /api/campus-layout ghi đè), hình khối lấy từ buildings-3d.js.
+// /admin/campus-editor thì API /api/campus-layout ghi đè), hình khối lấy từ buildings-3d.js.
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=2';
+import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=3';
 import { Kit, makeBuilding, makeTree, makePerson, signBoard, carInto, animal, hedge, mat, matHi, rnd, shade, mixc } from './buildings-3d.js?v=1';
 
 const { PI, sin, cos, max, min, abs, round, hypot } = Math, $ = (s) => document.querySelector(s);

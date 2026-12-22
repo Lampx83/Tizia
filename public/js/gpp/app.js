@@ -63,7 +63,7 @@ function viewHub() {
 
   // Tham quan nhà thuốc 2D
   wrap.append(h('div', { class: 'section-title' }, '🏥 Nhà thuốc thực hành An Tâm Pharma'));
-  wrap.append(tile('🏥', 'Tham quan nhà thuốc 2D', 'Mặt tiền + nội thất trực quan — bấm vào các tủ (Rx / OTC / sản phẩm khác) để xem danh mục thuốc.', () => location.href = '/nha-thuoc-2d.html'));
+  wrap.append(tile('🏥', 'Tham quan nhà thuốc 2D', 'Mặt tiền + nội thất trực quan — bấm vào các tủ (Rx / OTC / sản phẩm khác) để xem danh mục thuốc.', () => location.href = '/nha-thuoc-2d'));
 
   // Đo trước / sau
   wrap.append(h('div', { class: 'section-title' }, '📝 Bài kiểm tra kiến thức'));
@@ -97,8 +97,8 @@ function viewHub() {
   // Trò chơi + thang đo
   wrap.append(h('div', { class: 'section-title' }, '🎮 Học kiến thức qua trò chơi'));
   wrap.append(h('div', { class: 'grid two' },
-    tile('💊', 'Pharma Crush', 'Game ghép 3 theo nhóm dược lý — có cấp độ, combo, mẹo dược sĩ.', () => location.href = '/pharma-crush.html'),
-    tile('🗂️', 'Pharma Sort', 'Kéo từng thuốc vào đúng cột nhóm dược lý — luyện phân loại.', () => location.href = '/pharma-sort.html'),
+    tile('💊', 'Pharma Crush', 'Game ghép 3 theo nhóm dược lý — có cấp độ, combo, mẹo dược sĩ.', () => location.href = '/pharma-crush'),
+    tile('🗂️', 'Pharma Sort', 'Kéo từng thuốc vào đúng cột nhóm dược lý — luyện phân loại.', () => location.href = '/pharma-sort'),
     tile('🃏', 'Ghép thuốc – nhóm dược lý', 'Ôn phân loại thuốc theo tác dụng.', viewGame),
     tile('📊', 'Phiếu cuối buổi', 'Động lực, tải nhận thức, tính khả dụng.', viewSurveyMenu),
   ));

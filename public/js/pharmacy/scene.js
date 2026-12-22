@@ -3,14 +3,14 @@
 // Fridge 5-ngăn + 13 stocks + door hinge animation · Consult desk · Pharmacist/Patient GLB
 // với idle animation · Ceiling fan + AC + 2 plants sway · Tool tray (scissors/tape/pen/notepad)
 // · barcode_scanner + receipt_printer · WaitingChair · 11 camera presets với 700ms lerp.
-import * as Decor from './decor.js?v=1';
+import * as Decor from './decor.js?v=2';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CABINETS, ALL_DRUGS, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { DRUG_PLACEMENT } from './drug-placement.js?v=ph0804';
-import { createCharacter } from './character.js?v=ph1223';
+import { createCharacter } from './character.js?v=ph1225';
 
 const MODELS_BASE = './models/pharmacy/';
 
@@ -1047,7 +1047,7 @@ function buildSingleDrugBox(drug, style, detailed = true, backLabel = false, wit
   return sub;
 }
 
-// ── Procedural textures (port từ compounding-lab.html) — sàn gạch + tường tile + bàn marble
+// ── Procedural textures (port từ /compounding-lab) — sàn gạch + tường tile + bàn marble
 function makePharmacyFloorTex() {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
@@ -1210,23 +1210,24 @@ const FRIDGE_SHELF_Y = {
 
 // ── Build the entire scene graph ────────────────────────────────────────────
 export function buildScene(canvas, opts = {}) {
-  // Renderer config — copy từ compounding-lab.html (PBR + soft shadow + ACES tone mapping).
+  // Renderer config — copy từ /compounding-lab (PBR + soft shadow + ACES tone mapping).
   const renderer = new THREE.WebGLRenderer({
-    canvas, antialias: true, alpha: false,
-    logarithmicDepthBuffer: true
+    canvas, antialias: true, alpha: false
+    // KHÔNG bật logarithmicDepthBuffer: nó ghi gl_FragDepth nên khử răng cưa ở mép giao nhau và polygonOffset đều mất tác dụng
+    // (nóc tủ, biển, nhãn bị rỗ mép). near/far 0.3–30 với bộ đệm 24 bit là đủ chính xác.
   });
   // Cap pixelRatio 1.5 (yêu cầu tối ưu): màn Retina không cần 2x → giảm ~44% pixel
   // phải vẽ, đỡ giật mà nhìn vẫn nét.
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;   // rẻ hơn PCFSoft, đỡ nặng
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.xr.enabled = true;   // WebXR (Meta Quest) — không session thì render bình thường
   // Master brightness — slider chỉnh đồng bộ exposure + cường độ TẤT CẢ đèn + environment.
   // Single-knob để tránh trường hợp giảm exposure nhưng vẫn cháy do lights cộng dồn.
-  const BASE_EXPOSURE = 0.82;
+  const BASE_EXPOSURE = 0.98;
   renderer.toneMappingExposure = BASE_EXPOSURE;
 
   const scene = new THREE.Scene();
@@ -1250,18 +1251,18 @@ export function buildScene(canvas, opts = {}) {
   // 2-finger pinch trên trackpad → tăng tốc zoom ×3 (trước default = 1).
   controls.zoomSpeed = 3.0;
 
-  // Lighting — port nguyên recipe từ compounding-lab.html (phòng bào chế).
+  // Lighting — port nguyên recipe từ /compounding-lab (phòng bào chế).
   // PBR environment + ambient nhẹ + sun directional có soft shadow + fill xanh + 3 đèn trần ấm vàng.
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
   pmrem.dispose();
-  const BASE_ENV_INTENSITY = 0.42;
+  const BASE_ENV_INTENSITY = 0.34;
   scene.environmentIntensity = BASE_ENV_INTENSITY;
 
-  const ambient = new THREE.HemisphereLight(0xffffff, 0xcdbb9f, 0.32);
+  const ambient = new THREE.HemisphereLight(0xffffff, 0xc9b492, 0.26);
   scene.add(ambient);
 
-  const sun = new THREE.DirectionalLight(0xffeccf, 1.5);
+  const sun = new THREE.DirectionalLight(0xffeccf, 1.7);
   sun.position.set(2.6, 5.2, 4.6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -1271,9 +1272,9 @@ export function buildScene(canvas, opts = {}) {
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012; sun.shadow.radius = 5;
   scene.add(sun);
 
-  // Fill ánh sáng xanh nhạt từ phía sau
-  const fill = new THREE.DirectionalLight(0xc8e1ff, 0.16);
-  fill.position.set(-2, 3, -1);
+  // Đèn trong nhà, hắt từ phía kệ ra: khách quay mặt vào quầy nên mặt và áo phải được soi từ đây (không đổ bóng cho nhẹ)
+  const fill = new THREE.DirectionalLight(0xfff3e2, 0.95);
+  fill.position.set(-2.4, 3.6, -2.6);
   scene.add(fill);
 
   // Đèn trần: đã gỡ bỏ theo yêu cầu — chỉ giữ sun + fill + ambient + environment.
@@ -1321,7 +1322,7 @@ export function buildScene(canvas, opts = {}) {
   floorTex.repeat.set(3, Math.max(1, Math.round(sideDepth / 3)));
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(ROOM_W, sideDepth),
-    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.32, metalness: 0.02 })
+    new THREE.MeshStandardMaterial({ map: floorTex, color: 0xe6d9c4, roughness: 0.32, metalness: 0.02 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.z = sideCenterZ;
@@ -1329,7 +1330,7 @@ export function buildScene(canvas, opts = {}) {
   scene.add(floor);
 
   // Walls — tile xanh nhạt giống lab, chỉ 3 mặt (KHÔNG tường trước).
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xcfded6, roughness: 0.92 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xbfd4c8, roughness: 0.92 });
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W, ROOM_H, 0.1), wallMat);
   backWall.position.set(0, ROOM_H / 2, BACK_Z - 0.05);
   scene.add(backWall);
@@ -1347,6 +1348,13 @@ export function buildScene(canvas, opts = {}) {
   ceil.position.set(0, ROOM_H, sideCenterZ);
   ceil.rotation.x = Math.PI / 2;
   scene.add(ceil);
+  // Đèn tấm âm trần
+  const denMat = new THREE.MeshBasicMaterial({ color: 0xfffaf0 }), vienMat = new THREE.MeshStandardMaterial({ color: 0xdfe4e2, roughness: 0.5 });
+  for (const x of [-2.9, 0, 2.9]) for (const z of [-1.1, 1.5, 3.4]) {
+    const v = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.38), vienMat); v.rotation.x = Math.PI / 2; v.position.set(x, ROOM_H - 0.006, z); scene.add(v);
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.3), denMat); d.rotation.x = Math.PI / 2; d.position.set(x, ROOM_H - 0.012, z); scene.add(d);
+  }
+  { const c = Decor.crossSign(0.5); c.position.set(0, 3.06, BACK_Z + 0.01); scene.add(c); }
 
   // ── TRANG TRÍ (decor.js) — phần nhìn, không có vật bấm được ──────────────
   const facade = Decor.storefront(scene, { W: ROOM_W, H: ROOM_H, z: ROOM_D / 2 - 0.05 });
@@ -1416,48 +1424,41 @@ export function buildScene(canvas, opts = {}) {
   function buildCabinet(cab, W, H, D, shelfCount, opts = {}) {
     const cabGroup = new THREE.Group();
     // Body teal-green giống screenshot upstream
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0xf1f4f1, roughness: 0.42, metalness: 0.02 });
+    const frameMat = new THREE.MeshStandardMaterial({ map: Decor.oakTex(), roughness: 0.55 });
     const accentMat = new THREE.MeshStandardMaterial({ color: cab.accent, roughness: 0.42, metalness: 0.05 });
     const ledMat = new THREE.MeshBasicMaterial({ color: 0xfff6df });
-    const backMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cab.accent).lerp(new THREE.Color(0xffffff), 0.8), roughness: 0.7 });
-    const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.05), backMat);
-    back.position.set(0, H / 2, -D / 2 + 0.025);
+    const backMat = new THREE.MeshStandardMaterial({ map: Decor.niche(shelfCount, '#' + new THREE.Color(cab.accent).lerp(new THREE.Color(0xffffff), 0.42).getHexString()), roughness: 0.8 });
+    const back = new THREE.Mesh(new THREE.BoxGeometry(W - 0.02, H - 0.02, 0.05), backMat);
+    back.position.set(0, H / 2, -D / 2 + 0.03);
     cabGroup.add(back);
 
     // Banner — TRẮNG bo tròn, chữ teal đậm, đặt PHÍA TRÊN tủ như screenshot
     const bannerH = 0.35;
     const bannerW = W * 0.95;
-    const bannerTex = makeTextTexture(cab.label, {
-      w: 1024, h: 256,
-      bg: cab.accent,
-      color: '#ffffff',
-      fontSize: 80
-    });
-    const bannerMat = new THREE.MeshStandardMaterial({
-      map: bannerTex, roughness: 0.55,
-      polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6
-    });
-    // Banner đẩy ra trước nóc tủ 8cm (trước 10cm) — đứng riêng, ko z-fight.
-    const banner = new THREE.Mesh(new THREE.BoxGeometry(bannerW, bannerH, 0.04), bannerMat);
-    banner.position.set(0, H + bannerH / 2 - 0.02, D / 2 + 0.08);
+    const banner = Decor.rbox(W + 0.02, bannerH, 0.26, 0.018, accentMat);
+    banner.position.set(0, H + bannerH / 2 + 0.002, D / 2 - 0.07);
     cabGroup.add(banner);
+    const mat = new THREE.Mesh(new THREE.PlaneGeometry(bannerW, bannerW * 300 / 1536),
+      new THREE.MeshStandardMaterial({ map: Decor.headerTex(cab.label, cab.accent), roughness: 0.5 }));
+    mat.position.set(0, H + bannerH / 2 + 0.002, D / 2 + 0.063);
+    cabGroup.add(mat);
 
     // Side rails — cùng màu teal cho liền mạch
-    const railL = new THREE.Mesh(new THREE.BoxGeometry(0.04, H, D), frameMat);
+    const railL = new THREE.Mesh(new THREE.BoxGeometry(0.04, H - 0.01, D), frameMat);
     railL.position.set(-W / 2 + 0.02, H / 2, 0); cabGroup.add(railL);
-    const railR = new THREE.Mesh(new THREE.BoxGeometry(0.04, H, D), frameMat);
+    const railR = new THREE.Mesh(new THREE.BoxGeometry(0.04, H - 0.01, D), frameMat);
     railR.position.set(W / 2 - 0.02, H / 2, 0); cabGroup.add(railR);
     // Đáy tủ (kick board)
-    const baseRail = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), accentMat);
+    const baseRail = new THREE.Mesh(new THREE.BoxGeometry(W + 0.016, 0.12, D + 0.016), accentMat);
     baseRail.position.set(0, 0.06, 0); cabGroup.add(baseRail);
     // Nóc tủ — kín đỉnh, cùng accent color cho liền mạch với khung tủ.
-    const topPanel = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), accentMat);
+    const topPanel = new THREE.Mesh(new THREE.BoxGeometry(W + 0.016, 0.06, D + 0.016), accentMat);
     topPanel.position.set(0, H - 0.03, 0);
     topPanel.castShadow = topPanel.receiveShadow = true;
     cabGroup.add(topPanel);
 
     // Shelves — màu cream giống screenshot
-    const shelfMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf5, roughness: 0.4 });
+    const shelfMat = new THREE.MeshStandardMaterial({ color: 0xe4e0d5, roughness: 0.5 });
     const shelfYs = [];
     const usableH = H - 0.25;
     for (let s = 0; s < shelfCount; s++) {
@@ -1480,9 +1481,7 @@ export function buildScene(canvas, opts = {}) {
     if (opts.glassDoor) {
       // Kính transparent (KHÔNG transmission) — tránh transmission render-pass nặng
       // trên Safari/mobile; vẫn trong suốt nhờ opacity.
-      const glassMat = new THREE.MeshStandardMaterial({
-        color: 0xbfdbfe, transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0.0
-      });
+      const glassMat = Decor.clearGlass();
       const glassW = W - 0.08;
       // Cao kín gần như toàn mặt tủ: từ trên base kick (~y=0.12) lên sát nóc
       // (~y=H-0.04). Hinge nâng lên giữa khoảng đó để door cân.
@@ -1802,7 +1801,7 @@ export function buildScene(canvas, opts = {}) {
   const counter = new THREE.Group();
   const counterTop = new THREE.Mesh(
     new THREE.BoxGeometry(COUNTER_W + 0.1, 0.08, COUNTER_D + 0.1),
-    new THREE.MeshStandardMaterial({ map: Decor.stoneTex(), roughness: 0.22, metalness: 0.02 })
+    new THREE.MeshStandardMaterial({ map: Decor.stoneTex(), color: 0xe3dccf, roughness: 0.42, metalness: 0 })
   );
   counterTop.position.set(0, COUNTER_H, COUNTER_Z);
   counterTop.castShadow = counterTop.receiveShadow = true;
@@ -1810,8 +1809,8 @@ export function buildScene(canvas, opts = {}) {
 
   const COUNTER_BODY_H = COUNTER_H - 0.08;
   const CABINET_BAYS = [
-    { idx: 0, label: 'Thuốc dùng ngoài Rx',  type: 'glass', accent: '#0ea5e9' },
-    { idx: 1, label: 'Thuốc dùng ngoài OTC', type: 'glass', accent: '#0ea5e9' },
+    { idx: 0, label: 'Thuốc dùng ngoài Rx',  type: 'glass', accent: '#167f76' },
+    { idx: 1, label: 'Thuốc dùng ngoài OTC', type: 'glass', accent: '#167f76' },
     { idx: 2, label: 'Thuốc chờ xử lý',      type: 'solid', accent: '#0d9488' },
     { idx: 3, label: 'Hồ sơ tài liệu',       type: 'glass', accent: '#0d9488' }
   ];
@@ -1819,10 +1818,9 @@ export function buildScene(canvas, opts = {}) {
   const BAY_GAP = 0.02;
   const tealMat = new THREE.MeshStandardMaterial({ color: 0xeef2ef, roughness: 0.42, metalness: 0.03 });
   const innerDarkMat = new THREE.MeshStandardMaterial({ color: 0x2f8f86, roughness: 0.45 });
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0xbfdbfe, transparent: true, opacity: 0.26, roughness: 0.08, metalness: 0.0,
-    side: THREE.DoubleSide  // tủ kính 2 mặt — nhìn xuyên cả trước lẫn sau
-  });
+  const glassMat = Decor.clearGlass({ opacity: 0.07 });   // tủ kính 2 mặt — nhìn xuyên cả trước lẫn sau
+  const oakMat = new THREE.MeshStandardMaterial({ map: Decor.oakTex(), roughness: 0.55 });
+  const quayLed = new THREE.MeshBasicMaterial({ color: 0xfff6df });
 
   CABINET_BAYS.forEach((bay) => {
     const bayGroup = new THREE.Group();
@@ -1850,9 +1848,10 @@ export function buildScene(canvas, opts = {}) {
     ceil.position.set(0, COUNTER_BODY_H / 2 - wallT / 2, 0); bayGroup.add(ceil);
     const midShelf = new THREE.Mesh(
       new THREE.BoxGeometry(w - 0.01, wallT, d - 0.01),
-      new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.55 })
+      new THREE.MeshStandardMaterial({ color: 0xfbfaf5, roughness: 0.5 })
     );
     midShelf.position.set(0, 0, 0); bayGroup.add(midShelf);
+    if (bay.type === 'glass') for (const y of [COUNTER_BODY_H / 2 - wallT - 0.004, -wallT / 2 - 0.004]) { const l = new THREE.Mesh(new THREE.BoxGeometry(w - 0.1, 0.008, 0.016), quayLed); l.position.set(0, y, d / 2 - 0.05); bayGroup.add(l); }
 
     // Mặt trước: 2 CÁNH mở 2 bên (tủ 2 cánh). Mỗi cánh = hinge group riêng,
     // hinge ở mép NGOÀI, mở ra trước (về phía khách hàng).
@@ -1915,7 +1914,7 @@ export function buildScene(canvas, opts = {}) {
     if (bay.type !== 'glass') {
       const midBar = new THREE.Mesh(
         new THREE.BoxGeometry(fullPanelW, 0.035, 0.02),
-        new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 })
+        oakMat
       );
       midBar.position.set(0, 0, doorFrontZ + 0.013);
       bayGroup.add(midBar);
@@ -1925,10 +1924,10 @@ export function buildScene(canvas, opts = {}) {
     // Nhãn mặt trước — đặt CHÍCH PHÍA TRÊN cánh, lệch ra trước thêm 4cm so
     // với mặt body để không bao giờ z-fight với cánh/khung.
     const tex = makeTextTexture(bay.label.toUpperCase(), {
-      w: 768, h: 96, bg: '#ffffff', color: bay.accent, fontSize: 44
+      w: 768, h: 72, bg: bay.accent, color: '#ffffff', fontSize: 44
     });
     const labelMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(w * 0.86, 0.07),
+      new THREE.PlaneGeometry(w, 0.09),
       new THREE.MeshStandardMaterial({
         map: tex, transparent: true,
         polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
@@ -1940,10 +1939,10 @@ export function buildScene(canvas, opts = {}) {
     // Nhãn mặt SAU (phía dược sĩ) — "dán nhãn trước và sau" (docx): tủ dùng ngoài + tủ hồ sơ.
     if (pharmacistAccess || bay.idx === 3) {
       const texB = makeTextTexture(bay.label.toUpperCase(), {
-        w: 768, h: 96, bg: '#ffffff', color: bay.accent, fontSize: 44
+        w: 768, h: 72, bg: bay.accent, color: '#ffffff', fontSize: 44
       });
       const labelB = new THREE.Mesh(
-        new THREE.PlaneGeometry(w * 0.86, 0.07),
+        new THREE.PlaneGeometry(w, 0.09),
         new THREE.MeshStandardMaterial({
           map: texB, transparent: true,
           polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
@@ -1954,6 +1953,7 @@ export function buildScene(canvas, opts = {}) {
       bayGroup.add(labelB);
     }
   });
+  for (const s of [-1, 1]) { const v = new THREE.Mesh(new THREE.BoxGeometry(0.035, COUNTER_BODY_H, COUNTER_D + 0.09), oakMat); v.position.set(s * (COUNTER_W / 2 + 0.018), COUNTER_BODY_H / 2, COUNTER_Z); v.castShadow = v.receiveShadow = true; counter.add(v); }
   scene.add(counter);
 
   // ── Thuốc DÙNG NGOÀI / NHỎ MẮT-MŨI — XẾP TRONG TỦ KÍNH dưới quầy ────────────
@@ -2023,7 +2023,7 @@ export function buildScene(canvas, opts = {}) {
   const dispense = new THREE.Group();
   dispense.position.set(-1.5, propY, COUNTER_Z - 0.02);
   (() => {
-    const glass = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.30, roughness: 0.08, metalness: 0.0, side: THREE.DoubleSide });
+    const glass = Decor.clearGlass({ opacity: 0.16 });
     const dw = 0.32, dh = 0.17, dd = 0.22, gt = 0.006;
     const mk = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glass); m.position.set(x, y, z); dispense.add(m); };
     mk(dw, gt, dd, 0, gt / 2, 0);          // đáy
@@ -2108,24 +2108,24 @@ export function buildScene(canvas, opts = {}) {
   // Đế chữ T
   const posBase = new THREE.Mesh(
     new THREE.BoxGeometry(0.5, 0.04, 0.42),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.35, roughness: 0.45 })
+    new THREE.MeshStandardMaterial({ color: 0xdfe4e6, metalness: 0.2, roughness: 0.45 })
   );
   posBase.position.set(0, 0.025, 0); pos.add(posBase);
   const posBaseRim = new THREE.Mesh(
     new THREE.BoxGeometry(0.52, 0.012, 0.44),
-    new THREE.MeshStandardMaterial({ color: 0x1f2937 })
+    new THREE.MeshStandardMaterial({ color: 0xc6ced2 })
   );
   posBaseRim.position.set(0, 0.005, 0); pos.add(posBaseRim);
   // Trụ
   const posStem = new THREE.Mesh(
     new THREE.BoxGeometry(0.08, 0.32, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.35, roughness: 0.45 })
+    new THREE.MeshStandardMaterial({ color: 0xdfe4e6, metalness: 0.2, roughness: 0.45 })
   );
   posStem.position.set(0, 0.22, 0); pos.add(posStem);
   // Khớp xoay (cylinder)
   const posJoint = new THREE.Mesh(
     new THREE.CylinderGeometry(0.055, 0.055, 0.07, 24),
-    new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.6, roughness: 0.3 })
+    new THREE.MeshStandardMaterial({ color: 0xc6ced2, metalness: 0.6, roughness: 0.3 })
   );
   posJoint.position.set(0, 0.38, 0); pos.add(posJoint);
 
@@ -2134,14 +2134,14 @@ export function buildScene(canvas, opts = {}) {
   monitorMain.position.set(0, 0.48, -0.08);
   monitorMain.rotation.set(0.05, Math.PI, 0);
   const mainBezel = new THREE.Mesh(
-    new THREE.BoxGeometry(0.92, 0.62, 0.06),
-    new THREE.MeshStandardMaterial({ color: 0x0a0f1c, metalness: 0.55, roughness: 0.4 })
+    new THREE.BoxGeometry(0.92, 0.62, 0.04),
+    new THREE.MeshStandardMaterial({ color: 0xeef1f2, metalness: 0.1, roughness: 0.4 })
   );
   monitorMain.add(mainBezel);
   // Thanh đáy bezel
   const mainBottomBar = new THREE.Mesh(
     new THREE.BoxGeometry(0.92, 0.06, 0.061),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a })
+    new THREE.MeshStandardMaterial({ color: 0xdfe4e6 })
   );
   mainBottomBar.position.set(0, -0.27, 0.001);
   monitorMain.add(mainBottomBar);
@@ -2159,7 +2159,7 @@ export function buildScene(canvas, opts = {}) {
     ctx.fillRect(0, 0, 860, 50);
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px Inter, sans-serif';
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.fillText('★ Pharma-POS v1.0', 16, 25);
+    ctx.fillText('Pharma-POS', 16, 25);
     ctx.fillStyle = '#a7f3d0'; ctx.font = 'bold 22px Inter, sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('● online · DS001', 844, 25);
@@ -2171,7 +2171,7 @@ export function buildScene(canvas, opts = {}) {
     ctx.fillText('Danh mục: 180 SKU', 430, 240);
     // Green CTA
     ctx.fillStyle = '#22c55e'; ctx.font = 'bold 50px Inter, sans-serif';
-    ctx.fillText('🛒 NHẤN ĐỂ MỞ POS', 430, 340);
+    ctx.fillText('NHẤN ĐỂ MỞ POS', 430, 340);
     // Footer ticks
     ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, 480, 860, 6);
     const tex = new THREE.CanvasTexture(c);
@@ -2180,12 +2180,9 @@ export function buildScene(canvas, opts = {}) {
   })();
   const mainScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.86, 0.5),
-    new THREE.MeshStandardMaterial({
-      map: mainScreenTex, emissive: 0x082f49, emissiveIntensity: 0.45,
-      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
-    })
+    new THREE.MeshBasicMaterial({ map: mainScreenTex })
   );
-  mainScreen.position.set(0, 0.025, 0.035);
+  mainScreen.position.set(0, 0.025, 0.033);
   mainScreen.userData = { posClick: true };
   monitorMain.add(mainScreen);
   pos.add(monitorMain);
@@ -2193,10 +2190,10 @@ export function buildScene(canvas, opts = {}) {
   // ──── Màn phụ CFD 10" cho KHÁCH (hướng +z) ────
   const monitorCFD = new THREE.Group();
   monitorCFD.position.set(0, 0.48, 0.08);
-  monitorCFD.rotation.set(0.05, 0, 0);
+  monitorCFD.rotation.set(0.05, 0, 0); monitorCFD.scale.set(1.62, 1.53, 1);   // phủ gần kín lưng màn chính, nhìn như một màn hình hai mặt
   const cfdBezel = new THREE.Mesh(
-    new THREE.BoxGeometry(0.56, 0.4, 0.05),
-    new THREE.MeshStandardMaterial({ color: 0x0a0f1c, metalness: 0.55, roughness: 0.4 })
+    new THREE.BoxGeometry(0.56, 0.4, 0.04),
+    new THREE.MeshStandardMaterial({ color: 0xeef1f2, metalness: 0.1, roughness: 0.4 })
   );
   monitorCFD.add(cfdBezel);
   const cfdScreenTex = (() => {
@@ -2221,26 +2218,23 @@ export function buildScene(canvas, opts = {}) {
   })();
   const cfdScreen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.52, 0.32),
-    new THREE.MeshStandardMaterial({
-      map: cfdScreenTex, emissive: 0x0ea5e9, emissiveIntensity: 0.4,
-      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
-    })
+    new THREE.MeshBasicMaterial({ map: cfdScreenTex })
   );
-  cfdScreen.position.set(0, 0.02, 0.03);
+  cfdScreen.position.set(0, 0.01, 0.024);
   monitorCFD.add(cfdScreen);
   pos.add(monitorCFD);
 
   // ──── Bàn phím nghiêng ────
   const kbBase = new THREE.Mesh(
     new THREE.BoxGeometry(0.55, 0.025, 0.2),
-    new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.55 })
+    new THREE.MeshStandardMaterial({ color: 0xc6ced2, roughness: 0.55 })
   );
   kbBase.rotation.x = 0.08;
   kbBase.position.set(0, 0.015, -0.32);
   pos.add(kbBase);
   const kbKeys = new THREE.Mesh(
     new THREE.BoxGeometry(0.51, 0.005, 0.17),
-    new THREE.MeshStandardMaterial({ color: 0x475569 })
+    new THREE.MeshStandardMaterial({ color: 0xffffff })
   );
   kbKeys.rotation.x = 0.08;
   kbKeys.position.set(0, 0.029, -0.32);
@@ -2248,7 +2242,7 @@ export function buildScene(canvas, opts = {}) {
   // Chuột (bên trái bàn phím khi nhìn từ phía dược sĩ)
   const mouse = new THREE.Mesh(
     new THREE.BoxGeometry(0.08, 0.028, 0.13),
-    new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.55 })
+    new THREE.MeshStandardMaterial({ color: 0xc6ced2, roughness: 0.55 })
   );
   mouse.position.set(-0.35, 0.018, -0.32); pos.add(mouse);
 
@@ -2500,7 +2494,7 @@ export function buildScene(canvas, opts = {}) {
   // giống "giỏ ra lẻ" cũ — nay đã bỏ giỏ ra lẻ riêng). Thành cao 8.5cm để đựng
   // hộp/đơn vị thuốc, mặt trước thấp hơn cho dễ nhìn vào trong.
   const WALL_H = 0.085, WALL_T = 0.012;
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.5, side: THREE.DoubleSide });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x2a9d92, roughness: 0.45, side: THREE.DoubleSide });
   [
     // [x, y, z, w, h, d] — gờ THẤP (0.022) ở phía dược sĩ (−Z, camera mặc định đứng sau quầy nhìn ra +Z)
     // để nhìn rõ thuốc trong khay; thành cao ở phía khách (+Z). Trước 22/12 làm ngược → thành cao che hết gói thuốc.
@@ -2524,7 +2518,7 @@ export function buildScene(canvas, opts = {}) {
     ctx.strokeRect(2, 2, 1020, 92);
     ctx.fillStyle = '#0c4a6e'; ctx.font = 'bold 36px Inter, sans-serif';
     ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-    ctx.fillText('🛒 KHAY BÁN HÀNG · click để xem danh sách', 512, 48);
+    ctx.fillText('KHAY BÁN HÀNG', 512, 48);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
@@ -2773,7 +2767,7 @@ export function buildScene(canvas, opts = {}) {
 
   const fridgeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4, metalness: 0.05 });
   // Mặt trong tủ lạnh — trắng sáng như tủ thật, tránh "đen đen + shadow acne" lộ ra sau cánh
-  const innerMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
+  const innerMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7, emissive: 0xcfeaf6, emissiveIntensity: 0.35 });
   const shelfMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, transparent: true, opacity: 0.92 });
 
   // Side panels + back + ceiling + bottom + middle divider
@@ -2806,6 +2800,12 @@ export function buildScene(canvas, opts = {}) {
     new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.7 })
   );
   fridgeInd.position.set(0.3, 1.66, 0.36); fridgeGroup.add(fridgeInd);
+  // Đầu tủ: nhiệt độ bảo quản
+  const dauTu = Decor.rbox(0.8, 0.17, 0.72, 0.015, new THREE.MeshStandardMaterial({ color: 0x1f8f86, roughness: 0.4 })); dauTu.position.set(0, 1.79, 0); fridgeGroup.add(dauTu);
+  const dauChu = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.13), new THREE.MeshBasicMaterial({ transparent: true, map: (() => {
+    const c = document.createElement('canvas'); c.width = 700; c.height = 130; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.font = '800 62px "Be Vietnam Pro",Inter,sans-serif'; x.textBaseline = 'middle'; x.fillText('TỦ LẠNH', 24, 68);
+    x.fillStyle = '#0b2a33'; x.beginPath(); x.roundRect(430, 16, 250, 98, 16); x.fill(); x.fillStyle = '#7dffd0'; x.textAlign = 'center'; x.fillText('2–8°C', 555, 68); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })() }));
+  dauChu.position.set(0, 1.79, 0.364); fridgeGroup.add(dauChu);
   // Base
   const fridgeBase = new THREE.Mesh(
     new THREE.BoxGeometry(0.8, 0.05, 0.72),
@@ -2814,16 +2814,18 @@ export function buildScene(canvas, opts = {}) {
   fridgeBase.position.set(0, 0.025, 0); fridgeGroup.add(fridgeBase);
 
   // 2 doors (hinge at right edge, rotate +π/2.2 when open)
-  const doorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, metalness: 0.1 });
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0xf6f9fa, roughness: 0.35, metalness: 0.05 });
   function buildFridgeDoor(centerY, width, height) {
     const hinge = new THREE.Group();
     // Door hinge ra trước sideL/sideR thêm 1.5cm để khe mặt sau cánh (z≈0.36)
     // không z-fight với mép trước vách (z=0.35).
     hinge.position.set(width / 2, centerY, 0.375);
-    const panel = new THREE.Mesh(new THREE.BoxGeometry(width, height, 0.025), doorMat);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(width - 0.06, height - 0.06, 0.012), Decor.clearGlass({ opacity: 0.08 }));
     panel.position.set(-width / 2, 0, 0);
-    panel.castShadow = true;
     hinge.add(panel);
+    for (const [x, y, w2, h2] of [[0, height / 2 - 0.02, width, 0.04], [0, -height / 2 + 0.02, width, 0.04], [-width / 2 + 0.02, 0, 0.04, height - 0.08], [width / 2 - 0.02, 0, 0.04, height - 0.08]]) {
+      const v = new THREE.Mesh(new THREE.BoxGeometry(w2, h2, 0.028), doorMat); v.position.set(x - width / 2, y, 0); v.castShadow = true; v.userData = { fridgeDoor: hinge }; hinge.add(v);
+    }
     // handle
     const handle = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.28, 0.025), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.6 }));
     handle.position.set(-width + 0.05, 0, 0.022);
@@ -3117,7 +3119,7 @@ export function buildScene(canvas, opts = {}) {
   // ── AC UNITS on back wall ─────────────────────────────────────────────────
   function buildAC() {
     const ac = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.4, 0.32), new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.4 }));
+    const body = Decor.rbox(1.6, 0.4, 0.32, 0.07, new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.4 }));
     body.castShadow = true; ac.add(body);
     const vent = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.02), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
     vent.position.set(0, -0.18, 0.16); ac.add(vent);
@@ -3138,8 +3140,8 @@ export function buildScene(canvas, opts = {}) {
     ac.add(brand);
     return ac;
   }
-  const ac1 = buildAC(); ac1.position.set(-1.5, ROOM_H - 0.5, BACK_Z + 0.04); scene.add(ac1);
-  const ac2 = buildAC(); ac2.position.set( 1.5, ROOM_H - 0.5, BACK_Z + 0.04); scene.add(ac2);
+  const ac1 = buildAC(); ac1.position.set(-1.5, ROOM_H - 0.5, BACK_Z + 0.04); ac1.scale.setScalar(0.72); scene.add(ac1);
+  const ac2 = buildAC(); ac2.position.set( 1.5, ROOM_H - 0.5, BACK_Z + 0.04); ac2.scale.setScalar(0.72); scene.add(ac2);
 
   // ── GLB models (async load) ──────────────────────────────────────────────
   const plantGroups = []; // { group, phase }

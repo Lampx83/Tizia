@@ -11,7 +11,7 @@
 //
 // Sự kiện từ HS:
 //   join {role:'student', name, classCode}
-//   location {page: 'quiz.html'} — khi đổi trang
+//   location {page: '/quiz'} — khi đổi trang
 //   progress {score, correct, total}
 //   status {state: 'idle'|'working'|'done'|'stuck'}
 //

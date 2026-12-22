@@ -108,7 +108,7 @@ export default async function School({ searchParams }: { searchParams: SearchPar
       {/* Admin → nút "✏️ Sửa campus" góc trên-phải BÊN TRONG khung campus. */}
         {isAdmin && (
           <a
-            href={`/admin/campus-editor.html?domain=${encodeURIComponent(dom)}`}
+            href={`/admin/campus-editor?domain=${encodeURIComponent(dom)}`}
             title={`Mở Campus Editor cho trường "${dom}"`}
             style={{
               position: 'absolute',

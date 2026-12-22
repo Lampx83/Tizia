@@ -1,5 +1,5 @@
 // =====================================================================
-// Nhà thuốc thực hành (public/tu-thuoc-mo-phong.html) — ĐĂNG NHẬP THEO DANH SÁCH LỚP + NHẬT KÝ THAO TÁC.
+// Nhà thuốc thực hành (/tu-thuoc-mo-phong) — ĐĂNG NHẬP THEO DANH SÁCH LỚP + NHẬT KÝ THAO TÁC.
 // req #245/#247/#248 (ThS Phạm Thị Hương Lý, Khanh).
 //
 //  - Giảng viên tải lên danh sách (mã SV, họ tên, lớp). Khi ĐÃ có danh sách, chỉ SV có mã + lớp khớp
@@ -23,16 +23,15 @@ import { gradeMission, TIER_RULE } from './tt-grade.js';
 import { isTtManager } from './tt-manager.js';
 
 const now = () => Date.now();
-// Phiên bản các file của trang nhà thuốc (đọc từ ?v= trong HTML). Trang đang mở trong Messenger / Zalo có thể nằm trong bộ nhớ nhiều giờ
+// Phiên bản các file của trang nhà thuốc (public/js/tu-thuoc/phien-ban.json, trang Next cũng đọc file này để gắn ?v=). Trang đang mở trong Messenger / Zalo có thể nằm trong bộ nhớ nhiều giờ
 // và vẫn chạy mã cũ dù đã deploy bản sửa; trang so với số này và tự tải lại khi lệch (xem public/js/tt-access.js).
 const APPV_FILES = /^(app|m45|quy|ca|gop-y|tt-access|style)\.(js|css)$/;
 let appvCache = { at: 0, v: '' };
 function appVersion() {
   if (now() - appvCache.at < 30000) return appvCache.v;
   try {
-    const html = readFileSync(new URL('../public/tu-thuoc-mo-phong.html', import.meta.url), 'utf8');
-    const v = [...html.matchAll(/(?:src|href)="[^"]*?([\w.-]+\.(?:js|css))\?v=([\w.-]+)"/g)]
-      .filter((m) => APPV_FILES.test(m[1])).map((m) => m[1] + '=' + m[2]).sort().join(',');
+    const ban = JSON.parse(readFileSync(new URL('../public/js/tu-thuoc/phien-ban.json', import.meta.url), 'utf8'));
+    const v = Object.entries(ban).filter(([f]) => APPV_FILES.test(f)).map(([f, b]) => f + '=' + b).sort().join(',');
     appvCache = { at: now(), v };
   } catch { appvCache.at = now(); }
   return appvCache.v;
@@ -396,7 +395,7 @@ export function attachTtAccess(r) {
     res.send('﻿' + out.join('\n'));
   });
   // ---------------- 08/12/2026 (thầy Lâm): góp ý của học viên về mô phỏng nhà thuốc ----------------
-  // Học viên gửi từ trang luyện tập (định danh lấy từ phiên máy chủ); giảng viên xem + thống kê ở tt-quan-ly.html.
+  // Học viên gửi từ trang luyện tập (định danh lấy từ phiên máy chủ); giảng viên xem + thống kê ở /tt-quan-ly.
   const FB_CATS = { loi: 'Báo lỗi / sai nội dung', kho: 'Khó hiểu, khó thao tác', y: 'Đề xuất cải tiến', khac: 'Khác' };
   const FB_STATUS = { new: 'Mới', seen: 'Đã xem', fixed: 'Đã sửa', skip: 'Không xử lý' };
   r.post('/api/tt/feedback', J, async (req, res) => {

@@ -703,7 +703,7 @@ export function recordScenarioRun(familyId, stars, score) {
   } catch {}
 }
 
-/** Pull bản DB về và merge MAX vào localStorage (gọi khi mở module.html). */
+/** Pull bản DB về và merge MAX vào localStorage (gọi khi mở /module). */
 export async function loadScenarioRunsFromServer() {
   try {
     const r = await fetch('/api/scenario-runs', { credentials: 'same-origin' });

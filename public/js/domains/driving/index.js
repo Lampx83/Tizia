@@ -10,21 +10,21 @@ export const MODULES = [
     title: '600 câu lý thuyết B1/B2', subjectId: 'theory',
     summary: 'Bộ 600 câu lý thuyết theo Bộ GTVT — luyện tập + thi thử 25 câu/22 phút. Đánh dấu CÂU LIỆT phải đúng.',
     estimatedMinutes: 60, level: 'beginner',
-    experiences: [{ kind: 'page', url: '/luat-giao-thong-600.html', label: '📖 Luyện 600 câu' }],
+    experiences: [{ kind: 'page', url: '/luat-giao-thong-600', label: '📖 Luyện 600 câu' }],
   },
   {
     id: 'driving-signs', code: 'D02',
     title: 'Biển báo Giao thông', subjectId: 'signs',
     summary: 'Học 4 nhóm biển QCVN 41:2019 (cấm/nguy hiểm/hiệu lệnh/chỉ dẫn). SVG vẽ tay + chế độ đố vui.',
     estimatedMinutes: 30, level: 'beginner',
-    experiences: [{ kind: 'page', url: '/bien-bao-giao-thong.html', label: '🚸 Học biển báo' }],
+    experiences: [{ kind: 'page', url: '/bien-bao-giao-thong', label: '🚸 Học biển báo' }],
   },
   {
     id: 'driving-quiz', code: 'D03',
     title: 'AI Quiz tình huống', subjectId: 'situation',
     summary: 'AI sinh quiz tình huống lái xe theo cấp B1/B2/C/D. Có giải thích lý do, đa dạng tình huống.',
     estimatedMinutes: 25, level: 'intermediate',
-    experiences: [{ kind: 'page', url: '/ai-quiz-gen.html?topic=driving', label: '🧠 Quiz tình huống' }],
+    experiences: [{ kind: 'page', url: '/ai-quiz-gen?topic=driving', label: '🧠 Quiz tình huống' }],
   },
 ];
 

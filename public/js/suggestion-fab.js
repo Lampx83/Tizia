@@ -49,15 +49,15 @@ function forgetSchool() {
 
 // Trang toàn cục (không thuộc trường nào) — ở đây phải ẩn nút và rời trường.
 const GLOBAL_PATHS = new Set([
-  '/', '/index.html',
-  '/kham-pha', '/kham-pha.html',
-  '/league', '/league.html',
-  '/leaderboard', '/leaderboard.html',
-  '/pricing', '/pricing.html',
-  '/login', '/login.html',
-  '/register', '/register.html',
-  '/complete-profile', '/complete-profile.html',
-  '/dashboard', '/dashboard.html',
+  '/',
+  '/kham-pha', '/kham-pha',
+  '/league', '/league',
+  '/leaderboard', '/leaderboard',
+  '/pricing', '/pricing',
+  '/login', '/login',
+  '/register', '/register',
+  '/complete-profile', '/complete-profile',
+  '/dashboard', '/dashboard',
 ]);
 function isGlobalPage() {
   let p = (location.pathname || '/').toLowerCase().replace(/\/+$/, '');
@@ -461,7 +461,7 @@ function bind(root) {
 
   // Khách chưa đăng nhập: khoá nút gửi + báo NGAY khi mở form — đừng để điền xong
   // form + chọn file rồi mới vỡ lở "unauthorized" lúc upload.
-  const LOGIN_MSG_HTML = '⚠️ Bạn chưa đăng nhập. <a href="/login.html" style="color:#fbbf24;text-decoration:underline;font-weight:700">Đăng nhập</a> để gửi đề nghị tới Ban điều hành.';
+  const LOGIN_MSG_HTML = '⚠️ Bạn chưa đăng nhập. <a href="/login" style="color:#fbbf24;text-decoration:underline;font-weight:700">Đăng nhập</a> để gửi đề nghị tới Ban điều hành.';
   let guestLocked = false;
   async function checkAuth() {
     try {
@@ -553,7 +553,7 @@ function bind(root) {
       if (!r.ok) {
         const e2 = await r.json().catch(() => ({}));
         if (e2.viewOnly || e2.error === 'view_only') {
-          msg.innerHTML = `⚠️ Bạn đang ở trường khác. <a href="/school.html?domain=${encodeURIComponent(e2.your_school || '')}" style="color:#fbbf24;text-decoration:underline">Về trường của bạn</a> để gửi đề nghị.`;
+          msg.innerHTML = `⚠️ Bạn đang ở trường khác. <a href="/school?domain=${encodeURIComponent(e2.your_school || '')}" style="color:#fbbf24;text-decoration:underline">Về trường của bạn</a> để gửi đề nghị.`;
         } else if (e2.needLogin) {
           msg.innerHTML = LOGIN_MSG_HTML;
         } else if (e2.needEnroll) {

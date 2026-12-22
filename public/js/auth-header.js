@@ -268,12 +268,12 @@ function planPill(planId) {
   return `<span class="ev-plan-pill" style="background:${b.bg};color:${b.color}" title="Gói cước hiện tại">${b.label}</span>`;
 }
 
-// Trang chủ = "/" hoặc "/index(.html)". Trang trong → có breadcrumb + nút back.
+// Trang chủ = "/" hoặc "/index". Trang trong → có breadcrumb + nút back.
 function isHomePage() {
   const p = location.pathname.replace(/\/+$/, '');
   if (p === '') return true;
   const last = p.split('/').pop() || '';
-  return last === 'index' || last === 'index.html';
+  return last === 'index';
 }
 
 // Tên trang cho breadcrumb. Ưu tiên <body data-page-title>, fallback document.title
@@ -341,15 +341,15 @@ function fmtExpire(ms) {
 //
 // Mobile chỉ hiện 3 quick-link đầu (CSS @media @ ev-quicklinks).
 const QUICK_LINKS = [
-  { href: '/cay-tri-thuc.html',     ic: '🌳', title: 'Cây Tri Thức của em',           audience: 'all'  },
-  { href: '/bang-phong-than.html',  ic: '🏆', title: 'Bảng Phong Thần',               audience: 'all'  },
-  { href: '/pet-tri-thuc.html',     ic: '🐉', title: 'Pet Tri Thức (Tiziamon)',        audience: 'k12'  },
-  { href: '/bao-so-hoc.html',       ic: '⛈️', title: 'Bão Số Học (luyện tính)',       audience: 'kid'  },
-  { href: '/lab-hoa-ao.html',       ic: '🧪', title: 'Lab Hoá Học Ảo',                audience: 'sci'  },
-  { href: '/do-chu-ghep-van.html',  ic: '🔤', title: 'Đố Chữ Ghép Vần',               audience: 'kid'  },
-  { href: '/ban-do-vn.html',        ic: '🗺️', title: 'Bản đồ Việt Nam Tri Thức',      audience: 'all'  },
-  { href: '/pixel-art-studio.html', ic: '🎨', title: 'Pixel Art Studio',              audience: 'all'  },
-  { href: '/code-quest.html',       ic: '🤖', title: 'Code Quest (lập trình kéo thả)', audience: 'cs'   },
+  { href: '/cay-tri-thuc',     ic: '🌳', title: 'Cây Tri Thức của em',           audience: 'all'  },
+  { href: '/bang-phong-than',  ic: '🏆', title: 'Bảng Phong Thần',               audience: 'all'  },
+  { href: '/pet-tri-thuc',     ic: '🐉', title: 'Pet Tri Thức (Tiziamon)',        audience: 'k12'  },
+  { href: '/bao-so-hoc',       ic: '⛈️', title: 'Bão Số Học (luyện tính)',       audience: 'kid'  },
+  { href: '/lab-hoa-ao',       ic: '🧪', title: 'Lab Hoá Học Ảo',                audience: 'sci'  },
+  { href: '/do-chu-ghep-van',  ic: '🔤', title: 'Đố Chữ Ghép Vần',               audience: 'kid'  },
+  { href: '/ban-do-vn',        ic: '🗺️', title: 'Bản đồ Việt Nam Tri Thức',      audience: 'all'  },
+  { href: '/pixel-art-studio', ic: '🎨', title: 'Pixel Art Studio',              audience: 'all'  },
+  { href: '/code-quest',       ic: '🤖', title: 'Code Quest (lập trình kéo thả)', audience: 'cs'   },
 ];
 
 // Ngành ĐH liên quan CS/khoa học — quyết định Code Quest / Lab Hoá có hiện không.
@@ -379,7 +379,7 @@ function isAudienceMatch(audience, user) {
 
 // User feedback (jun 2026): không nên surface 9 icon mini-game lên header —
 // gây nhiễu, không phù hợp ngữ cảnh nghiêm túc. Thay vào đó nhúng vào từng
-// building tương ứng trong school.html (xem space.html SPACES_<DOMAIN>).
+// building tương ứng trong /school (xem /space SPACES_<DOMAIN>).
 // Hàm này giữ lại để future enable hoặc selective render (vd: link "Cây Tri
 // Thức" cho mọi user vẫn hữu ích vì nó là dashboard cá nhân). Hiện return ''.
 function quickLinksHtml(user) {
@@ -390,7 +390,7 @@ function quickLinksHtml(user) {
 
 function isIndexPage() {
   const p = (location.pathname || '').replace(/\/+$/, '');
-  return p === '' || p === '/index' || /\/index\.html?$/i.test(p);
+  return p === '' || p === '/index' || /\/index$/i.test(p);
 }
 
 function brandHtml() {
@@ -440,7 +440,7 @@ function render(host, user) {
       <span id="ev-eng-slot"></span>
       <span id="ev-pet-slot"></span>
       <span id="ev-bell-slot"></span>
-      <span class="ev-anon"><a href="login.html">Đăng nhập</a></span>
+      <span class="ev-anon"><a href="/login">Đăng nhập</a></span>
     `;
     wireBackBtn(host);
     document.dispatchEvent(new CustomEvent('ev-header-mounted'));
@@ -470,7 +470,7 @@ function render(host, user) {
   // CTA gói cước: giữ trung tính — không sparkle, không màu nổi, dòng nhỏ.
   // Tế nhị: không nhồi cảm giác "hệ thống vì lợi nhuận" ở header. Người dùng
   // chủ động click từ dropdown profile thì xem được.
-  const planCta = `<a class="ev-plan-cta muted" href="pricing.html" style="font-size:12px;opacity:.65;font-weight:500">Gói cước & thanh toán</a>`;
+  const planCta = `<a class="ev-plan-cta muted" href="/pricing" style="font-size:12px;opacity:.65;font-weight:500">Gói cước & thanh toán</a>`;
 
   host.innerHTML = `
     ${brandHtml()}
@@ -512,7 +512,7 @@ function render(host, user) {
           </div>
           ${planCta}
           ${user.role === 'student'
-            ? `<a class="ev-plan-cta" href="cv.html" style="background:linear-gradient(135deg,#0ea5e9,#22c55e);margin-top:10px">🪪 Xuất CV / Portfolio</a>`
+            ? `<a class="ev-plan-cta" href="/cv" style="background:linear-gradient(135deg,#0ea5e9,#22c55e);margin-top:10px">🪪 Xuất CV / Portfolio</a>`
             : ''}
           <div class="pf-divider" style="margin-top:14px"></div>
           <div class="pf-actions">

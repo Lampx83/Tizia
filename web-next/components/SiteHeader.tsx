@@ -161,7 +161,7 @@ export default function SiteHeader() {
                       <Link href="/nang-luc" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🎯 Năng lực</Link>
                       <Link href="/complete-profile" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>👤 Hồ sơ</Link>
                       {me.role === 'admin' && (
-                        <a href="/admin.html" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5">🛠️ Quản trị</a>
+                        <a href="/admin" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5">🛠️ Quản trị</a>
                       )}
                       <FeedbackMenuItem onClick={() => setOpen(false)} />
                       <button

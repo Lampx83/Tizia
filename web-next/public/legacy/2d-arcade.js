@@ -338,7 +338,7 @@ function endRound(success, timeBonus = 0, comboBonus = 0) {
   modal.style.display = 'block';
   if (hasNext) {
     document.getElementById('next-level').onclick = () => {
-      location.href = '2d-arcade.html?level=' + nextLevel.n;
+      location.href = '/2d-arcade?level=' + nextLevel.n;
     };
   }
   document.getElementById('play-again').onclick = () => {

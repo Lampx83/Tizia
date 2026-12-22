@@ -28,7 +28,7 @@
   const autoDomain = selfScript?.dataset?.domain || autoDetectDomain();
   const autoGrade = selfScript?.dataset?.grade || '';
   const autoLabel = selfScript?.dataset?.label || '';   // req #246: chữ hiện cạnh biểu tượng (vd "Trợ lý AI")
-  const autoContext = selfScript?.dataset?.context || (location.pathname.split('/').pop() || '').replace('.html', '');
+  const autoContext = selfScript?.dataset?.context || (location.pathname.split('/').pop() || '');
 
   function autoDetectDomain() {
     const p = location.pathname.toLowerCase();

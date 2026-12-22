@@ -21,16 +21,16 @@ export function isProfileComplete(user) {
 /** Quyết định URL HS/SV/GV được điều hướng tới sau login. Trả relative path. */
 export function defaultRouteForUser(user) {
   if (!user) return '/';
-  if (user.role === 'teacher') return '/dashboard.html';
+  if (user.role === 'teacher') return '/dashboard';
   if (user.role === 'pupil') {
     const g = Number(user.grade);
-    if (g >= 1 && g <= 5) return '/school.html?domain=primary';
-    if (g >= 6 && g <= 9) return '/school.html?domain=secondary';
-    if (g >= 10 && g <= 12) return '/school.html?domain=highschool';
-    return '/school.html?domain=preschool'; // chưa khai grade → coi như Mầm non
+    if (g >= 1 && g <= 5) return '/school?domain=primary';
+    if (g >= 6 && g <= 9) return '/school?domain=secondary';
+    if (g >= 10 && g <= 12) return '/school?domain=highschool';
+    return '/school?domain=preschool'; // chưa khai grade → coi như Mầm non
   }
   if (user.role === 'student' && user.major && VALID_STUDENT_MAJORS.has(user.major)) {
-    return `/school.html?domain=${encodeURIComponent(user.major)}`;
+    return `/school?domain=${encodeURIComponent(user.major)}`;
   }
   return '/'; // fallback: trang chủ có school selector
 }

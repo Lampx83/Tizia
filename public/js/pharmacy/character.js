@@ -44,7 +44,15 @@ export async function createCharacter(ctx) {
 
   const model = gltf.scene;
   model.traverse(o => {
-    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; }
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    // File GLB gắn cờ KHR_materials_unlit → GLTFLoader trả MeshBasicMaterial, KHÔNG nhận ánh sáng: người phẳng như hình
+    // cắt giấy. Đổi sang vật liệu có đổ bóng, giữ nguyên ảnh bề mặt.
+    if (o.material?.isMeshBasicMaterial) {
+      const cu = o.material;
+      o.material = new THREE.MeshStandardMaterial({ map: cu.map, roughness: 0.7, metalness: 0, side: cu.side });
+      cu.dispose();
+    }
   });
 
   // ── Diện mạo: tô lại texture atlas để đổi TÔNG DA + MÀU ÁO (tạo nhiều loại
@@ -134,6 +142,18 @@ export async function createCharacter(ctx) {
     const hair = (_hairColor && HAIR_COLORS[_hairColor]) || null;   // tô tóc
     const hairX = 0.52 * w, hairY = 0.5 * H;                        // vùng đầu (trên-trái)
     const shirt = _shirtHex ? _hexToHsl(_shirtHex) : _sampleShirt(d, w, H);
+    const shirtRgb = shirt && _hslToRgb(shirt.h, shirt.s, Math.min(0.97, Math.max(0.06, shirt.l)));
+    // Giữ NẾP VẢI của ảnh gốc: xoá chữ logo trước ngực/sau lưng bằng cách nội suy hai mép, rồi lấy độ sáng làm nếp.
+    for (const [u0, u1, v0, v1] of [[0.15, 0.225, 0.675, 0.765], [0.33, 0.445, 0.68, 0.77]]) {
+      const x0 = (u0 * w) | 0, x1 = (u1 * w) | 0;
+      for (let y = (v0 * H) | 0; y < v1 * H; y++) { const a = (y * w + x0) << 2, b = (y * w + x1) << 2; for (let x = x0 + 1; x < x1; x++) { const i = (y * w + x) << 2, k = (x - x0) / (x1 - x0); for (let c = 0; c < 3; c++) d[i + c] = d[a + c] * (1 - k) + d[b + c] * k; } }
+    }
+    let tb = 0, dem = 0;
+    for (let y = (0.68 * H) | 0; y < 0.9 * H; y += 4) for (let x = (0.04 * w) | 0; x < 0.45 * w; x += 4) { const i = (y * w + x) << 2, l = d[i] + d[i + 1] + d[i + 2]; if (l > 60) { tb += l; dem++; } }
+    tb = dem ? tb / dem : 300;
+    // Quần: nữ chiếm ô trên-phải, nam chỉ 1/4 ô đó (phần còn lại là mắt và giày). Nhuộm từ đen kịt sang xanh than có nếp.
+    const tamPx = (((0.4 * H) | 0) * w + ((0.75 * w) | 0)) << 2, laNu = d[tamPx] + d[tamPx + 1] + d[tamPx + 2] < 240;
+    const qx1 = (laNu ? 1 : 0.75) * w, qy1 = (laNu ? 0.5 : 0.25) * H;
     const sx0 = SHIRT_RECT.x0 * w, sx1 = SHIRT_RECT.x1 * w, sy0 = SHIRT_RECT.y0 * H, sy1 = SHIRT_RECT.y1 * H;
     for (let y = 0; y < H; y++) {
       const inShirtRow = shirt && y >= sy0 && y < sy1;
@@ -158,10 +178,10 @@ export async function createCharacter(ctx) {
           }
         }
         if (inShirtRow && x >= sx0 && x < sx1) {
-          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          // Tô PHẲNG quanh độ sáng của màu áo (biến thiên rất nhỏ) → chữ logo biến mất.
-          const L = Math.min(0.97, Math.max(0.06, shirt.l));   // phẳng tuyệt đối → xoá sạch logo
-          const rgb = _hslToRgb(shirt.h, shirt.s, L); r = rgb[0]; g = rgb[1]; b = rgb[2];
+          const nep = Math.max(0.62, Math.min(1.16, 0.5 + 0.5 * (r + g + b) / tb));
+          r = Math.min(255, shirtRgb[0] * nep); g = Math.min(255, shirtRgb[1] * nep); b = Math.min(255, shirtRgb[2] * nep);
+        } else if (y < qy1 && x >= w * 0.5 && x < qx1) {
+          const k = 0.62 + Math.min(1, (r + g + b) / 190) * 0.75; r = 52 * k; g = 64 * k; b = 92 * k;
         }
         d[i] = r; d[i + 1] = g; d[i + 2] = b;
       }

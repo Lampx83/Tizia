@@ -1,4 +1,4 @@
-// Ai là "giảng viên quản lý" của trang Nhà thuốc thực hành (xem /tt-quan-ly.html).
+// Ai là "giảng viên quản lý" của trang Nhà thuốc thực hành (xem /tt-quan-ly).
 //
 // Ba đường vào quyền quản lý:
 //   1. role = admin của Tizia;

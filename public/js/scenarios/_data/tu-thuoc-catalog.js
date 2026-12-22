@@ -1,4 +1,4 @@
-// Nhà thuốc thực hành (tu-thuoc-mo-phong.html) — DANH MỤC THUỐC TÂN DƯỢC MÔN DƯỢC LÝ.
+// Nhà thuốc thực hành (/tu-thuoc-mo-phong) — DANH MỤC THUỐC TÂN DƯỢC MÔN DƯỢC LÝ.
 // Nguồn: Google Sheet của ThS Hương Lý (đồng bộ 21/10/2026, req #235). Đây chỉ là FILE SEED:
 // trang đọc danh mục từ DB (content_datasets, collection "tu-thuoc-catalog") qua
 // /api/content/tu-thuoc-catalog/script.js. Sửa file này xong phải seed lại:

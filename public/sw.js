@@ -1,7 +1,7 @@
 /* Tizia Service Worker — offline-first cho mạng yếu / vùng sâu.
  *
  * Chiến lược:
- *   - HTML/navigations  → Network-first, fallback cache → fallback /index.html.
+ *   - HTML/navigations  → Network-first, fallback cache → fallback /.
  *   - JS/MJS same-origin → Network-first (cache:'no-cache' để revalidate qua 304),
  *       fallback cache khi offline. LÝ DO: HTML là network-first nên luôn mới; nếu
  *       JS bị phục vụ stale (SWR) thì ES-module import lệch version → "does not
@@ -17,24 +17,16 @@
  * offline. Versioning theo SW_VERSION — bump khi đổi shell danh sách.
  */
 
-const SW_VERSION = 'tizia-2026-06-10-js-netfirst-v17';
+const SW_VERSION = 'tizia-2026-12-22-url-sach-v18';
 const SHELL_CACHE = `${SW_VERSION}-shell`;
 const RUNTIME_CACHE = `${SW_VERSION}-runtime`;
 const IMAGE_CACHE = `${SW_VERSION}-img`;
 
 // Trang trọng yếu — vào được kể cả khi offline ngay lần đầu cài.
 const SHELL_URLS = [
-  './',
-  './index.html',
-  './school.html',
-  './apps.html',
-  './dashboard.html',
-  './teacher.html',
-  './quiz.html',
-  './subject.html',
-  './module.html',
-  './assets.html',
-  './cast.html',
+  '/',
+  '/school',
+  '/apps',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -100,12 +92,12 @@ self.addEventListener('fetch', (event) => {
         cache.put(req, fresh.clone());
         return fresh;
       } catch {
-        // Mạng đứt đúng lúc điều hướng. Trước đây không có bản lưu đúng địa chỉ (kể cả chỉ khác ?query) là trả thẳng index.html —
-        // người học đang ở nhà thuốc (…/tu-thuoc-mo-phong.html?tu=rx) thấy trang CHỌN TRƯỜNG của Tizia hiện ngay tại địa chỉ đó. Thử bản
+        // Mạng đứt đúng lúc điều hướng. Trước đây không có bản lưu đúng địa chỉ (kể cả chỉ khác ?query) là trả thẳng trang chủ —
+        // người học đang ở nhà thuốc (…/tu-thuoc-mo-phong?tu=rx) thấy trang CHỌN TRƯỜNG của Tizia hiện ngay tại địa chỉ đó. Thử bản
         // lưu của cùng trang bỏ qua ?query trước (trang tự đọc lại ?query từ địa chỉ), chỉ khi không có mới dùng trang chủ.
         const cached = (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true }));
         if (cached) return cached;
-        const fallback = await caches.match('./index.html');
+        const fallback = await caches.match('/');
         return fallback || new Response('Offline', { status: 503, statusText: 'Offline' });
       }
     })());

@@ -20,7 +20,7 @@ type SimItem = { id: string; name: string; href: string };
 // Phòng chủ yếu là chữ và bảng, chưa có hình đáng xem: để trong nút "Thêm".
 const CHU = new Set(['chinh-lieu-than', 'soi-don', 'L3-3-tuong-tac', 'sap-xep-hub', 'GC07-osce-championship', 'day-chuyen-lanh', 'do-hoa-tan', 'do-on-dinh', 'theo-doi-inr']);
 
-const maAnh = (href: string) => href.replace(/^\//, '').split('?')[0].replace(/\.html$/, '');
+const maAnh = (href: string) => href.replace(/^\//, '').split('?')[0];
 const coFile = (ten: string) => existsSync(join(/* turbopackIgnore: true */ process.cwd(), 'public', 'sim-thumb', ten));
 const coAnh = (href: string) => !CHU.has(maAnh(href)) && coFile(`${maAnh(href)}.jpg`);
 const duongAnh = (href: string) => `/sim-thumb/${maAnh(href)}${coFile(`${maAnh(href)}@2x.jpg`) ? '@2x' : ''}.jpg`;

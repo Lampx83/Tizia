@@ -1,6 +1,6 @@
 // SimulationClient — port từ Pharmacy-AI/src/components/SimulationClient.tsx.
 // Wire chat panel + actions → /api/pharmacy/* + scoring panel.
-import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor } from './scene.js?v=ph1224';
+import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor } from './scene.js?v=ph1225';
 import { loadDrugs } from './catalog.js?v=ph0804';
 import { initMobileUI } from './mobile-ui.js?v=ph1224';
 import { hasSachetDesign, buildSachet } from './sachet.js?v=ph1223';
@@ -503,7 +503,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       try {
         logAction('session_end', {});
         const { sessionId } = await finishPractice();
-        location.href = `/pharmacomm-ket-qua.html?session=${encodeURIComponent(sessionId)}`;
+        location.href = `/pharmacomm-ket-qua?session=${encodeURIComponent(sessionId)}`;
         return;
       } catch (e) {
         alert('Chấm điểm gặp lỗi: ' + e.message + '\nDữ liệu hội thoại và thao tác đã được giữ lại để chấm lại.');
@@ -2254,7 +2254,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       document.querySelector('.app')?.classList.add('sidebar-collapsed'); window.dispatchEvent(new Event('resize')); bar.style.top = '76px'; applyPreset('overview');
       bar.innerHTML = `<a href="/school?domain=pharmacy" style="${nut}color:#fff">← Trường Dược</a><a href="/nha-thuoc-3d" style="${nut}background:#2dd4bf;color:#06302b">Thực hành với khách</a>`;
     } else bar.innerHTML = '<span>Xem thử, không lưu dữ liệu</span>' +
-      `<a href="/pharmacomm-giang-vien.html" style="${nut}background:#fbbf24;color:#3b1d06">← Khu giảng viên</a>`;
+      `<a href="/pharmacomm-giang-vien" style="${nut}background:#fbbf24;color:#3b1d06">← Khu giảng viên</a>`;
     document.body.appendChild(bar);
     document.title = 'Kiểm tra nhà thuốc 3D — Pharmacomm · Tizia';
   }

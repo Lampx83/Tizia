@@ -6,7 +6,7 @@
 // Câu hỏi GỐC, bám Chương trình GDPT 2018 (KHÔNG sao chép SGK).
 //
 // Exports:
-//   MATH6_CHAPTERS         — metadata để dựng learning path (subject.html)
+//   MATH6_CHAPTERS         — metadata để dựng learning path (/subject)
 //   MATH6_LESSON_SCENARIOS — { quizId → scenario } để engine chạy quiz
 // ============================================================
 

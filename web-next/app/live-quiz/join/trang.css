@@ -1,0 +1,103 @@
+.trang-cu, main:has(> .trang-cu) ~ div {
+    --bg:#0b1020; --card:#151c3a;
+    --border:#2a3563; --text:#e6e9f5; --text-soft:#9aa3c7;
+    --accent:#fbbf24; --good:#34d399; --bad:#fb7185; --purple:#a78bfa;
+    --color-A:#ef4444; --color-B:#3b82f6; --color-C:#fbbf24; --color-D:#22c55e;
+  }
+  :where(.trang-cu) * { box-sizing:border-box; }
+  .trang-cu { margin:0; min-height:100vh;
+    font-family:'Inter','Be Vietnam Pro',sans-serif; color:var(--text);
+    background: radial-gradient(ellipse at top, #4338ca, #1e1b4b 60%, #020617);
+    overflow-x:hidden;
+  }
+
+  .wrap { min-height:100vh; display:flex; flex-direction:column; padding:20px; }
+
+  .form-card {
+    max-width:380px; width:100%; margin:auto;
+    background:rgba(15,23,42,.85); backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.18); border-radius:22px;
+    padding:30px 26px; box-shadow:0 24px 64px rgba(0,0,0,.6);
+  }
+  .form-card h2 {
+    text-align:center; margin:0 0 4px; font-size:24px;
+    background:linear-gradient(135deg, var(--accent), #ec4899);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .form-card .sub { text-align:center; color:var(--text-soft); font-size:13.5px; margin-bottom:24px; }
+
+  .form-card label { display:block; font-size:11px; letter-spacing:.6px;
+    color:var(--text-soft); text-transform:uppercase; font-weight:700;
+    margin:14px 0 5px; }
+  .form-card input {
+    width:100%; padding:14px 16px; border-radius:12px;
+    background:rgba(0,0,0,.4); border:2px solid rgba(255,255,255,.1);
+    color:#fff; font-family:inherit; font-size:16px;
+    transition:border-color .15s;
+  }
+  .form-card input:focus { outline:none; border-color:var(--accent); }
+  .form-card input.pin {
+    font-size:32px; font-weight:800; text-align:center;
+    letter-spacing:10px; font-family:'JetBrains Mono', monospace;
+  }
+  .form-card button {
+    width:100%; margin-top:20px; padding:14px;
+    background:linear-gradient(135deg, var(--accent), #f97316); color:#1e293b;
+    border:none; border-radius:14px; cursor:pointer; font:800 16px 'Inter', system-ui, sans-serif;
+    box-shadow:0 6px 22px rgba(251,146,60,.4);
+  }
+  .form-card button:disabled { opacity:.5; cursor:not-allowed; box-shadow:none; }
+
+  .stage {
+    min-height:100vh; display:flex; flex-direction:column; padding:20px;
+  }
+  .stage .head {
+    text-align:center; padding:14px; background:rgba(15,23,42,.7);
+    border-radius:14px; margin-bottom:16px;
+  }
+  .stage .head .name { font-weight:800; color:var(--accent); }
+  .stage .head .score { font-size:14px; color:var(--text-soft); }
+  .stage .head .score b { color:var(--good); font-size:18px; }
+
+  .opts-grid {
+    flex:1; display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;
+    max-width:600px; margin:auto; width:100%;
+  }
+  .opt-btn {
+    padding:24px 16px; border-radius:18px; min-height:120px;
+    color:#fff; font-size:22px; font-weight:800;
+    border:none; cursor:pointer; transition:transform .12s;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 18px rgba(0,0,0,.4);
+  }
+  .opt-btn:hover { transform:scale(1.03); }
+  .opt-btn:nth-child(1) { background:var(--color-A); }
+  .opt-btn:nth-child(2) { background:var(--color-B); }
+  .opt-btn:nth-child(3) { background:var(--color-C); color:#1e293b; }
+  .opt-btn:nth-child(4) { background:var(--color-D); color:#052e16; }
+  .opt-btn:disabled { opacity:.3; cursor:not-allowed; transform:scale(.95); }
+
+  .wait-card {
+    margin:auto; text-align:center; padding:40px 20px;
+  }
+  .wait-card .spin {
+    width:60px; height:60px; border:5px solid rgba(255,255,255,.2);
+    border-top-color:var(--accent); border-radius:50%;
+    animation:tz-spin 1s linear infinite; margin:0 auto 20px;
+  }
+  .wait-card .lg { font-size:22px; font-weight:800; margin-bottom:6px; }
+  .wait-card .sub { color:var(--text-soft); }
+  @keyframes tz-spin { to { transform:rotate(360deg); } }
+
+  .feedback {
+    text-align:center; padding:30px 20px;
+  }
+  .feedback .emo { font-size:80px; animation:tz-pop-bigger .5s ease-out; }
+  @keyframes tz-pop-bigger { from { transform:scale(0); } to { transform:scale(1); } }
+  .feedback h3 { font-size:24px; margin:14px 0 4px; }
+  .feedback.right h3 { color:var(--good); }
+  .feedback.wrong h3 { color:var(--bad); }
+  .feedback .score-chg { color:var(--accent); font-weight:700; font-size:16px; }
+
+  .end-card { text-align:center; padding:40px 20px; }
+  .end-card .trophy { font-size:80px; }

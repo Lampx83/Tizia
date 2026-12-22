@@ -21,7 +21,7 @@ export default function DaoTruong({ my }: { my: string | null }) {
     <iframe
       ref={khung}
       className={`${styles.dao} ${hien ? styles.daoHien : ''}`}
-      src={`/campus-proto/dao-truong.html${my ? `?my=${encodeURIComponent(my)}` : ''}`}
+      src={`/khung/dao-truong${my ? `?my=${encodeURIComponent(my)}` : ''}`}
       title="Tám trường của Tizia"
     />
   );

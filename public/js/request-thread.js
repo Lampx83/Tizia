@@ -3,7 +3,7 @@
 // ============================================================
 // Render luồng hội thoại nhiều lượt cho 1 request: tin mở đầu của HS →
 // phản hồi của Ban điều hành AI → HS trao đổi tiếp… tới khi hoàn thành.
-// Dùng chung cho request-board (trong space.html) và suggestion-fab
+// Dùng chung cho request-board (trong /space) và suggestion-fab
 // (nút 🏛️ Đề nghị ở mọi trang). Trao đổi BẤT ĐỒNG BỘ: HS gửi → Ban điều
 // hành AI (Routine Claude Opus, ngoài repo) trả lời sau → chuông báo.
 //
