@@ -1512,7 +1512,7 @@ r.get('/api/export.csv', requireAuth, requireAdmin, async (_req, res) => {
 
 // HTML injection middleware — gắn các widget global vào mọi trang HTML:
 //   • auth-header.js: header chung (logo Tizia + breadcrumb + chuông + chip user)
-//   • suggestion-fab.js: nút "🏛️ Đề nghị" góc dưới phải
+//   • feedback-hub.js: hộp góp ý — Feedback Hub khi máy chủ bật hub, không thì nút "🏛️ Đề nghị" cũ (suggestion-fab.js)
 //   • notifications-bell.js: chuông notification (tự mount vào slot trong header)
 // Page muốn opt-out: thêm thuộc tính tương ứng vào <body>:
 //   data-no-auth-header, data-no-notifications-bell, data-no-suggestion-fab.
@@ -1557,7 +1557,7 @@ r.get(/.*/, async (req, res, next) => {
     const noBell   = embed || /\bdata-no-notifications-bell\b/i.test(bodyOpen);
     const noAnalytics = embed || /\bdata-no-analytics\b/i.test(bodyOpen);
     const sgfTag =
-      (noSgf ? '' : `<script type="module" src="${BASE_PATH}/js/suggestion-fab.js?v=oneScroll1"></script>\n`)
+      (noSgf ? '' : `<script src="${BASE_PATH}/js/feedback-hub.js?v=1"></script>\n`)
       + (noBell ? '' : `<script type="module" src="${BASE_PATH}/js/notifications-bell.js?v=oneScroll1"></script>`);
     const tags =
       ((hasAnalytics || noAnalytics) ? '' : ANALYTICS_TAG + '\n')

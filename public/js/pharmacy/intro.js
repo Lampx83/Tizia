@@ -293,8 +293,8 @@ export function showIntro({ moduleId, onPick }) {
   `;
 
   overlay.addEventListener('click', (e) => {
-    // Nút gửi yêu cầu: bấm hộ vào FAB gốc (#sgf-fab) — nút đó bị CSS trang này ẩn
-    // nhưng vẫn nằm trong DOM và click bằng script vẫn mở đúng modal Ban điều hành AI.
+    // Nút gửi yêu cầu: mở hộp góp ý chung (Feedback Hub, hoặc nút 🏛️ cũ khi hub tắt — xem js/feedback-hub.js).
+    // Nút nổi gốc bị CSS trang này ẩn nhưng vẫn mở được bằng script.
     // KHÔNG đóng màn giới thiệu để người dùng gửi xong còn chọn tình huống tiếp.
     if (e.target.closest('[data-switch]')) {
       clearStudent();
@@ -303,9 +303,8 @@ export function showIntro({ moduleId, onPick }) {
       return;
     }
     if (e.target.closest('[data-ask]')) {
-      const fab = document.getElementById('sgf-fab');
-      if (fab) fab.click();
-      else alert('Chưa mở được ô gửi yêu cầu. Bạn thử tải lại trang giúp nhé.');
+      const ok = window.tiziaFeedbackOpen ? window.tiziaFeedbackOpen() : (document.getElementById('sgf-fab')?.click(), !!document.getElementById('sgf-fab'));
+      if (!ok) alert('Chưa mở được ô gửi yêu cầu. Bạn thử tải lại trang giúp nhé.');
       return;
     }
     const btn = e.target.closest('.pc-card');
