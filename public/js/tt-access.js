@@ -8,6 +8,26 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const J = (url, opt) => fetch(url, Object.assign({ credentials: 'same-origin' }, opt)).then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.error || ('HTTP ' + r.status)), { status: r.status }); return d; });
+  // Trang cũ nằm trong bộ nhớ (Messenger, Zalo…) → so phiên bản file với máy chủ, lệch thì tải lại ĐÚNG MỘT LẦN cho mỗi phiên bản.
+  const APPV_FILES = /^(app|m45|quy|ca|gop-y|tt-access|style)\.(js|css)$/;
+  const myVersion = () => [...document.querySelectorAll('script[src*="?v="],link[href*="?v="]')]
+    .map((e) => (e.getAttribute('src') || e.getAttribute('href') || '').match(/([\w.-]+\.(?:js|css))\?v=([\w.-]+)/))
+    .filter((m) => m && APPV_FILES.test(m[1])).map((m) => m[1] + '=' + m[2]).sort().join(',');
+  const checkVersion = (c) => {
+    try {
+      const mine = myVersion();
+      if (!c || !c.appv || !/(^|,)app\.js=/.test(mine) || mine === c.appv) return;
+      if (sessionStorage.getItem('tt:selfupd') === c.appv) return;   // đã thử với bản này rồi → không lặp
+      sessionStorage.setItem('tt:selfupd', c.appv);
+      const u = new URL(location.href); u.searchParams.set('_r', String(Date.now()));
+      location.replace(u.toString());
+    } catch {}
+  };
+  let lastVerCheck = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || Date.now() - lastVerCheck < 60000) return;
+    lastVerCheck = Date.now(); J('/api/tt/config').then(checkVersion).catch(() => {});
+  });
   const sget = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const rawSet = Storage.prototype.setItem;
   const sset = (k, v) => { try { rawSet.call(localStorage, k, JSON.stringify(v)); } catch {} };
@@ -251,7 +271,7 @@
     };
     try {
       if (ident && ident.kind === 'teacher') addMgrBar();
-      else J('/api/tt/config').then((c) => { if (c && c.isManager) addMgrBar(); }).catch(() => {});
+      else J('/api/tt/config').then((c) => { checkVersion(c); if (c && c.isManager) addMgrBar(); }).catch(() => {});
     } catch {}
     // Thanh đầu trang chung ghi vai trò TÀI KHOẢN Tizia ("Sinh viên · 40t"). Ở trang này, khi đang là giảng viên thì hiện đúng vai trò đang dùng.
     // Chỉ đổi chữ hiển thị trên trang này; vai trò thật của tài khoản không thay đổi.
@@ -280,6 +300,7 @@
     }
     try {
       const cfg = await J('/api/tt/config');   // 401 = chưa đăng nhập Tizia → nhánh catch bên dưới
+      checkVersion(cfg);
       // Đã đăng nhập Tizia thì vào thẳng bằng tài khoản đó, không hiện hộp mã SV/lớp.
       // Muốn đăng nhập kiểu khác (thử nghiệm, nhập mã SV) thì mở trang với ?dangnhap=1 (nút "Đổi người dùng").
       let firstTime = false;

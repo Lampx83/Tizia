@@ -28,6 +28,9 @@ const TU_NAME = TU_MODE === 'otc' ? 'Tủ thuốc không kê đơn' : 'Tủ thu�
 const drugClass = rec => {
   const f = String(rec['Rx/OTC'] || '').trim().toLowerCase();
   if(f === 'rx' || f === 'otc') return f;
+  // Số đăng ký mới (12 số, đầu 893): ký tự thứ 5 = 1 là thuốc kê đơn, 0 là không kê đơn (Phụ lục V, Thông tư 12/2025/TT-BYT).
+  const reg = String(rec['Số đăng ký'] || '').replace(/\s/g, '');
+  if(/^893\d{9}$/.test(reg)) return reg[4] === '1' ? 'rx' : 'otc';
   return OTC_NAMES.has(rec['STT Buổi'] + '|' + (rec._gen || rec['Tên hoạt chất'])) ? 'otc' : 'rx';
 };
 // Thuốc phải kiểm soát đặc biệt — các nhóm theo Luật Dược / Thông tư 18/2026/TT-BYT; thuốc nào thuộc nhóm nào lấy từ cột KSĐB của danh mục
@@ -126,6 +129,7 @@ const PHOTO_SLUGS = new Set([
    (khác biệt dược, nhà sản xuất hoặc hàm lượng) nên không dùng cho thuốc đó — thuốc dùng ảnh giả định.
    Khoá theo đúng chuỗi "Tên biệt dược": khi danh mục đổi tên cho khớp hộp thật thì ảnh thật tự hiện lại. */
 const PHOTO_MISMATCH = new Set([
+  'Vitamin B1 250 H100v Mekophar',          // ảnh: hộp cũ (SĐK VD-30690-18) in "Thuốc kê đơn"; hộp hiện hành SĐK 893100341724 là thuốc không kê đơn
   'Betaloc zok 50NE H28v AstraZeneca',      // ảnh: Betaloc 50 (metoprolol tartrat), không phải Betaloc ZOK
   'Salbutamol 4NE H100v TW2', 'Salbutamol 2NE H100v TW2', // ảnh: Salbumol 4mg
   'Panadol 500NE H120v GSK',                // ảnh: Biragan 500 (Bidiphar)
@@ -3197,7 +3201,7 @@ function m3RenderClassify(){
       if(k !== 'drug'){ err.textContent = `⚠️ "${it.name}" là thuốc — chọn "Thuốc" rồi phân nhóm.`; return; }
       const g = body.querySelector(`input[name=g${i}]:checked`)?.value;
       if(!g){ err.textContent = '⚠️ Chọn nhóm thuốc (kê đơn / không kê đơn / kiểm soát đặc biệt).'; return; }
-      if(g !== it.cabinet){ err.textContent = it.cabinet === 'special' ? `⚠️ "${it.name}" chưa đúng nhóm — đối chiếu hoạt chất với danh mục thuốc phải kiểm soát đặc biệt.` : (g === 'special' ? `⚠️ "${it.name}" không thuộc danh mục thuốc phải kiểm soát đặc biệt.` : `⚠️ "${it.name}" chưa đúng nhóm — xem lại bao bì (thuốc bán theo đơn hay không).`); return; }
+      if(it.cabinet && g !== it.cabinet){ err.textContent = it.cabinet === 'special' ? `⚠️ "${it.name}" chưa đúng nhóm — đối chiếu hoạt chất với danh mục thuốc phải kiểm soát đặc biệt.` : (g === 'special' ? `⚠️ "${it.name}" không thuộc danh mục thuốc phải kiểm soát đặc biệt.` : `⚠️ "${it.name}" chưa đúng nhóm — xem lại bao bì (thuốc bán theo đơn hay không).`); return; }
     }
     const nxt = m3AfterClassify(x);
     if(nxt === 'special'){
@@ -3744,6 +3748,7 @@ function renderM1Checklist(){
   const gbBody = document.getElementById('gbBody');
   // 08/12/2026: nút tròn "Đề nghị" (🏛️, js/suggestion-fab.js) nằm góc trái dưới, đè lên chữ của bảng hướng dẫn khi bảng mở →
   // lúc bảng mở thì nút tròn ẩn (style.css), lối gửi đề nghị chuyển thành nút trong bảng; nút này bấm hộ nút tròn.
+  // 22/12: Feedback Hub bật thì nút này mang data-feedbackhub-open — widget tự mở từ nó, không vẽ nút nổi (js/feedback-hub.js).
   (function(){
     const b = document.getElementById('mgSgfBtn'); if(!b) return;
     let tries = 0;

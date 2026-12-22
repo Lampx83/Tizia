@@ -16,12 +16,27 @@
 // Xoá module = xoá file này + 1 dòng attachTtAccess trong index.js + 4 bảng tt_* trong schema.sql.
 // =====================================================================
 import express from 'express';
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { db } from './db.js';
 import { gradeMission, TIER_RULE } from './tt-grade.js';
 import { isTtManager } from './tt-manager.js';
 
 const now = () => Date.now();
+// Phiên bản các file của trang nhà thuốc (đọc từ ?v= trong HTML). Trang đang mở trong Messenger / Zalo có thể nằm trong bộ nhớ nhiều giờ
+// và vẫn chạy mã cũ dù đã deploy bản sửa; trang so với số này và tự tải lại khi lệch (xem public/js/tt-access.js).
+const APPV_FILES = /^(app|m45|quy|ca|gop-y|tt-access|style)\.(js|css)$/;
+let appvCache = { at: 0, v: '' };
+function appVersion() {
+  if (now() - appvCache.at < 30000) return appvCache.v;
+  try {
+    const html = readFileSync(new URL('../public/tu-thuoc-mo-phong.html', import.meta.url), 'utf8');
+    const v = [...html.matchAll(/(?:src|href)="[^"]*?([\w.-]+\.(?:js|css))\?v=([\w.-]+)"/g)]
+      .filter((m) => APPV_FILES.test(m[1])).map((m) => m[1] + '=' + m[2]).sort().join(',');
+    appvCache = { at: now(), v };
+  } catch { appvCache.at = now(); }
+  return appvCache.v;
+}
 const safeJson = (s) => { try { return JSON.parse(s); } catch { return null; } };
 const clean = (v, max = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -115,7 +130,7 @@ export function attachTtAccess(r) {
     try {
       const n = Number((await rosterCount.get())?.n || 0);
       const classes = n ? (await db.prepare(`SELECT class_name c FROM tt_roster GROUP BY class_name ORDER BY class_name`).all()).map((x) => x.c) : [];
-      res.json({ rosterOn: n > 0, classes, isManager: await isManager(req) });
+      res.json({ rosterOn: n > 0, classes, isManager: await isManager(req), appv: appVersion() });
     } catch (e) { console.error('[tt] config:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
 
