@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8" />
+<link rel="stylesheet" href="/fonts/tizia-icons.css?v=1">
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>🎨 Web Playground · Trường CNTT · Tizia</title>
 <style>
@@ -81,17 +82,17 @@ const LS = 'tizia:it:webplay';
 const TEMPLATES = {
   hello: {
     html: '<h1>Xin chào Tizia 👋</h1>\n<p>Đây là trang web đầu tiên của bạn.</p>\n<button id="btn">Bấm tôi</button>',
-    css: 'body { font-family: system-ui; text-align: center; padding: 40px; color: #1f2937; }\nh1 { color: #ec4899; }\nbutton { padding: 10px 20px; border: 0; border-radius: 8px; background: #38bdf8; color: #fff; font-weight: 700; cursor: pointer; }',
+    css: 'body { font-family: TiziaIcon,system-ui; text-align: center; padding: 40px; color: #1f2937; }\nh1 { color: #ec4899; }\nbutton { padding: 10px 20px; border: 0; border-radius: 8px; background: #38bdf8; color: #fff; font-weight: 700; cursor: pointer; }',
     js: "document.getElementById('btn').addEventListener('click', () => {\n  document.querySelector('p').textContent = 'Bạn vừa chạy JavaScript! 🎉';\n});"
   },
   card: {
     html: '<div class="card">\n  <div class="avatar">👩‍💻</div>\n  <h2>Nguyễn Văn A</h2>\n  <p>Sinh viên CNTT · Năm 2</p>\n  <span class="tag">JavaScript</span>\n  <span class="tag">Python</span>\n</div>',
-    css: 'body { display:grid; place-items:center; min-height:100vh; margin:0; background:#0f172a; font-family:system-ui; }\n.card { background:#fff; border-radius:16px; padding:28px; width:240px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.3); }\n.avatar { font-size:60px; }\n.tag { display:inline-block; background:#e0f2fe; color:#0369a1; font-size:12px; padding:4px 10px; border-radius:20px; margin:3px; }',
+    css: 'body { display:grid; place-items:center; min-height:100vh; margin:0; background:#0f172a; font-family:TiziaIcon,system-ui; }\n.card { background:#fff; border-radius:16px; padding:28px; width:240px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.3); }\n.avatar { font-size:60px; }\n.tag { display:inline-block; background:#e0f2fe; color:#0369a1; font-size:12px; padding:4px 10px; border-radius:20px; margin:3px; }',
     js: '// Thẻ hồ sơ thuần HTML/CSS — thử đổi nội dung & màu sắc!'
   },
   button: {
     html: '<h2>Đổi màu nền</h2>\n<button id="b">Màu ngẫu nhiên</button>',
-    css: 'body { font-family:system-ui; text-align:center; padding:50px; transition:background .3s; }\nbutton { padding:12px 22px; font-size:16px; border:0; border-radius:10px; background:#111827; color:#fff; cursor:pointer; }',
+    css: 'body { font-family:TiziaIcon,system-ui; text-align:center; padding:50px; transition:background .3s; }\nbutton { padding:12px 22px; font-size:16px; border:0; border-radius:10px; background:#111827; color:#fff; cursor:pointer; }',
     js: "const colors = ['#fca5a5','#fcd34d','#86efac','#93c5fd','#c4b5fd','#f9a8d4'];\ndocument.getElementById('b').addEventListener('click', () => {\n  const c = colors[Math.floor(Math.random()*colors.length)];\n  document.body.style.background = c;\n});"
   },
   flex: {
@@ -101,7 +102,7 @@ const TEMPLATES = {
   },
   todo: {
     html: '<h2>📝 Việc cần làm</h2>\n<input id="t" placeholder="Nhập việc..." />\n<button id="add">Thêm</button>\n<ul id="list"></ul>',
-    css: 'body{font-family:system-ui;max-width:360px;margin:30px auto;} input{padding:8px;width:60%;} button{padding:8px 12px;} li{padding:6px;border-bottom:1px solid #eee;cursor:pointer;} li.done{text-decoration:line-through;opacity:.5;}',
+    css: 'body{font-family:TiziaIcon,system-ui;max-width:360px;margin:30px auto;} input{padding:8px;width:60%;} button{padding:8px 12px;} li{padding:6px;border-bottom:1px solid #eee;cursor:pointer;} li.done{text-decoration:line-through;opacity:.5;}',
     js: "const list=document.getElementById('list');\ndocument.getElementById('add').onclick=()=>{\n  const v=document.getElementById('t').value.trim(); if(!v)return;\n  const li=document.createElement('li'); li.textContent=v;\n  li.onclick=()=>li.classList.toggle('done');\n  list.appendChild(li); document.getElementById('t').value='';\n};"
   }
 };

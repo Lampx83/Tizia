@@ -234,7 +234,7 @@ function draw() {
     ctx.strokeStyle = '#92400e';
     ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#92400e';
-    ctx.font = 'bold 11px system-ui';
+    ctx.font = 'bold 11px TiziaIcon,system-ui';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     // Wrap text if too long
     const words = s.category.split(' ');
@@ -251,14 +251,14 @@ function draw() {
     ctx.fillStyle = '#ffffff';
     roundRect(ctx, m.x - MED_W/2 + 5, m.y - MED_H/2 + 5, MED_W - 10, MED_H - 10, 3); ctx.fill();
     ctx.fillStyle = m.color;
-    ctx.font = 'bold 11px system-ui';
+    ctx.font = 'bold 11px TiziaIcon,system-ui';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(m.short, m.x, m.y - 4);
-    ctx.font = '9px system-ui';
+    ctx.font = '9px TiziaIcon,system-ui';
     ctx.fillStyle = '#444';
     ctx.fillText(m.dose, m.x, m.y + 12);
     ctx.fillStyle = m.color;
-    ctx.font = 'bold 8px system-ui';
+    ctx.font = 'bold 8px TiziaIcon,system-ui';
     ctx.fillText(m.category.toUpperCase().slice(0, 10), m.x, m.y + MED_H/2 - 9);
     ctx.restore();
   }
@@ -266,20 +266,20 @@ function draw() {
   // HUD
   ctx.fillStyle = 'rgba(31, 41, 55, 0.92)';
   ctx.fillRect(0, 0, W, 56);
-  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 24px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 24px TiziaIcon,system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText(`⚡ Wave ${game.wave}`, 20, 28);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 22px system-ui';
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 22px TiziaIcon,system-ui';
   ctx.fillText('💯 ' + game.score, 220, 28);
   const lowTime = game.timeLeft < 5;
   ctx.fillStyle = lowTime ? '#ef4444' : '#fff';
-  ctx.font = 'bold 28px system-ui'; ctx.textAlign = 'right';
+  ctx.font = 'bold 28px TiziaIcon,system-ui'; ctx.textAlign = 'right';
   ctx.fillText('⏱️ ' + game.timeLeft.toFixed(1) + 's', W - 20, 28);
 
   if (game.message) {
     ctx.fillStyle = 'rgba(0,0,0,0.72)';
     const mw = ctx.measureText(game.message).width + 40;
     roundRect(ctx, W/2 - mw/2, H - 50, mw, 34, 17); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '14px system-ui'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff'; ctx.font = '14px TiziaIcon,system-ui'; ctx.textAlign = 'center';
     ctx.fillText(game.message, W/2, H - 33);
   }
 }

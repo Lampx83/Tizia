@@ -334,7 +334,7 @@ export default function KinhHienVi() {
         c.stroke();
         if (big) {
           c.fillStyle = 'rgba(15,23,42,0.8)';
-          c.font = 'bold 10px system-ui';
+          c.font = 'bold 10px TiziaIcon,system-ui';
           c.textAlign = 'center';
           c.fillText(String(i), x, CY + 24);
         }
@@ -364,7 +364,7 @@ export default function KinhHienVi() {
         c.lineTo(lx, ly + 6);
         c.stroke();
         const label = selInst.f.vi;
-        c.font = 'bold 13px system-ui';
+        c.font = 'bold 13px TiziaIcon,system-ui';
         const w = c.measureText(label).width + 18;
         const bx = toRight ? lx : lx - w;
         c.fillStyle = 'rgba(6,11,22,0.92)';
@@ -398,7 +398,7 @@ export default function KinhHienVi() {
     const mw = Math.max(3, (fovUm / SPAN) * mapR * 2);
     c.fillRect(mx - mw / 2, my - mw / 2, mw, mw);
     c.fillStyle = 'rgba(203,213,225,0.7)';
-    c.font = '10px system-ui';
+    c.font = '10px TiziaIcon,system-ui';
     c.textAlign = 'center';
     c.fillText('bàn soi', mapX, mapY + mapR + 13);
   };

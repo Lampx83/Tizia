@@ -480,7 +480,7 @@ function drawSlot(s) {
   ctx.lineWidth = 2;
   roundRect(ctx, s.x + 4, labelY, s.w - 8, 28, 6, true, true);
   ctx.fillStyle = '#3e2723';
-  ctx.font = 'bold 13px system-ui';
+  ctx.font = 'bold 13px TiziaIcon,system-ui';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(s.category, s.x + s.w/2, labelY + 14);
@@ -544,11 +544,11 @@ function drawCarton(c) {
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
     roundRect(ctx, c.x + 30, c.y + CARTON_H/2 - 36, CARTON_W - 60, 72, 8, true, false);
     ctx.fillStyle = '#5d4037';
-    ctx.font = 'bold 24px system-ui';
+    ctx.font = 'bold 24px TiziaIcon,system-ui';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('THÙNG THUỐC', c.x + CARTON_W/2, c.y + CARTON_H/2 - 8);
-    ctx.font = '14px system-ui';
+    ctx.font = '14px TiziaIcon,system-ui';
     ctx.fillStyle = c.animating ? '#e65100' : '#5d4037';
     ctx.fillText(c.animating ? '✨ Đang mở...' : '👆 Pinch để mở', c.x + CARTON_W/2, c.y + CARTON_H/2 + 18);
   }
@@ -585,7 +585,7 @@ function drawMedicine(m) {
   roundRect(ctx, m.x - MED_W/2 + 6, m.y - MED_H/2 + 6, MED_W - 12, MED_H - 12, 4, true, false);
   // Brand short
   ctx.fillStyle = m.color;
-  ctx.font = 'bold 16px system-ui';
+  ctx.font = 'bold 16px TiziaIcon,system-ui';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(m.short, m.x, m.y - 28);
@@ -596,7 +596,7 @@ function drawMedicine(m) {
   ctx.fillRect(m.x - cs, m.y - 12 + cs * 0.7, cs * 2, cs);
   // Category tag at bottom
   ctx.fillStyle = m.color;
-  ctx.font = 'bold 9px system-ui';
+  ctx.font = 'bold 9px TiziaIcon,system-ui';
   ctx.fillText(m.category.toUpperCase(), m.x, m.y + MED_H/2 - 14);
   ctx.restore();
 }
@@ -604,7 +604,7 @@ function drawMedicine(m) {
 function drawParticle(p) {
   if (p.isText) {
     ctx.fillStyle = p.color;
-    ctx.font = 'bold 26px system-ui';
+    ctx.font = 'bold 26px TiziaIcon,system-ui';
     ctx.textAlign = 'center';
     ctx.globalAlpha = Math.min(1, p.life / 0.6);
     ctx.fillText(p.text, p.x, p.y);
@@ -645,27 +645,27 @@ function drawHUD() {
   ctx.beginPath(); ctx.moveTo(0, 60); ctx.lineTo(W, 60); ctx.stroke();
 
   ctx.fillStyle = '#1a237e';
-  ctx.font = 'bold 26px system-ui';
+  ctx.font = 'bold 26px TiziaIcon,system-ui';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText('💯 ' + game.score, 24, 30);
 
   if (game.combo > 1) {
     ctx.fillStyle = '#ff6f00';
-    ctx.font = 'bold 18px system-ui';
+    ctx.font = 'bold 18px TiziaIcon,system-ui';
     ctx.fillText('🔥 Combo x' + game.combo, 180, 30);
   }
 
   // Title
   ctx.fillStyle = '#37474f';
-  ctx.font = '600 16px system-ui';
+  ctx.font = '600 16px TiziaIcon,system-ui';
   ctx.textAlign = 'center';
   ctx.fillText(`💊 Level ${ROUND_LEVEL.n} · ${ROUND_LEVEL.label}`, W/2, 30);
 
   // Timer
   const lowTime = game.timeLeft < 10;
   ctx.fillStyle = lowTime ? '#c62828' : '#1a237e';
-  ctx.font = 'bold 26px system-ui';
+  ctx.font = 'bold 26px TiziaIcon,system-ui';
   ctx.textAlign = 'right';
   const t = Math.ceil(game.timeLeft);
   ctx.fillText('⏱️ ' + t + 's', W - 24, 30);
@@ -680,7 +680,7 @@ function drawHUD() {
     const mw = ctx.measureText(game.message).width + 40;
     roundRect(ctx, W/2 - mw/2, H - 56, mw, 36, 18, true, false);
     ctx.fillStyle = 'white';
-    ctx.font = '15px system-ui';
+    ctx.font = '15px TiziaIcon,system-ui';
     ctx.textAlign = 'center';
     ctx.fillText(game.message, W/2, H - 38);
   }
@@ -727,7 +727,7 @@ function resize() {
   if (portrait && !tip) {
     tip = document.createElement('div'); tip.id = 'rotate-tip';
     tip.textContent = '📱↻ Xoay ngang điện thoại để khung chơi to hơn';
-    tip.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.55);color:#fde68a;font:600 13px system-ui,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none';
+    tip.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.55);color:#fde68a;font:600 13px TiziaIcon,system-ui,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none';
     canvas.parentNode.appendChild(tip);
   }
   if (tip) { tip.style.display = portrait ? '' : 'none'; tip.style.top = (((innerHeight + H * scale) / 2) + 12) + 'px'; }

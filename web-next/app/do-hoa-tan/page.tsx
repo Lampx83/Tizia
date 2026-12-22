@@ -249,14 +249,14 @@ export default function DoHoaTan() {
 
     // lưới + trục
     c.strokeStyle = 'rgba(255,255,255,0.07)'; c.fillStyle = 'rgba(255,255,255,0.55)';
-    c.font = '10px system-ui'; c.textAlign = 'right'; c.lineWidth = 1;
+    c.font = '10px TiziaIcon,system-ui'; c.textAlign = 'right'; c.lineWidth = 1;
     for (let v = 0; v <= 100; v += 20) {
       c.beginPath(); c.moveTo(M.l, Y(v)); c.lineTo(CW - M.r, Y(v)); c.stroke();
       c.fillText(String(v), M.l - 6, Y(v) + 3);
     }
     c.textAlign = 'center';
     for (const t of p.timePoints) c.fillText(String(t), X(t), CH - M.b + 15);
-    c.fillStyle = 'rgba(255,255,255,0.7)'; c.font = '11px system-ui';
+    c.fillStyle = 'rgba(255,255,255,0.7)'; c.font = '11px TiziaIcon,system-ui';
     c.fillText('Thời gian (phút)', (M.l + CW - M.r) / 2, CH - 8);
     c.save(); c.translate(14, (M.t + CH - M.b) / 2); c.rotate(-Math.PI / 2);
     c.fillText('% hoạt chất hoà tan', 0, 0); c.restore();
@@ -266,7 +266,7 @@ export default function DoHoaTan() {
     c.beginPath(); c.moveTo(M.l, Y(p.q)); c.lineTo(CW - M.r, Y(p.q)); c.stroke();
     c.beginPath(); c.moveTo(X(p.qTime), M.t); c.lineTo(X(p.qTime), CH - M.b); c.stroke();
     c.setLineDash([]);
-    c.fillStyle = '#34d399'; c.textAlign = 'left'; c.font = '10.5px system-ui';
+    c.fillStyle = '#34d399'; c.textAlign = 'left'; c.font = '10.5px TiziaIcon,system-ui';
     c.fillText(`Q = ${p.q}% tại ${p.qTime} phút`, M.l + 8, Y(p.q) - 6);
 
     // hồ sơ thuốc đối chiếu
@@ -291,7 +291,7 @@ export default function DoHoaTan() {
       c.fillStyle = '#38bdf8';
       for (const r of data.profile) { c.beginPath(); c.arc(X(r.t), Y(r.pct), 3.2, 0, 7); c.fill(); }
     } else {
-      c.fillStyle = 'rgba(255,255,255,0.5)'; c.textAlign = 'center'; c.font = '12.5px system-ui';
+      c.fillStyle = 'rgba(255,255,255,0.5)'; c.textAlign = 'center'; c.font = '12.5px TiziaIcon,system-ui';
       c.fillText('Lắp điều kiện rồi bấm “Chạy 6 cốc” để lấy số liệu', CW / 2, CH / 2);
     }
 
@@ -299,7 +299,7 @@ export default function DoHoaTan() {
     const lx = M.l + 6, ly = CH - M.b - 30;
     c.fillStyle = 'rgba(2,6,23,0.78)';
     c.fillRect(lx - 4, ly - 12, 168, 32);
-    c.textAlign = 'left'; c.font = '10.5px system-ui';
+    c.textAlign = 'left'; c.font = '10.5px TiziaIcon,system-ui';
     c.fillStyle = 'rgba(148,163,184,0.95)'; c.fillText('– – thuốc đối chiếu', lx, ly);
     c.fillStyle = '#38bdf8'; c.fillText('—— mẫu thử (trung bình)', lx, ly + 15);
   }, [p, data, vesselCount]);

@@ -534,7 +534,7 @@ document.body.appendChild(vrBtn);
 
 // ----- Help panel: explains VR status & how to enable it on Chrome -----
 const help = document.createElement('div');
-help.style.cssText = 'position:absolute;top:54px;left:12px;background:rgba(255,255,255,0.92);padding:10px 14px;border-radius:8px;font-size:12px;color:#222;font-family:system-ui,sans-serif;line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,0.12);z-index:10;max-width:340px';
+help.style.cssText = 'position:absolute;top:54px;left:12px;background:rgba(255,255,255,0.92);padding:10px 14px;border-radius:8px;font-size:12px;color:#222;font-family:TiziaIcon,system-ui,sans-serif;line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,0.12);z-index:10;max-width:340px';
 help.innerHTML = '<b>Kiểm tra WebXR…</b>';
 document.body.appendChild(help);
 
@@ -910,7 +910,7 @@ function makeSlotLabelTexture(text) {
   ctx.strokeStyle = '#8d6e63'; ctx.lineWidth = 6;
   ctx.strokeRect(3, 3, 506, 122);
   ctx.fillStyle = '#3e2723';
-  ctx.font = 'bold 56px system-ui, sans-serif';
+  ctx.font = 'bold 56px TiziaIcon,system-ui, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, 256, 64);
   const t = new THREE.CanvasTexture(c);
@@ -1300,7 +1300,7 @@ setFlapAngle(0);
 
 // Hint label
 const hint = document.createElement('div');
-hint.style.cssText = 'position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.65);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;font-family:system-ui,sans-serif;z-index:10;pointer-events:none;transition:opacity .3s';
+hint.style.cssText = 'position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.65);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;font-family:TiziaIcon,system-ui,sans-serif;z-index:10;pointer-events:none;transition:opacity .3s';
 hint.textContent = '🖱️ Bấm vào thùng để mở';
 document.body.appendChild(hint);
 function setHint(msg) { hint.textContent = msg; hint.style.opacity = msg ? '1' : '0'; }
@@ -1443,7 +1443,7 @@ scene.add(handCursor);
 // UI: toggle button (top-right) + webcam preview canvas with landmarks
 const handBtn = document.createElement('button');
 handBtn.textContent = '🖐️ Bật điều khiển tay';
-handBtn.style.cssText = 'position:absolute;top:12px;right:12px;z-index:11;padding:8px 14px;font-size:13px;font-family:system-ui,sans-serif;background:#1f8a3a;color:#fff;border:none;border-radius:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15)';
+handBtn.style.cssText = 'position:absolute;top:12px;right:12px;z-index:11;padding:8px 14px;font-size:13px;font-family:TiziaIcon,system-ui,sans-serif;background:#1f8a3a;color:#fff;border:none;border-radius:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15)';
 document.body.appendChild(handBtn);
 
 const camPreview = document.createElement('canvas');
@@ -1658,16 +1658,16 @@ function updateHandTracking(time) {
 // ============================================================
 const submitBtn = document.createElement('button');
 submitBtn.textContent = '📝 Nộp bài';
-submitBtn.style.cssText = 'position:absolute;bottom:14px;right:12px;z-index:11;padding:10px 18px;font-size:14px;font-weight:600;font-family:system-ui,sans-serif;background:#1976d2;color:#fff;border:none;border-radius:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2)';
+submitBtn.style.cssText = 'position:absolute;bottom:14px;right:12px;z-index:11;padding:10px 18px;font-size:14px;font-weight:600;font-family:TiziaIcon,system-ui,sans-serif;background:#1976d2;color:#fff;border:none;border-radius:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2)';
 document.body.appendChild(submitBtn);
 
 const resetBtn = document.createElement('button');
 resetBtn.textContent = '🔄 Làm lại';
-resetBtn.style.cssText = 'position:absolute;bottom:14px;right:128px;z-index:11;padding:10px 18px;font-size:14px;font-family:system-ui,sans-serif;background:#fafafa;color:#333;border:1px solid #ccc;border-radius:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15)';
+resetBtn.style.cssText = 'position:absolute;bottom:14px;right:128px;z-index:11;padding:10px 18px;font-size:14px;font-family:TiziaIcon,system-ui,sans-serif;background:#fafafa;color:#333;border:1px solid #ccc;border-radius:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.15)';
 document.body.appendChild(resetBtn);
 
 const resultPanel = document.createElement('div');
-resultPanel.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;background:#fff;padding:24px 28px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.3);min-width:380px;max-width:520px;font-family:system-ui,sans-serif;display:none';
+resultPanel.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;background:#fff;padding:24px 28px;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,0.3);min-width:380px;max-width:520px;font-family:TiziaIcon,system-ui,sans-serif;display:none';
 document.body.appendChild(resultPanel);
 
 submitBtn.addEventListener('click', () => {

@@ -31,7 +31,7 @@ const LEGACY_CSS = `
   body > main { padding: 0; }
   body > canvas { position: fixed; inset: 0; }
 
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b1f; font-family: system-ui, sans-serif; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b1f; font-family: TiziaIcon,system-ui, sans-serif; touch-action: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; touch-action: none; }
   @media (max-width: 640px) {
     #info { font-size: 11px !important; padding: 6px 9px !important; max-width: calc(100vw - 24px); }
@@ -66,7 +66,7 @@ const LEGACY_CSS = `
     background: rgba(255,255,255,0.97);
     border-radius: 12px;
     padding: 8px 14px 10px;
-    font-family: system-ui, sans-serif;
+    font-family: TiziaIcon,system-ui, sans-serif;
     font-size: 13px; color: #1f2937;
     box-shadow: 0 6px 18px rgba(0,0,0,0.32), 0 1px 0 #fff inset;
     transform: translate(-50%, calc(-100% - 14px));

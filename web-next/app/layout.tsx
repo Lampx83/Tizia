@@ -77,6 +77,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="vi" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        {/* Biểu tượng nét mảnh thay emoji trên toàn site (xem public/fonts/tizia-icons.css) */}
+        <link rel="preload" href="/fonts/tizia-icons.woff2?v=1" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="/fonts/tizia-icons.css?v=1" />
         {/* Dữ liệu có cấu trúc toàn site: Tizia là tổ chức giáo dục + có ô tìm kiếm.
             Đặt ở layout để mọi trang đều mang, Google dựng knowledge panel/sitelinks. */}
         <JsonLd data={[organizationLd(), websiteLd()]} />

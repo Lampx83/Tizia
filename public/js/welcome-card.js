@@ -27,7 +27,7 @@ function injectStyle() {
     background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,0,0,0.55), rgba(0,0,0,0.78));
     backdrop-filter: blur(3px);
     display: flex; align-items: center; justify-content: center;
-    padding: 18px; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    padding: 18px; font-family: 'Segoe UI', TiziaIcon,system-ui, -apple-system, sans-serif;
     animation: wc-bd-fade .25s ease-out both;
   }
   @keyframes wc-bd-fade { from { opacity: 0 } to { opacity: 1 } }

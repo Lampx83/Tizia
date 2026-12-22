@@ -503,10 +503,10 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
   const x = c.getContext('2d');
   x.fillStyle = '#0f766e'; x.fillRect(0, 0, 1024, 256);
   x.strokeStyle = '#fde68a'; x.lineWidth = 8; x.strokeRect(8, 8, 1008, 240);
-  x.fillStyle = '#fff'; x.font = 'bold 92px system-ui';
+  x.fillStyle = '#fff'; x.font = 'bold 92px TiziaIcon,system-ui';
   x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText('💊 PHÒNG BÀO CHẾ', 512, 100);
-  x.font = '36px system-ui'; x.fillStyle = '#fde68a';
+  x.font = '36px TiziaIcon,system-ui'; x.fillStyle = '#fde68a';
   x.fillText('Compounding Pharmacy Lab', 512, 180);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const sign = new THREE.Mesh(
@@ -523,9 +523,9 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
   const x = c.getContext('2d');
   x.fillStyle = '#fefce8'; x.fillRect(0, 0, 512, 768);
   x.strokeStyle = '#a16207'; x.lineWidth = 4; x.strokeRect(8, 8, 496, 752);
-  x.fillStyle = '#a16207'; x.font = 'bold 38px system-ui'; x.textAlign = 'center';
+  x.fillStyle = '#a16207'; x.font = 'bold 38px TiziaIcon,system-ui'; x.textAlign = 'center';
   x.fillText('📋 QUY TẮC GMP', 256, 70);
-  x.fillStyle = '#3f2c0a'; x.font = '22px system-ui'; x.textAlign = 'left';
+  x.fillStyle = '#3f2c0a'; x.font = '22px TiziaIcon,system-ui'; x.textAlign = 'left';
   const rules = [
     '1. Đeo găng tay + kính bảo hộ',
     '2. Cân hoạt chất chính xác',
@@ -556,7 +556,7 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
   x.fillStyle = '#000'; x.beginPath();
   x.moveTo(128, 32); x.lineTo(224, 200); x.lineTo(32, 200); x.closePath(); x.fill();
   x.fillStyle = '#fef08a';
-  x.font = 'bold 100px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = 'bold 100px TiziaIcon,system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText('!', 128, 150);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const sign = new THREE.Mesh(
@@ -573,7 +573,7 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
   const c = document.createElement('canvas'); c.width = 768; c.height = 432;
   const x = c.getContext('2d');
   x.fillStyle = '#0c4a6e'; x.fillRect(0, 0, 768, 432);
-  x.fillStyle = '#bae6fd'; x.font = 'bold 26px system-ui'; x.textAlign = 'center';
+  x.fillStyle = '#bae6fd'; x.font = 'bold 26px TiziaIcon,system-ui'; x.textAlign = 'center';
   x.fillText('BẢNG TUẦN HOÀN — KHOA DƯỢC', 384, 36);
   // Mini periodic table: 18 columns × 7 rows of colored boxes with symbols
   const ELEM_ROWS = [
@@ -604,12 +604,12 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
       if (sym) {
         x.fillStyle = colorOf(sym);
         x.fillRect(px, py, 36, 50);
-        x.fillStyle = '#fff'; x.font = 'bold 18px system-ui';
+        x.fillStyle = '#fff'; x.font = 'bold 18px TiziaIcon,system-ui';
         x.fillText(sym, px + 18, py + 30);
       }
     }
   });
-  x.fillStyle = '#bae6fd'; x.font = '14px system-ui';
+  x.fillStyle = '#bae6fd'; x.font = '14px TiziaIcon,system-ui';
   x.fillText('Tizia · Compounding Pharmacy Lab', 384, 410);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const poster = new THREE.Mesh(
@@ -628,9 +628,9 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
   const x = c.getContext('2d');
   x.fillStyle = '#fef3c7'; x.fillRect(0, 0, 512, 640);
   x.strokeStyle = '#92400e'; x.lineWidth = 5; x.strokeRect(8, 8, 496, 624);
-  x.fillStyle = '#92400e'; x.font = 'bold 28px system-ui'; x.textAlign = 'center';
+  x.fillStyle = '#92400e'; x.font = 'bold 28px TiziaIcon,system-ui'; x.textAlign = 'center';
   x.fillText('📊 PHÂN LOẠI THUỐC', 256, 50);
-  x.font = '16px system-ui'; x.fillText('(Hệ thống ATC — WHO)', 256, 76);
+  x.font = '16px TiziaIcon,system-ui'; x.fillText('(Hệ thống ATC — WHO)', 256, 76);
   const drugs = [
     ['A', 'Tiêu hóa & chuyển hóa', '#10b981'],
     ['B', 'Máu & cơ quan tạo máu', '#dc2626'],
@@ -645,13 +645,13 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
     ['R', 'Hô hấp',                '#0284c7'],
     ['V', 'Đa năng / Khác',        '#525252'],
   ];
-  x.font = 'bold 18px system-ui'; x.textAlign = 'left';
+  x.font = 'bold 18px TiziaIcon,system-ui'; x.textAlign = 'left';
   drugs.forEach((d, i) => {
     const py = 110 + i * 40;
     x.fillStyle = d[2]; x.fillRect(30, py - 18, 30, 30);
-    x.fillStyle = '#fff'; x.font = 'bold 18px system-ui'; x.textAlign = 'center';
+    x.fillStyle = '#fff'; x.font = 'bold 18px TiziaIcon,system-ui'; x.textAlign = 'center';
     x.fillText(d[0], 45, py - 1);
-    x.fillStyle = '#3f2c0a'; x.font = '16px system-ui'; x.textAlign = 'left';
+    x.fillStyle = '#3f2c0a'; x.font = '16px TiziaIcon,system-ui'; x.textAlign = 'left';
     x.fillText(d[1], 75, py - 1);
   });
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
@@ -695,9 +695,9 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
   // center dot
   x.fillStyle = '#dc2626'; x.beginPath(); x.arc(128, 110, 5, 0, Math.PI * 2); x.fill();
   // Bottom: date
-  x.fillStyle = '#1f2937'; x.font = 'bold 22px system-ui'; x.textAlign = 'center';
+  x.fillStyle = '#1f2937'; x.font = 'bold 22px TiziaIcon,system-ui'; x.textAlign = 'center';
   x.fillText('Thứ Hai · 26/5', 128, 220);
-  x.font = '14px system-ui'; x.fillStyle = '#6b7280';
+  x.font = '14px TiziaIcon,system-ui'; x.fillStyle = '#6b7280';
   x.fillText('Phòng bào chế · Ca sáng', 128, 240);
   const tex = new THREE.CanvasTexture(cc); tex.colorSpace = THREE.SRGBColorSpace;
   const clock = new THREE.Mesh(
@@ -745,7 +745,7 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
   const lc = document.createElement('canvas'); lc.width = 256; lc.height = 64;
   const lx = lc.getContext('2d');
   lx.fillStyle = '#0f766e'; lx.fillRect(0, 0, 256, 64);
-  lx.fillStyle = '#fff'; lx.font = 'bold 28px system-ui'; lx.textAlign = 'center'; lx.textBaseline = 'middle';
+  lx.fillStyle = '#fff'; lx.font = 'bold 28px TiziaIcon,system-ui'; lx.textAlign = 'center'; lx.textBaseline = 'middle';
   lx.fillText('FUME HOOD', 128, 32);
   const lTex = new THREE.CanvasTexture(lc); lTex.colorSpace = THREE.SRGBColorSpace;
   const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.1), new THREE.MeshBasicMaterial({ map: lTex }));
@@ -840,9 +840,9 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
   const c = document.createElement('canvas'); c.width = 256; c.height = 128;
   const x = c.getContext('2d');
   x.fillStyle = '#2563eb'; x.fillRect(0, 0, 256, 128);
-  x.fillStyle = '#fff'; x.font = 'bold 32px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#fff'; x.font = 'bold 32px TiziaIcon,system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText('🧤 NITRILE', 128, 50);
-  x.font = '20px system-ui';
+  x.font = '20px TiziaIcon,system-ui';
   x.fillText('Găng tay xét nghiệm', 128, 88);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.10), new THREE.MeshBasicMaterial({ map: tex }));
@@ -880,7 +880,7 @@ makeBook( 0.65, 0.555 + 0.20, -0.001, 0.20, 0.04, 0.13, 0xb91c1c, 'DDVN V');
   const x = c.getContext('2d');
   x.fillStyle = '#fafafa'; x.fillRect(0, 0, 256, 96);
   x.strokeStyle = '#9ca3af'; x.lineWidth = 2; x.strokeRect(4, 4, 248, 88);
-  x.fillStyle = '#4b5563'; x.font = 'bold 24px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#4b5563'; x.font = 'bold 24px TiziaIcon,system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText('🧻 Khăn giấy', 128, 48);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.06), new THREE.MeshBasicMaterial({ map: tex }));
@@ -1019,7 +1019,7 @@ makeStool(1.0, 1.0, -0.4);
     const lx = lc.getContext('2d');
     lx.fillStyle = '#fff'; lx.fillRect(0, 0, 64, 32);
     lx.strokeStyle = '#000'; lx.lineWidth = 1; lx.strokeRect(1, 1, 62, 30);
-    lx.fillStyle = '#000'; lx.font = 'bold 16px system-ui'; lx.textAlign = 'center'; lx.textBaseline = 'middle';
+    lx.fillStyle = '#000'; lx.font = 'bold 16px TiziaIcon,system-ui'; lx.textAlign = 'center'; lx.textBaseline = 'middle';
     lx.fillText(tubeColors[i].label, 32, 16);
     const lTex = new THREE.CanvasTexture(lc); lTex.colorSpace = THREE.SRGBColorSpace;
     const stickerLab = new THREE.Mesh(
@@ -1274,7 +1274,7 @@ makeStool(1.0, 1.0, -0.4);
   x.strokeRect(180, 200, 40, 50);
   // Name tag
   x.fillStyle = '#1e3a8a'; x.fillRect(50, 60, 50, 18);
-  x.fillStyle = '#fff'; x.font = 'bold 10px system-ui'; x.textAlign = 'center';
+  x.fillStyle = '#fff'; x.font = 'bold 10px TiziaIcon,system-ui'; x.textAlign = 'center';
   x.fillText('DS. ANH', 75, 73);
   const tex = new THREE.CanvasTexture(cc); tex.colorSpace = THREE.SRGBColorSpace;
   const body = new THREE.Mesh(
@@ -1308,7 +1308,7 @@ makeStool(1.0, 1.0, -0.4);
   const bc2 = document.createElement('canvas'); bc2.width = 128; bc2.height = 128;
   const x2 = bc2.getContext('2d');
   x2.fillStyle = '#facc15'; x2.fillRect(0, 0, 128, 128);
-  x2.fillStyle = '#000'; x2.font = 'bold 14px system-ui'; x2.textAlign = 'center';
+  x2.fillStyle = '#000'; x2.font = 'bold 14px TiziaIcon,system-ui'; x2.textAlign = 'center';
   x2.fillText('☣ BIOHAZARD', 64, 110);
   // Trefoil
   x2.fillStyle = '#000';
@@ -1453,7 +1453,7 @@ function makeBottle({ x, y, z, name, color, liquidColor, isPowder = false, idTag
   const x_ = c.getContext('2d');
   x_.fillStyle = '#fefefe'; x_.fillRect(0, 0, 256, 128);
   x_.strokeStyle = '#94a3b8'; x_.lineWidth = 4; x_.strokeRect(4, 4, 248, 120);
-  x_.fillStyle = '#1f2937'; x_.font = 'bold 22px system-ui'; x_.textAlign = 'center'; x_.textBaseline = 'middle';
+  x_.fillStyle = '#1f2937'; x_.font = 'bold 22px TiziaIcon,system-ui'; x_.textAlign = 'center'; x_.textBaseline = 'middle';
   const words = name.split(' ');
   let line = '', lines = [];
   for (const w of words) {
@@ -1465,7 +1465,7 @@ function makeBottle({ x, y, z, name, color, liquidColor, isPowder = false, idTag
   lines.slice(0, 3).forEach((l, i) => x_.fillText(l, 128, 50 + i * 28));
   // small icon
   x_.fillStyle = isPowder ? '#92400e' : '#1d4ed8';
-  x_.font = 'bold 14px system-ui';
+  x_.font = 'bold 14px TiziaIcon,system-ui';
   x_.fillText(isPowder ? '⬛ POWDER' : '💧 LIQUID', 128, 110);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   // Curved label — partial cylinder that wraps around the front of the bottle
@@ -1580,7 +1580,7 @@ drawBalScreen(0, 'READY');
   const c = document.createElement('canvas'); c.width = 256; c.height = 48;
   const x = c.getContext('2d');
   x.fillStyle = '#1f2937'; x.fillRect(0, 0, 256, 48);
-  x.fillStyle = '#fbbf24'; x.font = 'bold 26px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#fbbf24'; x.font = 'bold 26px TiziaIcon,system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText('PrecisionLab AB-220', 128, 24);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const brand = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.038), new THREE.MeshBasicMaterial({ map: tex }));
@@ -1636,7 +1636,7 @@ function makeBeaker(capacity = 250) {
     mcx.beginPath(); mcx.moveTo(20, y); mcx.lineTo(36, y); mcx.stroke();
     mcx.fillText(i + 'mL', 40, y + 4);
   }
-  mcx.font = 'bold 14px system-ui';
+  mcx.font = 'bold 14px TiziaIcon,system-ui';
   mcx.fillText('250 mL', 12, 18);
   const mTex = new THREE.CanvasTexture(mc); mTex.colorSpace = THREE.SRGBColorSpace;
   const marks = new THREE.Mesh(
@@ -1686,7 +1686,7 @@ function makeCylinder(capacity = 100) {
     mcx.beginPath(); mcx.moveTo(10, y); mcx.lineTo(20, y); mcx.stroke();
     mcx.fillText(i + '', 24, y + 4);
   }
-  mcx.font = 'bold 11px system-ui';
+  mcx.font = 'bold 11px TiziaIcon,system-ui';
   mcx.fillText('mL', 24, 16);
   const mTex = new THREE.CanvasTexture(mc); mTex.colorSpace = THREE.SRGBColorSpace;
   const marks = new THREE.Mesh(
@@ -1758,10 +1758,10 @@ function setFinalLabel(text) {
   const x = c.getContext('2d');
   x.fillStyle = '#fefefe'; x.fillRect(0, 0, 256, 192);
   x.strokeStyle = '#94a3b8'; x.lineWidth = 4; x.strokeRect(4, 4, 248, 184);
-  x.fillStyle = '#0f766e'; x.font = 'bold 20px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#0f766e'; x.font = 'bold 20px TiziaIcon,system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const lines = text.split('\n');
   lines.forEach((l, i) => x.fillText(l, 128, 70 + i * 28));
-  x.fillStyle = '#7c2d12'; x.font = '14px system-ui';
+  x.fillStyle = '#7c2d12'; x.font = '14px TiziaIcon,system-ui';
   x.fillText('Rx — Pharmacy', 128, 160);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   fbLabel.material.map = tex; fbLabel.material.needsUpdate = true;
@@ -2521,7 +2521,7 @@ function makeRemoteAvatar(id, name, color) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
   const x = c.getContext('2d');
   x.fillStyle = color; x.globalAlpha = 0.85; x.fillRect(0, 0, 256, 64); x.globalAlpha = 1;
-  x.fillStyle = '#fff'; x.font = 'bold 24px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#fff'; x.font = 'bold 24px TiziaIcon,system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(name, 128, 32);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));

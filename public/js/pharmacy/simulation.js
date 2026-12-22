@@ -892,7 +892,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
         .salestray-g .salestray-item { flex:1; min-width:0; text-align:left; }
         .stg-kind { font-size:12px; opacity:.75; margin-left:4px; }
         .stg-qty { display:flex; align-items:center; gap:4px; }
-        .stg-qty button { min-width:34px; min-height:34px; border-radius:8px; border:1px solid rgba(148,163,184,.4); background:rgba(15,23,42,.35); color:inherit; font:700 16px system-ui,sans-serif; cursor:pointer; }
+        .stg-qty button { min-width:34px; min-height:34px; border-radius:8px; border:1px solid rgba(148,163,184,.4); background:rgba(15,23,42,.35); color:inherit; font:700 16px TiziaIcon,system-ui,sans-serif; cursor:pointer; }
         .stg-qty button:disabled { opacity:.35; cursor:default; }
         .stg-qty .stg-n { min-width:34px; text-align:center; font-weight:800; }
         .stg-qty .stg-del { border-color:#ef4444; color:#fca5a5; font-size:14px; }
@@ -2246,7 +2246,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     bar.id = 'sandbox-bar';
     bar.style.cssText = 'position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:215;display:flex;gap:10px;align-items:center;' +
       'padding:7px 8px 7px 14px;border-radius:999px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;color:#fef3c7;' +
-      'font:600 13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;max-width:96vw;overflow:hidden';
+      'font:600 13px TiziaIcon,system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;max-width:96vw;overflow:hidden';
     bar.innerHTML = '<span>🧪 Đang ở chế độ kiểm tra 3D (Không lưu dữ liệu)</span>' +
       '<a href="/pharmacomm-giang-vien.html" style="padding:5px 12px;border-radius:999px;background:#fbbf24;color:#3b1d06;text-decoration:none;font-weight:800">← Quay lại trang chủ</a>';
     document.body.appendChild(bar);

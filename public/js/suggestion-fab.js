@@ -678,7 +678,7 @@ function injectStyles() {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 0; border: 0; cursor: pointer;
       background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff;
-      font: 600 14px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+      font: 600 14px/1 TiziaIcon,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
       box-shadow: 0 8px 24px rgba(79,70,229,.45), 0 2px 6px rgba(0,0,0,.18);
       transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
     }
@@ -702,7 +702,7 @@ function injectStyles() {
       position: relative; width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - 36px);
       overflow-y: auto; overflow-x: hidden; background: #fff; color: #1f2937; border-radius: 16px;
       box-shadow: 0 30px 80px rgba(15,23,42,.45);
-      font: 15px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+      font: 15px/1.55 TiziaIcon,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
     }
     .sgf-head { display: flex; gap: 12px; align-items: flex-start; padding: 18px 20px 8px; }
     .sgf-head-ico { font-size: 30px; line-height: 1; }

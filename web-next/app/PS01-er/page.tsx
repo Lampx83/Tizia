@@ -23,7 +23,7 @@ const SCOPED_CSS = `
   html, body { overflow: hidden; }
   .ps01-root {
     position: fixed; inset: 0; z-index: 41; overflow: hidden; /* trên khung vẽ (40), nền trong suốt */
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: TiziaIcon,system-ui, -apple-system, "Segoe UI", sans-serif;
     color: #1f2937; pointer-events: none;
   }
   /* Canvas WebGL do engine append vào <body> — ép phủ toàn màn hình như bản gốc. */

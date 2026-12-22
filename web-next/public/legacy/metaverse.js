@@ -117,7 +117,7 @@ logoCanvas.width = 512; logoCanvas.height = 128;
 const lctx = logoCanvas.getContext('2d');
 lctx.fillStyle = '#0f766e'; lctx.fillRect(0, 0, 512, 128);
 lctx.fillStyle = '#ffffff';
-lctx.font = 'bold 64px system-ui';
+lctx.font = 'bold 64px TiziaIcon,system-ui';
 lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
 lctx.fillText('💊 PHARMACY', 256, 64);
 const logoTex = new THREE.CanvasTexture(logoCanvas);
@@ -165,7 +165,7 @@ function makeLabel(text, bg='#fff3e0') {
   x.strokeStyle = '#8d6e63'; x.lineWidth = 6;
   x.strokeRect(3, 3, 506, 122);
   x.fillStyle = '#3e2723';
-  x.font = 'bold 56px system-ui';
+  x.font = 'bold 56px TiziaIcon,system-ui';
   x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(text, 256, 64);
   const t = new THREE.CanvasTexture(c);
@@ -201,10 +201,10 @@ function makeMedTexture(data) {
   x.fillStyle = data.color; x.fillRect(0, 0, 400, 600);
   x.fillStyle = '#fff'; x.fillRect(30, 30, 340, 540);
   x.fillStyle = data.color;
-  x.font = 'bold 40px system-ui';
+  x.font = 'bold 40px TiziaIcon,system-ui';
   x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(data.name, 200, 180);
-  x.font = '24px system-ui'; x.fillStyle = '#444';
+  x.font = '24px TiziaIcon,system-ui'; x.fillStyle = '#444';
   x.fillText(data.category, 200, 230);
   // cross
   x.fillStyle = data.color;
@@ -231,7 +231,7 @@ function makeAvatar(color, name) {
   const lc = labelCanvas.getContext('2d');
   lc.fillStyle = color; lc.fillRect(0, 0, 256, 64);
   lc.fillStyle = '#fff';
-  lc.font = 'bold 28px system-ui';
+  lc.font = 'bold 28px TiziaIcon,system-ui';
   lc.textAlign = 'center'; lc.textBaseline = 'middle';
   lc.fillText(name, 128, 32);
   const labelTex = new THREE.CanvasTexture(labelCanvas);

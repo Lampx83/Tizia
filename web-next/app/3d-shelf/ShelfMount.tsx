@@ -15,7 +15,7 @@ import { useEffect } from 'react';
 // Effect chạy sau paint → #info đã render → engine querySelector/append an toàn.
 
 const LEGACY_CSS = `
-  html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(135deg, #d8d8d8 0%, #f0f0f0 100%); font-family: system-ui, sans-serif; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(135deg, #d8d8d8 0%, #f0f0f0 100%); font-family: TiziaIcon,system-ui, sans-serif; touch-action: none; -webkit-tap-highlight-color: transparent; }
   #info {
     position: absolute; top: 12px; left: 12px;
     background: rgba(255,255,255,0.85); padding: 8px 12px;
@@ -43,7 +43,7 @@ const LEGACY_CSS = `
     background: rgba(255,255,255,0.97);
     border-radius: 12px;
     padding: 8px 14px 10px;
-    font-family: system-ui, sans-serif;
+    font-family: TiziaIcon,system-ui, sans-serif;
     font-size: 13px; color: #1f2937;
     box-shadow: 0 6px 18px rgba(0,0,0,0.28), 0 1px 0 #fff inset;
     transform: translate(-50%, calc(-100% - 14px));
@@ -77,7 +77,7 @@ const LEGACY_CSS = `
     color: #fff;
     border-radius: 18px;
     padding: 4px 12px 4px 8px;
-    font-family: system-ui, sans-serif;
+    font-family: TiziaIcon,system-ui, sans-serif;
     font-size: 12px;
     display: inline-flex; align-items: center; gap: 6px;
     transform: translate(-50%, calc(100% + 12px));

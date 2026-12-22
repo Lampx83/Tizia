@@ -82,7 +82,7 @@ function axes(c: C, xLabel: string, yLabel: string) {
   c.lineTo(X1, Y1);
   c.stroke();
   c.fillStyle = 'rgba(255,255,255,0.7)';
-  c.font = '12px system-ui';
+  c.font = '12px TiziaIcon,system-ui';
   c.textAlign = 'center';
   c.fillText(xLabel, (X0 + X1) / 2, CH - 8);
   c.save();
@@ -114,14 +114,14 @@ export function drawIR(c: C, o: {
       c.fillStyle = tints[i % tints.length];
       c.fillRect(Math.min(xa, xb), Y0, Math.abs(xb - xa), Y1 - Y0);
       c.fillStyle = 'rgba(226,232,240,0.6)';
-      c.font = 'bold 10.5px system-ui';
+      c.font = 'bold 10.5px TiziaIcon,system-ui';
       c.textAlign = 'center';
       c.fillText(r.label, (xa + xb) / 2, Y0 + 13);
     });
   }
 
   // lưới + vạch trục
-  c.font = '10px system-ui';
+  c.font = '10px TiziaIcon,system-ui';
   c.textAlign = 'center';
   for (let wn = 4000; wn >= 400; wn -= 400) {
     const x = irX(wn);
@@ -182,7 +182,7 @@ export function drawIR(c: C, o: {
     }
     if (done) {
       c.fillStyle = colour;
-      c.font = 'bold 9.5px system-ui';
+      c.font = 'bold 9.5px TiziaIcon,system-ui';
       c.textAlign = x > X1 - 90 ? 'right' : 'left';
       c.fillText(o.bandLabel(o.assigned[p.id]!), x + (x > X1 - 90 ? -6 : 6), y - 20);
     }
@@ -205,7 +205,7 @@ export function drawIR(c: C, o: {
     c.arc(o.hoverX, irY(t), 4, 0, Math.PI * 2);
     c.fill();
     const txt = `${Math.round(wn)} cm⁻¹ · ${t.toFixed(0)} %T`;
-    c.font = 'bold 12px system-ui';
+    c.font = 'bold 12px TiziaIcon,system-ui';
     const w = c.measureText(txt).width + 16;
     const bx = Math.min(Math.max(o.hoverX - w / 2, X0), X1 - w);
     c.fillStyle = 'rgba(2,6,23,0.9)';
@@ -259,7 +259,7 @@ export function drawNMR(c: C, o: { signals: NmrSignal[]; totalH: number; selecte
   c.fillStyle = '#071019';
   c.fillRect(0, 0, CW, CH);
 
-  c.font = '10px system-ui';
+  c.font = '10px TiziaIcon,system-ui';
   c.textAlign = 'center';
   for (let d = 0; d <= PPM_MAX; d += 1) {
     const x = nmrX(d);
@@ -295,7 +295,7 @@ export function drawNMR(c: C, o: { signals: NmrSignal[]; totalH: number; selecte
     // nhãn số proton của từng bậc
     acc = 0;
     c.fillStyle = 'rgba(251,191,36,0.95)';
-    c.font = 'bold 10.5px system-ui';
+    c.font = 'bold 10.5px TiziaIcon,system-ui';
     c.textAlign = 'left';
     for (const sg of sorted) {
       const x = nmrX(sg.shift);
@@ -313,7 +313,7 @@ export function drawNMR(c: C, o: { signals: NmrSignal[]; totalH: number; selecte
   c.lineTo(nmrX(0), Y1 - 42);
   c.stroke();
   c.fillStyle = 'rgba(148,163,184,0.85)';
-  c.font = '10px system-ui';
+  c.font = '10px TiziaIcon,system-ui';
   c.textAlign = 'center';
   c.fillText('TMS', nmrX(0), Y1 - 48);
 
@@ -337,11 +337,11 @@ export function drawNMR(c: C, o: { signals: NmrSignal[]; totalH: number; selecte
       c.stroke();
     }
     c.fillStyle = on ? '#fde68a' : 'rgba(226,232,240,0.85)';
-    c.font = 'bold 11px system-ui';
+    c.font = 'bold 11px TiziaIcon,system-ui';
     c.textAlign = 'center';
     c.fillText(sg.shift.toFixed(2).replace('.', ','), nmrX(sg.shift), Y1 - tall - 16);
     c.fillStyle = on ? '#fbbf24' : 'rgba(148,163,184,0.9)';
-    c.font = '10px system-ui';
+    c.font = '10px TiziaIcon,system-ui';
     c.fillText(`${sg.h}H · ${sg.mult}`, nmrX(sg.shift), Y1 - tall - 4);
   }
 }
@@ -374,7 +374,7 @@ export function drawUV(c: C, o: { row: UvRow; ref: UvRow | null }) {
   c.fillStyle = '#071019';
   c.fillRect(0, 0, CW, CH);
 
-  c.font = '10px system-ui';
+  c.font = '10px TiziaIcon,system-ui';
   c.textAlign = 'center';
   for (let nm = NM_LO; nm <= NM_HI; nm += 20) {
     const x = uvX(nm);
@@ -398,7 +398,7 @@ export function drawUV(c: C, o: { row: UvRow; ref: UvRow | null }) {
   c.stroke();
   c.setLineDash([]);
   c.fillStyle = 'rgba(167,139,250,0.75)';
-  c.font = 'bold 10px system-ui';
+  c.font = 'bold 10px TiziaIcon,system-ui';
   c.textAlign = 'right';
   c.fillText('380 nm — bắt đầu vùng khả kiến →', xv - 6, Y0 + 14);
 
@@ -418,7 +418,7 @@ export function drawUV(c: C, o: { row: UvRow; ref: UvRow | null }) {
     c.stroke();
     c.setLineDash([]);
     c.fillStyle = 'rgba(148,163,184,0.85)';
-    c.font = '10.5px system-ui';
+    c.font = '10.5px TiziaIcon,system-ui';
     c.textAlign = 'left';
     c.fillText('— — benzen (mốc so sánh)', X0 + 8, Y0 + 32);
   }
@@ -454,7 +454,7 @@ export function drawUV(c: C, o: { row: UvRow; ref: UvRow | null }) {
     c.arc(x, y, 4, 0, Math.PI * 2);
     c.fill();
     const txt = `${mk.tag}: λmax ${String(mk.nm).replace('.', ',')} nm · ε ${mk.eps.toLocaleString('vi-VN')}`;
-    c.font = 'bold 11px system-ui';
+    c.font = 'bold 11px TiziaIcon,system-ui';
     c.fillStyle = '#e0f2fe';
     c.textAlign = x > X1 - 170 ? 'right' : 'left';
     c.fillText(txt, x + (x > X1 - 170 ? -8 : 8), y - 9);

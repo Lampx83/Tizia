@@ -484,7 +484,7 @@ export default function DevPage() {
         <Pre label="public/">{`<!doctype html>
 <html lang="vi">
 <head><meta charset="utf-8"><title>Hello Tizia</title></head>
-<body style="font-family:system-ui;padding:32px">
+<body style="font-family:TiziaIcon,system-ui;padding:32px">
   <h1>Xin chào 👋</h1>
   <p id="who">Đang đọc danh tính…</p>
   <script>

@@ -179,9 +179,9 @@ function createRoom(key) {
   sctx.strokeRect(8, 8, 496, 240);
   sctx.fillStyle = '#fff';
   sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
-  sctx.font = 'bold 90px system-ui';
+  sctx.font = 'bold 90px TiziaIcon,system-ui';
   sctx.fillText(r.iso, 256, 90);
-  sctx.font = 'bold 50px system-ui';
+  sctx.font = 'bold 50px TiziaIcon,system-ui';
   sctx.fillText(r.class, 256, 180);
   const signTex = new THREE.CanvasTexture(signCanvas);
   signTex.colorSpace = THREE.SRGBColorSpace;

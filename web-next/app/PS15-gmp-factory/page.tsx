@@ -21,7 +21,7 @@ const STYLE = `
 
   html, body { margin: 0; height: 100%; overflow: hidden;
     background: linear-gradient(180deg, #e8efe9 0%, #c9d5cc 100%);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: TiziaIcon,system-ui, -apple-system, "Segoe UI", sans-serif;
     touch-action: none; color: #1f2937; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; touch-action: none; }
   a { color: inherit; }

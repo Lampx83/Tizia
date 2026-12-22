@@ -24,6 +24,10 @@ const config: Config = {
         warning: { DEFAULT: 'hsl(var(--warning))', foreground: 'hsl(var(--warning-foreground))' },
         info: { DEFAULT: 'hsl(var(--info))', foreground: 'hsl(var(--info-foreground))' },
       },
+      fontFamily: {
+        sans: ['TiziaIcon', 'ui-sans-serif', 'system-ui', 'sans-serif', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji'],
+        mono: ['TiziaIcon', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+      },
       // Cỡ chữ nhỏ nhất của giao diện ứng dụng (nhãn, chú thích). Thay cho text-[10.5px]…text-[11.5px] rải rác.
       fontSize: { '2xs': ['0.6875rem', { lineHeight: '1rem' }] },
       borderRadius: {

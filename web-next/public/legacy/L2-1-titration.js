@@ -389,7 +389,7 @@ function drawCurve() {
   }
   // Axes labels
   curveCtx.fillStyle = '#9ca3af';
-  curveCtx.font = '10px system-ui';
+  curveCtx.font = '10px TiziaIcon,system-ui';
   curveCtx.fillText('pH', 4, 12);
   curveCtx.fillText('V NaOH (mL)', w - 70, h - 4);
 
