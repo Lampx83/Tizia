@@ -43,7 +43,7 @@ export async function generateMetadata({
   // ra "… · Tizia · Tizia". Nay để template lo phần thương hiệu.
   // canonical giữ nguyên ?domain= vì mỗi trường là một trang nội dung khác nhau.
   return pageMeta({
-    title: `${meta.icon} ${meta.name} — Khuôn viên ảo và lộ trình học`,
+    title: `${meta.icon} ${meta.name} — khuôn viên ảo 3D`,
     description: `${meta.name} trên Tizia: khuôn viên 3D, các phòng học và phòng thí nghiệm ảo, lộ trình môn học theo chương trình chuẩn. Học bằng mô phỏng 2D · 3D · VR.`,
     path: `/school?domain=${dom}`,
   });

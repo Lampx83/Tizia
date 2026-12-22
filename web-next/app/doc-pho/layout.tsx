@@ -6,7 +6,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata: Metadata = pageMeta({
   title: 'Đọc phổ — xác định nhóm chức và cấu trúc',
   description:
-    'Tập đọc phổ hồng ngoại, tử ngoại và cộng hưởng từ proton: gán từng đỉnh hồng ngoại cho nhóm chức, đổi nhóm thế để xem đỉnh hấp thụ dịch chuyển, đọc độ dịch chuyển hoá học, tích phân và quy tắc n+1, rồi chọn cấu trúc đúng từ dữ liệu phổ.',
+    'Tập đọc phổ hồng ngoại, tử ngoại và cộng hưởng từ proton: gán đỉnh cho nhóm chức, đọc độ dịch chuyển, tích phân, quy tắc n+1 rồi chọn cấu trúc.',
   path: '/doc-pho',
   keywords: [
     'đọc phổ hồng ngoại',

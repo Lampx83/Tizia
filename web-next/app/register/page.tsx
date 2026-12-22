@@ -3,7 +3,7 @@
 import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -48,7 +48,7 @@ function RegisterForm() {
       <Card>
         <CardHeader className="text-center">
           <div className="text-4xl">🌌</div>
-          <CardTitle className="text-2xl">Tạo tài khoản Tizia</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">Tạo tài khoản Tizia</h1>
           <CardDescription>Chọn vai trò để vào đúng vũ trụ học tập của bạn</CardDescription>
         </CardHeader>
         <CardContent>

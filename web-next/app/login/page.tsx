@@ -3,7 +3,7 @@
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { loginRequest } from '@/lib/auth-client';
@@ -57,8 +57,8 @@ function LoginForm() {
       <Card>
         <CardHeader className="text-center">
           <div className="text-4xl">🌌</div>
-          <CardTitle className="text-2xl">Tizia</CardTitle>
-          <CardDescription>Đăng nhập để vào vũ trụ giáo dục ảo</CardDescription>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">Đăng nhập Tizia</h1>
+          <CardDescription>Vào trường học ảo của bạn</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4">

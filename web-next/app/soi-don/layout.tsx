@@ -6,7 +6,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata: Metadata = pageMeta({
   title: 'Soi đơn thuốc — Phát hiện vấn đề dùng thuốc (DRP)',
   description:
-    'Mô phỏng soi đơn thuốc ngoại trú tại nhà thuốc GPP: đọc hồ sơ người bệnh, đánh dấu từng vấn đề dùng thuốc theo 10 nhóm DRP, đề xuất can thiệp và kiểm cả yêu cầu hình thức của đơn.',
+    'Soi đơn thuốc ngoại trú tại nhà thuốc GPP: đọc hồ sơ người bệnh, đánh dấu vấn đề dùng thuốc theo 10 nhóm DRP và đề xuất can thiệp.',
   path: '/soi-don',
 });
 

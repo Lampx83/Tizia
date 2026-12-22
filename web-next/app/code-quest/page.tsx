@@ -13,5 +13,5 @@ export const metadata: Metadata = pageMeta({
 // canvas robot là tương tác client → nằm trong GameClient ('use client').
 // Game hoàn toàn client-side (localStorage cho điểm tốt nhất), không gọi API.
 export default function CodeQuest() {
-  return <GameClient />;
+  return <><h1 className="sr-only">Code Quest: lập trình robot bằng khối lệnh</h1><GameClient /></>;
 }

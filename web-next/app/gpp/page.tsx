@@ -6,7 +6,7 @@ import './trang.css';
 
 export const metadata: Metadata = pageMeta({
   title: "Thực hành nghiệp vụ nhà thuốc GPP",
-  description: "Mô phỏng 2D thực hành 4 nghiệp vụ nhà thuốc đạt chuẩn GPP: nhận biết & phân loại, kiểm nhập, bảo quản – sắp xếp, kiểm kê & thu hồi. Đề tài NCKH Trường CĐ Y tế Hà Nội.",
+  description: "Thực hành 4 nghiệp vụ nhà thuốc đạt chuẩn GPP: phân loại, kiểm nhập, bảo quản và sắp xếp, kiểm kê và thu hồi. Đề tài NCKH Trường CĐ Y tế Hà Nội.",
   path: '/gpp',
 });
 
@@ -18,5 +18,5 @@ const SCRIPTS = [
 ];
 
 export default function Trang() {
-  return <TrangCu ma="/gpp" html={HTML} scripts={SCRIPTS} />;
+  return <TrangCu tieuDe="Thực hành nghiệp vụ nhà thuốc GPP" ma="/gpp" html={HTML} scripts={SCRIPTS} />;
 }

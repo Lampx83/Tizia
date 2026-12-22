@@ -1,23 +1,54 @@
-/* Giao diện riêng của phòng "Kiểm nghiệm viên nén".
-   Khung chung lấy từ components/sim; ở đây là bảng số liệu, hoạt ảnh và phiếu. */
+/* Giao diện riêng của phòng "Kiểm nghiệm viên nén": bàn 3D bên trái, bảng số liệu bên phải;
+   điện thoại thì bàn 3D ở trên, bảng ở dưới và tự cuộn, trang không cuộn. */
 
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
-}
-@media (max-width: 860px) {
-  .grid { grid-template-columns: minmax(0, 1fr); }
-}
+.phong { height: 100%; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(380px, 430px); }
+.san { position: relative; min-height: 0; grid-area: 2 / 1; background: #9dbcc0; overflow: hidden; }
+.khung3d { position: absolute; inset: 0; }
+.khung3d canvas { display: block; }
+.hinh2d { position: absolute; inset: 0; display: grid; place-items: center; padding: 60px 20px 16px; background: #0f172a; }
+.hinh2d > canvas { max-width: 680px; }
+.hinh2d p { max-width: 420px; text-align: center; line-height: 1.6; }
+.chonLo { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 24px); padding: 0 6px 0 14px; border-radius: 12px; color: #0f2f38; background: rgba(255, 255, 255, 0.94); font-size: 14px; font-weight: 700; box-shadow: 0 2px 10px rgba(15, 47, 56, 0.16); }
+.chonLo select { min-width: 0; flex: 1; height: 44px; border: 0; background: transparent; color: #0f2f38; font: inherit; font-weight: 600; font-size: 16px; text-overflow: ellipsis; }
+.chonLo option { color: #0f2f38; background: #fff; }
+.caBan { position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; color: #0f2f38; background: rgba(255, 255, 255, 0.94); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(15, 47, 56, 0.16); }
 
-.canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.the { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 8px; background: #0b1424; }
+.the button { min-height: 48px; padding: 4px 6px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; color: #dbe7f0; background: rgba(255, 255, 255, 0.07); cursor: pointer; }
+.the button:hover { background: rgba(255, 255, 255, 0.14); }
+.the button[aria-pressed='true'] { color: #062430; background: #7dd3fc; }
+.the i { flex: none; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; font-style: normal; font-size: 12px; background: rgba(255, 255, 255, 0.16); }
+.the button[aria-pressed='true'] i { background: rgba(6, 36, 48, 0.2); }
+.the [data-kq='chay'] i { background: #fbbf24 !important; color: #2b1d00; }
+.the [data-kq='dat'] i { background: #34d399 !important; color: #042f22; }
+.the [data-kq='hong'] i { background: #f87171 !important; color: #3b0808; }
+
+.bang { grid-area: 1 / 2 / 3 / 3; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 18px 90px; background: #0f1b30; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent; }
+.bang h2 { margin: 0 0 12px; font-size: 19px; font-weight: 700; line-height: 1.3; }
+.bang h2:not(:first-child) { margin-top: 26px; }
+.bang .btnRow { margin: 0 0 12px; }
+.bang .btnRow > * { flex: 1; min-height: 46px; font-size: 15px; }
+.vua { font-size: 14px; }
+.dan { margin: 14px 0; font-size: 15px; line-height: 1.5; }
+.them { margin-top: 14px; font-size: 13px; line-height: 1.65; color: #b8c7d6; }
+.them summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: #dbe7f0; }
+.them summary::before { content: '+'; width: 20px; font-size: 17px; }
+.them[open] summary::before { content: '–'; }
+
+@media (max-width: 900px) {
+  .phong { height: calc(100dvh - 57px - 51px); min-height: 460px; grid-template: minmax(0, 0.86fr) auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .san { grid-area: 1 / 1; }
+  .the { grid-area: 2 / 1; gap: 4px; padding: 6px; }
+  .the button { flex-direction: column; gap: 2px; padding: 5px 0; font-size: 12px; min-height: 52px; }
+  .the i { width: 20px; height: 20px; line-height: 20px; }
+  .bang { grid-area: 3 / 1; padding: 14px 14px calc(76px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+  .phong { grid-template: auto minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr); min-height: 260px; }
+  .san { grid-area: 2 / 1; }
+  .the { grid-area: 1 / 1; }
+  .the button { flex-direction: row; min-height: 44px; }
+  .bang { grid-area: 1 / 2 / 3 / 3; }
 }
 
 .btnRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -47,25 +78,14 @@
   opacity: 0.8;
 }
 .left { text-align: left !important; }
-.scroll { max-height: 300px; overflow: auto; border-radius: 10px; }
+.scroll { margin-top: 12px; }
 
 .bad { color: #f87171; font-weight: 700; }
 .ok { color: #34d399; }
 .warn { color: #fbbf24; }
 
-.note { margin-top: 10px; font-size: 12px; line-height: 1.65; opacity: 0.74; }
+.note { margin-top: 12px; font-size: 13px; line-height: 1.6; color: #b8c7d6; }
 .note b { opacity: 1; }
-
-.select {
-  width: 100%;
-  padding: 9px 11px;
-  border-radius: 10px;
-  font: inherit;
-  font-size: 13.5px;
-  color: #f1f5f9;
-  background: #1e293b;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-}
 
 /* kết luận từng chỉ tiêu */
 .ketLuan {
@@ -94,7 +114,8 @@
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  padding: 9px 12px;
+  min-height: 46px;
+  padding: 11px 12px;
   margin-bottom: 7px;
   border-radius: 10px;
   font-size: 13px;

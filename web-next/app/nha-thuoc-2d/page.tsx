@@ -18,5 +18,5 @@ const SCRIPTS = [
 ];
 
 export default function Trang() {
-  return <TrangCu ma="/nha-thuoc-2d" html={HTML} scripts={SCRIPTS} tran />;
+  return <TrangCu tieuDe="Nhà thuốc 2D" ma="/nha-thuoc-2d" html={HTML} scripts={SCRIPTS} tran />;
 }

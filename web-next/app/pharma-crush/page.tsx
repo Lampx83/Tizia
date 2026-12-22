@@ -19,5 +19,5 @@ const SCRIPTS = [
 ];
 
 export default function Trang() {
-  return <TrangCu ma="/pharma-crush" html={HTML} scripts={SCRIPTS} tran />;
+  return <TrangCu tieuDe="Pharma Crush: ghép thuốc cùng nhóm tác dụng" ma="/pharma-crush" html={HTML} scripts={SCRIPTS} tran />;
 }

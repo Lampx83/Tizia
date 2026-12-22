@@ -5,7 +5,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata: Metadata = pageMeta({
   title: 'Độ ổn định và tuổi thọ thuốc — Mô phỏng buồng vi khí hậu',
   description:
-    'Đặt mẫu vào buồng vi khí hậu ở điều kiện dài hạn, trung gian và lão hoá cấp tốc, tua thời gian, vẽ hồi quy hàm lượng theo thời gian và suy tuổi thọ bằng cận dưới khoảng tin cậy 95 % một phía.',
+    'Đặt mẫu vào buồng vi khí hậu, tua thời gian ở điều kiện dài hạn, trung gian và cấp tốc, vẽ hồi quy hàm lượng rồi suy ra tuổi thọ của thuốc.',
   path: '/do-on-dinh',
   keywords: [
     'độ ổn định thuốc',

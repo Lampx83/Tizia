@@ -8,9 +8,9 @@ import type { Me } from './plans';
 // canonical CŨ trỏ /pricing — URL đó nay 308 sang /pricing, nên Google coi
 // canonical là redirect và bỏ qua. Dùng pageMeta để luôn lấy URL cuối cùng.
 export const metadata: Metadata = pageMeta({
-  title: 'Bảng giá — Gói Free, Pro, Plus cho học sinh, lớp học và trường',
+  title: 'Bảng giá: gói Free, Pro và Plus',
   description:
-    'So sánh các gói Tizia: Free (Mầm non + Tiểu học miễn phí), Pro (K-12 + AI cá nhân hoá) và Plus (gia đình, lớp học, trường). Mua theo tháng hoặc theo năm tiết kiệm 2 tháng.',
+    'So sánh ba gói Tizia: Free cho Mầm non và Tiểu học, Pro cho K-12 có AI cá nhân hoá, Plus cho gia đình, lớp học và trường. Mua theo năm tiết kiệm 2 tháng.',
   path: '/pricing',
   keywords: ['bảng giá Tizia', 'học phí học trực tuyến', 'gói gia đình', 'gói trường học', 'edtech Việt Nam'],
 });

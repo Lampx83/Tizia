@@ -149,7 +149,7 @@ const LEGACY_CSS = `
     box-shadow: 0 4px 0 rgba(251,191,36,0.3);
     border: 2px solid #fbbf24;
   }
-  .grade2-mode .head h1 {
+  .grade2-mode .head h2 {
     font-size: 26px; margin: 0; font-weight: 900;
     background: linear-gradient(135deg, #ea580c, #db2777, #7c3aed);
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -302,7 +302,7 @@ const LEGACY_CSS = `
     color: white; padding: 7px 14px; border-radius: 8px; text-decoration: none;
     font-size: 13px;
   }
-  .grade6-mode .head h1 {
+  .grade6-mode .head h2 {
     font-size: 24px; margin: 0; font-weight: 900;
     background: linear-gradient(135deg, #fbbf24, #ec4899, #8b5cf6);
     -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -640,7 +640,7 @@ const SKELETON = `
   <div class="grade2-mode" id="g2-mode" style="display:none;">
     <div class="head">
       <a href="#" class="back" onclick="goHome();return false;">← Quay lại</a>
-      <h1>🐿 Toán Lớp 2</h1>
+      <h2>🐿 Toán Lớp 2</h2>
       <div class="stats">
         <div class="stat-item">⭐ <span id="g2-stars">0</span></div>
         <div class="stat-item">🎯 <span id="g2-correct">0</span> đúng</div>
@@ -688,7 +688,7 @@ const SKELETON = `
   <div class="grade6-mode" id="g6-mode" style="display:none;">
     <div class="head">
       <a href="#" class="back" onclick="goHome();return false;">← Sảnh</a>
-      <h1>⚔️ Hành trình số học · Lớp 6</h1>
+      <h2>⚔️ Hành trình số học · Lớp 6</h2>
       <div class="stats">
         <div class="stat-item gold">💰 <span id="g6-gold">0</span></div>
         <div class="stat-item xp">💎 <span id="g6-xp">0</span> XP</div>

@@ -12,17 +12,20 @@
 // Nội dung học (danh mục lô, bảng giới hạn dược điển, nguyên nhân bào chế)
 // nằm ở DB — collection 'pharm-qc-vien-nen', nguồn seed là
 // public/js/scenarios/_data/pharm-qc-vien-nen.js. Ở file này chỉ có công thức
-// thống kê, luật đọc bảng giới hạn và phần vẽ.
+// thống kê, luật đọc bảng giới hạn và bảng số liệu; hình 3D ở public/sim3d/qc-lab.js
+// (nối qua Ban3D.tsx), máy không có WebGL thì dùng hình 2D trong HoatAnh.tsx.
 // ─────────────────────────────────────────────────────────────────────────
 
 import * as React from 'react';
 import {
   SimShell, SimPanel, SimReadout, SimButton, useSimToast,
 } from '@/components/sim/SimShell';
-import { fetchContent, fmt, gauss, markSpaceDone, round, rngOf, stats, submitAttempt } from '@/lib/sim';
+import { fetchContent, fmt as fmtSo, gauss, markSpaceDone, round, rngOf, stats, submitAttempt } from '@/lib/sim';
+import { Ban3D, type Ban, type DuLieu3D, type Tram } from './Ban3D';
 import { GioRa, KepDoCung, TrongMaiMon } from './HoatAnh';
 import s from './qc-vien-nen.module.css';
 
+const fmt = (x: number, d = 2) => fmtSo(x, d).replace('.', ',');
 const ALIAS = 'qc-vien-nen';
 const COLLECTION = 'pharm-qc-vien-nen';
 
@@ -141,36 +144,59 @@ function tinhAV(xs: number[], T: number, k: number, mocDuoi: number, mocTren: nu
   return { X, sd, M, av: Math.abs(M - X) + k * sd };
 }
 
-/** Hoạt ảnh chạy trong `ms` mili giây, trả về tiến độ 0→1. */
-function useChay() {
+/**
+ * Hoạt ảnh chạy trong `ms` mili giây, trả về tiến độ 0→1.
+ * Cảnh 3D nhận tiến độ mỗi khung hình qua `moi`; React chỉ vẽ lại khoảng 8 lần mỗi giây,
+ * vì đổi DOM 60 lần mỗi giây làm iPhone/iPad bỏ mất cú chạm.
+ */
+function useChay(moi: (p: number) => void) {
   const [tienDo, setTienDo] = React.useState(0);
   const [dangChay, setDangChay] = React.useState(false);
   const raf = React.useRef<number | null>(null);
+  const goi = React.useRef(moi);
+  React.useEffect(() => { goi.current = moi; });
 
   const dung = React.useCallback(() => {
     if (raf.current != null) cancelAnimationFrame(raf.current);
     raf.current = null;
   }, []);
+  const dat = React.useCallback((p: number) => { setTienDo(p); goi.current(p); }, []);
 
   const bat = React.useCallback((ms: number) => {
     dung();
     setDangChay(true);
-    setTienDo(0);
+    dat(0);
     const t0 = performance.now();
+    let ve = 0;
     const buoc = () => {
-      const p = Math.min(1, (performance.now() - t0) / ms);
-      setTienDo(p);
+      const nay = performance.now(), p = Math.min(1, (nay - t0) / ms);
+      goi.current(p);
+      if (p >= 1 || nay - ve > 120) { ve = nay; setTienDo(p); }
       if (p < 1) raf.current = requestAnimationFrame(buoc);
       else { setDangChay(false); raf.current = null; }
     };
     raf.current = requestAnimationFrame(buoc);
-  }, [dung]);
+  }, [dung, dat]);
 
-  const datXong = React.useCallback(() => { dung(); setDangChay(false); setTienDo(1); }, [dung]);
-  const datLai = React.useCallback(() => { dung(); setDangChay(false); setTienDo(0); }, [dung]);
+  const datXong = React.useCallback(() => { dung(); setDangChay(false); dat(1); }, [dung, dat]);
+  const datLai = React.useCallback(() => { dung(); setDangChay(false); dat(0); }, [dung, dat]);
 
   React.useEffect(() => dung, [dung]);
   return { tienDo, dangChay, xong: tienDo >= 1, bat, datXong, datLai };
+}
+
+/** Thời gian chạy hình của từng phép thử (ms) — chỉ là nhịp trình chiếu, không phải thời gian thử thật. */
+const MS: Record<Tram, number> = { kl: 9000, ra: 9000, dc: 9000, mm: 7000, hl: 8000 };
+/** Phần đầu hoạt ảnh độ rã dành cho giai đoạn acid của viên bao tan trong ruột. */
+const P_ACID = 0.3;
+
+/** Hình viên để nhìn (không phải dữ liệu chuyên môn): cỡ theo khối lượng, dáng theo loại viên. */
+function hinhVien(lo: Lo): DuLieu3D['vien'] {
+  const r = Math.min(0.2, 0.115 * Math.cbrt(lo.khoiLuongTbMg / 560));
+  if (lo.loaiVien === 'sui') return { r, kieu: 'sui', mau: '#f4e2a2', bong: false };
+  if (lo.loaiVien === 'khong-bao') return { r, kieu: 'tron', mau: '#fbfaf5', bong: false };
+  if (lo.loaiVien === 'tan-trong-ruot') return { r, kieu: 'tron', mau: '#e3b79d', bong: true };
+  return { r, kieu: lo.khoiLuongTbMg >= 600 ? 'dai' : 'tron', mau: '#f4efe4', bong: true };
 }
 
 // ── Trang ───────────────────────────────────────────────────────────────
@@ -294,11 +320,15 @@ export default function QcVienNenPage() {
   }, [sl, ghHl, lo]);
 
   // ── Hoạt ảnh ─────────────────────────────────────────────────────────
-  const aKl = useChay();
-  const aRa = useChay();
-  const aDc = useChay();
-  const aMm = useChay();
-  const aHl = useChay();
+  const ban = React.useRef<Ban | null>(null);
+  const aKl = useChay((p) => ban.current?.dat('kl', p));
+  const aRa = useChay((p) => ban.current?.dat('ra', p));
+  const aDc = useChay((p) => ban.current?.dat('dc', p));
+  const aMm = useChay((p) => ban.current?.dat('mm', p));
+  const aHl = useChay((p) => ban.current?.dat('hl', p));
+  const chay: Record<Tram, ReturnType<typeof useChay>> = { kl: aKl, ra: aRa, dc: aDc, mm: aMm, hl: aHl };
+  const [the, setThe] = React.useState<Tram | 'all' | 'phieu'>('all');
+  const [hai, setHai] = React.useState(false);                       // true: máy không có WebGL, dùng hình 2D
   const [gd2Mo, setGd2Mo] = React.useState(false);
 
   React.useEffect(() => {
@@ -306,15 +336,44 @@ export default function QcVienNenPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lo?.id]);
 
-  const soDongKl = Math.round(aKl.tienDo * (sl?.khoiLuong.length ?? 0));
-  const soDongHl = Math.round(aHl.tienDo * (sl?.hl1.length ?? 0));
-  const phutRa = (aRa.tienDo * (kqRa ? Math.max(kqRa.lonNhat, kqRa.gioiHan) * 1.05 : 10));
+  const soDongKl = Math.floor(aKl.tienDo * (sl?.khoiLuong.length ?? 0));
+  const soDongHl = Math.floor(aHl.tienDo * (sl?.hl1.length ?? 0));
+  const acidPhut = dongRa?.giaiDoan?.acidPhut ?? 0;
+  const raMax = kqRa ? Math.max(kqRa.lonNhat, kqRa.gioiHan) * 1.05 : 10;
+  const phutCua = React.useCallback(
+    (p: number) => (acidPhut ? Math.max(0, (p - P_ACID) / (1 - P_ACID)) : p) * raMax,
+    [acidPhut, raMax],
+  );
+  const phutRa = phutCua(aRa.tienDo);
   const lucEp = kqDc ? aDc.tienDo * kqDc.st.mean : 0;
+  // Nhiệt độ môi trường lấy theo dòng của loại viên; dòng nào không ghi riêng thì theo máy (37 °C).
+  const nhietDo = dongRa?.moiTruong.match(/(\d+(?:–\d+)?)\s*°C/)?.[1] ?? String(ghRa?.nhietDoC ?? 37);
+  const coDia = /có đĩa/.test(`${dongRa?.moiTruong} ${dongRa?.giaiDoan?.demMoiTruong ?? ''}`);
 
+  const duLieu = React.useMemo<DuLieu3D | null>(() => {
+    if (!lo || !sl || !kqKl || !kqRa || !kqDc || !ghMm || !ghRa) return null;
+    return {
+      maLo: lo.maLo, vien: hinhVien(lo),
+      khoiLuong: sl.khoiLuong, klTb: kqKl.st.mean,
+      klMuc: kqKl.lech.map((d) => (Math.abs(d) > kqKl.band.phanTram * 2 ? 2 : Math.abs(d) > kqKl.band.phanTram ? 1 : 0)),
+      raPhut: sl.raPhut, raGioiHan: kqRa.gioiHan, phut: phutCua, acid: acidPhut, pAcid: P_ACID,
+      nhietDo, chuKy: ghRa.chuKyMoiPhut[1], dia: coDia,
+      doCung: sl.doCung, dcTb: kqDc.st.mean, lucMax: Math.max(kqDc.hi, kqDc.st.max),
+      soVienMm: sl.soVienMm, matPhanTram: sl.matPhanTram, vong: ghMm.soVongQuay, tocDo: ghMm.tocDoVongPhut,
+      hl1: sl.hl1, hl2: sl.hl2,
+    };
+  }, [lo, sl, kqKl, kqRa, kqDc, ghMm, ghRa, phutCua, acidPhut, nhietDo, coDia]);
+  React.useEffect(() => { ban.current?.gd2(gd2Mo); }, [gd2Mo, duLieu]);
+
+  const itDong = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lam = (k: Tram) => { if (itDong()) chay[k].datXong(); else chay[k].bat(MS[k]); };
   const chayHet = () => {
-    aKl.bat(2600); aRa.bat(4200); aDc.bat(2000); aMm.bat(3200); aHl.bat(2600);
-    say('Đang chạy toàn bộ chỉ tiêu…');
+    setThe('all');
+    (Object.keys(chay) as Tram[]).forEach((k) => { if (itDong()) chay[k].datXong(); else chay[k].bat(9000); });
   };
+  const boQua = () => (Object.keys(chay) as Tram[]).forEach((k) => { if (chay[k].dangChay) chay[k].datXong(); });
+  // Chạm máy lần đầu để lại gần, chạm lần nữa để bấm chạy.
+  const cham = (k: Tram) => { if (the !== k) setThe(k); else if (!chay[k].dangChay && !chay[k].xong) lam(k); };
 
   // Giai đoạn 1 đạt là xong. Giai đoạn 1 trượt thì phải thử tiếp 20 đơn vị mới
   // kết luận được — chưa thử thì chưa có kết luận (null), không vội phán.
@@ -340,7 +399,7 @@ export default function QcVienNenPage() {
   const dapAnChiTieu = lo?.loiChiTieu ?? 'khong-co';
   const dsNn = lo?.nguyenNhan ?? [];
   const nopBai = () => {
-    if (!chonChiTieu) { say('⚠️ Chọn chỉ tiêu không đạt trước đã.'); return; }
+    if (!chonChiTieu) { say('Chọn chỉ tiêu không đạt trước đã.'); return; }
     const dungChiTieu = chonChiTieu === dapAnChiTieu;
     const dungNn = dsNn.filter((n) => n.dung === chonNn.includes(n.id)).length;
     const tong = 1 + dsNn.length;
@@ -361,33 +420,48 @@ export default function QcVienNenPage() {
         ketQua: { khoiLuong: kqKl?.dat, ra: kqRa?.dat, maiMon: kqMm?.dat, hamLuong: datHamLuong },
       },
     });
-    say(dungChiTieu ? `🎯 Đúng chỉ tiêu — ${diem} điểm.` : `❌ Chưa đúng chỉ tiêu — ${diem} điểm.`);
+    say(dungChiTieu ? `Đúng chỉ tiêu — ${diem} điểm.` : `Chưa đúng chỉ tiêu — ${diem} điểm.`);
   };
 
   if (!lo || !sl || !ghKl || !ghRa || !ghMm || !ghHl || !kqKl || !kqRa || !kqDc || !kqMm || !kqHl) {
     return (
-      <SimShell trai={[2, 3]} accent="#0284c7" backHref="/space?b=lab_qc&domain=pharmacy" backLabel="PTN Kiểm nghiệm" title="💊 Kiểm nghiệm viên nén">
+      <SimShell accent="#0284c7" backHref="/space?b=lab_qc&domain=pharmacy" backLabel="PTN Kiểm nghiệm" title="Kiểm nghiệm viên nén">
         <SimPanel title="Chưa có nội dung">Chưa nạp được danh mục lô và bảng giới hạn.</SimPanel>
       </SimShell>
     );
   }
 
+  const TRAM: { id: Tram; ten: string; dat: boolean | null }[] = [
+    { id: 'kl', ten: 'Khối lượng', dat: aKl.xong ? kqKl.dat : null },
+    { id: 'ra', ten: 'Độ rã', dat: aRa.xong ? kqRa.dat : null },
+    { id: 'dc', ten: 'Độ cứng', dat: aDc.xong ? kqDc.trongTcCoSo : null },
+    { id: 'mm', ten: 'Mài mòn', dat: aMm.xong ? kqMm.dat : null },
+    { id: 'hl', ten: 'Hàm lượng', dat: aHl.xong ? datHamLuong : null },
+  ];
+  const dangChay = TRAM.some((t) => chay[t.id].dangChay);
+  const nut = (k: Tram, chu: string) => (
+    <div className={s.btnRow}>
+      <SimButton primary={!chay[k].xong} onClick={() => (chay[k].dangChay ? chay[k].datXong() : lam(k))}>
+        {chay[k].dangChay ? 'Xem kết quả ngay' : chay[k].xong ? 'Làm lại' : chu}
+      </SimButton>
+    </div>
+  );
+
   return (
-    <SimShell trai={[2, 3]}
-      accent="#0284c7"
+    <SimShell full
+      accent="#38bdf8"
       backHref="/space?b=lab_qc&domain=pharmacy"
       backLabel="PTN Kiểm nghiệm"
-      title="💊 Kiểm nghiệm viên nén"
+      title="Kiểm nghiệm viên nén"
       status={
         xongHet
           ? { text: datHet ? 'Lô ĐẠT' : 'Lô KHÔNG ĐẠT', tone: datHet ? 'ok' : 'bad' }
-          : { text: `Lô ${lo.maLo}`, tone: 'accent' }
+          : undefined
       }
       hint={
         <>
-          <b>Mục tiêu.</b> Chạy đủ bốn chỉ tiêu bắt buộc của lô <b>{lo.maLo}</b> ({lo.ten}), đọc
-          số liệu, đối chiếu giới hạn dược điển rồi kết luận lô đạt hay không đạt. Cùng một mã lô
-          thì bộ số luôn giống nhau, nên bạn và giảng viên đối chiếu lại được.
+          Chọn lô, chạm từng máy để thử đủ các chỉ tiêu, đọc số liệu, đối chiếu giới hạn dược điển rồi mở
+          “Phiếu” để kết luận. Cùng một mã lô thì bộ số luôn giống nhau, nên bạn và giảng viên đối chiếu lại được.
         </>
       }
       toast={toast}
@@ -412,52 +486,88 @@ export default function QcVienNenPage() {
         </>
       }
     >
-      <SimPanel title="Chọn lô" actions={<SimButton primary onClick={chayHet}>▶️ Chạy toàn bộ chỉ tiêu</SimButton>}>
-        <select className={s.select} value={lo.id} onChange={(e) => setLoId(e.target.value)}>
-          {dsLo.map((l) => <option key={l.id} value={l.id}>{l.maLo} — {l.ten}</option>)}
-        </select>
-        <SimReadout
-          cells={[
-            { label: 'Mã lô', value: lo.maLo, tone: 'accent' },
-            { label: 'Loại viên', value: <span style={{ fontSize: 13 }}>{dongRa?.ten ?? lo.loaiVien}</span> },
-            { label: 'Khối lượng TB danh nghĩa', value: `${fmt(lo.khoiLuongTbMg, 0)} mg` },
-            { label: 'Hàm lượng ghi nhãn', value: `${lo.hamLuongNhanMg} mg` },
-            { label: 'Giá trị quy chiếu T', value: `${fmt(lo.T, 1)} %` },
-          ]}
-        />
-        <div className={s.note}>{lo.ghiChu}</div>
-      </SimPanel>
-
-      {/* ── 1. Độ đồng đều khối lượng ─────────────────────────────── */}
-      <SimPanel
-        title="1 · Độ đồng đều khối lượng"
-        actions={<SimButton onClick={() => aKl.bat(2600)} disabled={aKl.dangChay}>⚖️ Tiến hành</SimButton>}
-      >
-        <div className={s.grid}>
-          <div>
-            <SimReadout
-              cells={[
-                { label: 'Số viên cân', value: `${soDongKl}/${ghKl.soVien}` },
-                { label: 'Khối lượng TB', value: aKl.xong ? `${fmt(kqKl.st.mean, 1)} mg` : '—', tone: 'accent' },
-                { label: 'Độ lệch chuẩn', value: aKl.xong ? `${fmt(kqKl.st.sd, 2)} mg` : '—' },
-                { label: 'RSD', value: aKl.xong ? `${fmt(kqKl.st.rsd, 2)} %` : '—' },
-                { label: 'Giới hạn ±', value: `${fmt(kqKl.band.phanTram, 1)} %`, tone: 'warn' },
-              ]}
-            />
-            <div className={`${s.ketLuan} ${!aKl.xong ? s.klCho : kqKl.dat ? s.klOk : s.klBad}`}>
-              {!aKl.xong ? 'Bấm “Tiến hành” để cân riêng từng viên.' : (
-                <>
-                  Khối lượng trung bình {fmt(kqKl.st.mean, 1)} mg rơi vào dòng “{kqKl.band.mo}” nên
-                  giới hạn là ± {fmt(kqKl.band.phanTram, 1)} %. Có <b>{kqKl.quaL}</b> viên lệch quá
-                  giới hạn và <b>{kqKl.qua2L}</b> viên lệch quá gấp đôi giới hạn
-                  (± {fmt(kqKl.band.phanTram * 2, 1)} %).{' '}
-                  <b>{kqKl.dat ? '→ ĐẠT' : '→ KHÔNG ĐẠT'}.</b>
-                </>
+      <div className={s.phong}>
+        <div className={s.san}>
+          {hai ? (
+            <div className={s.hinh2d}>
+              {the === 'ra' ? (
+                <GioRa tienDo={aRa.tienDo} thoiGianPhut={phutRa} thoiGianRa={aRa.tienDo > 0 ? sl.raPhut : []}
+                  nhietDo={nhietDo} chuKyMoiPhut={ghRa.chuKyMoiPhut[1]} />
+              ) : the === 'dc' ? (
+                <KepDoCung tienDo={aDc.tienDo} lucN={lucEp} lucToiDaN={Math.max(kqDc.hi, kqDc.st.max)} />
+              ) : the === 'mm' ? (
+                <TrongMaiMon tienDo={aMm.tienDo} soVien={sl.soVienMm} soVongTong={ghMm.soVongQuay} />
+              ) : (
+                <p>Máy này không chạy được hình 3D nên phòng dùng hình phẳng. Số liệu và cách chấm vẫn như nhau.</p>
               )}
             </div>
-            <div className={s.note}>{ghKl.quyTacDat} ({ghKl.nguon})</div>
-          </div>
-          <div className={s.scroll}>
+          ) : (
+            <Ban3D className={s.khung3d} ban={ban} duLieu={duLieu} nhin={the === 'phieu' ? 'all' : the} onPick={cham} onLoi={() => setHai(true)} />
+          )}
+          <label className={s.chonLo}>
+            <span>Lô</span>
+            <select value={lo.id} onChange={(e) => setLoId(e.target.value)} aria-label="Chọn lô viên nén">
+              {dsLo.map((l) => <option key={l.id} value={l.id}>{l.maLo} · {l.ten}</option>)}
+            </select>
+          </label>
+          {the !== 'all' && the !== 'phieu' && !hai ? (
+            <button type="button" className={s.caBan} onClick={() => setThe('all')}>Cả bàn</button>
+          ) : null}
+        </div>
+
+        <nav className={s.the} aria-label="Các phép thử">
+          {TRAM.map((t, i) => (
+            <button key={t.id} type="button" aria-pressed={the === t.id} onClick={() => setThe(t.id)}
+              data-kq={chay[t.id].dangChay ? 'chay' : !chay[t.id].xong ? '' : t.dat == null ? 'chay' : t.dat ? 'dat' : 'hong'}>
+              <i aria-hidden="true">{i + 1}</i>{t.ten}
+            </button>
+          ))}
+          <button type="button" aria-pressed={the === 'phieu'} onClick={() => setThe('phieu')} data-kq="">Phiếu</button>
+        </nav>
+
+        <div className={s.bang} key={the}>
+          {the === 'all' && (
+            <>
+              <h2>{lo.ten}</h2>
+              <div className={s.btnRow}>
+                {dangChay
+                  ? <SimButton primary onClick={boQua}>Xem kết quả ngay</SimButton>
+                  : <SimButton primary={!xongHet} onClick={chayHet}>Chạy cả năm máy</SimButton>}
+                {xongHet && <SimButton primary onClick={() => setThe('phieu')}>Mở phiếu kiểm nghiệm</SimButton>}
+              </div>
+              <SimReadout
+                cells={[
+                  { label: 'Loại viên', value: <span className={s.vua}>{dongRa?.ten ?? lo.loaiVien}</span> },
+                  { label: 'Khối lượng danh nghĩa', value: `${fmt(lo.khoiLuongTbMg, 0)} mg` },
+                  { label: 'Hàm lượng ghi nhãn', value: `${String(lo.hamLuongNhanMg).replace('.', ',')} mg` },
+                ]}
+              />
+              <p className={s.dan}>Chạm một máy trên bàn để làm phép thử đó.</p>
+              <div className={s.note}>{lo.ghiChu}</div>
+            </>
+          )}
+
+          {the === 'kl' && (
+            <>
+              <h2>Độ đồng đều khối lượng</h2>
+              {nut('kl', `Cân riêng ${ghKl.soVien} viên`)}
+              <SimReadout
+                cells={[
+                  { label: 'Đã cân', value: `${soDongKl}/${ghKl.soVien}` },
+                  { label: 'Trung bình', value: aKl.xong ? `${fmt(kqKl.st.mean, 1)} mg` : '—', tone: 'accent' },
+                  { label: 'Độ lệch chuẩn', value: aKl.xong ? `${fmt(kqKl.st.sd, 2)} mg` : '—' },
+                  { label: 'RSD', value: aKl.xong ? `${fmt(kqKl.st.rsd, 2)} %` : '—' },
+                  { label: 'Giới hạn', value: aKl.xong ? `± ${fmt(kqKl.band.phanTram, 1)} %` : '—', tone: 'warn' },
+                ]}
+              />
+              {aKl.xong && (
+                <div className={`${s.ketLuan} ${kqKl.dat ? s.klOk : s.klBad}`}>
+                  Trung bình {fmt(kqKl.st.mean, 1)} mg thuộc dòng “{kqKl.band.mo}”, giới hạn ± {fmt(kqKl.band.phanTram, 1)} %.
+                  Có <b>{kqKl.quaL}</b> viên lệch quá giới hạn, <b>{kqKl.qua2L}</b> viên lệch quá gấp đôi
+                  (± {fmt(kqKl.band.phanTram * 2, 1)} %). <b>{kqKl.dat ? '→ ĐẠT' : '→ KHÔNG ĐẠT'}.</b>
+                </div>
+              )}
+              {soDongKl > 0 && <div className={s.scroll}>
             <table className={s.table}>
               <thead>
                 <tr><th>Viên</th><th>Khối lượng (mg)</th><th>Chênh lệch (%)</th><th>Đánh giá</th></tr>
@@ -480,54 +590,22 @@ export default function QcVienNenPage() {
                 })}
               </tbody>
             </table>
-          </div>
-        </div>
-      </SimPanel>
+              </div>}
+              <details className={s.them}><summary>Quy tắc</summary>{ghKl.quyTacDat} ({ghKl.nguon})</details>
+            </>
+          )}
 
-      {/* ── 2. Độ rã ──────────────────────────────────────────────── */}
-      <SimPanel
-        title="2 · Độ rã"
-        actions={<SimButton onClick={() => aRa.bat(4200)} disabled={aRa.dangChay}>🧪 Tiến hành</SimButton>}
-      >
-        <div className={s.grid}>
-          <div>
-            <GioRa
-              tienDo={aRa.tienDo}
-              thoiGianPhut={phutRa}
-              thoiGianRa={aRa.tienDo > 0 ? sl.raPhut : []}
-              nhietDoC={ghRa.nhietDoC}
-              chuKyMoiPhut={ghRa.chuKyMoiPhut[1]}
-            />
-          </div>
-          <div>
-            <SimReadout
-              cells={[
-                { label: 'Giới hạn', value: `${kqRa.gioiHan} phút`, tone: 'warn' },
-                { label: 'Rã lâu nhất', value: aRa.xong ? `${fmt(kqRa.lonNhat, 1)} phút` : '—', tone: 'accent' },
-                { label: 'Số ống đạt', value: aRa.xong ? `${kqRa.soDat}/${ghRa.soOng}` : '—' },
-              ]}
-            />
-            {dongRa?.giaiDoan && (
-              <div className={s.note}>
-                <b>Thử hai giai đoạn.</b> Giai đoạn acid: {dongRa.giaiDoan.acidPhut} phút trong{' '}
-                {dongRa.giaiDoan.acidMoiTruong}. Giai đoạn đệm: {dongRa.giaiDoan.demPhut} phút trong{' '}
-                {dongRa.giaiDoan.demMoiTruong}.{' '}
-                {aRa.xong && (kqRa.acidDat
-                  ? <span className={s.ok}>Sau 2 giờ trong acid viên còn nguyên — đạt giai đoạn acid.</span>
-                  : <span className={s.bad}>Viên đã rã ngay trong giai đoạn acid — hỏng lớp bao tan trong ruột.</span>)}
-              </div>
-            )}
-            <div className={`${s.ketLuan} ${!aRa.xong ? s.klCho : kqRa.dat ? s.klOk : s.klBad}`}>
-              {!aRa.xong ? 'Bấm “Tiến hành” để hạ giỏ 6 ống vào môi trường.' : (
-                <>
-                  {kqRa.soDat}/{ghRa.soOng} viên rã trong {kqRa.gioiHan} phút.{' '}
-                  <b>{kqRa.dat ? '→ ĐẠT' : '→ KHÔNG ĐẠT'}.</b>
-                </>
-              )}
-            </div>
-            <div className={s.note}>
-              Môi trường: {dongRa?.moiTruong}. {ghRa.quyTacDat} ({ghRa.nguon})
-            </div>
+          {the === 'ra' && (
+            <>
+              <h2>Độ rã</h2>
+              {nut('ra', `Hạ giỏ ${ghRa.soOng} ống`)}
+              <SimReadout
+                cells={[
+                  { label: 'Giới hạn', value: `${kqRa.gioiHan} phút`, tone: 'warn' },
+                  { label: 'Rã lâu nhất', value: aRa.xong ? `${fmt(kqRa.lonNhat, 1)} phút` : '—', tone: 'accent' },
+                  { label: 'Số ống đạt', value: aRa.xong ? `${kqRa.soDat}/${ghRa.soOng}` : '—' },
+                ]}
+              />
             {aRa.tienDo > 0 && (
               <table className={s.table} style={{ marginTop: 8 }}>
                 <thead><tr><th>Ống</th>{sl.raPhut.map((_, i) => <th key={i}>{i + 1}</th>)}</tr></thead>
@@ -543,108 +621,102 @@ export default function QcVienNenPage() {
                 </tbody>
               </table>
             )}
-          </div>
-        </div>
-      </SimPanel>
-
-      {/* ── 3. Độ cứng và độ mài mòn ──────────────────────────────── */}
-      <div className={s.grid}>
-        <SimPanel
-          title="3 · Độ cứng"
-          actions={<SimButton onClick={() => aDc.bat(2000)} disabled={aDc.dangChay}>🔩 Tiến hành</SimButton>}
-        >
-          <KepDoCung tienDo={aDc.tienDo} lucN={lucEp} lucToiDaN={Math.max(kqDc.hi, kqDc.st.max)} />
-          <SimReadout
-            cells={[
-              { label: 'Lực trung bình', value: aDc.xong ? `${fmt(kqDc.st.mean, 0)} N` : '—', tone: 'accent' },
-              { label: 'Nhỏ nhất', value: aDc.xong ? `${fmt(kqDc.st.min, 0)} N` : '—' },
-              { label: 'Lớn nhất', value: aDc.xong ? `${fmt(kqDc.st.max, 0)} N` : '—' },
-            ]}
-          />
-          <div className={`${s.ketLuan} ${!aDc.xong ? s.klCho : kqDc.trongTcCoSo ? s.klOk : s.klBad}`}>
-            {!aDc.xong ? `Ép lần lượt ${ghDc?.soVien ?? 10} viên tới khi vỡ.` : (
-              <>
-                Báo cáo: trung bình {fmt(kqDc.st.mean, 0)} N, từ {fmt(kqDc.st.min, 0)} N đến{' '}
-                {fmt(kqDc.st.max, 0)} N. Tiêu chuẩn cơ sở của nhà máy cho lô này là{' '}
-                {kqDc.lo}–{kqDc.hi} N → <b>{kqDc.trongTcCoSo ? 'trong tiêu chuẩn cơ sở' : 'ngoài tiêu chuẩn cơ sở'}</b>.
-              </>
+              {aRa.xong && (
+                <div className={`${s.ketLuan} ${kqRa.dat ? s.klOk : s.klBad}`}>
+                  {kqRa.soDat}/{ghRa.soOng} viên rã trong {kqRa.gioiHan} phút. <b>{kqRa.dat ? '→ ĐẠT' : '→ KHÔNG ĐẠT'}.</b>
+                </div>
+              )}
+            {dongRa?.giaiDoan && (
+              <div className={s.note}>
+                <b>Thử hai giai đoạn.</b> Giai đoạn acid: {dongRa.giaiDoan.acidPhut} phút trong{' '}
+                {dongRa.giaiDoan.acidMoiTruong}. Giai đoạn đệm: {dongRa.giaiDoan.demPhut} phút trong{' '}
+                {dongRa.giaiDoan.demMoiTruong}.{' '}
+                {aRa.xong && (kqRa.acidDat
+                  ? <span className={s.ok}>Sau 2 giờ trong acid viên còn nguyên — đạt giai đoạn acid.</span>
+                  : <span className={s.bad}>Viên đã rã ngay trong giai đoạn acid — hỏng lớp bao tan trong ruột.</span>)}
+              </div>
             )}
-          </div>
-          <div className={s.note}>
-            ⚠️ {ghDc?.ghiChuDuocDien} Ngưỡng {kqDc.lo}–{kqDc.hi} N ở trên là <b>tiêu chuẩn cơ sở</b> giả
-            định của nhà máy trong bài tập, không phải giới hạn dược điển. ({ghDc?.nguon})
-          </div>
-        </SimPanel>
+              <details className={s.them}><summary>Quy tắc</summary>Môi trường: {dongRa?.moiTruong}. {ghRa.quyTacDat} ({ghRa.nguon})</details>
+            </>
+          )}
 
-        <SimPanel
-          title="4 · Độ mài mòn"
-          actions={<SimButton onClick={() => aMm.bat(3200)} disabled={aMm.dangChay}>🥁 Tiến hành</SimButton>}
-        >
-          <TrongMaiMon tienDo={aMm.tienDo} soVien={sl.soVienMm} soVongTong={ghMm.soVongQuay} />
-          <SimReadout
-            cells={[
-              { label: 'Số viên lấy mẫu', value: `${sl.soVienMm}` },
-              { label: 'Khối lượng trước', value: `${fmt(sl.mTruoc, 3)} g` },
-              { label: 'Khối lượng sau', value: aMm.xong ? `${fmt(sl.mSau, 3)} g` : '—' },
-              {
-                label: 'Mất khối lượng',
-                value: aMm.xong ? `${fmt(sl.matPhanTram, 2)} %` : '—',
-                tone: aMm.xong ? (kqMm.dat ? 'ok' : 'bad') : 'neutral',
-              },
-            ]}
-          />
-          <div className={`${s.ketLuan} ${!aMm.xong ? s.klCho : kqMm.dat ? s.klOk : s.klBad}`}>
-            {!aMm.xong ? `Quay trống ${ghMm.soVongQuay} vòng ở ${ghMm.tocDoVongPhut} vòng/phút.` : (
-              <>
-                Mất {fmt(sl.matPhanTram, 2)} % khối lượng, giới hạn {fmt(ghMm.gioiHanPhanTram, 1)} %.{' '}
-                <b>{kqMm.dat ? '→ ĐẠT' : '→ KHÔNG ĐẠT'}.</b>
-              </>
-            )}
-          </div>
-          <div className={s.note}>
-            Cỡ mẫu: viên {lo.khoiLuongTbMg <= ghMm.nguongKhoiLuongVienMg ? `≤ ${ghMm.nguongKhoiLuongVienMg} mg nên lấy số viên gần nhất với ${ghMm.khoiLuongMauG} g` : `> ${ghMm.nguongKhoiLuongVienMg} mg nên lấy ${ghMm.soVienNeuVienNang} viên`}.
-            {' '}{ghMm.quyTacDat} ({ghMm.nguon})
-          </div>
-        </SimPanel>
-      </div>
+          {the === 'dc' && (
+            <>
+              <h2>Độ cứng</h2>
+              {nut('dc', `Ép ${ghDc?.soVien ?? 10} viên tới khi vỡ`)}
+              <SimReadout
+                cells={[
+                  { label: 'Lực trung bình', value: aDc.xong ? `${fmt(kqDc.st.mean, 0)} N` : '—', tone: 'accent' },
+                  { label: 'Nhỏ nhất', value: aDc.xong ? `${fmt(kqDc.st.min, 0)} N` : '—' },
+                  { label: 'Lớn nhất', value: aDc.xong ? `${fmt(kqDc.st.max, 0)} N` : '—' },
+                ]}
+              />
+              {aDc.xong && (
+                <div className={`${s.ketLuan} ${kqDc.trongTcCoSo ? s.klOk : s.klBad}`}>
+                  Báo cáo: trung bình {fmt(kqDc.st.mean, 0)} N, từ {fmt(kqDc.st.min, 0)} N đến {fmt(kqDc.st.max, 0)} N.
+                  Tiêu chuẩn cơ sở của nhà máy cho lô này là {kqDc.lo}–{kqDc.hi} N
+                  → <b>{kqDc.trongTcCoSo ? 'trong tiêu chuẩn cơ sở' : 'ngoài tiêu chuẩn cơ sở'}</b>.
+                </div>
+              )}
+              <div className={s.note}>
+                {ghDc?.ghiChuDuocDien} Ngưỡng {kqDc.lo}–{kqDc.hi} N là <b>tiêu chuẩn cơ sở</b> giả định của nhà máy trong
+                bài tập. ({ghDc?.nguon})
+              </div>
+            </>
+          )}
 
-      {/* ── 5. Độ đồng đều hàm lượng ──────────────────────────────── */}
-      <SimPanel
-        title="5 · Độ đồng đều hàm lượng (giá trị chấp nhận AV)"
-        actions={<SimButton onClick={() => aHl.bat(2600)} disabled={aHl.dangChay}>🧫 Tiến hành</SimButton>}
-      >
-        <div className={s.grid}>
-          <div>
-            <SimReadout
-              cells={[
-                { label: 'Số đơn vị đã định lượng', value: `${soDongHl}/${ghHl.nGiaiDoan1}` },
-                { label: 'Trung bình X̄', value: aHl.xong ? `${fmt(kqHl.gd1.X, 2)} %` : '—', tone: 'accent' },
-                { label: 'Độ lệch chuẩn s', value: aHl.xong ? `${fmt(kqHl.gd1.sd, 2)}` : '—' },
-                { label: 'M', value: aHl.xong ? `${fmt(kqHl.gd1.M, 2)} %` : '—' },
-                {
-                  label: 'AV (giai đoạn 1)',
-                  value: aHl.xong ? `${fmt(kqHl.gd1.av, 2)}` : '—',
-                  tone: aHl.xong ? (kqHl.dat1 ? 'ok' : 'bad') : 'neutral',
-                },
-                { label: 'L1', value: `${fmt(ghHl.L1, 1)}`, tone: 'warn' },
-              ]}
-            />
-            <div className={`${s.ketLuan} ${!aHl.xong ? s.klCho : kqHl.dat1 ? s.klOk : s.klBad}`}>
-              {!aHl.xong ? `Định lượng riêng ${ghHl.nGiaiDoan1} đơn vị.` : (
-                <>
-                  {ghHl.congThuc} = |{fmt(kqHl.gd1.M, 2)} − {fmt(kqHl.gd1.X, 2)}| +{' '}
-                  {fmt(ghHl.kGiaiDoan1, 1)} × {fmt(kqHl.gd1.sd, 2)} = <b>{fmt(kqHl.gd1.av, 2)}</b>.{' '}
+          {the === 'mm' && (
+            <>
+              <h2>Độ mài mòn</h2>
+              {nut('mm', `Quay ${ghMm.soVongQuay} vòng`)}
+              <SimReadout
+                cells={[
+                  { label: 'Số viên lấy mẫu', value: `${sl.soVienMm}` },
+                  { label: 'Trước khi quay', value: `${fmt(sl.mTruoc, 3)} g` },
+                  { label: 'Sau khi quay', value: aMm.xong ? `${fmt(sl.mSau, 3)} g` : '—' },
+                  { label: 'Mất', value: aMm.xong ? `${fmt(sl.matPhanTram, 2)} %` : '—', tone: aMm.xong ? (kqMm.dat ? 'ok' : 'bad') : 'neutral' },
+                ]}
+              />
+              {aMm.xong && (
+                <div className={`${s.ketLuan} ${kqMm.dat ? s.klOk : s.klBad}`}>
+                  Mất {fmt(sl.matPhanTram, 2)} % khối lượng, giới hạn {fmt(ghMm.gioiHanPhanTram, 1)} %.{' '}
+                  <b>{kqMm.dat ? '→ ĐẠT' : '→ KHÔNG ĐẠT'}.</b>
+                </div>
+              )}
+              <details className={s.them}><summary>Quy tắc</summary>
+                Cỡ mẫu: viên {lo.khoiLuongTbMg <= ghMm.nguongKhoiLuongVienMg ? `≤ ${ghMm.nguongKhoiLuongVienMg} mg nên lấy số viên gần nhất với ${fmt(ghMm.khoiLuongMauG, 1)} g` : `> ${ghMm.nguongKhoiLuongVienMg} mg nên lấy ${ghMm.soVienNeuVienNang} viên`}.
+                {' '}{ghMm.quyTacDat} ({ghMm.nguon})
+              </details>
+            </>
+          )}
+
+          {the === 'hl' && (
+            <>
+              <h2>Độ đồng đều hàm lượng</h2>
+              {nut('hl', `Định lượng riêng ${ghHl.nGiaiDoan1} viên`)}
+              <SimReadout
+                cells={[
+                  { label: 'Đã định lượng', value: `${soDongHl}/${ghHl.nGiaiDoan1}` },
+                  { label: 'Trung bình X̄', value: aHl.xong ? `${fmt(kqHl.gd1.X, 2)} %` : '—', tone: 'accent' },
+                  { label: 'Độ lệch chuẩn s', value: aHl.xong ? `${fmt(kqHl.gd1.sd, 2)}` : '—' },
+                  { label: 'M', value: aHl.xong ? `${fmt(kqHl.gd1.M, 2)} %` : '—' },
+                  { label: 'AV', value: aHl.xong ? `${fmt(kqHl.gd1.av, 2)}` : '—', tone: aHl.xong ? (kqHl.dat1 ? 'ok' : 'bad') : 'neutral' },
+                  { label: 'Giới hạn L1', value: `${fmt(ghHl.L1, 1)}`, tone: 'warn' },
+                ]}
+              />
+              {aHl.xong && (
+                <div className={`${s.ketLuan} ${kqHl.dat1 ? s.klOk : s.klBad}`}>
+                  {ghHl.congThuc} = |{fmt(kqHl.gd1.M, 2)} − {fmt(kqHl.gd1.X, 2)}| + {fmt(ghHl.kGiaiDoan1, 1)} × {fmt(kqHl.gd1.sd, 2)} = <b>{fmt(kqHl.gd1.av, 2)}</b>.{' '}
                   {kqHl.dat1
                     ? <>AV ≤ L1 = {fmt(ghHl.L1, 1)} → <b>ĐẠT ngay giai đoạn 1</b>.</>
                     : <>AV &gt; L1 = {fmt(ghHl.L1, 1)} → phải thử thêm 20 đơn vị (giai đoạn 2).</>}
-                </>
+                </div>
               )}
-            </div>
             {aHl.xong && kqHl.canGd2 && (
               <>
                 <div className={s.btnRow}>
                   <SimButton primary={!gd2Mo} onClick={() => setGd2Mo(true)}>
-                    ➕ Thử thêm 20 đơn vị (giai đoạn 2)
+                    Thử thêm 20 đơn vị (giai đoạn 2)
                   </SimButton>
                 </div>
                 {gd2Mo && (
@@ -658,9 +730,7 @@ export default function QcVienNenPage() {
                 )}
               </>
             )}
-            <div className={s.note}>{ghHl.quyTacM} {ghHl.quyTacDat} ({ghHl.nguon})</div>
-          </div>
-          <div className={s.scroll}>
+              {soDongHl > 0 && <div className={s.scroll}>
             <table className={s.table}>
               <thead><tr><th>Đơn vị</th><th>Hàm lượng (% so với nhãn)</th></tr></thead>
               <tbody>
@@ -672,12 +742,21 @@ export default function QcVienNenPage() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </div>
-      </SimPanel>
+              </div>}
+              <details className={s.them}><summary>Quy tắc</summary>{ghHl.quyTacM} {ghHl.quyTacDat} ({ghHl.nguon})</details>
+            </>
+          )}
 
-      {/* ── Phiếu kiểm nghiệm ─────────────────────────────────────── */}
-      <SimPanel title="Phiếu kiểm nghiệm lô">
+          {the === 'phieu' && (
+            <>
+              <h2>Phiếu kiểm nghiệm lô {lo.maLo}</h2>
+              {!xongHet && (
+                <div className={s.btnRow}>
+                  {dangChay
+                    ? <SimButton primary onClick={boQua}>Xem kết quả ngay</SimButton>
+                    : <SimButton primary onClick={chayHet}>Chạy cả năm máy</SimButton>}
+                </div>
+              )}
         <table className={s.phieu}>
           <thead>
             <tr><th>Chỉ tiêu</th><th>Kết quả</th><th>Giới hạn</th><th>Kết luận</th></tr>
@@ -723,15 +802,12 @@ export default function QcVienNenPage() {
             : <>Kết luận chung lô <b>{lo.maLo}</b>: <b>{datHet ? 'ĐẠT' : 'KHÔNG ĐẠT'}</b>. Độ cứng chỉ là
               chỉ tiêu tham khảo theo tiêu chuẩn cơ sở nên không tính vào kết luận này.</>}
         </div>
-      </SimPanel>
-
-      {/* ── Luyện tập ─────────────────────────────────────────────── */}
-      <SimPanel title="Luyện tập — chỉ ra chỉ tiêu không đạt và nguyên nhân bào chế">
+              <h2>Chỉ tiêu không đạt và nguyên nhân bào chế</h2>
         {!xongHet && (
           <div className={s.note}>
             Chạy hết các chỉ tiêu ở trên rồi hãy trả lời.
             {datHamLuong == null && aHl.xong && <> Riêng độ đồng đều hàm lượng còn chờ giai đoạn 2 —
-              bấm “Thử thêm 20 đơn vị” ở mục 5 thì mới kết luận được.</>}
+              bấm “Thử thêm 20 đơn vị” ở máy số 5 thì mới kết luận được.</>}
           </div>
         )}
         <div style={{ marginTop: 10 }}>
@@ -782,8 +858,8 @@ export default function QcVienNenPage() {
         )}
 
         <div className={s.btnRow}>
-          <SimButton primary disabled={daNop || !xongHet} onClick={nopBai}>✅ Nộp bài</SimButton>
-          {daNop && <SimButton onClick={() => { setDaNop(false); setChonChiTieu(''); setChonNn([]); }}>🔁 Làm lại</SimButton>}
+          <SimButton primary disabled={daNop || !xongHet} onClick={nopBai}>Nộp bài</SimButton>
+          {daNop && <SimButton onClick={() => { setDaNop(false); setChonChiTieu(''); setChonNn([]); }}>Làm lại</SimButton>}
         </div>
         {daNop && (
           <div className={s.note}>
@@ -791,10 +867,7 @@ export default function QcVienNenPage() {
             viền đỏ là ý bạn chọn nhầm.
           </div>
         )}
-      </SimPanel>
-
-      {/* ── Bảng tra ──────────────────────────────────────────────── */}
-      <SimPanel gon title="Bảng tra giới hạn">
+              <details className={s.them}><summary>Bảng tra giới hạn</summary>
         <table className={s.table}>
           <thead><tr><th className={s.left}>Khối lượng trung bình của viên</th><th>Chênh lệch cho phép</th></tr></thead>
           <tbody>
@@ -823,7 +896,11 @@ export default function QcVienNenPage() {
           </tbody>
         </table>
         <div className={s.note}>Nguồn: {ghKl.nguon}; {ghRa.nguon}; {ghMm.nguon}; {ghHl.nguon}; {ghDc?.nguon}.</div>
-      </SimPanel>
+              </details>
+            </>
+          )}
+        </div>
+      </div>
     </SimShell>
   );
 }

@@ -4,9 +4,9 @@ import { pageMeta } from '@/lib/seo';
 // Trang này là Client Component nên KHÔNG tự export được metadata.
 // Layout bọc ngoài giữ phần SEO (title, description, canonical, thẻ chia sẻ).
 export const metadata: Metadata = pageMeta({
-  title: 'Chỉnh liều theo chức năng thận — Cockcroft–Gault & CKD-EPI 2021',
+  title: 'Chỉnh liều thuốc theo chức năng thận',
   description:
-    'Tính độ thanh thải creatinin (Cockcroft–Gault, cân nặng thực/lý tưởng/hiệu chỉnh) và mức lọc cầu thận (CKD-EPI 2021), phân giai đoạn bệnh thận mạn rồi chỉnh liều thuốc thải qua thận theo bảng của nhà sản xuất.',
+    'Tính độ thanh thải creatinin theo Cockcroft–Gault, mức lọc cầu thận theo CKD-EPI 2021, phân giai đoạn bệnh thận mạn rồi chỉnh liều thuốc.',
   path: '/chinh-lieu-than',
   keywords: [
     'Cockcroft-Gault',

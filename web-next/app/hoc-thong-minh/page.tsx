@@ -10,5 +10,5 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function HocThongMinhPage() {
-  return <HocThongMinhClient />;
+  return <><h1 className="sr-only">Học thông minh: luyện đúng chỗ còn yếu</h1><HocThongMinhClient /></>;
 }

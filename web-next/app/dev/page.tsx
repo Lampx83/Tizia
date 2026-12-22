@@ -4,10 +4,10 @@ import { pageMeta } from '@/lib/seo';
 
 export const metadata: Metadata = pageMeta({
   // Tên trang đã chứa thương hiệu → absoluteTitle để template không nối "· Tizia" lần hai.
-  absoluteTitle: 'Tizia Dev — Hướng dẫn phát triển app cho Tizia',
+  absoluteTitle: 'Tài liệu viết ứng dụng cho Tizia — Hướng dẫn phát triển app cho Tizia',
   title: 'Tizia Dev',
   description:
-    'Tài liệu đầy đủ cho lập trình viên: đóng gói app SPA thành .zip (manifest.json + public/), cài vào Tizia, đọc danh tính người dùng, nối backend riêng qua proxy /api/apps, xử lý sự cố. Cùng một gói chạy được cả trên AI Portal.',
+    'Tài liệu cho lập trình viên: đóng gói ứng dụng web thành .zip, cài vào Tizia, đọc danh tính người dùng, nối backend riêng và xử lý sự cố.',
   path: '/dev',
   keywords: ['Tizia dev', 'portal app', 'phát triển app Tizia', 'manifest.json', 'AI Portal app'],
 });

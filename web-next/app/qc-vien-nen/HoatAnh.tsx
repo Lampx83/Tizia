@@ -27,13 +27,13 @@ function useVeCanvas(
 
 /** Giỏ 6 ống nghiệm của máy thử độ rã. `thoiGianPhut` là mốc thời gian hiện tại. */
 export function GioRa({
-  tienDo, thoiGianPhut, thoiGianRa, nhietDoC, chuKyMoiPhut,
+  tienDo, thoiGianPhut, thoiGianRa, nhietDo, chuKyMoiPhut,
 }: {
   tienDo: number;
   thoiGianPhut: number;
   /** Thời gian rã của từng ống (phút). */
   thoiGianRa: number[];
-  nhietDoC: number;
+  nhietDo: string;
   chuKyMoiPhut: number;
 }) {
   const ref = React.useRef<HTMLCanvasElement>(null);
@@ -102,10 +102,10 @@ export function GioRa({
     c.fillStyle = 'rgba(255,255,255,0.62)';
     c.font = '11px Inter, system-ui, sans-serif';
     c.textAlign = 'left';
-    c.fillText(`Môi trường ${nhietDoC} °C · ${chuKyMoiPhut} chu kỳ/phút · hành trình 55 mm`, 24, 38);
+    c.fillText(`Môi trường ${nhietDo} °C · ${chuKyMoiPhut} chu kỳ/phút · hành trình 55 mm`, 24, 38);
     c.textAlign = 'right';
     c.fillText(`${thoiGianPhut.toFixed(1)} phút`, W - 24, 38);
-  }, [tienDo, thoiGianPhut, thoiGianRa, nhietDoC, chuKyMoiPhut]);
+  }, [tienDo, thoiGianPhut, thoiGianRa, nhietDo, chuKyMoiPhut]);
 
   return <canvas ref={ref} width={W} height={H} style={{ display: 'block', width: '100%', height: 'auto' }} />;
 }

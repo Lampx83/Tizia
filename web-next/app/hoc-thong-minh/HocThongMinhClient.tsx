@@ -607,7 +607,7 @@ function LandingView({ landing }: { landing: Landing }) {
   return (
     <div className="w-full">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[22px] font-bold">{landing.title}</h1>
+        <h2 className="text-[22px] font-bold">{landing.title}</h2>
         {landing.back && (
           <a
             href={landing.back.href}

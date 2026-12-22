@@ -6,7 +6,7 @@ import { pageMeta } from '@/lib/seo';
 export const metadata: Metadata = pageMeta({
   title: 'Kính hiển vi ảo — soi bột dược liệu định danh',
   description:
-    'Soi tiêu bản bột dược liệu như trên kính thật: đổi vật kính 10×–40×–100×, lấy nét bằng ốc đại cấp và vi cấp, chỉnh tụ quang và chắn sáng, đo kích thước vi thể bằng thước trắc vi thị kính rồi định danh theo đặc điểm vi học.',
+    'Soi bột dược liệu như trên kính thật: đổi vật kính 10×, 40×, 100×, lấy nét, chỉnh sáng, đo kích thước vi thể rồi định danh theo đặc điểm vi học.',
   path: '/kinh-hien-vi',
   keywords: [
     'kính hiển vi ảo',

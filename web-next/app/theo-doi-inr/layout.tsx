@@ -4,9 +4,9 @@ import { pageMeta } from '@/lib/seo';
 // Trang này là Client Component nên KHÔNG tự export được metadata.
 // Layout bọc ngoài giữ phần SEO (title, description, canonical, thẻ chia sẻ).
 export const metadata: Metadata = pageMeta({
-  title: 'Phòng khám chống đông — theo dõi và chỉnh liều warfarin theo INR',
+  title: 'Chỉnh liều warfarin theo INR',
   description:
-    'Mô phỏng phòng khám chống đông: mỗi tuần chọn liều warfarin cho bệnh nhân ảo, nhận ra nguyên nhân làm lệch chỉ số đông máu (kháng sinh, thuốc giảm đau, rau xanh, rượu, quên liều), xử trí khi chỉ số quá cao và chấm điểm theo tỷ lệ thời gian trong khoảng đích.',
+    'Phòng khám chống đông ảo: mỗi tuần chọn liều warfarin, tìm nguyên nhân làm lệch INR, xử trí khi INR quá cao và chấm điểm theo thời gian trong khoảng đích.',
   path: '/theo-doi-inr',
   keywords: [
     'INR',

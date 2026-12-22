@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMeta({
   absoluteTitle: 'Tizia — Vũ trụ giáo dục ảo 3D · VR · AI cho học sinh Việt Nam',
   title: 'Trang chủ',
   description:
-    'Tizia (The Intelligent Zone for Interactive Academy) — vũ trụ giáo dục ảo do AI điều hành: trường Dược, CNTT, Kinh tế và phổ thông theo GDPT 2018, học bằng mô phỏng 2D · 3D · VR · Metaverse, có gia sư AI và bảng xếp hạng.',
+    'Trường học ảo 3D cho học sinh, sinh viên: vào thẳng phòng thí nghiệm, nhà thuốc, lớp học mô phỏng của trường Dược, CNTT, Kinh tế và phổ thông Lớp 1–12.',
   path: '/',
   keywords: [
     'học trực tuyến', 'giáo dục ảo', 'GDPT 2018', 'luyện thi',

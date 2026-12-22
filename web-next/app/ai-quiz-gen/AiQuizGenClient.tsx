@@ -151,7 +151,7 @@ export default function AiQuizGenClient() {
           <>
             ✓ Đăng thành công!{' '}
             <a href="/ugc" className="text-primary underline">
-              Xem trong marketplace →
+              Xem trong kho bài →
             </a>
           </>
         ),
@@ -211,16 +211,16 @@ export default function AiQuizGenClient() {
           href="/ugc"
           className="rounded-[18px] border border-border bg-white/10 px-3.5 py-1.5 text-sm font-semibold"
         >
-          ← Marketplace
+          ← Kho bài
         </a>
-        <h1 className="text-lg font-semibold">🤖 AI Quiz Generator</h1>
+        <h1 className="text-lg font-semibold">Tạo câu hỏi trắc nghiệm bằng AI</h1>
       </div>
 
       {/* Panel sinh quest */}
       <Card>
         <CardContent className="p-5">
           <h3 className="mb-2.5 text-sm uppercase tracking-wide text-muted-foreground">
-            🪄 Sinh quest tự động
+            Bộ câu hỏi mới
           </h3>
 
           <label className={labelCls}>Chủ đề (rõ ràng càng tốt)</label>
@@ -308,7 +308,7 @@ export default function AiQuizGenClient() {
                 AI đang suy nghĩ…
               </>
             ) : (
-              '🪄 Sinh quest bằng AI'
+              'Tạo câu hỏi'
             )}
           </Button>
 
@@ -321,7 +321,7 @@ export default function AiQuizGenClient() {
         <Card>
           <CardContent className="p-5">
             <h3 className="mb-2.5 text-sm uppercase tracking-wide text-muted-foreground">
-              👀 Xem trước
+              Xem trước
             </h3>
             <Input
               maxLength={100}
@@ -369,13 +369,13 @@ export default function AiQuizGenClient() {
                 className="bg-gradient-to-br from-[#34d399] to-[#10b981] font-extrabold text-[#052e16] hover:opacity-90"
                 onClick={publish}
               >
-                📢 Đăng vào Marketplace
+                Đăng lên kho bài
               </Button>
               <Button
                 className="bg-gradient-to-br from-[#fbbf24] to-[#f97316] font-extrabold text-[#1e293b] hover:opacity-90"
                 onClick={openLive}
               >
-                🎤 Mở Live Quiz
+                Mở Live Quiz
               </Button>
             </div>
 
@@ -385,7 +385,7 @@ export default function AiQuizGenClient() {
       )}
 
       <p className="text-xs text-muted-foreground">
-        Cần đăng nhập để sinh và đăng quest.{' '}
+        Cần đăng nhập để tạo và đăng câu hỏi.{' '}
         <Link href="/login" className="text-primary hover:underline">
           Đăng nhập →
         </Link>

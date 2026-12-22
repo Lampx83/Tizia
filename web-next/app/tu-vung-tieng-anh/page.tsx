@@ -7,7 +7,7 @@ import TuVungTiengAnhClient from './tu-vung-tieng-anh-client';
 export const metadata: Metadata = pageMeta({
   title: '📚 Từ vựng Tiếng Anh chuyên ngành',
   description:
-    'Học từ vựng tiếng Anh chuyên ngành (CNTT, Y tế, Giáo dục, Kinh doanh…) bằng flashcard có IPA + spaced repetition, chế độ kiểm tra trắc nghiệm, luyện nghe/viết, chấm câu & bài viết qua AI.',
+    'Học từ vựng tiếng Anh chuyên ngành CNTT, Y tế, Giáo dục, Kinh doanh bằng thẻ ghi nhớ có phiên âm, trắc nghiệm, luyện nghe viết và chấm bài bằng AI.',
   path: '/tu-vung-tieng-anh',
 });
 

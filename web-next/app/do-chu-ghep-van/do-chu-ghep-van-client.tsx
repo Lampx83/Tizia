@@ -393,9 +393,9 @@ export default function DoChuGhepVanClient() {
         <a className="back" href="/">
           ← Tizia
         </a>
-        <div className="title">
+        <h1 className="title">
           <span className="em">🔤</span>Đố Chữ Ghép Vần
-        </div>
+        </h1>
         <div className="stat">
           <span className="pill">
             ⭐ Điểm: <b>{score}</b>

@@ -4,6 +4,8 @@ import ChayScript, { type Script } from './ChayScript';
 type Props = {
   /** Đường dẫn sạch của trang, vd "/gpp". */
   ma: string;
+  /** Tiêu đề H1 cho trình đọc màn hình và máy tìm kiếm, dùng khi thân trang không có H1. */
+  tieuDe?: string;
   /** Phần thân trang. */
   html: string;
   /** Script chạy lần lượt sau khi trang đã sẵn sàng. */
@@ -23,12 +25,13 @@ type Props = {
  * Vào bằng chuyển trang trong ứng dụng (không tải lại) thì ChayScript tự tải lại một lần, vì importmap
  * và module chỉ chạy đúng khi trang được tải mới.
  */
-export default function TrangCu({ ma, html, scripts, tran, importmap, truoc, css }: Props) {
+export default function TrangCu({ ma, tieuDe, html, scripts, tran, importmap, truoc, css }: Props) {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: `window.__trangCu=${JSON.stringify(ma)};${truoc ?? ''}` }} />
       {importmap && <script type="importmap" dangerouslySetInnerHTML={{ __html: JSON.stringify({ imports: importmap }) }} />}
       {css?.map((h) => <link key={h} rel="stylesheet" href={h} />)}
+      {tieuDe ? <h1 className="sr-only">{tieuDe}</h1> : null}
       <div className="trang-cu" data-tran={tran ? '' : undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
       <ChayScript ma={ma} scripts={scripts} />
     </>

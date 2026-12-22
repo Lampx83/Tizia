@@ -7,7 +7,7 @@ import s from './bao-che.module.css';
 export const metadata: Metadata = pageMeta({
   title: 'Phòng bào chế: 21 bài thực hành 3D',
   description:
-    'Chọn một thành phẩm trên kệ rồi tự tay bào chế trong phòng thí nghiệm 3D: nhũ tương, hỗn dịch, thuốc tiêm, thuốc nhỏ mắt, thuốc mỡ, thuốc đặt, siro, thuốc bột, thuốc cốm, viên nang, viên nén.',
+    'Chọn một thành phẩm trên kệ rồi tự tay bào chế trong phòng thí nghiệm 3D: nhũ tương, hỗn dịch, thuốc tiêm, thuốc mỡ, siro, viên nang, viên nén.',
   path: '/bao-che-hub',
 });
 

@@ -409,7 +409,7 @@ const STYLE = `
 const SKELETON = `
 <div class="topbar">
   <a class="back" href="/">← Tizia</a>
-  <div class="title"><span class="em">🧪</span>Lab Hoá Học Ảo</div>
+  <h1 class="title"><span class="em">🧪</span>Lab Hoá Học Ảo</h1>
   <div class="stat">
     <span class="pill">🧬 Khám phá: <b id="st-disc">0</b>/<span id="st-total">0</span></span>
     <span class="pill">🏆 Huy hiệu: <b id="st-badge">0</b>/5</span>

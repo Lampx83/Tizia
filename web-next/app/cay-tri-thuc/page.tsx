@@ -21,7 +21,8 @@ export default async function CayTriThuc() {
   if (runsRes.status === 401 || walletRes.status === 401) {
     return (
       <div className="py-16 text-center text-muted-foreground">
-        <p>Hãy đăng nhập để xem Cây Tri Thức của em.</p>
+        <h1 className="mb-2 text-xl font-semibold text-foreground">Cây tri thức</h1>
+        <p>Mỗi tuần học hoàn thành là một chiếc lá. Đăng nhập để xem cây của em.</p>
         <Link href="/login" className="mt-2 inline-block font-medium text-primary hover:underline">
           Đăng nhập →
         </Link>
@@ -34,6 +35,7 @@ export default async function CayTriThuc() {
 
   return (
     <div className="space-y-4">
+      <h1 className="sr-only">Cây tri thức</h1>
       <TreeClient runs={runs} wallet={wallet} />
     </div>
   );

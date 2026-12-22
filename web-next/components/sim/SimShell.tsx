@@ -72,8 +72,8 @@ export function SimShell({
   return (
     <div className={full ? `${s.root} ${s.full}` : s.root} style={{ ['--sim-accent' as string]: accent }}>
       <div className={s.topbar}>
-        <a className={s.back} href={backHref}>← {backLabel}</a>
-        <span className={s.heading}>{title}</span>
+        <a className={s.back} href={backHref} aria-label={`Quay lại ${backLabel}`}>← <span>{backLabel}</span></a>
+        <h1 className={s.heading}>{title}</h1>
         {hint || source ? (
           <details className={s.help}>
             <summary>Cách làm</summary>
