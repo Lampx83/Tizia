@@ -341,7 +341,7 @@ export default function DoHoaTan() {
         : `Giai đoạn ${verdict.stage}: chưa kết luận`;
 
   return (
-    <SimShell
+    <SimShell trai={[2]}
       accent="#0ea5e9"
       backHref="/space?b=lab_qc&domain=pharmacy"
       backLabel="PTN Kiểm nghiệm"
@@ -535,7 +535,7 @@ export default function DoHoaTan() {
         )}
       </SimPanel>
 
-      <SimPanel title="Chỉ tiêu & nguồn của chế phẩm đang chọn">
+      <SimPanel gon title="Chỉ tiêu & nguồn của chế phẩm đang chọn">
         <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.75, opacity: 0.88 }}>
           Chuyên luận: thiết bị {p.apparatus === 1 ? '① giỏ quay' : '② cánh khuấy'}, {p.rpm} vòng/phút,{' '}
           {p.volume} mL {mediumOf(p.medium).label}, 37 ± 0,5 °C; <b>Q = {p.q}%</b> tại <b>{p.qTime} phút</b>.

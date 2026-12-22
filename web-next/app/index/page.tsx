@@ -57,12 +57,12 @@ const DOMAIN_LEVELS: Record<string, { label: string; icon: string; desc: string 
 };
 
 const DOMAIN_META: Domain[] = [
-  { id: 'pharmacy', name: 'Trường Dược', shortName: 'Dược', icon: '💊', tagline: '5 năm · 102 module · Hoá hữu cơ → OSCE · hỗ trợ 2D/3D/VR/Metaverse', accent: '#fbbf24', status: 'ready', moduleCount: 102 },
-  { id: 'it', name: 'Trường Công nghệ thông tin', shortName: 'CNTT', icon: '💻', tagline: '4 năm · Cử nhân CNTT · Python → ML · CTF · Hackathon · Cloud', accent: '#22c55e', status: 'preview', moduleCount: 35 },
-  { id: 'preschool', name: 'Trường Mầm non', shortName: 'Mầm non', icon: '🧸', tagline: '3–5 tuổi (Mầm/Chồi/Lá) · đếm số · màu sắc · hình khối · học bằng hình ảnh vui', accent: '#f472b6', status: 'preview', moduleCount: 3 },
-  { id: 'primary', name: 'Trường Tiểu học', shortName: 'Tiểu học', icon: '🎒', tagline: 'Lớp 1–5 · Toán (đã có) · Tiếng Việt · TN&XH · Tiếng Anh · học mà chơi', accent: '#f59e0b', status: 'preview', moduleCount: 5 },
-  { id: 'secondary', name: 'Trường Trung học cơ sở', shortName: 'THCS', icon: '📐', tagline: 'Lớp 6–9 · Toán (đã có) · Ngữ văn (đã có) · Anh · KHTN · Sử-Địa · luyện thi vào 10', accent: '#10b981', status: 'preview', moduleCount: 8 },
-  { id: 'highschool', name: 'Trường Trung học phổ thông', shortName: 'THPT', icon: '🏫', tagline: 'Lớp 10–12 · phân ban KHTN/KHXH · luyện thi tốt nghiệp THPT & ĐH', accent: '#6366f1', status: 'preview', moduleCount: 30 },
+  { id: 'pharmacy', name: 'Trường Dược', shortName: 'Dược', icon: '💊', tagline: 'Nhà thuốc, phòng thí nghiệm, vườn dược liệu 3D', accent: '#fbbf24', status: 'ready', moduleCount: 102 },
+  { id: 'it', name: 'Trường Công nghệ thông tin', shortName: 'CNTT', icon: '💻', tagline: 'Lập trình, mạng, dữ liệu, AI', accent: '#22c55e', status: 'preview', moduleCount: 35 },
+  { id: 'preschool', name: 'Trường Mầm non', shortName: 'Mầm non', icon: '🧸', tagline: 'Đếm số, màu sắc, hình khối', accent: '#f472b6', status: 'preview', moduleCount: 3 },
+  { id: 'primary', name: 'Trường Tiểu học', shortName: 'Tiểu học', icon: '🎒', tagline: 'Lớp 1 đến lớp 5', accent: '#f59e0b', status: 'preview', moduleCount: 5 },
+  { id: 'secondary', name: 'Trường Trung học cơ sở', shortName: 'THCS', icon: '📐', tagline: 'Lớp 6 đến lớp 9', accent: '#10b981', status: 'preview', moduleCount: 8 },
+  { id: 'highschool', name: 'Trường Trung học phổ thông', shortName: 'THPT', icon: '🏫', tagline: 'Lớp 10 đến lớp 12', accent: '#6366f1', status: 'preview', moduleCount: 30 },
   { id: 'economics', name: 'Trường Kinh tế', shortName: 'Kinh tế', icon: '📉', tagline: 'Kinh tế Vi mô/Vĩ mô · Kinh tế lượng · chính sách công', accent: '#0ea5e9', status: 'locked' },
   { id: 'business', name: 'Trường Kinh doanh', shortName: 'Kinh doanh', icon: '📈', tagline: 'Quản trị · Marketing · Khởi nghiệp · Chiến lược · vận hành doanh nghiệp', accent: '#f97316', status: 'locked' },
   { id: 'finance', name: 'Trường Tài chính – Ngân hàng', shortName: 'Tài chính', icon: '🏦', tagline: 'Tài chính DN · Đầu tư · Ngân hàng · TTCK · FinTech', accent: '#16a34a', status: 'locked' },
@@ -72,7 +72,7 @@ const DOMAIN_META: Domain[] = [
   { id: 'education', name: 'Trường Sư phạm', shortName: 'Sư phạm', icon: '🎓', tagline: 'Khoa học giáo dục · phương pháp giảng dạy · thực tập sư phạm', accent: '#a855f7', status: 'locked' },
   { id: 'engineering', name: 'Trường Kỹ thuật – Công nghệ', shortName: 'Kỹ thuật', icon: '⚙️', tagline: 'Cơ khí · Điện – Điện tử · Tự động hoá · Robot · CAD/CAM', accent: '#0891b2', status: 'locked' },
   { id: 'architecture', name: 'Trường Kiến trúc – Xây dựng', shortName: 'Kiến trúc', icon: '🏛️', tagline: 'Thiết kế kiến trúc · kết cấu · BIM · quy hoạch đô thị', accent: '#d97706', status: 'locked' },
-  { id: 'language', name: 'Trường Ngoại ngữ', shortName: 'Ngoại ngữ', icon: '🗣️', tagline: 'Anh · Trung · Nhật · Hàn · từ vựng · phát âm AI · IELTS/TOEFL/HSK', accent: '#0ea5e9', status: 'preview', moduleCount: 4 },
+  { id: 'language', name: 'Trường Ngoại ngữ', shortName: 'Ngoại ngữ', icon: '🗣️', tagline: 'Từ vựng và phát âm', accent: '#0ea5e9', status: 'preview', moduleCount: 4 },
   { id: 'agriculture', name: 'Trường Nông nghiệp', shortName: 'Nông nghiệp', icon: '🌾', tagline: 'Trồng trọt · chăn nuôi · thú y · công nghệ thực phẩm', accent: '#84cc16', status: 'locked' },
   { id: 'tourism', name: 'Trường Du lịch – Khách sạn', shortName: 'Du lịch', icon: '🏖️', tagline: 'Quản trị khách sạn · lữ hành · sự kiện · ẩm thực', accent: '#14b8a6', status: 'locked' },
   { id: 'arts', name: 'Trường Mỹ thuật – Thiết kế', shortName: 'Mỹ thuật', icon: '🎨', tagline: 'Đồ hoạ · UX/UI · thời trang · nội thất · multimedia', accent: '#f472b6', status: 'locked' },
@@ -81,7 +81,7 @@ const DOMAIN_META: Domain[] = [
   { id: 'natural-sciences', name: 'Trường Khoa học Tự nhiên', shortName: 'KHTN', icon: '🔬', tagline: 'Toán · Lý · Hoá · Sinh · Khoa học dữ liệu', accent: '#0ea5e9', status: 'locked' },
   { id: 'logistics', name: 'Trường Logistics – Chuỗi cung ứng', shortName: 'Logistics', icon: '🚚', tagline: 'Quản lý kho · vận tải · xuất nhập khẩu · tối ưu chuỗi', accent: '#eab308', status: 'locked' },
   { id: 'public-admin', name: 'Trường Quản trị Nhà nước', shortName: 'Hành chính', icon: '🏢', tagline: 'Hành chính công · chính sách · quản lý đô thị · e-government', accent: '#94a3b8', status: 'locked' },
-  { id: 'driving', name: 'Trường Lái xe', shortName: 'Lái xe', icon: '🚗', tagline: 'B1/B2/C/D · 600 câu lý thuyết · biển báo · sa hình · mô phỏng cabin', accent: '#dc2626', status: 'preview', moduleCount: 3 },
+  { id: 'driving', name: 'Trường Lái xe', shortName: 'Lái xe', icon: '🚗', tagline: 'Biển báo, 600 câu, sa hình', accent: '#dc2626', status: 'preview', moduleCount: 3 },
 ];
 
 const K12_IDS = new Set(['preschool', 'primary', 'secondary', 'highschool']);
@@ -110,7 +110,6 @@ function canEnterDomain(id: string, me: Me | null): boolean {
   return meetsPlan(effectivePlanId(me), getRequiredPlan(id));
 }
 
-const STATUS_LABEL: Record<string, string> = { ready: '✓ Sẵn sàng', preview: 'Preview', locked: '🔒 Sắp mở' };
 const STATUS_ORDER: Record<string, number> = { ready: 0, preview: 1, locked: 2 };
 
 // ───────────────────────── Feature marquee ─────────────────────────
@@ -164,12 +163,6 @@ export default async function IndexPage() {
     </>
   );
 
-  const openCount = DOMAIN_META.filter((d) => d.status !== 'locked').length;
-  const planLine = isGuest
-    ? 'bạn đang ở chế độ khách — vào trường Mầm non, đăng nhập miễn phí để mở Tiểu học'
-    : `chào ${me?.display_name || me?.username || ''}, chúc một buổi học vui`;
-  const schoolsHint = `${openCount}/${DOMAIN_META.length} trường đã mở · ${planLine}`;
-
   const CLUSTER_ORDER = ['school', 'he'];
 
   return (
@@ -184,10 +177,10 @@ export default async function IndexPage() {
           <div className={styles.heroLeft}>
             <h1 className={styles.greet}>{greet}</h1>
             <p className={styles.tagline}>
-              Vũ trụ giáo dục <b>do AI điều hành</b> — học liệu, môi trường thực hành và <b>tự cải tiến mỗi ngày</b>.
+              Học bằng mô phỏng và phòng thí nghiệm 3D.
             </p>
             <div className={styles.ctaRow}>
-              <a className={`${styles.cta} ${styles.ctaPrimary}`} href="#schools">Vào trường của bạn</a>
+              <a className={`${styles.cta} ${styles.ctaPrimary}`} href={me?.enrolled_domain && !isGuest ? `/school?domain=${encodeURIComponent(me.enrolled_domain)}` : '#schools'}>Vào trường của bạn</a>
               <HeroTutorButton />
               <Link className={`${styles.cta} ${styles.ctaGhost}`} href="/kham-pha">🌌 Toàn cảnh Tizia</Link>
             </div>
@@ -203,7 +196,6 @@ export default async function IndexPage() {
         <section className={styles.section}>
           <div className={styles.sectionTitle}>
             <h2>🎮 Bảng điều khiển</h2>
-            <span className="hint">Tiếp tục hành trình của bạn</span>
           </div>
           {(() => {
             const p = dash.personal;
@@ -332,7 +324,6 @@ export default async function IndexPage() {
       <section className={styles.section} id="schools" style={{ scrollMarginTop: 64 }}>
         <div className={styles.sectionTitle}>
           <h2>🏫 Chọn trường</h2>
-          <span className="hint">{schoolsHint}</span>
         </div>
         {CLUSTER_ORDER.map((lvl) => {
           const meta = DOMAIN_LEVELS[lvl];
@@ -344,14 +335,22 @@ export default async function IndexPage() {
               <div className={styles.clusterHead}>
                 <span className={styles.chIcon}>{meta.icon}</span>
                 <span className={styles.chLabel}>{meta.label}</span>
-                <span className={styles.chDesc}>{meta.desc}</span>
-                <span className={styles.chCount}>{opened}/{items.length} mở</span>
               </div>
               <div className={styles.schoolGrid}>
-                {items.map((d) => (
+                {items.filter((d) => d.status !== 'locked').map((d) => (
                   <SchoolCard key={d.id} d={d} me={me} isGuest={isGuest} />
                 ))}
               </div>
+              {opened < items.length && (
+                <details className={styles.sapMo}>
+                  <summary>Trường sắp mở ({items.length - opened})</summary>
+                  <div>
+                    {items.filter((d) => d.status === 'locked').map((d) => (
+                      <span key={d.id}>{d.icon} {d.name.replace(/^Trường /, '')}</span>
+                    ))}
+                  </div>
+                </details>
+              )}
             </div>
           );
         })}
@@ -361,7 +360,6 @@ export default async function IndexPage() {
       <section className={styles.section} style={{ marginBottom: 20 }}>
         <div className={styles.sectionTitle}>
           <h2>✨ Khám phá thêm</h2>
-          <span className="hint">Công cụ &amp; trải nghiệm xuyên suốt Tizia</span>
         </div>
         <div className={styles.featureStrip} aria-label="Lối tắt tính năng">
           <div className={styles.featureTrack}>
@@ -391,14 +389,8 @@ function SchoolCard({ d, me, isGuest }: { d: Domain; me: Me | null; isGuest: boo
   const needUpgrade = !isGuest && !enterable && !isComingSoon;
   const guestLocked = isGuest && !enterable && !needLogin;
 
-  const meta = isComingSoon ? <span className={styles.scMetaSub}>Đang phát triển</span> : <>{d.shortName} · {d.moduleCount} module</>;
 
-  let enrollTag: React.ReactNode = null;
-  if (me && !isGuest && me.enrolled_domain && !isComingSoon) {
-    enrollTag = me.enrolled_domain === d.id
-      ? <span className={styles.scPill} style={{ background: '#16a34a', color: '#fff' }}>🎓 Đang học</span>
-      : <span className={styles.scPill} style={{ background: '#64748b', color: '#fff' }}>👀 Tham quan</span>;
-  }
+  const dangHoc = !!me && !isGuest && !isComingSoon && me.enrolled_domain === d.id;
 
   let cta: string;
   let href: string | null;
@@ -414,7 +406,7 @@ function SchoolCard({ d, me, isGuest }: { d: Domain; me: Me | null; isGuest: boo
     href = `/pricing?want=${encodeURIComponent(required)}&domain=${encodeURIComponent(d.id)}`;
     cls.push(styles.locked, styles.planLocked);
   } else {
-    cta = '→ Vào trường';
+    cta = 'Vào trường';
     href = `/school?domain=${encodeURIComponent(d.id)}`;
   }
 
@@ -424,15 +416,10 @@ function SchoolCard({ d, me, isGuest }: { d: Domain; me: Me | null; isGuest: boo
         <div className={styles.scIcon}>{d.icon}</div>
         <div>
           <div className={styles.scName}>{d.name}</div>
-          <div className={styles.scShort}>{meta}</div>
+          {dangHoc && <div className={styles.scShort}>Trường của bạn</div>}
         </div>
       </div>
       <div className={styles.scTagline}>{d.tagline}</div>
-      <div className={styles.scMeta}>
-        <span className={`${styles.scPill} ${styles[d.status]}`}>{STATUS_LABEL[d.status] || d.status}</span>
-        {needLogin && <span className={`${styles.scPill} ${styles.locked}`}>🔐 Cần đăng nhập</span>}
-        {enrollTag}
-      </div>
       <div className={styles.scCta}>{cta}</div>
     </>
   );

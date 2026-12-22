@@ -528,7 +528,7 @@ export default function KinhHienVi() {
   const focusTone: Tone = focusQuality === 'Nét' ? 'ok' : focusQuality === 'Hơi mờ' ? 'warn' : 'bad';
 
   return (
-    <SimShell
+    <SimShell dau={1} trai={[1]}
       accent="#5bbd7c"
       backHref="/space?b=garden&domain=pharmacy"
       backLabel="Vườn dược liệu"
@@ -831,7 +831,7 @@ export default function KinhHienVi() {
           )}
         </SimPanel>
       ) : (
-        <SimPanel title="Bảng đặc điểm vi học của tiêu bản">
+        <SimPanel gon title="Bảng đặc điểm vi học của tiêu bản">
           <p className={s.note}>{slide.tip}</p>
           <table className={s.table}>
             <thead>

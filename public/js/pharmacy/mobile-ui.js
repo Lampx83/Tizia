@@ -179,6 +179,7 @@ function fitApp() {
   if (!app || !window.matchMedia(MQ).matches) return;
   const top = app.getBoundingClientRect().top;
   const h = Math.max(280, window.innerHeight - top - TABS_H - 4);
+  if (app.style.height === h + 'px') return;   // chính lệnh resize dưới đây lại gọi về hàm này
   app.style.height = h + 'px';
   window.dispatchEvent(new Event('resize'));   // renderer three.js đọc lại kích thước
 }

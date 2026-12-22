@@ -502,7 +502,7 @@ export default function TuongKyTiemPage() {
       : '✓ Chưa phát hiện tương kỵ';
 
   return (
-    <SimShell
+    <SimShell trai={[4]}
       accent={ACCENT}
       backHref="/space?b=clinic&domain=pharmacy"
       backLabel="BV Thực hành"

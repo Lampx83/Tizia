@@ -41,8 +41,17 @@ export function SimShell({
   hint,
   source,
   toast,
+  full,
+  dau = 0,
+  trai,
   children,
 }: {
+  /** Số khối đầu tiên nằm trọn hàng trên cùng (thanh chọn chế độ). */
+  dau?: number;
+  /** Thứ tự các khối nằm cột trái (phần hình); khối còn lại sang cột phải. Màn hẹp thì xếp dọc như cũ. */
+  trai?: number[];
+  /** Phòng lấy hình làm trung tâm: cả phòng nằm gọn trong một màn hình, không cuộn trang. */
+  full?: boolean;
   /** Màu nhấn của phòng (trùng accent toà nhà trong bản đồ khuôn viên). */
   accent?: string;
   /** Lối quay lại toà nhà, vd '/space?b=lab_qc&domain=pharmacy'. */
@@ -51,18 +60,29 @@ export function SimShell({
   title: React.ReactNode;
   /** Huy hiệu trạng thái góc phải (đạt / chưa đạt / đang đo…). */
   status?: { text: React.ReactNode; tone?: Tone };
-  /** Ô mục tiêu đầu trang — nói rõ sinh viên phải làm gì. */
+  /** Sinh viên phải làm gì — nằm trong nút “Cách làm” để hình lên ngay đầu trang. */
   hint?: React.ReactNode;
-  /** Nguồn chuyên môn (dược điển, thông tư, hướng dẫn) đặt cuối trang. */
+  /** Nguồn chuyên môn (dược điển, thông tư, hướng dẫn) đặt cuối ô “Cách làm”. */
   source?: React.ReactNode;
   toast?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const khoi = React.Children.map(children, (c, i) => ({ c, i })) || [];
+  const cot = (loc: (i: number) => boolean) => khoi.filter((k) => loc(k.i)).map((k) => <React.Fragment key={k.i}>{k.c}</React.Fragment>);
   return (
-    <div className={s.root} style={{ ['--sim-accent' as string]: accent }}>
+    <div className={full ? `${s.root} ${s.full}` : s.root} style={{ ['--sim-accent' as string]: accent }}>
       <div className={s.topbar}>
         <a className={s.back} href={backHref}>← {backLabel}</a>
         <span className={s.heading}>{title}</span>
+        {hint || source ? (
+          <details className={s.help}>
+            <summary>Cách làm</summary>
+            <div>
+              {hint ? <p>{hint}</p> : null}
+              {source ? <p className={s.helpSource}>{source}</p> : null}
+            </div>
+          </details>
+        ) : null}
         <span className={s.spacer} />
         {status ? (
           <span className={`${s.badge} ${badgeClass[status.tone || 'neutral']}`}>{status.text}</span>
@@ -70,11 +90,17 @@ export function SimShell({
       </div>
 
       <div className={s.body}>
-        {hint ? <div className={s.hint}>{hint}</div> : null}
-        {children}
+        {trai ? (
+          <>
+            {cot((i) => i < dau)}
+            <div className={s.hai}>
+              <div className={s.cotHinh}>{cot((i) => trai.includes(i))}</div>
+              <div>{cot((i) => i >= dau && !trai.includes(i))}</div>
+            </div>
+          </>
+        ) : children}
       </div>
 
-      {source ? <div className={s.source}>{source}</div> : null}
       {toast ? <div className={s.toast}>{toast}</div> : null}
     </div>
   );
@@ -82,13 +108,22 @@ export function SimShell({
 
 /** Khối nội dung có khung, kèm tiêu đề nhỏ. */
 export function SimPanel({
-  title, actions, children, className,
+  title, actions, children, className, gon,
 }: {
+  /** Phần tra cứu, lý thuyết: gập lại, bấm tiêu đề mới mở. */
+  gon?: boolean;
   title?: React.ReactNode;
   actions?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
+  if (gon) return (
+    <details className={className ? `${s.panel} ${s.gon} ${className}` : `${s.panel} ${s.gon}`}>
+      <summary className={s.panelTitle}>{title}</summary>
+      {actions}
+      {children}
+    </details>
+  );
   return (
     <section className={className ? `${s.panel} ${className}` : s.panel}>
       {title || actions ? (
@@ -131,7 +166,7 @@ export function SimRange({
   disabled?: boolean;
 }) {
   return (
-    <label className={s.range}>
+    <label className={s.range} title={typeof note === 'string' ? note : undefined}>
       <span className={s.rangeLabel}>
         <span>{label}</span>
         <b>{value}{unit ? ' ' + unit : ''}</b>
@@ -145,7 +180,7 @@ export function SimRange({
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
       />
-      {note ? <span className={s.rangeNote}>{note}</span> : null}
+      {note && typeof note !== 'string' ? <span className={s.rangeNote}>{note}</span> : null}
     </label>
   );
 }

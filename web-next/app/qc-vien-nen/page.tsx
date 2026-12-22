@@ -366,14 +366,14 @@ export default function QcVienNenPage() {
 
   if (!lo || !sl || !ghKl || !ghRa || !ghMm || !ghHl || !kqKl || !kqRa || !kqDc || !kqMm || !kqHl) {
     return (
-      <SimShell accent="#0284c7" backHref="/space?b=lab_qc&domain=pharmacy" backLabel="PTN Kiểm nghiệm" title="💊 Kiểm nghiệm viên nén">
+      <SimShell trai={[2, 3]} accent="#0284c7" backHref="/space?b=lab_qc&domain=pharmacy" backLabel="PTN Kiểm nghiệm" title="💊 Kiểm nghiệm viên nén">
         <SimPanel title="Chưa có nội dung">Chưa nạp được danh mục lô và bảng giới hạn.</SimPanel>
       </SimShell>
     );
   }
 
   return (
-    <SimShell
+    <SimShell trai={[2, 3]}
       accent="#0284c7"
       backHref="/space?b=lab_qc&domain=pharmacy"
       backLabel="PTN Kiểm nghiệm"
@@ -794,7 +794,7 @@ export default function QcVienNenPage() {
       </SimPanel>
 
       {/* ── Bảng tra ──────────────────────────────────────────────── */}
-      <SimPanel title="Bảng tra giới hạn">
+      <SimPanel gon title="Bảng tra giới hạn">
         <table className={s.table}>
           <thead><tr><th className={s.left}>Khối lượng trung bình của viên</th><th>Chênh lệch cho phép</th></tr></thead>
           <tbody>

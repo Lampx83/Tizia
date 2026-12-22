@@ -290,7 +290,7 @@ export default function SoiDonPage() {
   const statusText = result ? `${result.score}/100` : `Đơn ${idx + 1}/${cases.length}`;
 
   return (
-    <SimShell
+    <SimShell trai={[1, 2]}
       accent={ACCENT}
       backHref="/space?b=gpp&domain=pharmacy"
       backLabel="Nhà thuốc GPP"

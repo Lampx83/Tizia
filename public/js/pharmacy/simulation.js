@@ -1,8 +1,8 @@
 // SimulationClient — port từ Pharmacy-AI/src/components/SimulationClient.tsx.
 // Wire chat panel + actions → /api/pharmacy/* + scoring panel.
-import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor } from './scene.js?v=ph1223';
+import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor } from './scene.js?v=ph1224';
 import { loadDrugs } from './catalog.js?v=ph0804';
-import { initMobileUI } from './mobile-ui.js?v=ph0804';
+import { initMobileUI } from './mobile-ui.js?v=ph1224';
 import { hasSachetDesign, buildSachet } from './sachet.js?v=ph1223';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -2247,8 +2247,14 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     bar.style.cssText = 'position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:215;display:flex;gap:10px;align-items:center;' +
       'padding:7px 8px 7px 14px;border-radius:999px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;color:#fef3c7;' +
       'font:600 13px TiziaIcon,system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;max-width:96vw;overflow:hidden';
-    bar.innerHTML = '<span>🧪 Đang ở chế độ kiểm tra 3D (Không lưu dữ liệu)</span>' +
-      '<a href="/pharmacomm-giang-vien.html" style="padding:5px 12px;border-radius:999px;background:#fbbf24;color:#3b1d06;text-decoration:none;font-weight:800">← Quay lại trang chủ</a>';
+    // Vào từ trang trường (&xem=1): cảnh rộng hết khung, bấm một nút là sang phần thực hành.
+    const xem = new URLSearchParams(location.search).get('xem') === '1', nut = 'padding:6px 14px;border-radius:999px;text-decoration:none;font-weight:700;';
+    if (xem) {
+      Object.assign(bar.style, { background: 'rgba(12,22,30,.86)', borderColor: 'transparent', color: '#fff', padding: '6px' });
+      document.querySelector('.app')?.classList.add('sidebar-collapsed'); window.dispatchEvent(new Event('resize')); bar.style.top = '76px'; applyPreset('overview');
+      bar.innerHTML = `<a href="/school?domain=pharmacy" style="${nut}color:#fff">← Trường Dược</a><a href="/nha-thuoc-3d" style="${nut}background:#2dd4bf;color:#06302b">Thực hành với khách</a>`;
+    } else bar.innerHTML = '<span>Xem thử, không lưu dữ liệu</span>' +
+      `<a href="/pharmacomm-giang-vien.html" style="${nut}background:#fbbf24;color:#3b1d06">← Khu giảng viên</a>`;
     document.body.appendChild(bar);
     document.title = 'Kiểm tra nhà thuốc 3D — Pharmacomm · Tizia';
   }

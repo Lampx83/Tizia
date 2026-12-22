@@ -3,6 +3,7 @@
 // Fridge 5-ngăn + 13 stocks + door hinge animation · Consult desk · Pharmacist/Patient GLB
 // với idle animation · Ceiling fan + AC + 2 plants sway · Tool tray (scissors/tape/pen/notepad)
 // · barcode_scanner + receipt_printer · WaitingChair · 11 camera presets với 700ms lerp.
+import * as Decor from './decor.js?v=1';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -369,7 +370,7 @@ function drawLabelBottomStrip(ctx, accent, textDark, sku, w) {
 export function makeDrugSideLabelTex(drug) {
   const c = document.createElement('canvas');
   c.width = 96; c.height = 320;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   const accent = drug.groupAccent || '#0d9488';
   const body   = drug.bodyColor || '#f8fafc';
   const textDark = drug.textDark !== false;
@@ -488,7 +489,7 @@ export function makeDrugLabelTex(drug, SS = 3) {
   // (yêu cầu thầy #6: chữ trên nhãn rõ ràng, dễ đọc). Toạ độ vẽ giữ nguyên.
   // Nhãn trên kệ dựng cho MỌI thuốc cùng lúc thì truyền SS nhỏ hơn trên điện thoại (xem SHELF_LABEL_SS).
   c.width = 256 * SS; c.height = (MAIN_H + REG_H) * SS;
-  const ctx = c.getContext('2d');
+  const ctx = c.getContext('2d', { willReadFrequently: true });   // bản vẽ nằm ở RAM, không chiếm bộ nhớ đồ hoạ
   ctx.scale(SS, SS);
   const accent = drug.groupAccent || '#0d9488';
   const body   = drug.bodyColor || '#f8fafc';
@@ -749,7 +750,7 @@ export function makeDrugLabelTex(drug, SS = 3) {
 export function makeDrugBackLabelTex(drug, SS = 3) {
   const W = 280, H = 470;
   const c = document.createElement('canvas'); c.width = W * SS; c.height = H * SS;
-  const ctx = c.getContext('2d'); ctx.scale(SS, SS);
+  const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.scale(SS, SS);
   const accent = drug.groupAccent || '#0d9488';
   const meta = getDrugMeta(drug);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
@@ -821,15 +822,28 @@ const _drugTexCache = new Map();
 // lượt bắt đầu trên iPhone bị Safari tải lại trong vài giây, máy tính/Android không lượt nào. Nhãn trước + sau của
 // ~165 thuốc vẽ ở SS=3 (768×1410 và 840×1410 px mỗi mặt) ≈ 1,5–2 GB bộ nhớ đồ hoạ → Safari iOS hết bộ nhớ, đóng trang.
 // Nhãn TRÊN KỆ (nhìn xa) nay vẽ thưa hơn trên thiết bị di động; nhãn phóng to khi cầm hộp lên đọc vẫn SS=3.
-const SHELF_LABEL_SS = (() => {
-  try {
-    const ua = navigator.userAgent || '';
-    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    if (ios) return 1;
-    if (/Android/.test(ua) || matchMedia('(pointer: coarse)').matches) return 1.5;
-  } catch {}
-  return 3;
-})();
+// 22/12: danh mục nay 347 thuốc → SS=3 trên máy tính cũng tốn ~2 GB bộ nhớ đồ hoạ. Mọi máy đều
+// vẽ nhãn kệ ở SS=1 (~220 MB).
+const SHELF_LABEL_SS = 1;
+const MAY_CHAM = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch { return false; } })();
+// Hộp nào ở gần mắt thì vẽ lại nét (SS=3) rồi trả về khi đi xa; chỉ giữ vài thuốc nét cùng lúc.
+const NET_TOI_DA = MAY_CHAM ? 4 : 24;
+const _net = new Map();
+function _doiNet(drug, net) {
+  for (const [key, t] of _drugTexCache) {
+    const [kind, id] = key.split('|'); if (id !== String(drug.id || drug.sku) || kind === 'side' || !t.userData?.props) continue;
+    const n = (kind === 'labelBack' ? makeDrugBackLabelTex : makeDrugLabelTex)(t.userData.props, net ? 3 : SHELF_LABEL_SS);
+    t.dispose(); t.image = n.image; t.needsUpdate = true;
+  }
+}
+/** Gọi thưa (vài lần mỗi giây): nâng nét tối đa 2 thuốc gần camera nhất mỗi lượt. */
+function capNhatNet(camera, meshes) {
+  const gan = new Map();
+  for (const m of meshes) { const d = m.userData.drug; if (!d) continue; const w = m.userData.viTri || (m.userData.viTri = m.getWorldPosition(new THREE.Vector3())), r = w.distanceTo(camera.position); if (r < 1.9 && r < (gan.get(d)?.r ?? 9)) gan.set(d, { r }); }
+  const ds = [...gan].sort((a, b) => a[1].r - b[1].r).slice(0, NET_TOI_DA).map((x) => x[0]); let k = 0;
+  for (const d of ds) { if (_net.has(d)) continue; if (++k > 2) break; _doiNet(d, true); _net.set(d, 1); }
+  if (_net.size > NET_TOI_DA) for (const d of [..._net.keys()]) { if (_net.size <= NET_TOI_DA) break; if (!ds.includes(d)) { _doiNet(d, false); _net.delete(d); } }
+}
 function cachedDrugTex(kind, drug, bodyHex, accentHex) {
   const key = `${kind}|${drug.id || drug.sku}|${bodyHex}|${accentHex}`;
   let t = _drugTexCache.get(key);
@@ -839,10 +853,10 @@ function cachedDrugTex(kind, drug, bodyHex, accentHex) {
       // xuôi khi nhìn từ phía sau hộp (tủ kính 2 mặt).
       const props = { ...drug, bodyColor: bodyHex, groupAccent: accentHex, textDark: drug.textDark !== false };
       t = makeDrugBackLabelTex(props, SHELF_LABEL_SS);
-      t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.needsUpdate = true;
+      t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.needsUpdate = true; t.userData = { props };
     } else {
       const props = { ...drug, bodyColor: bodyHex, groupAccent: accentHex, textDark: drug.textDark !== false };
-      t = kind === 'side' ? makeDrugSideLabelTex(props) : makeDrugLabelTex(props, SHELF_LABEL_SS);
+      t = kind === 'side' ? makeDrugSideLabelTex(props) : makeDrugLabelTex(props, SHELF_LABEL_SS); if (kind !== 'side') t.userData = { props };
     }
     _drugTexCache.set(key, t);
   }
@@ -1212,7 +1226,7 @@ export function buildScene(canvas, opts = {}) {
   renderer.xr.enabled = true;   // WebXR (Meta Quest) — không session thì render bình thường
   // Master brightness — slider chỉnh đồng bộ exposure + cường độ TẤT CẢ đèn + environment.
   // Single-knob để tránh trường hợp giảm exposure nhưng vẫn cháy do lights cộng dồn.
-  const BASE_EXPOSURE = 0.7;
+  const BASE_EXPOSURE = 0.82;
   renderer.toneMappingExposure = BASE_EXPOSURE;
 
   const scene = new THREE.Scene();
@@ -1241,20 +1255,20 @@ export function buildScene(canvas, opts = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
   pmrem.dispose();
-  const BASE_ENV_INTENSITY = 0.45;
+  const BASE_ENV_INTENSITY = 0.42;
   scene.environmentIntensity = BASE_ENV_INTENSITY;
 
-  const ambient = new THREE.AmbientLight(0xffffff, 0.18);
+  const ambient = new THREE.HemisphereLight(0xffffff, 0xcdbb9f, 0.32);
   scene.add(ambient);
 
-  const sun = new THREE.DirectionalLight(0xffffff, 0.5);
-  sun.position.set(2.2, 4.2, 2.4);
+  const sun = new THREE.DirectionalLight(0xffeccf, 1.5);
+  sun.position.set(2.6, 5.2, 4.6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -3.5; sun.shadow.camera.right = 3.5;
-  sun.shadow.camera.top = 3.5;  sun.shadow.camera.bottom = -2;
+  sun.shadow.camera.left = -5.5; sun.shadow.camera.right = 5.5;
+  sun.shadow.camera.top = 4.5;  sun.shadow.camera.bottom = -4.5;
   sun.shadow.camera.near = 0.1; sun.shadow.camera.far = 12;
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.012; sun.shadow.radius = 5;
   scene.add(sun);
 
   // Fill ánh sáng xanh nhạt từ phía sau
@@ -1302,11 +1316,12 @@ export function buildScene(canvas, opts = {}) {
   const sideCenterZ = (BACK_Z + ROOM_D / 2) / 2;
 
   // Floor — sàn gạch tile trắng kem; tile ~3m/repeat
-  const floorTex = makePharmacyFloorTex();
+  const floorTex = Decor.floorTex();
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
   floorTex.repeat.set(3, Math.max(1, Math.round(sideDepth / 3)));
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(ROOM_W, sideDepth),
-    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85, metalness: 0.04 })
+    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.32, metalness: 0.02 })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.z = sideCenterZ;
@@ -1314,7 +1329,7 @@ export function buildScene(canvas, opts = {}) {
   scene.add(floor);
 
   // Walls — tile xanh nhạt giống lab, chỉ 3 mặt (KHÔNG tường trước).
-  const wallMat = new THREE.MeshStandardMaterial({ map: makePharmacyWallTex(), roughness: 0.82 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xcfded6, roughness: 0.92 });
   const backWall = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W, ROOM_H, 0.1), wallMat);
   backWall.position.set(0, ROOM_H / 2, BACK_Z - 0.05);
   scene.add(backWall);
@@ -1332,6 +1347,16 @@ export function buildScene(canvas, opts = {}) {
   ceil.position.set(0, ROOM_H, sideCenterZ);
   ceil.rotation.x = Math.PI / 2;
   scene.add(ceil);
+
+  // ── TRANG TRÍ (decor.js) — phần nhìn, không có vật bấm được ──────────────
+  const facade = Decor.storefront(scene, { W: ROOM_W, H: ROOM_H, z: ROOM_D / 2 - 0.05 });
+  facade.traverse((o) => { o.raycast = () => {}; });   // mặt tiền kính không chắn cú bấm vào thuốc
+  const skirtMat = new THREE.MeshStandardMaterial({ color: 0xf3f5f1, roughness: 0.6 });
+  [[ROOM_W, 0.02, 0, BACK_Z + 0.01], [0.02, sideDepth, -ROOM_W / 2 + 0.01, sideCenterZ], [0.02, sideDepth, ROOM_W / 2 - 0.01, sideCenterZ]].forEach(([w, d, x, z]) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, d), skirtMat); m.position.set(x, 0.05, z); scene.add(m);
+  });
+  [[0, -0.75], [1, 0.25]].forEach(([k, z]) => { const p = Decor.herbPrint(k); p.position.set(-ROOM_W / 2 + 0.02, 1.85, z); p.rotation.y = Math.PI / 2; scene.add(p); });
+  const cross = Decor.crossSign(0.6); cross.position.set(-ROOM_W / 2 + 0.01, 2.95, 2.8); cross.rotation.y = Math.PI / 2; scene.add(cross);
 
   // ── CABINETS — port theo "Bản mô tả nhà thuốc chỉnh sửa 1.docx" ─────────
   // 4 tủ sau lưng: 2 Rx + 2 OTC, mỗi tủ 7 ngăn, banner "THUỐC KÊ ĐƠN Rx"/"THUỐC KHÔNG KÊ ĐƠN OTC".
@@ -1391,8 +1416,11 @@ export function buildScene(canvas, opts = {}) {
   function buildCabinet(cab, W, H, D, shelfCount, opts = {}) {
     const cabGroup = new THREE.Group();
     // Body teal-green giống screenshot upstream
-    const frameMat = new THREE.MeshStandardMaterial({ color: cab.accent, roughness: 0.55, metalness: 0.05 });
-    const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.05), frameMat);
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xf1f4f1, roughness: 0.42, metalness: 0.02 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: cab.accent, roughness: 0.42, metalness: 0.05 });
+    const ledMat = new THREE.MeshBasicMaterial({ color: 0xfff6df });
+    const backMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cab.accent).lerp(new THREE.Color(0xffffff), 0.8), roughness: 0.7 });
+    const back = new THREE.Mesh(new THREE.BoxGeometry(W, H, 0.05), backMat);
     back.position.set(0, H / 2, -D / 2 + 0.025);
     cabGroup.add(back);
 
@@ -1401,8 +1429,8 @@ export function buildScene(canvas, opts = {}) {
     const bannerW = W * 0.95;
     const bannerTex = makeTextTexture(cab.label, {
       w: 1024, h: 256,
-      bg: '#ffffff',
-      color: '#0f766e',  // teal đậm
+      bg: cab.accent,
+      color: '#ffffff',
       fontSize: 80
     });
     const bannerMat = new THREE.MeshStandardMaterial({
@@ -1420,16 +1448,16 @@ export function buildScene(canvas, opts = {}) {
     const railR = new THREE.Mesh(new THREE.BoxGeometry(0.04, H, D), frameMat);
     railR.position.set(W / 2 - 0.02, H / 2, 0); cabGroup.add(railR);
     // Đáy tủ (kick board)
-    const baseRail = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), frameMat);
+    const baseRail = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, D), accentMat);
     baseRail.position.set(0, 0.06, 0); cabGroup.add(baseRail);
     // Nóc tủ — kín đỉnh, cùng accent color cho liền mạch với khung tủ.
-    const topPanel = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), frameMat);
+    const topPanel = new THREE.Mesh(new THREE.BoxGeometry(W, 0.06, D), accentMat);
     topPanel.position.set(0, H - 0.03, 0);
     topPanel.castShadow = topPanel.receiveShadow = true;
     cabGroup.add(topPanel);
 
     // Shelves — màu cream giống screenshot
-    const shelfMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65 });
+    const shelfMat = new THREE.MeshStandardMaterial({ color: 0xfbfaf5, roughness: 0.4 });
     const shelfYs = [];
     const usableH = H - 0.25;
     for (let s = 0; s < shelfCount; s++) {
@@ -1438,7 +1466,11 @@ export function buildScene(canvas, opts = {}) {
       const shelf = new THREE.Mesh(new THREE.BoxGeometry(W - 0.06, 0.04, D - 0.04), shelfMat);
       shelf.position.set(0, y, 0); shelf.receiveShadow = true;
       cabGroup.add(shelf);
+      // đèn hắt dưới mép trước ngăn trên → soi mặt hộp ngăn dưới
+      if (s) { const led = new THREE.Mesh(new THREE.BoxGeometry(W - 0.12, 0.008, 0.014), ledMat); led.position.set(0, y - 0.025, D / 2 - 0.06); cabGroup.add(led); }
     }
+    { const led = new THREE.Mesh(new THREE.BoxGeometry(W - 0.12, 0.01, 0.02), ledMat); led.position.set(0, H - 0.066, D / 2 - 0.06); cabGroup.add(led); }
+    railL.castShadow = railR.castShadow = true;
 
     // (Nhãn nhóm dược lý render Ở DƯỚI — sau khi đã biết shelfLabelOverride
     // do auto-split kệ đông.)
@@ -1760,6 +1792,9 @@ export function buildScene(canvas, opts = {}) {
     scene.add(g);
   });
 
+  Decor.contact(scene, BACK_TOTAL_W, BACK_CAB_D, 0, BACK_Z + BACK_CAB_D / 2 + 0.1, 0.55);
+  Decor.contact(scene, SIDE_CAB_D, sideTotalW, RIGHT_X - SIDE_CAB_D / 2 - 0.08, zCursor - sideTotalW / 2 - SIDE_CAB_GAP, 0.55);
+  Decor.contact(scene, COUNTER_W, COUNTER_D, 0, COUNTER_Z, 0.6);
   // Front counter — mặt bàn kem + body chia 4 NGĂN × 2 TẦNG. 2 ngăn ngoài cùng
   // (1, 4) là tủ KÍNH trưng bày "Thuốc dùng ngoài Rx" / "Thuốc dùng ngoài OTC";
   // 2 ngăn giữa (2, 3) là tủ KÍN tránh sáng đựng "Thuốc chờ xử lý" / "Hồ sơ tài
@@ -1767,7 +1802,7 @@ export function buildScene(canvas, opts = {}) {
   const counter = new THREE.Group();
   const counterTop = new THREE.Mesh(
     new THREE.BoxGeometry(COUNTER_W + 0.1, 0.08, COUNTER_D + 0.1),
-    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.45, metalness: 0.05 })
+    new THREE.MeshStandardMaterial({ map: Decor.stoneTex(), roughness: 0.22, metalness: 0.02 })
   );
   counterTop.position.set(0, COUNTER_H, COUNTER_Z);
   counterTop.castShadow = counterTop.receiveShadow = true;
@@ -1782,8 +1817,8 @@ export function buildScene(canvas, opts = {}) {
   ];
   const BAY_W = COUNTER_W / CABINET_BAYS.length; // 1.05m mỗi ngăn
   const BAY_GAP = 0.02;
-  const tealMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.5, metalness: 0.1 });
-  const innerDarkMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.7 });
+  const tealMat = new THREE.MeshStandardMaterial({ color: 0xeef2ef, roughness: 0.42, metalness: 0.03 });
+  const innerDarkMat = new THREE.MeshStandardMaterial({ color: 0x2f8f86, roughness: 0.45 });
   const glassMat = new THREE.MeshStandardMaterial({
     color: 0xbfdbfe, transparent: true, opacity: 0.26, roughness: 0.08, metalness: 0.0,
     side: THREE.DoubleSide  // tủ kính 2 mặt — nhìn xuyên cả trước lẫn sau
@@ -2906,24 +2941,14 @@ export function buildScene(canvas, opts = {}) {
   // tủ (x≈-3.55) nên KHÔNG che mặt tủ. Bàn nhỏ gọn (yêu cầu thầy).
   consult.position.set(-3.85, 0, -0.25);
   scene.add(consult);
-  const table = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 32), new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.45 }));
+  const table = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.35, 0.03, 56), new THREE.MeshStandardMaterial({ color: 0xd8b07e, roughness: 0.42 }));
   table.position.y = 0.74; table.castShadow = table.receiveShadow = true; consult.add(table);
-  const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.72, 16), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+  const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.72, 24), new THREE.MeshStandardMaterial({ color: 0xc5cbce, metalness: 0.85, roughness: 0.28 }));
   tableLeg.position.y = 0.36; consult.add(tableLeg);
-  const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 24), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+  const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.022, 48), new THREE.MeshStandardMaterial({ color: 0xc5cbce, metalness: 0.85, roughness: 0.28 }));
   tableBase.position.y = 0.02; consult.add(tableBase);
-  function buildChair() {
-    const ch = new THREE.Group();
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.05, 0.5), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.6 }));
-    seat.position.y = 0.45; seat.castShadow = true; ch.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.05), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.6 }));
-    back.position.set(0, 0.78, -0.22); back.castShadow = true; ch.add(back);
-    [[-0.2,-0.2],[0.2,-0.2],[-0.2,0.2],[0.2,0.2]].forEach(([x, z]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.45, 0.04), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4 }));
-      leg.position.set(x, 0.22, z); leg.castShadow = true; ch.add(leg);
-    });
-    return ch;
-  }
+  const buildChair = () => Decor.chair();
+  Decor.contact(scene, 0.9, 1.5, -3.85, -0.25, 0.38);
   const chA = buildChair(); chA.position.set(0, 0, -0.52); consult.add(chA);
   const chB = buildChair(); chB.position.set(0, 0, 0.52); chB.rotation.y = Math.PI; consult.add(chB);
 
@@ -3059,26 +3084,12 @@ export function buildScene(canvas, opts = {}) {
   seniorObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
   // ── WAITING CHAIR (3-seat) ────────────────────────────────────────────────
-  function buildWaitingChair() {
-    const wch = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.05, 0.45), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4 }));
-    base.position.y = 0.45; base.castShadow = true; wch.add(base);
-    [-0.6, 0, 0.6].forEach(x => {
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.03, 0.4), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.7 }));
-      seat.position.set(x, 0.48, 0); seat.castShadow = true; wch.add(seat);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.4, 0.04), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.7 }));
-      back.position.set(x, 0.78, -0.2); back.castShadow = true; wch.add(back);
-    });
-    [-0.85, 0.85].forEach(x => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.45, 0.45), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5 }));
-      leg.position.set(x, 0.22, 0); leg.castShadow = true; wch.add(leg);
-    });
-    return wch;
-  }
+  const buildWaitingChair = () => Decor.bench();
   const waiting = buildWaitingChair();
   waiting.position.set(-ROOM_W / 2 + 0.4, 0, 2.8);
   waiting.rotation.y = Math.PI / 2;
   scene.add(waiting);
+  Decor.contact(scene, 0.5, 1.8, -ROOM_W / 2 + 0.4, 2.8, 0.35);
 
   // ── CEILING FAN ───────────────────────────────────────────────────────────
   const fan = new THREE.Group();
@@ -3204,7 +3215,7 @@ export function buildScene(canvas, opts = {}) {
   let _avatarHeight = opts.avatarHeight || 1;
   let _skinTone = opts.skinTone || 0;
   let _patientEmotion = null;   // giữ cảm xúc đã đặt để áp lại khi đổi/nạp lại avatar
-  let _shirtColor = opts.shirtColor || null;
+  let _shirtColor = opts.shirtColor || '#7fa8c9';   // mặc định áo xanh nhạt cho khách khỏi chìm nền
   let _condition = opts.condition || 'none';
   let _expression = opts.expression || 'none';
   let _hairColor = opts.hairColor || null;
@@ -3460,6 +3471,7 @@ export function buildScene(canvas, opts = {}) {
   }
   function stopXR() { const s = renderer.xr.getSession?.(); if (s) s.end(); }
 
+  let _netTick = 0;
   function render() {
     const dt = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
@@ -3590,6 +3602,8 @@ export function buildScene(canvas, opts = {}) {
     }
 
     if (!presenting) controls.update();
+    if ((_netTick = (_netTick || 0) + 1) % 14 === 0) capNhatNet(camera, drugMeshes);
+    facade.visible = presenting || camera.position.z < ROOM_D / 2 - 0.12;   // đứng ngoài nhìn vào thì ẩn mặt tiền
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(render);

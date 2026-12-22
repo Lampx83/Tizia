@@ -231,7 +231,7 @@ export default function DayChuyenLanhPage() {
   const statusTone: Tone = graded ? (score >= 80 ? 'ok' : score >= 50 ? 'warn' : 'bad') : 'neutral';
 
   return (
-    <SimShell
+    <SimShell trai={[0, 1]}
       accent={ACCENT}
       backHref="/space?b=gpp&domain=pharmacy"
       backLabel="Nhà thuốc GPP"

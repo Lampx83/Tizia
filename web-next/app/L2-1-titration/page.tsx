@@ -4,6 +4,10 @@ import { useEffect, useRef } from 'react';
 
 // Scoped styles copied verbatim from the original inline <style> block.
 const STYLE = `
+  /* Phòng 3D chiếm trọn màn hình */
+  body > header { display: none; }
+  body > main { padding: 0; }
+  body > canvas { position: fixed; inset: 0; }
   html, body { margin: 0; height: 100%; overflow: hidden;
     background: linear-gradient(180deg, #e8efe9 0%, #c9d5cc 100%);
     font-family: TiziaIcon,system-ui, sans-serif; touch-action: none; color: #1f2937; }
@@ -239,6 +243,14 @@ export default function L2Titration() {
     // Guard against React StrictMode double-invoke duplicating the engine.
     if (mounted.current) return;
     mounted.current = true;
+
+    // OrbitControls của three.js nhập bằng tên trần "three" nên phải có importmap trước khi nạp.
+    if (!document.querySelector('script[type="importmap"]')) {
+      const im = document.createElement('script');
+      im.type = 'importmap';
+      im.textContent = JSON.stringify({ imports: { three: '/vendor/three-0.160/build/three.module.js', 'three/addons/': '/vendor/three-0.160/examples/jsm/' } });
+      document.head.appendChild(im);
+    }
 
     // The original script is an ES module (uses `import`); load it as such.
     const script = document.createElement('script');

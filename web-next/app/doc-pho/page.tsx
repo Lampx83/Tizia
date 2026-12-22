@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  SimShell, SimPanel, SimReadout, SimButton, useSimToast, type Tone,
+  SimShell, SimPanel, SimReadout, SimButton, useSimToast, simStyles as khung, type Tone,
 } from '@/components/sim/SimShell';
 import { fetchContent, markSpaceDone, submitAttempt } from '@/lib/sim';
 import {
@@ -436,7 +436,7 @@ export default function DocPho() {
 
       {/* ───────────────────────── HỒNG NGOẠI ───────────────────────── */}
       {tab === 'ir' && irSample && (
-        <>
+        <div className={khung.hai}><div className={khung.cotHinh}>
           <SimPanel
             title={irDone ? `${irSample.code} — ${irSample.answer}` : `Chất chưa biết ${irSample.code} · ${irSample.formula}`}
             actions={
@@ -507,9 +507,9 @@ export default function DocPho() {
             )}
 
             {irDone && <div className={s.resultBox}><b>Kết luận:</b> {irSample.answer}. {irSample.why}</div>}
-          </SimPanel>
+          </SimPanel></div><div>
 
-          <SimPanel title="Bốn vùng của phổ hồng ngoại">
+          <SimPanel gon title="Bốn vùng của phổ hồng ngoại">
             <ul className={s.list}>
               {regions.map((r) => (
                 <li key={r.label}>
@@ -519,7 +519,7 @@ export default function DocPho() {
             </ul>
           </SimPanel>
 
-          <SimPanel title="Bảng vùng hấp thụ hồng ngoại đặc trưng">
+          <SimPanel gon title="Bảng vùng hấp thụ hồng ngoại đặc trưng">
             <div className={s.scroll}>
               <table className={s.table}>
                 <thead>
@@ -538,12 +538,12 @@ export default function DocPho() {
               </table>
             </div>
           </SimPanel>
-        </>
+        </div></div>
       )}
 
       {/* ───────────────────────── TỬ NGOẠI ───────────────────────── */}
       {tab === 'uv' && uvRow && uvRows && (
-        <>
+        <div className={khung.hai}><div className={khung.cotHinh}>
           <SimPanel
             title={`Vòng benzen mang nhóm thế ${uvRow.sub} — ${uvRow.name}`}
             actions={
@@ -579,7 +579,7 @@ export default function DocPho() {
                   : `Dải B dịch từ ${uvRef.b} nm về ${uvRow.b} nm, tức về phía bước sóng NGẮN hơn — đó là dịch chuyển TÍM. Nhóm thế không còn góp electron vào hệ liên hợp nữa nên khoảng cách HOMO–LUMO rộng trở lại.`}
               </p>
             )}
-          </SimPanel>
+          </SimPanel></div><div>
 
           <SimPanel title="Liên hệ với hệ liên hợp">
             <ul className={s.list}>
@@ -610,12 +610,12 @@ export default function DocPho() {
               </>
             )}
           </SimPanel>
-        </>
+        </div></div>
       )}
 
       {/* ───────────────────────── CỘNG HƯỞNG TỪ ───────────────────────── */}
       {tab === 'nmr' && nmrSample && (
-        <>
+        <div className={khung.hai}><div className={khung.cotHinh}>
           <SimPanel
             title={`${nmrSample.code} — ${nmrSample.name} (${nmrSample.formula}), đo trong ${nmrSample.solvent}`}
             actions={
@@ -666,7 +666,7 @@ export default function DocPho() {
             ) : (
               <p className={s.note} style={{ marginTop: 10 }}>Bấm vào một tín hiệu trên phổ để xem lời giải.</p>
             )}
-          </SimPanel>
+          </SimPanel></div><div>
 
           {shifts && (
             <SimPanel title={shifts.title}>
@@ -694,7 +694,7 @@ export default function DocPho() {
               </p>
             </SimPanel>
           )}
-        </>
+        </div></div>
       )}
 
       {/* ───────────────────────── LUYỆN TẬP ───────────────────────── */}

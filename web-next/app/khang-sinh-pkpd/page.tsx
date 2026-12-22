@@ -530,7 +530,7 @@ export default function KhangSinhPkPdPage() {
   }, [tdmCalc, tdmDose, tdmNewDose, tdmLo, tdmHi, say]);
 
   return (
-    <SimShell
+    <SimShell trai={[1]}
       accent="#84cc16"
       backHref="/space?b=clinic&domain=pharmacy"
       backLabel="BV Thực hành"
@@ -563,7 +563,7 @@ export default function KhangSinhPkPdPage() {
       }
     >
       {/* ───────────── Ba nhóm chỉ số ───────────── */}
-      <SimPanel title="1 · Ba kiểu chỉ số quyết định hiệu quả">
+      <SimPanel gon title="1 · Ba kiểu chỉ số quyết định hiệu quả">
         <div className={s.groupCards}>
           {groups.map((g) => {
             const on = target?.group.id === g.id;
@@ -679,7 +679,7 @@ export default function KhangSinhPkPdPage() {
 
       {/* ───────────── Theo dõi nồng độ trong máu ───────────── */}
       {tdm ? (
-        <SimPanel title={`3 · Theo dõi nồng độ trong máu — ${tdm.name}`}>
+        <SimPanel gon title={`3 · Theo dõi nồng độ trong máu — ${tdm.name}`}>
           <div className={s.muted} style={{ marginBottom: 10 }}>
             {tdm.subtitle ? <>{tdm.subtitle}.<br /></> : null}
             {tdm.indication ? <><b>Chỉ định:</b> {tdm.indication}<br /></> : null}

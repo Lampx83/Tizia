@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // Khung iframe khuôn viên 3D — tài nguyên do Express phục vụ,
 // truy cập qua đường tuyệt đối /campus-proto/... (Next fallback proxy sang :8041/:8042).
 // Port lại hành vi inline <script> của public/school.html:99-134:
 //   • src = campus-proto/campus-3d.html?domain=<dom> (bản 2.5D b-iso-canvas.html nay chỉ dùng cho trình sửa)
 //   • GA4 school_enter khi vào trang + campus_building_click khi bấm toà nhà
-//   • nhận postMessage {type:'campus-enter'} → cuộn xuống khu "Khám phá thêm"
 //   • banner cảnh báo khi truy cập qua HTTP IP LAN (webcam bị chặn)
 
 declare global {
@@ -17,7 +16,6 @@ declare global {
 }
 
 export default function CampusFrame({ domain }: { domain: string }) {
-  const wrapRef = useRef<HTMLDivElement>(null);
   const [lanWarning, setLanWarning] = useState<string | null>(null);
 
   useEffect(() => {
@@ -45,9 +43,6 @@ export default function CampusFrame({ domain }: { domain: string }) {
           building: String(d.building || d.id || '').slice(0, 40),
         });
       } catch {}
-      if (d.type === 'campus-building') return; // đang chuyển vào toà nhà
-      const path = document.getElementById('school-explore-host'); // cuộn xuống khu khám phá thêm
-      if (path) path.scrollIntoView({ block: 'start' });
     }
 
     window.addEventListener('message', onMessage);
@@ -59,9 +54,12 @@ export default function CampusFrame({ domain }: { domain: string }) {
       {lanWarning && (
         <div
           style={{
-            maxWidth: 1100,
-            margin: '0 auto 18px',
-            background: 'rgba(251,191,36,0.15)',
+            position: 'absolute',
+            zIndex: 40,
+            left: 16,
+            right: 16,
+            top: 64,
+            background: '#4a3208',
             border: '1px solid #fbbf24',
             color: '#fde68a',
             padding: '10px 16px',
@@ -75,21 +73,11 @@ export default function CampusFrame({ domain }: { domain: string }) {
         </div>
       )}
       <div
-        ref={wrapRef}
         id="campus-frame-wrap"
         style={{
-          position: 'relative',
-          width: '100%',
-          height: '82vh',
-          minHeight: 520,
-          // Trang full-width nhưng map giữ tỷ lệ: cap bề ngang ≤ 1.6× chiều cao
-          // (khớp tỉ lệ iso ~16:10) rồi căn giữa — tránh bị kéo bẹt trên màn rộng.
-          maxWidth: 'calc(82vh * 1.9)',
-          margin: '0 auto',
-          borderRadius: 16,
+          position: 'absolute',
+          inset: 0,
           overflow: 'hidden',
-          border: '1px solid rgba(255,255,255,0.12)',
-          boxShadow: '0 8px 26px rgba(0,0,0,.28)',
         }}
       >
         <iframe

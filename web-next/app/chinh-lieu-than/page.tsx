@@ -379,7 +379,7 @@ export default function ChinhLieuThanPage() {
     scrUnit === 'mgdl' ? `${fmt(scrMgDl, 2)} mg/dL` : `${fmt(scrMgDl * UMOL_PER_MGDL, 0)} µmol/L`;
 
   return (
-    <SimShell
+    <SimShell trai={[1, 2]}
       accent="#ef4444"
       backHref="/space?b=clinic&domain=pharmacy"
       backLabel="BV Thực hành"
@@ -470,7 +470,7 @@ export default function ChinhLieuThanPage() {
           ]}
         />
 
-        <h3 style={{ fontSize: 13, margin: '14px 0 6px', opacity: 0.9 }}>Vì sao hai kết quả khác nhau?</h3>
+        <details><summary style={{ cursor: 'pointer', margin: '12px 0 6px', fontWeight: 600 }}>Vì sao hai kết quả khác nhau?</summary>
         <ul className={s.explain}>
           <li>
             <b>Đơn vị không giống nhau.</b> Cockcroft–Gault cho ra mL/phút của <i>chính người bệnh đó</i>.
@@ -497,7 +497,7 @@ export default function ChinhLieuThanPage() {
             (mL/phút/1,73 m²). Chọn nhầm thang đo là chọn nhầm hàng trong bảng. Bảng dưới đây tự nhắc
             thuốc đang xem dùng thang nào.
           </li>
-        </ul>
+        </ul></details>
         {calc.overweight ? (
           <div className={s.warnBox}>
             ⚖️ Cân nặng thực ({fmt(weightKg, 0)} kg) vượt quá 125% cân nặng lý tưởng ({fmt(calc.ibw, 1)} kg).

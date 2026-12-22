@@ -483,14 +483,14 @@ export default function CanPhanTichPage() {
 
   if (!bai || !chuan || !binh) {
     return (
-      <SimShell accent="#0ea5e9" backHref="/space?b=lab_qc&domain=pharmacy" backLabel="PTN Kiểm nghiệm" title="⚖️ Cân phân tích">
+      <SimShell dau={1} trai={[1, 2]} accent="#0ea5e9" backHref="/space?b=lab_qc&domain=pharmacy" backLabel="PTN Kiểm nghiệm" title="⚖️ Cân phân tích">
         <SimPanel title="Chưa có nội dung">Chưa nạp được danh mục chất chuẩn.</SimPanel>
       </SimShell>
     );
   }
 
   return (
-    <SimShell
+    <SimShell dau={1} trai={[1, 2]}
       accent="#0ea5e9"
       backHref="/space?b=lab_qc&domain=pharmacy"
       backLabel="PTN Kiểm nghiệm"
@@ -770,7 +770,7 @@ export default function CanPhanTichPage() {
         </>
       )}
 
-      <SimPanel title="Thao tác chuẩn và lỗi hay gặp">
+      <SimPanel gon title="Thao tác chuẩn và lỗi hay gặp">
         <div className={s.scroll}>
           <table className={s.table}>
             <thead>
@@ -793,7 +793,7 @@ export default function CanPhanTichPage() {
         </div>
       </SimPanel>
 
-      <SimPanel title="Dung sai bình định mức loại A">
+      <SimPanel gon title="Dung sai bình định mức loại A">
         <table className={s.table}>
           <thead>
             <tr><th>Dung tích (mL)</th><th>Dung sai (mL)</th><th>Dung sai (%)</th><th>Đường kính cổ (mm)</th></tr>

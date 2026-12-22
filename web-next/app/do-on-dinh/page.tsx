@@ -526,14 +526,14 @@ export default function DoOnDinhPage() {
 
   if (!cp || !bb || !dk) {
     return (
-      <SimShell accent="#14b8a6" backHref="/space?b=gmp&domain=pharmacy" backLabel="Xưởng Bào chế – GMP" title="🌡️ Độ ổn định và tuổi thọ thuốc">
+      <SimShell trai={[2, 3]} accent="#14b8a6" backHref="/space?b=gmp&domain=pharmacy" backLabel="Xưởng Bào chế – GMP" title="🌡️ Độ ổn định và tuổi thọ thuốc">
         <SimPanel title="Chưa có nội dung">Chưa nạp được hồ sơ chế phẩm và chế độ bảo quản.</SimPanel>
       </SimShell>
     );
   }
 
   return (
-    <SimShell
+    <SimShell trai={[2, 3]}
       accent="#14b8a6"
       backHref="/space?b=gmp&domain=pharmacy"
       backLabel="Xưởng Bào chế – GMP"
@@ -735,7 +735,7 @@ export default function DoOnDinhPage() {
         </div>
       </SimPanel>
 
-      <SimPanel title="Ảnh hưởng của nhiệt độ — phương trình Arrhenius">
+      <SimPanel gon title="Ảnh hưởng của nhiệt độ — phương trình Arrhenius">
         <div className={s.grid}>
           <div>
             <SimRange
@@ -784,7 +784,7 @@ export default function DoOnDinhPage() {
         </div>
       </SimPanel>
 
-      <SimPanel title="Bao bì ảnh hưởng thế nào">
+      <SimPanel gon title="Bao bì ảnh hưởng thế nào">
         <table className={s.table}>
           <thead>
             <tr>
@@ -903,7 +903,7 @@ export default function DoOnDinhPage() {
         </SimPanel>
       )}
 
-      <SimPanel title="Quy tắc cần nhớ">
+      <SimPanel gon title="Quy tắc cần nhớ">
         {dsQt.map((q) => (
           <div key={q.id} style={{ marginBottom: 12 }}>
             <b style={{ fontSize: 13 }}>{q.ten}</b>

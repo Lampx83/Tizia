@@ -76,12 +76,9 @@ export default async function School({ searchParams }: { searchParams: SearchPar
 
   const meta = domainMeta(dom);
   const isAdmin = me?.role === 'admin';
-  // Banner "Đang học" — chỉ khi đang ở trường của mình (public/school.html:177).
-  const atOwnSchool =
-    !!me && me.role !== 'admin' && !!me.enrolled_domain && me.enrolled_domain === dom;
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-3 py-1">
+    <div className="relative -mx-4 -my-6 h-[calc(100dvh-57px)] min-h-[420px] sm:-mx-6">
       {/* Dữ liệu có cấu trúc: đường dẫn Trang chủ › Trường ảo › <tên trường> và
           mô tả trường như một khoá học → Google hiện breadcrumb + rich result. */}
       <JsonLd
@@ -99,44 +96,16 @@ export default async function School({ searchParams }: { searchParams: SearchPar
         ]}
       />
 
-      {/* Nút quay lại trang chủ — điều hướng thoát khỏi campus một trường. */}
-      <a
-        href="/"
-        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-foreground/5 px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+      {/* Khuôn viên là toàn bộ trang; bấm toà nhà là vào thẳng phòng bên trong. */}
+      <CampusFrame domain={dom} />
+      <h1
+        id="campus-title"
+        className="pointer-events-none absolute left-4 top-4 rounded-full bg-white/95 px-5 py-2 text-[17px] font-bold text-[#16303b] shadow-lg"
       >
-        <span aria-hidden>←</span> Về trang chủ
-      </a>
+        {meta.icon} {meta.name}
+      </h1>
 
-      <div className="flex items-baseline gap-3">
-        <h1 className="text-[22px] font-bold" id="campus-title">
-          {meta.icon} {meta.name}
-        </h1>
-        {/* Nhãn "Đang học" — cạnh tiêu đề, KHÔNG floating để tránh đè avatar/tên
-            tài khoản trong header. */}
-        {atOwnSchool && (
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              padding: '4px 12px',
-              borderRadius: 20,
-              fontSize: 12,
-              fontWeight: 800,
-              background: '#16a34a',
-              color: '#fff',
-              boxShadow: '0 4px 12px rgba(22,163,74,.35)',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            🎓 Trường bạn đang học
-          </span>
-        )}
-      </div>
-
-      <div className="relative">
-        <CampusFrame domain={dom} />
-
-        {/* Admin → nút "✏️ Sửa campus" góc trên-phải BÊN TRONG khung campus. */}
+      {/* Admin → nút "✏️ Sửa campus" góc trên-phải BÊN TRONG khung campus. */}
         {isAdmin && (
           <a
             href={`/admin/campus-editor.html?domain=${encodeURIComponent(dom)}`}
@@ -157,14 +126,9 @@ export default async function School({ searchParams }: { searchParams: SearchPar
               border: '1px solid rgba(255,255,255,.15)',
             }}
           >
-            ✏️ Sửa campus
+            ✏️ Sửa khuôn viên
           </a>
         )}
-      </div>
-
-      {/* Neo cuộn cho postMessage 'campus-enter' (khu "Khám phá thêm" là module
-          legacy js/school-explore.js — chưa migrate; giữ neo để hành vi cuộn khớp). */}
-      <div id="school-explore-host" />
     </div>
   );
 }

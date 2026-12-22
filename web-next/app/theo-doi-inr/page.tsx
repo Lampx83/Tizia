@@ -456,7 +456,7 @@ export default function TheoDoiInrPage() {
   const canAdvance = !finished && !needCause && !needBand;
 
   return (
-    <SimShell
+    <SimShell trai={[1]}
       accent="#ec4899"
       backHref="/space?b=clinpharm&domain=pharmacy"
       backLabel="Dược lý – Lâm sàng"
@@ -660,7 +660,7 @@ export default function TheoDoiInrPage() {
       </SimPanel>
 
       {/* ───────────── Bảng xử trí khi chỉ số quá cao ───────────── */}
-      <SimPanel title="3 · Chỉ số quá cao thì xử trí thế nào">
+      <SimPanel gon title="3 · Chỉ số quá cao thì xử trí thế nào">
         <div className={s.tableScroll}>
           <table className={s.table}>
             <thead>
@@ -685,7 +685,7 @@ export default function TheoDoiInrPage() {
       </SimPanel>
 
       {/* ───────────── Bảng tương tác ───────────── */}
-      <SimPanel title="4 · Những thứ làm lệch chỉ số">
+      <SimPanel gon title="4 · Những thứ làm lệch chỉ số">
         <div className={s.tableScroll}>
           <table className={s.table}>
             <thead>
@@ -715,7 +715,7 @@ export default function TheoDoiInrPage() {
 
       {/* ───────────── Tư vấn người bệnh ───────────── */}
       {advices.length ? (
-        <SimPanel title="5 · Tư vấn người bệnh">
+        <SimPanel gon title="5 · Tư vấn người bệnh">
           <div className={s.adviceGrid}>
             {advices.map((a) => (
               <div key={a.id} className={s.advice}>

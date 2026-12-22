@@ -234,18 +234,22 @@
 }
 .schoolCard::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--sc-color, #fbbf24); }
 .schoolCard:hover { transform: translateY(-3px); background: hsl(var(--foreground) / 0.09); border-color: var(--sc-color, #fbbf24); box-shadow: 0 8px 22px rgba(0,0,0,0.25); }
-.scHead { display: flex; align-items: center; gap: 12px; }
+.scHead { display: flex; align-items: center; gap: 12px; min-height: 46px; }
 .scIcon { font-size: 38px; line-height: 1; }
-.scName { font-size: 18px; font-weight: 800; }
+.scName { font-size: 18px; font-weight: 800; line-height: 1.25; }
 .scShort { font-size: 11px; opacity: 0.7; font-weight: 700; letter-spacing: 0.4px; }
-.scTagline { font-size: 13px; opacity: 0.82; line-height: 1.5; }
+.scTagline { font-size: 13px; opacity: 0.82; line-height: 1.5; padding-bottom: 8px; }
+.sapMo { margin-top: 14px; font-size: 13.5px; }
+.sapMo summary { cursor: pointer; opacity: 0.75; font-weight: 600; }
+.sapMo div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sapMo div span { padding: 6px 12px; border-radius: 16px; background: hsl(var(--foreground) / 0.07); opacity: 0.8; }
 .scMeta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; margin-top: 4px; }
 .scPill { padding: 3px 9px; border-radius: 9px; background: hsl(var(--foreground) / 0.08); }
 .scPill.ready { background: rgba(16,185,129,0.22); }
 .scPill.preview { background: rgba(251,191,36,0.22); }
 .scPill.locked { background: rgba(148,163,184,0.22); }
 .scMetaSub { opacity: 0.6; font-weight: 600; }
-.scCta { margin-top: 8px; padding: 9px 14px; border-radius: 10px; background: var(--sc-color, #fbbf24); color: #1f1147; font-weight: 700; font-size: 13.5px; text-align: center; }
+.scCta { margin-top: auto; padding: 9px 14px; border-radius: 10px; background: var(--sc-color, #fbbf24); color: #1f1147; font-weight: 700; font-size: 13.5px; text-align: center; }
 
 .schoolCard.locked { cursor: not-allowed; opacity: 0.55; filter: grayscale(0.45); }
 .schoolCard.locked::after { content: '🔒'; position: absolute; top: 12px; right: 14px; font-size: 18px; opacity: 0.7; }
@@ -304,4 +308,12 @@
 @media (prefers-reduced-motion: reduce) {
   .rot, .planet, .bspin, .moon, .aurora, .shoot, .core, .greet, .greet b, .tagline, .ctaRow, .wave,
   .featureTrack, .heroXpBar > i, .heroStreakBadge.risk { animation: none !important; }
+}
+
+/* Điện thoại: biểu tượng nằm trên tên trường để tên không bị bó hẹp */
+@media (max-width: 639px) {
+  .schoolCard { padding: 14px 14px 14px 18px; }
+  .scHead { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .scIcon { font-size: 30px; }
+  .scName { font-size: 16px; }
 }
