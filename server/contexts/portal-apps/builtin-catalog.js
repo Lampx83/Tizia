@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-08-16-v5-tu-thuoc-mo-phong';
+export const CATALOG_VERSION = '2026-12-22-v6-mo-phong-duoc';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -155,6 +155,46 @@ export const BUILTIN_APPS = [
   { alias: 'duoc-soap', name: 'Dược SOAP', icon: '📋',
     description: 'Ghi chú dược lâm sàng theo cấu trúc SOAP (Subjective/Objective/Assessment/Plan).',
     target_url: '/duoc-soap.html', category: 'tool', domain: 'pharmacy' },
+  // ── Phòng mô phỏng trường Dược, bổ sung 22/12/2026 ──────────────────────
+  { alias: 'mo-phong-duoc', name: 'Phòng mô phỏng trường Dược', icon: '🔬',
+    description: 'Danh mục đầy đủ các phòng thực hành và công cụ của trường Dược, xếp theo từng toà nhà.',
+    target_url: '/mo-phong-duoc', category: 'sim', domain: 'pharmacy' },
+  { alias: 'doc-pho', name: 'Đọc phổ hồng ngoại và tử ngoại', icon: '📉',
+    description: 'Rê lên từng đỉnh phổ, gán nhóm chức rồi chọn đúng cấu trúc của chất chưa biết.',
+    target_url: '/doc-pho', category: 'lab', domain: 'pharmacy' },
+  { alias: 'can-phan-tich', name: 'Cân phân tích và pha dung dịch chuẩn', icon: '⚖️',
+    description: 'Cân chất chuẩn trên cân phân tích, chuyển định lượng vào bình định mức và tính sai số thật của mình.',
+    target_url: '/can-phan-tich', category: 'lab', domain: 'pharmacy' },
+  { alias: 'do-hoa-tan', name: 'Thử độ hoà tan', icon: '🧫',
+    description: 'Lắp phép thử, chạy đủ số cốc, xét ba giai đoạn chấp nhận và so hồ sơ hoà tan bằng hệ số f2.',
+    target_url: '/do-hoa-tan', category: 'lab', domain: 'pharmacy' },
+  { alias: 'qc-vien-nen', name: 'Kiểm nghiệm viên nén', icon: '🔎',
+    description: 'Chạy trọn bộ chỉ tiêu một lô viên nén rồi kết luận đạt hay không đạt.',
+    target_url: '/qc-vien-nen', category: 'lab', domain: 'pharmacy' },
+  { alias: 'do-on-dinh', name: 'Độ ổn định và tuổi thọ thuốc', icon: '🌡️',
+    description: 'Đặt mẫu vào buồng vi khí hậu, tua thời gian rồi suy hạn dùng từ dữ liệu phân huỷ.',
+    target_url: '/do-on-dinh', category: 'lab', domain: 'pharmacy' },
+  { alias: 'theo-doi-inr', name: 'Phòng khám chống đông', icon: '🩸',
+    description: 'Mỗi tuần đọc kết quả đông máu, tìm nguyên nhân làm lệch chỉ số và chỉnh liều cho bệnh nhân ảo.',
+    target_url: '/theo-doi-inr', category: 'sim', domain: 'pharmacy' },
+  { alias: 'chinh-lieu-than', name: 'Chỉnh liều theo chức năng thận', icon: '🫘',
+    description: 'Ước tính chức năng thận bằng hai công thức rồi tra đúng bảng chỉnh liều của từng thuốc.',
+    target_url: '/chinh-lieu-than', category: 'tool', domain: 'pharmacy' },
+  { alias: 'khang-sinh-pkpd', name: 'Chỉ số PK/PD của kháng sinh', icon: '🧬',
+    description: 'Chỉnh liều, khoảng cách liều và thời gian truyền để đạt đích của từng nhóm kháng sinh.',
+    target_url: '/khang-sinh-pkpd', category: 'tool', domain: 'pharmacy' },
+  { alias: 'tuong-ky-tiem', name: 'Pha thuốc tiêm và tương kỵ', icon: '🧯',
+    description: 'Hoàn nguyên lọ bột, pha vào chai dịch và bắt lỗi tương kỵ trước khi thuốc lên buồng bệnh.',
+    target_url: '/tuong-ky-tiem', category: 'sim', domain: 'pharmacy' },
+  { alias: 'kinh-hien-vi', name: 'Kính hiển vi ảo soi bột dược liệu', icon: '🔬',
+    description: 'Đổi vật kính, lấy nét, quét trường nhìn để tìm đặc điểm vi học rồi định danh dược liệu.',
+    target_url: '/kinh-hien-vi', category: 'lab', domain: 'pharmacy' },
+  { alias: 'soi-don', name: 'Soi đơn phát hiện vấn đề dùng thuốc', icon: '🔍',
+    description: 'Bắt vấn đề trên đơn thuốc ảo — kể cả đơn đúng, vì báo bừa cũng bị trừ điểm.',
+    target_url: '/soi-don', category: 'sim', domain: 'pharmacy' },
+  { alias: 'day-chuyen-lanh', name: 'Dây chuyền lạnh và bảo quản vắc xin', icon: '❄️',
+    description: 'Xếp tủ lạnh, xử trí sự cố nhiệt độ, đọc chỉ thị lọ và làm thử nghiệm lắc.',
+    target_url: '/day-chuyen-lanh', category: 'sim', domain: 'pharmacy' },
   { alias: '3d-shelf', name: 'Kệ thuốc 3D', icon: '📦',
     description: 'Khám phá kệ thuốc 3D — tìm thuốc theo nhóm điều trị, đường dùng.',
     target_url: '/3d-shelf.html', category: 'sim', domain: 'pharmacy' },

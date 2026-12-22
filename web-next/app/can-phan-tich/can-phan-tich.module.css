@@ -1,0 +1,163 @@
+/* Giao diện riêng của phòng "Cân phân tích và pha dung dịch chuẩn".
+   Khung chung (nền, thanh đầu trang, ô số liệu, nút) lấy từ components/sim.
+   Ở đây chỉ còn phần đặc thù: lưới hai cột, bảng dung sai, danh sách thao tác. */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* hàng nút thao tác, đủ to để bấm bằng ngón tay */
+.btnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btnRow > * { min-height: 42px; }
+
+/* danh sách thao tác có ô tích */
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+}
+.check input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--sim-accent, #0ea5e9); }
+.check b { display: block; font-size: 13.5px; }
+.check small { opacity: 0.7; }
+.checkOn { border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.1); }
+
+/* bảng số liệu */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  padding: 6px 8px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.table th {
+  font-weight: 600;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  opacity: 0.65;
+}
+.table td.left, .table th.left { text-align: left; }
+.rowOn { background: rgba(14, 165, 233, 0.14); }
+
+.scroll { max-height: 280px; overflow: auto; }
+
+/* màn hình số của cân */
+.display {
+  margin: 0 0 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #0b1220;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.displayValue {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #7dd3fc;
+}
+.displayUnit { font-size: 16px; opacity: 0.7; margin-left: 6px; }
+.displayFlags {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  opacity: 0.75;
+}
+.flagBad { color: #fca5a5; }
+.flagOk { color: #6ee7b7; }
+
+.note {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  opacity: 0.72;
+}
+.warn {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.step {
+  flex: 1 1 150px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  opacity: 0.6;
+}
+.stepOn {
+  opacity: 1;
+  border-color: var(--sim-accent, #0ea5e9);
+  background: color-mix(in srgb, var(--sim-accent, #0ea5e9) 18%, transparent);
+}
+
+.select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  color: #f1f5f9;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.list { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.65; }
+.list li { margin-bottom: 4px; }

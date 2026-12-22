@@ -1,0 +1,110 @@
+/* Giao diện riêng của phòng "Nghiên cứu độ ổn định và tuổi thọ thuốc". */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btnRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.btnRow > * { min-height: 42px; }
+
+/* ba thẻ điều kiện bảo quản */
+.dkList { display: flex; flex-wrap: wrap; gap: 10px; }
+.dk {
+  flex: 1 1 190px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: left;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+.dkOn {
+  border-color: var(--sim-accent, #14b8a6);
+  background: color-mix(in srgb, var(--sim-accent, #14b8a6) 16%, transparent);
+}
+.dkTen { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+.dkSo { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--sim-accent, #14b8a6); }
+.dkLich { display: block; margin-top: 5px; font-size: 11px; opacity: 0.68; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.table th, .table td {
+  padding: 5px 7px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.table th {
+  font-weight: 600; font-size: 11px; text-transform: uppercase;
+  letter-spacing: 0.3px; opacity: 0.65;
+}
+.left { text-align: left !important; }
+.scroll { max-height: 260px; overflow: auto; }
+
+.bad { color: #f87171; font-weight: 700; }
+.ok { color: #34d399; }
+.warn { color: #fbbf24; }
+
+.note { margin-top: 10px; font-size: 12px; line-height: 1.65; opacity: 0.74; }
+.note b { opacity: 1; }
+
+.ketLuan {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.klOk { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4); }
+.klBad { background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.4); }
+.klCho { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); }
+
+.select, .input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  color: #f1f5f9;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.input { max-width: 180px; }
+
+.chon {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 12px;
+  margin-bottom: 7px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+.chon input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--sim-accent, #14b8a6); }
+.chonDung { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.1); }
+.chonSai { border-color: rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.1); }

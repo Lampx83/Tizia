@@ -1,0 +1,133 @@
+/* Phần giao diện riêng của buồng pha thuốc tiêm.
+   Khung chung (thanh đầu trang, ô mục tiêu, khối số liệu, nút) lấy từ
+   components/sim/SimShell — ở đây chỉ còn lưới chọn thuốc, chai dịch và bảng
+   kết quả chấm. Trang luôn nền tối nên màu chữ cố định sáng là đúng. */
+
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 760px) {
+  .grid2 { grid-template-columns: 1fr; }
+}
+
+/* dãy thẻ chọn (thuốc, dung môi, dịch truyền) */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pick {
+  flex: 1 1 150px;
+  min-height: 46px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.pick:hover { background: rgba(255, 255, 255, 0.1); }
+.pick[data-on='1'] {
+  border-color: var(--sim-accent, #f97316);
+  background: color-mix(in srgb, var(--sim-accent, #f97316) 20%, rgba(2, 6, 23, 0.6));
+}
+.pickSub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  opacity: 0.62;
+}
+
+.canvasWrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.canvasWrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0b1220;
+}
+
+/* bảng kiểm (vô khuẩn, nhãn) */
+.checks {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.check {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.check input { margin-top: 2px; accent-color: var(--sim-accent, #f97316); width: 17px; height: 17px; flex: none; }
+
+/* cảnh báo tương kỵ */
+.alert {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  font-size: 13px;
+  line-height: 1.6;
+  border-left: 3px solid;
+}
+.alertBad { background: rgba(127, 29, 29, 0.42); border-color: #f87171; }
+.alertWarn { background: rgba(120, 53, 15, 0.42); border-color: #fbbf24; }
+.alertOk { background: rgba(6, 78, 59, 0.38); border-color: #34d399; }
+.alertSrc {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  opacity: 0.68;
+}
+
+/* bảng chấm điểm */
+.scoreTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.scoreTable th,
+.scoreTable td {
+  padding: 8px 9px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.scoreTable th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.6; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+.rowOk td:first-child { color: #34d399; }
+.rowBad td:first-child { color: #f87171; }
+
+.btnRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 12px;
+}
+
+.note {
+  margin: 9px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  opacity: 0.72;
+}

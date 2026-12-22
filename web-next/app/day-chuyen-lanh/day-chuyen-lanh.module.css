@@ -1,0 +1,159 @@
+/* Giao diện riêng của phòng dây chuyền lạnh: tủ lạnh chia vùng, biểu đồ nhiệt
+   độ, thẻ VVM và thử nghiệm lắc. Khung chung lấy từ components/sim/SimShell.
+   Trang luôn nền tối nên màu chữ cố định sáng là đúng. */
+
+.lots { display: flex; flex-wrap: wrap; gap: 8px; }
+.lot {
+  flex: 1 1 150px;
+  min-height: 48px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.lot:hover { background: rgba(255, 255, 255, 0.1); }
+.lot[data-on='1'] {
+  border-color: var(--sim-accent, #0891b2);
+  background: color-mix(in srgb, var(--sim-accent, #0891b2) 24%, rgba(2, 6, 23, 0.6));
+}
+.lot[data-placed='1'] { opacity: 0.4; }
+.lotSub { display: block; margin-top: 2px; font-size: 11px; opacity: 0.62; }
+.freeze { color: #7dd3fc; }
+
+/* tủ lạnh */
+.fridge {
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(8, 145, 178, 0.14), rgba(2, 6, 23, 0.5));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.zone {
+  width: 100%;
+  min-height: 62px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f1f5f9;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.zone:hover { background: rgba(255, 255, 255, 0.09); }
+.zoneTop { background: rgba(125, 211, 252, 0.12); }
+.zoneDoor { background: rgba(251, 191, 36, 0.1); }
+.zoneWall { background: rgba(248, 113, 113, 0.1); }
+.zoneHead { font-size: 13px; font-weight: 700; }
+.zoneHint { display: block; font-size: 11px; opacity: 0.6; margin-top: 1px; }
+.zoneItems { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.chipOk { background: rgba(52, 211, 153, 0.22); border-color: rgba(52, 211, 153, 0.5); }
+.chipBad { background: rgba(248, 113, 113, 0.22); border-color: rgba(248, 113, 113, 0.55); }
+
+.canvasWrap { border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); }
+.canvasWrap canvas { display: block; width: 100%; height: auto; background: #0b1220; }
+
+.caseBar { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 11px; }
+.caseChip {
+  padding: 7px 12px;
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.caseChip[data-on='1'] {
+  border-color: var(--sim-accent, #0891b2);
+  background: color-mix(in srgb, var(--sim-accent, #0891b2) 26%, rgba(2, 6, 23, 0.6));
+  font-weight: 700;
+}
+
+.checks { list-style: none; margin: 11px 0 0; padding: 0; display: grid; gap: 7px; }
+.check {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.check input { margin-top: 2px; width: 18px; height: 18px; flex: none; accent-color: var(--sim-accent, #0891b2); }
+.checkOk { border-color: rgba(52, 211, 153, 0.5); background: rgba(6, 78, 59, 0.3); }
+.checkBad { border-color: rgba(248, 113, 113, 0.5); background: rgba(127, 29, 29, 0.28); }
+.checkWhy { display: block; margin-top: 4px; font-size: 11.5px; opacity: 0.8; }
+
+/* VVM */
+.vvmGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 11px;
+}
+.vvmCard {
+  padding: 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+.vvmCard svg { width: 100%; max-width: 118px; height: auto; }
+.vvmLabel { font-size: 12px; line-height: 1.5; margin: 7px 0 9px; opacity: 0.85; }
+.vvmBtns { display: flex; gap: 6px; }
+.vvmBtn {
+  flex: 1;
+  min-height: 38px;
+  padding: 7px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.vvmBtn[data-on='1'] { border-color: var(--sim-accent, #0891b2); background: color-mix(in srgb, var(--sim-accent, #0891b2) 28%, transparent); font-weight: 700; }
+.vvmBtn[data-ok='1'] { border-color: #34d399; background: rgba(6, 78, 59, 0.5); }
+.vvmBtn[data-ok='0'] { border-color: #f87171; background: rgba(127, 29, 29, 0.5); }
+.vvmWhy { font-size: 11.5px; line-height: 1.55; margin-top: 8px; opacity: 0.82; text-align: left; }
+
+.btnRow { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+.note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.65; opacity: 0.78; }
+.warnBox {
+  margin-top: 11px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  font-size: 12.8px;
+  line-height: 1.65;
+  background: rgba(120, 53, 15, 0.35);
+  border-left: 3px solid #fbbf24;
+}
+.okBox {
+  margin-top: 11px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  font-size: 12.8px;
+  line-height: 1.65;
+  background: rgba(6, 78, 59, 0.34);
+  border-left: 3px solid #34d399;
+}

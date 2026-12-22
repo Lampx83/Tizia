@@ -27,12 +27,22 @@ const ALLOWED = new Set([
   'apps', 'assets', 'subject', 'module',
   'it-algo-viz', 'it-cipher-ctf', 'it-code-lab', 'it-sql-playground', 'it-web-playground',
   'bao-che-hub', 'sap-xep-hub',
+  // phòng mô phỏng mới (chỉ có bản Next — xem NEXT_ONLY bên dưới)
+  'doc-pho', 'can-phan-tich', 'do-hoa-tan', 'qc-vien-nen', 'do-on-dinh', 'theo-doi-inr', 'chinh-lieu-than', 'khang-sinh-pkpd', 'tuong-ky-tiem', 'kinh-hien-vi', 'soi-don', 'day-chuyen-lanh', 'mo-phong-duoc',
 ]);
 
-// Các trang target là HTML vanilla — vẫn phục vụ từ Express (không phải Next).
-// Ở web-next trỏ thẳng gốc để iframe nạp đúng nội dung gốc.
+// Phần lớn trang target là HTML vanilla — vẫn phục vụ từ Express (không phải Next),
+// nên iframe trỏ thẳng file .html gốc.
+//
+// Riêng các phòng mô phỏng làm mới (từ 22/12/2026) CHỈ có bản Next, không có file
+// .html nào ở Express — thêm '.html' vào sẽ ra 404. Những trang đó dùng URL sạch.
+const NEXT_ONLY = new Set([
+  'doc-pho', 'can-phan-tich', 'do-hoa-tan', 'qc-vien-nen', 'do-on-dinh', 'theo-doi-inr', 'chinh-lieu-than', 'khang-sinh-pkpd', 'tuong-ky-tiem', 'kinh-hien-vi', 'soi-don', 'day-chuyen-lanh', 'mo-phong-duoc',
+]);
+
 function targetUrl(target: string, room: string): string {
-  return '/' + encodeURIComponent(target) + '.html' + (room ? '#room=' + encodeURIComponent(room) : '');
+  const base = '/' + encodeURIComponent(target) + (NEXT_ONLY.has(target) ? '' : '.html');
+  return base + (room ? '#room=' + encodeURIComponent(room) : '');
 }
 
 export default function CastView() {

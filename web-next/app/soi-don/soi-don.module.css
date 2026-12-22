@@ -1,0 +1,188 @@
+/* Giao diện riêng của phòng soi đơn thuốc: thẻ hồ sơ người bệnh, bảng đơn
+   thuốc bấm được, bảng kết quả chấm. Khung chung lấy từ components/sim/SimShell.
+   Trang luôn nền tối nên màu chữ cố định sáng là đúng. */
+
+.caseBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.caseChip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 12.5px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.caseChip[data-on='1'] {
+  border-color: var(--sim-accent, #16a34a);
+  background: color-mix(in srgb, var(--sim-accent, #16a34a) 26%, rgba(2, 6, 23, 0.6));
+  font-weight: 700;
+}
+.caseChip[data-done='1']::after { content: ' ✓'; opacity: 0.8; }
+
+/* hồ sơ người bệnh */
+.profile {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 9px;
+}
+.field {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fieldKey {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  opacity: 0.6;
+  margin-bottom: 2px;
+}
+.fieldMissing { border-color: rgba(248, 113, 113, 0.5); background: rgba(127, 29, 29, 0.25); }
+.missing { color: #f87171; font-style: italic; }
+
+.story {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* bảng đơn thuốc */
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.rx {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.rx th,
+.rx td {
+  padding: 9px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.rx th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.6; }
+.rxRow { cursor: pointer; }
+.rxRow:hover td { background: rgba(255, 255, 255, 0.05); }
+.rxRow[data-on='1'] td { background: color-mix(in srgb, var(--sim-accent, #16a34a) 18%, transparent); }
+.rxRow[data-flagged='1'] td:first-child::before { content: '🚩 '; }
+
+.rxTotal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 12.5px;
+  opacity: 0.78;
+}
+
+/* khung đánh dấu vấn đề */
+.marker {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid color-mix(in srgb, var(--sim-accent, #16a34a) 35%, transparent);
+}
+.markerRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+@media (max-width: 680px) {
+  .markerRow { grid-template-columns: 1fr; }
+}
+.sel { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.sel select {
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #1e293b;
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 13px;
+}
+
+.flagList {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.flag {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.flagX {
+  flex: none;
+  margin-left: auto;
+  padding: 3px 9px;
+  min-height: 28px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* bảng kiểm hình thức */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.check {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12.8px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.check input { margin-top: 2px; width: 17px; height: 17px; flex: none; accent-color: var(--sim-accent, #16a34a); }
+
+.btnRow { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+
+/* kết quả */
+.result {
+  padding: 11px 13px;
+  border-radius: 11px;
+  font-size: 13px;
+  line-height: 1.65;
+  border-left: 3px solid;
+  margin-bottom: 9px;
+}
+.resHit { background: rgba(6, 78, 59, 0.38); border-color: #34d399; }
+.resPart { background: rgba(120, 53, 15, 0.4); border-color: #fbbf24; }
+.resMiss { background: rgba(127, 29, 29, 0.38); border-color: #f87171; }
+.resFalse { background: rgba(76, 29, 149, 0.34); border-color: #a78bfa; }
+.resSrc { display: block; margin-top: 5px; font-size: 11px; opacity: 0.68; }
+.resHead { font-weight: 700; }
+
+.note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.65; opacity: 0.78; }

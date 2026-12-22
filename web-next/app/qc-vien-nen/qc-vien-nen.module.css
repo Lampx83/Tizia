@@ -1,0 +1,119 @@
+/* Giao diện riêng của phòng "Kiểm nghiệm viên nén".
+   Khung chung lấy từ components/sim; ở đây là bảng số liệu, hoạt ảnh và phiếu. */
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btnRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.btnRow > * { min-height: 42px; }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  padding: 5px 7px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #101a2e;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  opacity: 0.8;
+}
+.left { text-align: left !important; }
+.scroll { max-height: 300px; overflow: auto; border-radius: 10px; }
+
+.bad { color: #f87171; font-weight: 700; }
+.ok { color: #34d399; }
+.warn { color: #fbbf24; }
+
+.note { margin-top: 10px; font-size: 12px; line-height: 1.65; opacity: 0.74; }
+.note b { opacity: 1; }
+
+.select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  color: #f1f5f9;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* kết luận từng chỉ tiêu */
+.ketLuan {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.klOk { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4); }
+.klBad { background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.4); }
+.klCho { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); opacity: 0.8; }
+
+/* phiếu kiểm nghiệm */
+.phieu { width: 100%; border-collapse: collapse; font-size: 13px; }
+.phieu th, .phieu td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.phieu th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; opacity: 0.65; }
+.phieu td:last-child { text-align: right; white-space: nowrap; }
+
+/* ô chọn của phần luyện tập */
+.chon {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 12px;
+  margin-bottom: 7px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+}
+.chon input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--sim-accent, #0284c7); }
+.chonDung { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.1); }
+.chonSai { border-color: rgba(248, 113, 113, 0.55); background: rgba(248, 113, 113, 0.1); }
+
+.chip {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.1);
+}
+.chipOk { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
+.chipBad { background: rgba(248, 113, 113, 0.22); color: #fca5a5; }

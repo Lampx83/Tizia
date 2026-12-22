@@ -1,0 +1,193 @@
+/* Giao diện chung của các phòng mô phỏng trường Dược.
+   Trang mô phỏng nằm NGOÀI allowlist nền sáng (lib/theme-routes.ts) nên luôn nền
+   tối — màu chữ ở đây cố định sáng là đúng, không cần cặp sáng/tối.
+   Màu nhấn mỗi phòng truyền vào qua biến --sim-accent (mặc định hổ phách Tizia). */
+
+.root {
+  --sim-accent: #fbbf24;
+  --sim-ok: #34d399;
+  --sim-warn: #fbbf24;
+  --sim-bad: #f87171;
+  /* tràn hết bề ngang khung nội dung của web-next */
+  margin: -1rem calc(50% - 50vw) 0;
+  min-height: 100vh;
+  padding-bottom: 48px;
+  color: #f1f5f9;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, color-mix(in srgb, var(--sim-accent) 18%, transparent), transparent),
+    linear-gradient(180deg, #0f172a, #1e293b);
+}
+.root * { box-sizing: border-box; }
+
+/* ── thanh đầu trang ───────────────────────────────────────── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.back {
+  color: #f1f5f9;
+  opacity: 0.75;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.back:hover { opacity: 1; }
+.heading {
+  font-weight: 700;
+  font-size: 14px;
+}
+.spacer { flex: 1; }
+
+.badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #334155;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+.badgeOk { background: var(--sim-ok); color: #042f22; }
+.badgeWarn { background: #78350f; color: #fde68a; }
+.badgeBad { background: #7f1d1d; color: #fecaca; }
+
+/* ── thân trang ────────────────────────────────────────────── */
+.body {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.hint {
+  margin: 0 auto 16px;
+  padding: 11px 15px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  background: color-mix(in srgb, var(--sim-accent) 12%, rgba(2, 6, 23, 0.6));
+  border: 1px solid color-mix(in srgb, var(--sim-accent) 35%, transparent);
+}
+
+.panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.panelTitle {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--sim-accent) 80%, #fff);
+}
+
+/* dãy số liệu đọc nhanh */
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cell {
+  flex: 1 1 110px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.cellValue {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.cellLabel {
+  margin-top: 2px;
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  opacity: 0.68;
+}
+.toneOk .cellValue { color: var(--sim-ok); }
+.toneWarn .cellValue { color: var(--sim-warn); }
+.toneBad .cellValue { color: var(--sim-bad); }
+.toneAccent .cellValue { color: var(--sim-accent); }
+
+/* thanh trượt tham số */
+.range { display: flex; flex-direction: column; gap: 5px; }
+.rangeLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  opacity: 0.88;
+}
+.rangeLabel b { color: var(--sim-accent); font-variant-numeric: tabular-nums; }
+.range input[type='range'] { width: 100%; accent-color: var(--sim-accent); }
+.rangeNote { font-size: 11px; opacity: 0.6; }
+
+/* nút */
+.btn {
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f1f5f9;
+  background: rgba(255, 255, 255, 0.07);
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.13); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btnPrimary {
+  background: var(--sim-accent);
+  border-color: transparent;
+  color: #0f172a;
+}
+.btnPrimary:hover:not(:disabled) { filter: brightness(1.08); background: var(--sim-accent); }
+
+/* nguồn tham chiếu chuyên môn */
+.source {
+  max-width: 1000px;
+  margin: 8px auto 0;
+  padding: 0 16px;
+  font-size: 11.5px;
+  line-height: 1.65;
+  opacity: 0.62;
+}
+.source b { opacity: 0.9; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 68px;
+  z-index: 40;
+  transform: translateX(-50%);
+  max-width: min(520px, 92vw);
+  padding: 10px 18px;
+  border-radius: 10px;
+  border-left: 3px solid var(--sim-accent);
+  background: rgba(2, 6, 23, 0.92);
+  font-size: 13.5px;
+  line-height: 1.5;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 720px) {
+  .topbar { font-size: 11.5px; gap: 8px; padding: 9px 12px; }
+  .heading { font-size: 12.5px; }
+  .body { padding: 12px; }
+  .cellValue { font-size: 16px; }
+}
