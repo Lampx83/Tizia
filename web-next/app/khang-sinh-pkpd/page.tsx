@@ -530,7 +530,7 @@ export default function KhangSinhPkPdPage() {
   }, [tdmCalc, tdmDose, tdmNewDose, tdmLo, tdmHi, say]);
 
   return (
-    <SimShell trai={[1]}
+    <SimShell trai={[0]}
       accent="#84cc16"
       backHref="/space?b=clinic&domain=pharmacy"
       backLabel="BV Thực hành"
@@ -562,54 +562,8 @@ export default function KhangSinhPkPdPage() {
         </>
       }
     >
-      {/* ───────────── Ba nhóm chỉ số ───────────── */}
-      <SimPanel gon title="1 · Ba kiểu chỉ số quyết định hiệu quả">
-        <div className={s.groupCards}>
-          {groups.map((g) => {
-            const on = target?.group.id === g.id;
-            return (
-              <div key={g.id} className={`${s.card} ${on ? s.cardOn : ''}`} style={{ color: g.color }}>
-                <div className={s.cardTitle}>{g.name}</div>
-                <span className={s.cardIdx}>{g.indexLabel}</span>
-                <div className={s.cardBody}>
-                  <div style={{ opacity: 0.85, marginBottom: 6 }}>{g.indexVn}.</div>
-                  <div>{g.idea}</div>
-                  <ul className={s.cardList}>
-                    {g.targets.map((t) => (
-                      <li key={t.id}>
-                        <b>{t.drug}:</b> {t.value}
-                      </li>
-                    ))}
-                  </ul>
-                  <div style={{ marginTop: 6 }}>
-                    <b>Tối ưu:</b> {g.optimize}
-                  </div>
-                  {g.caution ? (
-                    <div style={{ marginTop: 6, opacity: 0.8 }}>⚠️ {g.caution}</div>
-                  ) : null}
-                  <div style={{ marginTop: 6, fontSize: 11, opacity: 0.55 }}>📚 {g.source}</div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </SimPanel>
-
       {/* ───────────── Mô phỏng ───────────── */}
-      <SimPanel title="2 · Đường cong nồng độ và ngưỡng ức chế của vi khuẩn">
-        <div className={s.segRow} style={{ marginBottom: 12 }}>
-          {allTargets.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className={`${s.seg} ${target?.id === t.id ? s.segOn : ''}`}
-              onClick={() => setTargetId(t.id)}
-            >
-              {t.drug.replace(/^Nhóm /, '')}
-            </button>
-          ))}
-        </div>
-
+      <SimPanel title="Đường cong nồng độ và ngưỡng ức chế">
         <canvas ref={canvasRef} className={s.canvas} width={CW} height={CH} />
         <div className={s.legend}>
           <span><i style={{ background: 'rgba(244,114,182,0.45)' }} />diện tích dưới đường cong (một khoảng liều)</span>
@@ -646,6 +600,22 @@ export default function KhangSinhPkPdPage() {
             <b>Hướng tối ưu cho nhóm này:</b> {target.group.optimize}
           </div>
         ) : null}
+      </SimPanel>
+
+      <SimPanel title="Chọn thuốc và liều">
+        <div className={s.segRow} style={{ marginBottom: 12 }}>
+          {allTargets.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`${s.seg} ${target?.id === t.id ? s.segOn : ''}`}
+              title={t.drug}
+              onClick={() => setTargetId(t.id)}
+            >
+              {((x) => x.charAt(0).toUpperCase() + x.slice(1))(t.drug.replace(/^Nhóm /, '').replace(/ \((ví dụ )?[^)]*\)$/, (g, v) => (v ? '' : g)))}
+            </button>
+          ))}
+        </div>
 
         <h3 style={{ fontSize: 13, margin: '16px 0 8px', opacity: 0.9 }}>Chế độ liều mẫu (giữ nguyên tổng liều ngày)</h3>
         <div className={s.segRow}>
@@ -677,9 +647,42 @@ export default function KhangSinhPkPdPage() {
         </div>
       </SimPanel>
 
+      {/* ───────────── Ba nhóm chỉ số ───────────── */}
+      <SimPanel gon title="Ba kiểu chỉ số quyết định hiệu quả">
+        <div className={s.groupCards}>
+          {groups.map((g) => {
+            const on = target?.group.id === g.id;
+            return (
+              <div key={g.id} className={`${s.card} ${on ? s.cardOn : ''}`} style={{ color: g.color }}>
+                <div className={s.cardTitle}>{g.name}</div>
+                <span className={s.cardIdx}>{g.indexLabel}</span>
+                <div className={s.cardBody}>
+                  <div style={{ opacity: 0.85, marginBottom: 6 }}>{g.indexVn}.</div>
+                  <div>{g.idea}</div>
+                  <ul className={s.cardList}>
+                    {g.targets.map((t) => (
+                      <li key={t.id}>
+                        <b>{t.drug}:</b> {t.value}
+                      </li>
+                    ))}
+                  </ul>
+                  <div style={{ marginTop: 6 }}>
+                    <b>Tối ưu:</b> {g.optimize}
+                  </div>
+                  {g.caution ? (
+                    <div style={{ marginTop: 6, opacity: 0.8 }}>⚠️ {g.caution}</div>
+                  ) : null}
+                  <div style={{ marginTop: 6, fontSize: 11, opacity: 0.55 }}>📚 {g.source}</div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </SimPanel>
+
       {/* ───────────── Theo dõi nồng độ trong máu ───────────── */}
       {tdm ? (
-        <SimPanel gon title={`3 · Theo dõi nồng độ trong máu — ${tdm.name}`}>
+        <SimPanel gon title={`Theo dõi nồng độ trong máu — ${tdm.name}`}>
           <div className={s.muted} style={{ marginBottom: 10 }}>
             {tdm.subtitle ? <>{tdm.subtitle}.<br /></> : null}
             {tdm.indication ? <><b>Chỉ định:</b> {tdm.indication}<br /></> : null}

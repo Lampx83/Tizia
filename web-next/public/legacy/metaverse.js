@@ -42,11 +42,11 @@ const sessionStart = Date.now();
 // THREE.JS SCENE — pharmacy room
 // ============================================================
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xb8d4e3);
-scene.fog = new THREE.Fog(0xb8d4e3, 10, 30);
+scene.background = new THREE.Color(0xd3e4e4);
+scene.fog = new THREE.Fog(0xd3e4e4, 18, 40);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 100);
-camera.position.set(0, 2.4, 5);
+camera.position.set(0, 2.55, 5.4);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(devicePixelRatio);
@@ -57,14 +57,14 @@ document.body.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.target.set(0, 1.2, 0);
+controls.target.set(0, 1.35, -0.4);
 controls.minDistance = 1.5;
 controls.maxDistance = 12;
 controls.maxPolarAngle = Math.PI * 0.49;
 
 // ----- Lighting -----
-scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-const keyLight = new THREE.DirectionalLight(0xfff8e0, 0.9);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xf2efe8, 2.1));
+const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.5);
 keyLight.position.set(4, 8, 4);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(1024, 1024);
@@ -86,7 +86,7 @@ floor.rotation.x = -Math.PI/2;
 floor.receiveShadow = true;
 scene.add(floor);
 
-const wallMat = new THREE.MeshStandardMaterial({ color: 0xeef0f4, roughness: 0.95 });
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xdcebe8, roughness: 0.95 });
 function addWall(w, h, x, y, z, ry) {
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
   wall.position.set(x, y, z);
@@ -117,9 +117,9 @@ logoCanvas.width = 512; logoCanvas.height = 128;
 const lctx = logoCanvas.getContext('2d');
 lctx.fillStyle = '#0f766e'; lctx.fillRect(0, 0, 512, 128);
 lctx.fillStyle = '#ffffff';
-lctx.font = 'bold 64px TiziaIcon,system-ui';
+lctx.font = 'bold 50px TiziaIcon,system-ui';
 lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
-lctx.fillText('💊 PHARMACY', 256, 64);
+lctx.fillText('NHÀ THUỐC CHUNG', 256, 64);
 const logoTex = new THREE.CanvasTexture(logoCanvas);
 logoTex.colorSpace = THREE.SRGBColorSpace;
 const logo = new THREE.Mesh(
@@ -132,11 +132,13 @@ scene.add(logo);
 // Counter
 const counter = new THREE.Mesh(
   new THREE.BoxGeometry(5, 1, 1.5),
-  new THREE.MeshStandardMaterial({ color: 0x6d4c41, roughness: 0.85 })
+  ['#4fa391', '#4fa391', '#fbf8f1', '#4fa391', '#4fa391', '#4fa391'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.6 }))
 );
 counter.position.set(0, 0.5, 1.5);
 counter.castShadow = true; counter.receiveShadow = true;
 scene.add(counter);
+const matQuay = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.05, 1.7), new THREE.MeshStandardMaterial({ color: 0xfbf8f1, roughness: 0.45 }));
+matQuay.position.set(0, 0.976, 1.5); matQuay.receiveShadow = true; scene.add(matQuay);
 
 // ----- Shelf at back -----
 const SHELF_X0 = -3, SHELF_Y = 1.6, SHELF_Z = -2;
@@ -144,8 +146,8 @@ const shelf = new THREE.Group();
 shelf.position.set(0, SHELF_Y, SHELF_Z);
 scene.add(shelf);
 
-const woodMat = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.9 });
-const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(8.5, 1.6, 0.08), woodMat);
+const woodMat = new THREE.MeshStandardMaterial({ color: 0xe8c793, roughness: 0.7 });
+const shelfBack = new THREE.Mesh(new THREE.BoxGeometry(8.5, 1.6, 0.08), new THREE.MeshStandardMaterial({ color: 0x8fc4b7, roughness: 0.85 }));
 shelfBack.position.set(0, 0, -0.4);
 shelfBack.castShadow = true; shelfBack.receiveShadow = true;
 shelf.add(shelfBack);
@@ -157,14 +159,12 @@ shelfTop.position.set(0, 0.75, 0);
 shelf.add(shelfTop);
 
 // ----- Slot label texture helper -----
-function makeLabel(text, bg='#fff3e0') {
+function makeLabel(text, bg='#0f766e') {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 128;
   const x = c.getContext('2d');
   x.fillStyle = bg; x.fillRect(0, 0, 512, 128);
-  x.strokeStyle = '#8d6e63'; x.lineWidth = 6;
-  x.strokeRect(3, 3, 506, 122);
-  x.fillStyle = '#3e2723';
+  x.fillStyle = '#ffffff';
   x.font = 'bold 56px TiziaIcon,system-ui';
   x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(text, 256, 64);

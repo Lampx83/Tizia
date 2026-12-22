@@ -161,3 +161,8 @@
 
 .list { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.65; }
 .list li { margin-bottom: 4px; }
+/* màn hình số nằm ngang hàng để hình cân to hơn */
+@media (min-width: 1100px) {
+  .canvas { max-height: calc(100dvh - 400px); object-fit: contain; }
+  .steps { margin-bottom: 10px; }
+}

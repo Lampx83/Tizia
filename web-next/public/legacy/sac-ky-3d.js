@@ -53,11 +53,11 @@ newState();
 // SCENE SETUP
 // =============================================================
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1a1f2e);
+scene.background = new THREE.Color(0xd3e4e4);
 scene.fog = new THREE.Fog(0x1a1f2e, 10, 28);
 
 const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0, 2.8, 5.2);
+camera.position.set(0, 2.15, 4.3);
 camera.lookAt(0, 1, 0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -71,7 +71,7 @@ renderer.toneMappingExposure = 1.1;
 document.body.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1, 0);
+controls.target.set(0, 0.55, 0);
 controls.minDistance = 2.0;
 controls.maxDistance = 10;
 controls.minPolarAngle = 0.15;
@@ -85,7 +85,7 @@ controls.update();
 // =============================================================
 // LIGHTING
 // =============================================================
-const ambient = new THREE.AmbientLight(0xfff5e6, 0.42);
+const ambient = new THREE.AmbientLight(0xffffff, 1.15);
 scene.add(ambient);
 
 const ceilingLight = new THREE.RectAreaLight(0xffffff, 4, 4, 2);
@@ -93,7 +93,7 @@ ceilingLight.position.set(0, 5.0, 0);
 ceilingLight.lookAt(0, 0, 0);
 scene.add(ceilingLight);
 
-const sun = new THREE.DirectionalLight(0xfff5e0, 0.55);
+const sun = new THREE.DirectionalLight(0xfff5e0, 1.25);
 sun.position.set(4, 8, 5);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -103,11 +103,11 @@ sun.shadow.camera.near = 1; sun.shadow.camera.far = 20;
 sun.shadow.bias = -0.0003;
 scene.add(sun);
 
-const fillLight = new THREE.PointLight(0xa78bfa, 0.7, 14);
+const fillLight = new THREE.PointLight(0xffffff, 0.7, 14);
 fillLight.position.set(-3, 3, 3);
 scene.add(fillLight);
 
-const rimLight = new THREE.DirectionalLight(0xec4899, 0.25);
+const rimLight = new THREE.DirectionalLight(0xffffff, 0.25);
 rimLight.position.set(-3, 2, -3);
 scene.add(rimLight);
 
@@ -140,12 +140,12 @@ function makeTileTexture(color1 = '#e8eef5', color2 = '#cbd5e1', tileSize = 64, 
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(20, 16),
   new THREE.MeshStandardMaterial({
-    map: makeTileTexture('#e2e8f0', '#94a3b8', 96, 8),
+    map: makeTileTexture('#eef1ef', '#dfe6e3', 96, 8),
     roughness: 0.7, metalness: 0.05,
   })
 );
 floor.rotation.x = -Math.PI / 2;
-floor.position.y = -0.05;
+floor.position.y = -1.03;
 floor.receiveShadow = true;
 scene.add(floor);
 
@@ -192,7 +192,7 @@ const skirting = new THREE.Mesh(
   new THREE.BoxGeometry(20, 0.18, 0.06),
   new THREE.MeshStandardMaterial({ color: 0x475569 })
 );
-skirting.position.set(0, 0.04, -3.97);
+skirting.position.set(0, -0.94, -3.97);
 scene.add(skirting);
 
 // Back shelf with reagents (decoration)
@@ -334,7 +334,7 @@ for (const [x, z] of [[-3.7, 1.1], [3.7, 1.1], [-3.7, -1.1], [3.7, -1.1]]) {
 // Bench cabinet under
 const cabinet = new THREE.Mesh(
   new THREE.BoxGeometry(7.6, 0.85, 2.3),
-  new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 })
+  new THREE.MeshStandardMaterial({ color: 0x5fae9e, roughness: 0.7 })
 );
 cabinet.position.y = -0.5;
 cabinet.castShadow = true;

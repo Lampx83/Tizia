@@ -138,7 +138,7 @@ export default function ShelfMount() {
   // do engine tạo động rồi append vào document.body — giữ NGUYÊN hành vi gốc.
   return (
     <div id="info">
-      💊 Tizia · Kéo chuột xoay · Cuộn zoom · 🖐️ Bật điều khiển tay rồi pinch để xếp thuốc lên kệ đúng phân loại
+      Xếp từng hộp thuốc vào đúng ngăn
     </div>
   );
 }

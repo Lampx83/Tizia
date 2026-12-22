@@ -462,7 +462,8 @@ export default function DocPho() {
               </SimButton>
               <SimButton onClick={() => resetIr(irSample.id)}>↺ Làm lại chất này</SimButton>
             </div>
-
+          </SimPanel></div><div>
+          <SimPanel title="Gán đỉnh cho nhóm chức">
             {selPeakObj ? (
               <div className={s.peakBox}>
                 <p className={s.peakHead}>
@@ -507,7 +508,7 @@ export default function DocPho() {
             )}
 
             {irDone && <div className={s.resultBox}><b>Kết luận:</b> {irSample.answer}. {irSample.why}</div>}
-          </SimPanel></div><div>
+          </SimPanel>
 
           <SimPanel gon title="Bốn vùng của phổ hồng ngoại">
             <ul className={s.list}>

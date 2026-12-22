@@ -258,28 +258,15 @@ const LEGACY_CSS = `
   #result-modal button.primary { background: linear-gradient(135deg, #14b8a6, #0f766e); color: #fff; border: none; }
 
   /* ===== Level select modal ===== */
-  #level-modal .lm-card {
-    background: linear-gradient(180deg, #ffffff, #f3f4f6);
-    color: #1f2937; /* panel TRẮNG phải tự chốt chữ tối — không thừa kế chữ sáng của trang tối */
-    border-radius: 18px; padding: 24px 28px;
-    width: min(820px, 96vw); max-height: 92vh; overflow: auto;
-    box-shadow: 0 28px 80px rgba(0,0,0,0.5);
-  }
-  #level-modal h2 { margin: 0 0 4px; font-size: 22px; color: #14532d; }
-  #level-modal .lm-sub { font-size: 13px; opacity: 0.72; margin-bottom: 16px; }
-  #level-modal .lm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  #level-modal .lm-card-mini {
-    background: #fff; border: 2px solid #e5e7eb; border-radius: 14px; padding: 14px;
-    cursor: pointer; transition: transform .12s, border-color .12s, box-shadow .12s;
-    display: flex; flex-direction: column; gap: 4px;
-  }
-  #level-modal .lm-card-mini:hover { border-color: #14b8a6; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(20,184,166,0.15); }
-  #level-modal .lm-icon { font-size: 32px; }
-  #level-modal .lm-name { font-weight: 800; font-size: 15px; color: #14532d; }
-  #level-modal .lm-short { font-size: 11px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.4px; }
-  #level-modal .lm-desc { font-size: 12px; line-height: 1.4; color: #374151; margin-top: 4px; }
-  #level-modal .lm-meta { font-size: 11px; color: #047857; margin-top: 6px; font-family: 'SF Mono', Consolas, monospace; }
-  #level-modal .lm-badge { display: inline-block; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #3e2723; padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 800; margin-top: 4px; align-self: flex-start; }
+  #level-modal { background: rgba(15,30,38,0.28); backdrop-filter: none; align-items: stretch; justify-content: flex-start; }
+  #level-modal .lm-card { background: #fff; color: #13263a; width: min(340px, 88vw); padding: 18px 14px; overflow: auto; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+  #level-modal h2 { margin: 0 6px 10px; font-size: 18px; color: #13263a; }
+  #level-modal .lm-grid { display: flex; flex-direction: column; }
+  #level-modal .lm-card-mini { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 4px 8px; border-radius: 12px; cursor: pointer; }
+  #level-modal .lm-card-mini:hover { background: #e6f2f1; }
+  #level-modal .lm-icon { font-size: 22px; width: 28px; text-align: center; }
+  #level-modal .lm-name { font-weight: 600; font-size: 15px; flex: 1; }
+  #level-modal .lm-badge { background: #ffb020; color: #3e2723; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; }
   #level-modal .lm-foot { display: flex; gap: 8px; margin-top: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   #level-modal .lm-mp { display: flex; align-items: center; gap: 8px; font-size: 13px; }
   #level-modal .lm-mp input[type=checkbox] { width: 16px; height: 16px; accent-color: #14b8a6; }
@@ -526,12 +513,11 @@ const SKELETON = `<a class="back" href="./">← Trang chính</a>
 <div id="level-modal">
   <div class="lm-card">
     <h2>🧪 Chọn bài pha chế</h2>
-    <p class="lm-sub">Mỗi bài là một đơn pha chế thật từ sách giáo trình Bào chế Dược. Càng cao càng nhiều thành phần.</p>
     <div class="lm-grid" id="lm-grid"></div>
     <div class="lm-foot">
       <label class="lm-mp">
         <input type="checkbox" id="lm-mp-toggle" />
-        <span>Vào phòng chung (multiplayer) — nhìn thấy bạn cùng lớp pha chế cùng lúc</span>
+        <span>Pha chung với bạn cùng lớp</span>
       </label>
       <input type="text" id="lm-name" placeholder="Tên / mã SV (cho phòng chung)" maxlength="32" />
     </div>
@@ -562,7 +548,7 @@ export default function CompoundingLabPage() {
     // 2) engine module gốc (ES module, có top-level await + import three qua map).
     const engine = document.createElement('script');
     engine.type = 'module';
-    engine.src = '/legacy/compounding-lab.js?v=2';
+    engine.src = '/legacy/compounding-lab.js?v=3';
     document.body.appendChild(engine);
     appended.push(engine);
 

@@ -135,14 +135,14 @@ export default function MetaversePage() {
   // querySelector/getElementById trúng). Canvas 3D + cam-preview vẽ do engine.
   return (
     <>
-      <div id="info">🌐 <b>Metaverse</b> · phòng dược chung — pinch hoặc kéo chuột để cầm thuốc</div>
+      <div id="info"><b>Nhà thuốc chung</b> · kéo thuốc lên đúng ngăn</div>
       <a className="back" href="./">← Trang chính</a>
       <div id="players">
         <h4>👥 Trong phòng</h4>
         <div id="player-list">đang kết nối...</div>
       </div>
       <canvas id="cam-preview" width={180} height={135} />
-      <div id="status">⌛ Đang kết nối WS...</div>
+      <div id="status">Đang kết nối...</div>
       <div id="toast" />
       <div id="hover-label">
         <div className="ht" />
@@ -151,7 +151,7 @@ export default function MetaversePage() {
       </div>
       <div className="btn-bar">
         <button id="hand-toggle" className="primary">🖐️ Bật webcam</button>
-        <button id="reset-btn">🔄 Reset phòng</button>
+        <button id="reset-btn">🔄 Làm lại</button>
         <button id="submit-btn">📝 Nộp bài</button>
       </div>
     </>

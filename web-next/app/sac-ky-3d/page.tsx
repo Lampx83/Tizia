@@ -38,33 +38,31 @@ const LEGACY_CSS = `
   .stat { display: inline-flex; gap: 6px; align-items: center; }
   .stat b { color: #a78bfa; font-weight: 700; }
   .step-pill {
-    background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+    background: #1f7a8c;
     color: white; padding: 5px 12px;
     border-radius: 14px; font-weight: 700; font-size: 12px;
-    box-shadow: 0 2px 8px rgba(167,139,250,0.4);
+    
   }
   /* Tutorial overlay panel — Unity-curved-UI style */
   .tutorial {
-    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
-    background: linear-gradient(135deg, rgba(31,17,71,0.95), rgba(46,16,101,0.95));
-    border: 1px solid rgba(167,139,250,0.4);
-    border-radius: 18px; padding: 16px 22px;
-    max-width: 520px; width: calc(100vw - 40px);
-    z-index: 9; backdrop-filter: blur(14px);
-    box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(167,139,250,0.15);
+    position: fixed; top: 68px; left: 16px;
+    background: rgba(255,255,255,0.94); color: #13263a;
+    border-radius: 16px; padding: 12px 16px;
+    width: min(320px, calc(100vw - 32px));
+    z-index: 9; box-shadow: 0 6px 22px rgba(20,48,60,0.16);
   }
   .tutorial .tut-head {
     display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
   }
   .tutorial .tut-num {
     width: 32px; height: 32px; border-radius: 50%;
-    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    background: #1f7a8c;
     display: inline-flex; align-items: center; justify-content: center;
     font-weight: 800; font-size: 16px; color: white;
-    flex-shrink: 0; box-shadow: 0 0 14px rgba(236,72,153,0.4);
+    flex-shrink: 0;
   }
   .tutorial .tut-title {
-    font-size: 16px; font-weight: 700; color: #fff;
+    font-size: 16px; font-weight: 700; color: #13263a;
   }
   .tutorial .tut-body {
     font-size: 13.5px; line-height: 1.55; opacity: 0.92; margin-top: 4px;
@@ -83,7 +81,7 @@ const LEGACY_CSS = `
     z-index: 10; max-width: 92vw; flex-wrap: wrap; justify-content: center;
   }
   .panel button {
-    background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+    background: #1f7a8c;
     color: white; border: none;
     padding: 9px 18px; border-radius: 10px;
     font-family: inherit; font-weight: 700; font-size: 13px;

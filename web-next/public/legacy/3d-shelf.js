@@ -23,9 +23,9 @@ import { showWelcomeCard } from '/js/welcome-card.js?v=2';
 showWelcomeCard({
   icon: '🥽',
   title: 'Phòng dược 3D — Hướng dẫn',
-  intro: 'Mô phỏng kệ thuốc thật bằng Three.js, hỗ trợ pinch tay & VR.',
+  intro: 'Mô phỏng kệ thuốc thật bằng Three.js, dùng chuột, tay hoặc kính VR.',
   bullets: [
-    'Pinch ngón cái + trỏ (hoặc click) vào thùng carton để mở.',
+    'Bấm vào thùng để mở, rồi kéo từng hộp lên ngăn.',
     'Cầm từng hộp thuốc và kéo lên kệ — ô đúng nhóm sẽ glow xanh.',
     'Sai ô sẽ glow đỏ. Nhả ra gần ô đúng để snap.',
     'Bấm "Nộp bài" để lưu điểm, "Làm lại" để chơi lại.',
@@ -34,7 +34,7 @@ showWelcomeCard({
     { key: 'V', desc: 'vào chế độ VR-Preview (đi quanh phòng)' },
     { key: '🥽', desc: 'ENTER VR nếu có kính (góc dưới)' },
   ] },
-  tip: 'Di chuột để xoay · cuộn để zoom · pinch hoặc click trên thùng để mở.',
+  tip: 'Di chuột để xoay · cuộn để zoom · bấm vào thùng để mở.',
   persistKey: 'tizia:welcome:3d-shelf',
   dismissLabel: 'Bắt đầu xếp thuốc',
 });
@@ -538,13 +538,14 @@ help.style.cssText = 'position:absolute;top:54px;left:12px;background:rgba(255,2
 help.innerHTML = '<b>Kiểm tra WebXR…</b>';
 document.body.appendChild(help);
 
+help.style.display = 'none';
 (async () => {
-  let status = '';
+  let status = '', ok = false;
   if (!('xr' in navigator)) {
     status = '❌ Trình duyệt không có WebXR. Dùng Chrome ≥ 79 hoặc Edge.';
   } else {
     try {
-      const ok = await navigator.xr.isSessionSupported('immersive-vr');
+      ok = await navigator.xr.isSessionSupported('immersive-vr');
       status = ok
         ? '✅ WebXR sẵn sàng — bấm <b>ENTER VR</b> dưới đáy.'
         : '⚠️ Chrome có WebXR nhưng không thấy thiết bị VR.';
@@ -552,6 +553,9 @@ document.body.appendChild(help);
       status = '⚠️ WebXR bị chặn: ' + e.message;
     }
   }
+  // Không có kính thì khỏi bày hướng dẫn VR.
+  vrBtn.style.visibility = ok ? '' : 'hidden';
+  help.style.display = ok ? '' : 'none';
   help.innerHTML = `
     <div style="font-weight:600;margin-bottom:6px">VR · Chrome</div>
     <div style="margin-bottom:6px">${status}</div>
@@ -635,8 +639,8 @@ vrWorld.scale.setScalar(0.06);
 vrWorld.position.set(0, 0.9, -0.6);
 scene.add(vrWorld);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-const key = new THREE.DirectionalLight(0xffffff, 0.8);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xe9e2d6, 1.9));
+const key = new THREE.DirectionalLight(0xfff6e8, 1.5);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 key.shadow.camera.left = -5; key.shadow.camera.right = 5;
@@ -906,10 +910,8 @@ function makeSlotLabelTexture(text) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 128;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#fff3e0'; ctx.fillRect(0, 0, 512, 128);
-  ctx.strokeStyle = '#8d6e63'; ctx.lineWidth = 6;
-  ctx.strokeRect(3, 3, 506, 122);
-  ctx.fillStyle = '#3e2723';
+  ctx.fillStyle = '#0f766e'; ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 56px TiziaIcon,system-ui, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, 256, 64);
@@ -928,8 +930,8 @@ const shelf = new THREE.Group();
 shelf.position.set(0, SHELF_Y, SHELF_Z);
 vrWorld.add(shelf);
 
-const woodMat = new THREE.MeshStandardMaterial({ color: 0xa1887f, roughness: 0.9 });
-const woodMatDark = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.95 });
+const woodMat = new THREE.MeshStandardMaterial({ color: 0xe8c793, roughness: 0.7 });
+const woodMatDark = new THREE.MeshStandardMaterial({ color: 0x8fc4b7, roughness: 0.85 });
 
 const shelfBack = new THREE.Mesh(
   new THREE.BoxGeometry(SHELF_TOTAL_W, SLOT_H + 2*SHELF_THICK, SHELF_THICK),
@@ -954,6 +956,13 @@ const shelfTop = new THREE.Mesh(
 shelfTop.position.y = SLOT_H/2 + SHELF_THICK/2;
 shelfTop.castShadow = true; shelfTop.receiveShadow = true;
 shelf.add(shelfTop);
+
+// Mặt bàn và tường, để kệ không lơ lửng giữa khoảng trống
+const ban = new THREE.Mesh(new THREE.BoxGeometry(Math.max(SHELF_TOTAL_W + 5, 20), 0.5, 13), new THREE.MeshStandardMaterial({ color: 0xeae5da, roughness: 0.7 }));
+ban.position.set(0, -0.26, 0.6); ban.receiveShadow = true; vrWorld.add(ban);
+const chanBan = new THREE.Mesh(new THREE.BoxGeometry(Math.max(SHELF_TOTAL_W + 4, 19), 14, 12), new THREE.MeshStandardMaterial({ color: 0x5fae9e, roughness: 0.8 }));
+chanBan.position.set(0, -7.5, 0.5); vrWorld.add(chanBan);
+scene.background = new THREE.Color(0xd3e4e4);
 
 const slots = [];
 for (let i = 0; i <= MEDICINES_DATA.length; i++) {
@@ -1004,7 +1013,7 @@ const T_CH = MED_H + 0.25;                                   // 2.65 — thấp 
 const T_CD = MED_D + 2 * (T_WALL + 0.2);                     // ~1.66
 const TRAINING_CARTON_Z = 3;
 
-const cardboardMatNew = new THREE.MeshStandardMaterial({ color: 0xa1887f, roughness: 0.92 });
+const cardboardMatNew = new THREE.MeshStandardMaterial({ color: 0xd3a469, roughness: 0.92 });
 function tMesh(g) {
   const m = new THREE.Mesh(g, cardboardMatNew);
   m.castShadow = true; m.receiveShadow = true;
@@ -1063,7 +1072,7 @@ setTrainingFlapAngle(0);
 // Nhãn "Pinch để mở" — to, đứng trên mặt trước carton, luôn thấy
 const openLabel = new THREE.Mesh(
   new THREE.PlaneGeometry(T_CW * 0.7, 0.8),
-  new THREE.MeshBasicMaterial({ map: makeSlotLabelTexture('👆 Pinch để mở'), transparent: true })
+  new THREE.MeshBasicMaterial({ map: makeSlotLabelTexture('Bấm để mở'), transparent: true })
 );
 openLabel.position.set(0, 0, T_CD/2 + T_WALL/2 + 0.01);
 trainingCarton.add(openLabel);
@@ -1117,7 +1126,7 @@ function openTrainingCarton() {
         liftMedicine(m);   // hộp nhô lên trên carton để dễ thấy + dễ pinch
       }, i * 120);
     });
-    setHint('✋ Pinch hộp thuốc rồi kéo đến đúng ô kệ');
+    setHint('Kéo từng hộp lên đúng ngăn');
   }, TRAINING_FLAP_DUR * 1000 + 100);
 }
 
@@ -1176,10 +1185,19 @@ vrWorld.updateMatrixWorld(true);
 const trainingCenterLocal = new THREE.Vector3(0, 1.5, 0);
 const trainingCenterWorld = trainingCenterLocal.clone().applyMatrix4(vrWorld.matrixWorld);
 controls.target.copy(trainingCenterWorld);
-camera.position.set(trainingCenterWorld.x, trainingCenterWorld.y + 1.25, trainingCenterWorld.z + 1.3);
+{
+  const rong = (SHELF_TOTAL_W + 1.5) * 0.06, tan = Math.tan(20 * Math.PI / 180);
+  const xa = Math.max(0.98, rong / 2 / (tan * innerWidth / innerHeight) + 0.18);
+  controls.target.z -= 0.05;
+  camera.position.set(trainingCenterWorld.x, trainingCenterWorld.y + xa * 0.7, trainingCenterWorld.z + xa * 0.72);
+}
 worldCartonCenter.copy(trainingCenterWorld);   // updateHandTracking projects cursor onto a plane through this point
 controls.minDistance = 0.4;
-controls.maxDistance = 5;
+controls.maxDistance = 2.6;
+controls.minPolarAngle = 0.5;
+controls.maxPolarAngle = 1.42;   // không chui xuống dưới mặt bàn
+controls.minAzimuthAngle = -0.9;
+controls.maxAzimuthAngle = 0.9;
 
 // Khoảng cách snap (vrWorld local) — pinch nhả gần ô này thì hộp tự bám vào
 const SNAP_DIST = SLOT_W * 0.8;
@@ -1300,7 +1318,7 @@ setFlapAngle(0);
 
 // Hint label
 const hint = document.createElement('div');
-hint.style.cssText = 'position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.65);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;font-family:TiziaIcon,system-ui,sans-serif;z-index:10;pointer-events:none;transition:opacity .3s';
+hint.style.cssText = 'position:absolute;bottom:' + (innerWidth < 720 ? 74 : 14) + 'px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.65);color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;font-family:TiziaIcon,system-ui,sans-serif;z-index:10;pointer-events:none;transition:opacity .3s';
 hint.textContent = '🖱️ Bấm vào thùng để mở';
 document.body.appendChild(hint);
 function setHint(msg) { hint.textContent = msg; hint.style.opacity = msg ? '1' : '0'; }
@@ -1534,7 +1552,7 @@ function snapMedicineOnRelease(med) {
   med.mesh.position.x = Math.max(-T_CW/2 + MED_W/2, Math.min(T_CW/2 - MED_W/2, med.mesh.position.x));
   med.mesh.position.z = Math.max(TRAINING_CARTON_Z - 0.3, Math.min(TRAINING_CARTON_Z + 0.3, med.mesh.position.z));
   med.mesh.position.y = MED_REVEAL_Y;
-  setHint('🖐️ Chụm ngón cái + trỏ để cầm hộp · Nộp bài khi xong');
+  setHint('Kéo hộp lên đúng ngăn, xong thì bấm Nộp bài');
 }
 
 // Detect insecure context: webcam yêu cầu HTTPS hoặc localhost
@@ -1721,11 +1739,11 @@ resetBtn.addEventListener('click', () => {
   for (const s of slots) s.placedBoxId = null;
   resetTrainingCarton();   // đóng carton + ẩn 4 hộp về vị trí ban đầu
   resultPanel.style.display = 'none';
-  setHint('🖐️ Bật điều khiển tay rồi pinch vào thùng để mở');
+  setHint('Bấm vào thùng để mở');
 });
 
 // Cập nhật hint khởi đầu cho phù hợp MVP đào tạo
-setHint('🖐️ Bật điều khiển tay rồi pinch vào thùng để mở');
+setHint('Bấm vào thùng để mở');
 
 // ============================================================
 // HOVER LABEL — DOM tooltip projecting medicine info while mouse/hand hovers
@@ -1738,7 +1756,7 @@ document.body.appendChild(hoverLabel);
 
 const hoverPress = document.createElement('div');
 hoverPress.id = 'hover-press';
-hoverPress.innerHTML = 'Pinch hoặc <span class="kb">click</span> để cầm';
+hoverPress.innerHTML = 'Kéo để cầm';
 document.body.appendChild(hoverPress);
 
 let hoverTarget = null;          // current medicine being hovered (renderer-loop projects its world pos)

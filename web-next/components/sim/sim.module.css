@@ -95,17 +95,18 @@
 }
 .panelTitle {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
   color: color-mix(in srgb, var(--sim-accent) 80%, #fff);
 }
 
-/* hai cột: hình bên trái đứng yên, điều khiển bên phải */
+/* hai cột: cả phòng vừa một màn hình, hình bên trái, điều khiển bên phải; cột nào dài thì tự cuộn */
 @media (min-width: 1100px) {
-  .hai { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(400px, 1fr); gap: 14px; align-items: start; }
-  .cotHinh { position: sticky; top: 116px; }
+  .root:has(.hai) { height: calc(100dvh - 57px); min-height: 540px; padding-bottom: 0; display: flex; flex-direction: column; margin-bottom: -24px; }
+  .root:has(.hai) .body { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; padding-block: 12px; }
+  .root:has(.hai) .topbar { position: static; }
+  .hai { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(400px, 1fr); gap: 14px; }
+  .hai > div { min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; }
 }
 
 .gon { padding-block: 0; }
@@ -134,10 +135,8 @@
 }
 .cellLabel {
   margin-top: 2px;
-  font-size: 10.5px;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  opacity: 0.68;
+  font-size: 12.5px;
+  opacity: 0.75;
 }
 .toneOk .cellValue { color: var(--sim-ok); }
 .toneWarn .cellValue { color: var(--sim-warn); }

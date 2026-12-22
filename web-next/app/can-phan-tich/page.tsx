@@ -490,7 +490,7 @@ export default function CanPhanTichPage() {
   }
 
   return (
-    <SimShell dau={1} trai={[1, 2]}
+    <SimShell dau={1} trai={[1]}
       accent="#0ea5e9"
       backHref="/space?b=lab_qc&domain=pharmacy"
       backLabel="PTN Kiểm nghiệm"
@@ -531,41 +531,8 @@ export default function CanPhanTichPage() {
         ))}
       </div>
 
-      <SimPanel title="Đề bài">
-        <select
-          className={s.select}
-          value={bai.id}
-          onChange={(e) => { setBaiId(e.target.value); lamLai(); }}
-        >
-          {dsBai.map((b) => <option key={b.id} value={b.id}>{b.de}</option>)}
-        </select>
-        <SimReadout
-          cells={[
-            { label: 'Chất chuẩn', value: <span style={{ fontSize: 14 }}>{chuan.ten}</span> },
-            { label: 'Khối lượng cần cân', value: `${fmt(chuan.khoiLuongCanMg, 0)} mg`, tone: 'accent' },
-            { label: 'Bình định mức', value: `${binh.dungTichMl} mL` },
-            { label: 'Nồng độ yêu cầu', value: `${fmt(bai.nongDoYeuCau, 3)}`, tone: 'accent' },
-            { label: 'Độ tinh khiết', value: `${fmt(chuan.doTinhKhiet, 1)} %` },
-          ]}
-        />
-        <div className={s.note}>
-          {chuan.dang}. {chuan.ghiChu} Dung môi: {chuan.dungMoi}. Đơn vị nồng độ: {bai.donVi}.
-        </div>
-        {duoiMucToiThieu && (
-          <div className={s.warn}>
-            ⚠️ <b>Khối lượng cân tối thiểu.</b> Cân này có độ lặp lại s = {fmt(can.doLapLaiMg, 3)} mg,
-            bước chia d = {fmt(can.buocChiaMg, 1)} mg.
-            {theoSan && <> Vì s &lt; 0,41 × d = {fmt(0.41 * can.buocChiaMg, 3)} mg nên phải thay
-              s = {fmt(sDung, 3)} mg.</>}{' '}
-            Do đó m<sub>min</sub> = 2000 × {fmt(sDung, 3)} = <b>{fmt(mMin, 0)} mg</b>, lớn hơn khối lượng
-            cần cân {fmt(chuan.khoiLuongCanMg, 0)} mg. Cân ít như vậy thì sai số tương đối quá lớn —
-            trên thực tế phải cân nhiều hơn rồi pha loãng, hoặc dùng cân có độ lặp lại tốt hơn.
-          </div>
-        )}
-      </SimPanel>
-
-      {chang === 'can' && (
-        <div className={s.grid}>
+      <div>
+        {chang === 'can' && (
           <SimPanel title="Cân phân tích 4 số lẻ">
             <div className={s.display}>
               <div className={s.displayValue}>
@@ -591,8 +558,73 @@ export default function CanPhanTichPage() {
               </SimButton>
             </div>
           </SimPanel>
+        )}
+        {chang === 'chuyen' && (
+          <SimPanel title="Chuyển định lượng sang bình định mức">
+            <canvas ref={cvBinh} className={s.canvas} width={CW} height={340} />
+          </SimPanel>
+        )}
+        {chang === 'ket-qua' && (
+          <SimPanel
+            title="Kết quả"
+            actions={<SimButton onClick={lamLai}>🔁 Làm lại</SimButton>}
+          >
+            <SimReadout
+              cells={[
+                { label: 'Số đọc trên cân', value: `${fmt(soDocGhi ?? 0, 1)} mg` },
+                { label: 'Khối lượng tịnh hiệu dụng', value: `${fmt(khoiLuongTinh, 2)} mg` },
+                { label: 'Thể tích thực', value: `${fmt(theTichThuc, 3)} mL` },
+                { label: 'Nồng độ thực', value: `${fmt(cThucQuyDoi, 4)}`, tone: 'accent' },
+                { label: 'Nồng độ danh nghĩa', value: `${fmt(cYeuCau, 4)}` },
+                { label: 'Sai số tương đối', value: `${fmt(saiSoPhanTram, 2)} %`, tone: datSaiSo ? 'ok' : 'bad' },
+                { label: 'Điểm', value: `${diem}`, tone: datSaiSo ? 'ok' : 'warn' },
+              ]}
+            />
+            <div className={s.note}>
+              Nồng độ thực = khối lượng tịnh × độ tinh khiết × tỷ lệ thu hồi sau khi tráng cốc,
+              chia cho thể tích thực của bình. Đơn vị: {bai.donVi}. Chất chuẩn chỉ tinh khiết{' '}
+              {fmt(chuan.doTinhKhiet, 1)} % nên muốn ra đúng nồng độ danh nghĩa thì khối lượng cần
+              cân là <b>{fmt((cYeuCau * (bai.donVi === 'µg/mL' ? 0.001 : 1) * bai.theTichMl) / (chuan.doTinhKhiet / 100), 1)} mg</b>,
+              chứ không phải tròn {fmt(chuan.khoiLuongCanMg, 0)} mg.{' '}
+              {datSaiSo
+                ? <b>Đạt — sai số nằm trong ngưỡng bài tập {fmt(bai.saiSoChoPhepPhanTram, 1)} %.</b>
+                : <b>Chưa đạt — sai số vượt ngưỡng bài tập {fmt(bai.saiSoChoPhepPhanTram, 1)} %.</b>}
+            </div>
+          </SimPanel>
+        )}
+      </div>
 
-          <div>
+      <div>
+      <SimPanel title="Đề bài">
+        <select
+          className={s.select}
+          value={bai.id}
+          onChange={(e) => { setBaiId(e.target.value); lamLai(); }}
+        >
+          {dsBai.map((b) => <option key={b.id} value={b.id}>{b.de}</option>)}
+        </select>
+        <SimReadout
+          cells={[
+            { label: 'Khối lượng cần cân', value: `${fmt(chuan.khoiLuongCanMg, 0)} mg`, tone: 'accent' },
+            { label: 'Bình định mức', value: `${binh.dungTichMl} mL` },
+            { label: 'Nồng độ yêu cầu', value: `${fmt(bai.nongDoYeuCau, 3)}`, tone: 'accent' },
+            { label: 'Độ tinh khiết', value: `${fmt(chuan.doTinhKhiet, 1)} %` },
+          ]}
+        />
+        {duoiMucToiThieu && (
+          <div className={s.warn}>
+            ⚠️ <b>Khối lượng cân tối thiểu.</b> Cân này có độ lặp lại s = {fmt(can.doLapLaiMg, 3)} mg,
+            bước chia d = {fmt(can.buocChiaMg, 1)} mg.
+            {theoSan && <> Vì s &lt; 0,41 × d = {fmt(0.41 * can.buocChiaMg, 3)} mg nên phải thay
+              s = {fmt(sDung, 3)} mg.</>}{' '}
+            Do đó m<sub>min</sub> = 2000 × {fmt(sDung, 3)} = <b>{fmt(mMin, 0)} mg</b>, lớn hơn khối lượng
+            cần cân {fmt(chuan.khoiLuongCanMg, 0)} mg. Cân ít như vậy thì sai số tương đối quá lớn —
+            trên thực tế phải cân nhiều hơn rồi pha loãng, hoặc dùng cân có độ lặp lại tốt hơn.
+          </div>
+        )}
+      </SimPanel>
+        {chang === 'can' && (
+          <>
             <SimPanel title="Thao tác">
               <div className={s.btnRow}>
                 <SimButton
@@ -643,7 +675,7 @@ export default function CanPhanTichPage() {
               )}
             </SimPanel>
 
-            <SimPanel title="Khối lượng cân tối thiểu (USP &lt;41&gt;)">
+            <SimPanel gon title="Khối lượng cân tối thiểu (USP &lt;41&gt;)">
               <SimReadout
                 cells={[
                   { label: 'Bước chia d', value: `${fmt(can.buocChiaMg, 1)} mg` },
@@ -658,17 +690,10 @@ export default function CanPhanTichPage() {
               />
               <div className={s.note}>{can.ghiChuGioiHan} Khối lượng tối thiểu tính trên khối lượng <b>tịnh</b>, không tính bì.</div>
             </SimPanel>
-          </div>
-        </div>
-      )}
-
-      {chang === 'chuyen' && (
-        <div className={s.grid}>
-          <SimPanel title="Chuyển định lượng sang bình định mức">
-            <canvas ref={cvBinh} className={s.canvas} width={CW} height={340} />
-          </SimPanel>
-
-          <div>
+          </>
+        )}
+        {chang === 'chuyen' && (
+          <>
             <SimPanel title="Thao tác chuyển">
               <div className={s.btnRow}>
                 <SimButton onClick={() => setSoLanTrang((v) => Math.min(5, v + 1))}>
@@ -701,7 +726,7 @@ export default function CanPhanTichPage() {
               {!daThemDungMoi && <div className={s.note}>Phải thêm dung môi tới vạch rồi mới chấm được.</div>}
             </SimPanel>
 
-            <SimPanel title="Thể tích thực của bình">
+            <SimPanel gon title="Thể tích thực của bình">
               <SimReadout
                 cells={[
                   { label: 'Dung tích danh nghĩa', value: `${binh.dungTichMl} mL` },
@@ -718,39 +743,9 @@ export default function CanPhanTichPage() {
                 của bình này là {fmt(binh.dungSaiPhanTram, 2)} %. ({binh.nguon})
               </div>
             </SimPanel>
-          </div>
-        </div>
-      )}
-
-      {chang === 'ket-qua' && (
-        <>
-          <SimPanel
-            title="Kết quả"
-            actions={<SimButton onClick={lamLai}>🔁 Làm lại</SimButton>}
-          >
-            <SimReadout
-              cells={[
-                { label: 'Số đọc trên cân', value: `${fmt(soDocGhi ?? 0, 1)} mg` },
-                { label: 'Khối lượng tịnh hiệu dụng', value: `${fmt(khoiLuongTinh, 2)} mg` },
-                { label: 'Thể tích thực', value: `${fmt(theTichThuc, 3)} mL` },
-                { label: 'Nồng độ thực', value: `${fmt(cThucQuyDoi, 4)}`, tone: 'accent' },
-                { label: 'Nồng độ danh nghĩa', value: `${fmt(cYeuCau, 4)}` },
-                { label: 'Sai số tương đối', value: `${fmt(saiSoPhanTram, 2)} %`, tone: datSaiSo ? 'ok' : 'bad' },
-                { label: 'Điểm', value: `${diem}`, tone: datSaiSo ? 'ok' : 'warn' },
-              ]}
-            />
-            <div className={s.note}>
-              Nồng độ thực = khối lượng tịnh × độ tinh khiết × tỷ lệ thu hồi sau khi tráng cốc,
-              chia cho thể tích thực của bình. Đơn vị: {bai.donVi}. Chất chuẩn chỉ tinh khiết{' '}
-              {fmt(chuan.doTinhKhiet, 1)} % nên muốn ra đúng nồng độ danh nghĩa thì khối lượng cần
-              cân là <b>{fmt((cYeuCau * (bai.donVi === 'µg/mL' ? 0.001 : 1) * bai.theTichMl) / (chuan.doTinhKhiet / 100), 1)} mg</b>,
-              chứ không phải tròn {fmt(chuan.khoiLuongCanMg, 0)} mg.{' '}
-              {datSaiSo
-                ? <b>Đạt — sai số nằm trong ngưỡng bài tập {fmt(bai.saiSoChoPhepPhanTram, 1)} %.</b>
-                : <b>Chưa đạt — sai số vượt ngưỡng bài tập {fmt(bai.saiSoChoPhepPhanTram, 1)} %.</b>}
-            </div>
-          </SimPanel>
-
+          </>
+        )}
+        {chang === 'ket-qua' && (
           <SimPanel title="Soi lại từng thao tác">
             <ul className={s.checks}>
               {muc.map((m) => {
@@ -767,9 +762,7 @@ export default function CanPhanTichPage() {
               })}
             </ul>
           </SimPanel>
-        </>
-      )}
-
+        )}
       <SimPanel gon title="Thao tác chuẩn và lỗi hay gặp">
         <div className={s.scroll}>
           <table className={s.table}>
@@ -811,6 +804,7 @@ export default function CanPhanTichPage() {
         </table>
         <div className={s.note}>Nguồn: {dsBinh[0]?.nguon}. Bình càng nhỏ thì dung sai tương đối càng lớn.</div>
       </SimPanel>
+      </div>
     </SimShell>
   );
 }

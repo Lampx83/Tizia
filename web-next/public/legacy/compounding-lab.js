@@ -15,7 +15,7 @@ const [RECIPES, REAGENTS] = await Promise.all([
 const getRecipeById = (id) => RECIPES.find(r => r.id === id) || RECIPES[0];
 const getRecipeFromUrl = () => {
   const id = new URLSearchParams(location.search).get('recipe');
-  return id ? getRecipeById(id) : null;
+  return id ? getRecipeById(id) : RECIPES[0];   // vào là pha được ngay; đổi bài bằng nút chọn bài
 };
 
 const sessionStartedAt = Date.now();
@@ -53,10 +53,7 @@ function renderLevelModal() {
   lmGrid.innerHTML = RECIPES.map(r => `
     <div class="lm-card-mini" data-id="${r.id}">
       <div class="lm-icon">${r.icon}</div>
-      <div class="lm-short">Cấp ${r.level} · ${r.short}</div>
       <div class="lm-name">${r.name}</div>
-      <div class="lm-desc">${r.desc}</div>
-      <div class="lm-meta">Thể tích cuối: ${r.finalVolume} ${r.finalUnit} · ${r.steps.length} bước</div>
       ${r.level === 5 ? '<span class="lm-badge">BÀI THI</span>' : ''}
     </div>
   `).join('');
@@ -73,6 +70,7 @@ function renderLevelModal() {
 
 // Initial recipe selection — modal opens / URL-direct start happens at end of script
 // (deferred so all scene init + helper functions exist by the time we call startGame).
+lmModal.addEventListener('click', (e) => { if (e.target === lmModal) lmModal.style.display = 'none'; });
 document.getElementById('change-level').addEventListener('click', () => {
   renderLevelModal();
   lmModal.style.display = 'flex';
