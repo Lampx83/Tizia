@@ -106,7 +106,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<h1 className="py-16 text-center text-2xl font-semibold">Đăng nhập Tizia</h1>}>
       <LoginForm />
     </Suspense>
   );

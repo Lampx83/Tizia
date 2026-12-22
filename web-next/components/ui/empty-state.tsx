@@ -35,15 +35,17 @@ export function EmptyState({
 
 /** Mời đăng nhập rồi quay lại đúng trang đang xem (returnTo là đường dẫn nội bộ). */
 export function LoginRequired({
-  returnTo, title = 'Bạn cần đăng nhập', description, className,
+  returnTo, title = 'Bạn cần đăng nhập', description, className, as = 'h2',
 }: {
   returnTo: string;
+  /** 'h1' khi trang chưa có tiêu đề nào khác. */
+  as?: 'h1' | 'h2';
   title?: React.ReactNode;
   description?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <EmptyState as="h1"
+    <EmptyState as={as}
       icon="🔐"
       title={title}
       description={description}

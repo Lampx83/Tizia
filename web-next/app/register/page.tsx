@@ -112,7 +112,7 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<h1 className="py-16 text-center text-2xl font-semibold">Tạo tài khoản Tizia</h1>}>
       <RegisterForm />
     </Suspense>
   );

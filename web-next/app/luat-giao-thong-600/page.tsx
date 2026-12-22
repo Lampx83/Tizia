@@ -7,7 +7,7 @@ import DrivingQuiz, { type DrivingQuestion } from './DrivingQuiz';
 export const metadata: Metadata = pageMeta({
   title: '🚦 Lý thuyết Lái xe ô tô — Thi sát hạch theo hạng',
   description:
-    'Câu hỏi lý thuyết lái xe ô tô theo Luật TTATGT 2024 — luyện tập theo chủ đề + thi thử theo hạng GPLX (B, C1, C, D1, D2, D…), có câu điểm liệt phải trả lời đúng để qua.',
+    'Câu hỏi lý thuyết lái xe ô tô theo Luật TTATGT 2024: luyện theo chủ đề, thi thử theo hạng GPLX (B, C1, C, D1, D2, D…), có câu điểm liệt.',
   path: '/luat-giao-thong-600',
 });
 

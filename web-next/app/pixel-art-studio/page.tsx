@@ -730,7 +730,8 @@ const scopedCss = `
 .pas-pill b { color:var(--pas-accent); }
 
 .pas-layout { display:grid; grid-template-columns:220px 1fr 240px; gap:18px; padding:18px; max-width:1300px; margin:0 auto; color:var(--pas-ink); }
-@media (max-width:1000px) { .pas-layout { grid-template-columns:1fr; } }
+@media (max-width:1000px) { .pas-layout { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px) { .pas-layout { padding:12px 0; } .pas-layout .pas-palette { grid-template-columns:repeat(8,1fr); } .pas-canvas-host { width:100%; } #pas-pixel-canvas { width:100% !important; height:auto !important; aspect-ratio:1; } }
 
 .pas-panel { background:rgba(255,255,255,.85); border:1px solid var(--pas-border); border-radius:16px; padding:14px; box-shadow:0 8px 24px rgba(31,41,55,.06); backdrop-filter:blur(6px); }
 .pas-panel h3 { margin:0 0 10px; font-size:13px; font-weight:800; color:var(--pas-ink); display:flex; align-items:center; gap:6px; }

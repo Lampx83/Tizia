@@ -21,7 +21,7 @@ export default async function NangLucPage() {
   const meRes = await tiziaFetch<{ user: MeUser | null }>('/api/auth/me');
   if (meRes.status === 401 || !meRes.data?.user) {
     return (
-      <LoginRequired returnTo="/nang-luc" title="Em chưa đăng nhập" description="Đăng nhập để theo dõi cây năng lực theo khung GDPT 2018." />
+      <LoginRequired as="h1" returnTo="/nang-luc" title="Em chưa đăng nhập" description="Đăng nhập để theo dõi cây năng lực theo khung GDPT 2018." />
     );
   }
   const me = meRes.data.user;
