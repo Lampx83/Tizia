@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-// Khung iframe campus (2.5D iso canvas) — asset legacy vẫn do Express phục vụ,
+// Khung iframe khuôn viên 3D — tài nguyên do Express phục vụ,
 // truy cập qua đường tuyệt đối /campus-proto/... (Next fallback proxy sang :8041/:8042).
 // Port lại hành vi inline <script> của public/school.html:99-134:
-//   • src = campus-proto/b-iso-canvas.html?embed=1&domain=<dom>
+//   • src = campus-proto/campus-3d.html?domain=<dom> (bản 2.5D b-iso-canvas.html nay chỉ dùng cho trình sửa)
 //   • GA4 school_enter khi vào trang + campus_building_click khi bấm toà nhà
 //   • nhận postMessage {type:'campus-enter'} → cuộn xuống khu "Khám phá thêm"
 //   • banner cảnh báo khi truy cập qua HTTP IP LAN (webcam bị chặn)
@@ -37,7 +37,7 @@ export default function CampusFrame({ domain }: { domain: string }) {
 
     function onMessage(e: MessageEvent) {
       const d = e.data as { type?: string; building?: string; id?: string } | null;
-      if (!d || d.type !== 'campus-enter') return;
+      if (!d || (d.type !== 'campus-enter' && d.type !== 'campus-building')) return;
       // Bấm vào toà nhà trong khuôn viên.
       try {
         window.tiziaTrack?.('campus_building_click', {
@@ -45,6 +45,7 @@ export default function CampusFrame({ domain }: { domain: string }) {
           building: String(d.building || d.id || '').slice(0, 40),
         });
       } catch {}
+      if (d.type === 'campus-building') return; // đang chuyển vào toà nhà
       const path = document.getElementById('school-explore-host'); // cuộn xuống khu khám phá thêm
       if (path) path.scrollIntoView({ block: 'start' });
     }
@@ -83,7 +84,7 @@ export default function CampusFrame({ domain }: { domain: string }) {
           minHeight: 520,
           // Trang full-width nhưng map giữ tỷ lệ: cap bề ngang ≤ 1.6× chiều cao
           // (khớp tỉ lệ iso ~16:10) rồi căn giữa — tránh bị kéo bẹt trên màn rộng.
-          maxWidth: 'calc(82vh * 1.6)',
+          maxWidth: 'calc(82vh * 1.9)',
           margin: '0 auto',
           borderRadius: 16,
           overflow: 'hidden',
@@ -95,7 +96,7 @@ export default function CampusFrame({ domain }: { domain: string }) {
           id="campus-frame"
           title="Khuôn viên trường"
           loading="lazy"
-          src={`/campus-proto/b-iso-canvas.html?embed=1&domain=${encodeURIComponent(domain)}`}
+          src={`/campus-proto/campus-3d.html?domain=${encodeURIComponent(domain)}`}
           style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
         />
       </div>
