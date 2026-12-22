@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buildHerb, grass, groundTex } from '/sim3d/herbs.js';
 
 const HERBS = [
   { id:'ginger',    name:'Gừng',     emoji:'🫚', part:'Thân rễ', use:'Ấm bụng, chống nôn',        color:0x7fa83f, root:0xc08a4a, h:0.9 },
@@ -16,7 +18,7 @@ scene.background = new THREE.Color(0xa6d8ef);
 scene.fog = new THREE.Fog(0xa6d8ef, 22, 46);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 100);
-camera.position.set(0, 6.5, 12);
+camera.position.set(0, innerWidth < innerHeight ? 8 : 4.9, innerWidth < innerHeight ? 17 : 9.4);
 
 const renderer = new THREE.WebGLRenderer({ antialias:true });
 renderer.setSize(innerWidth, innerHeight);
@@ -29,24 +31,31 @@ document.body.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1, 0);
 controls.enableDamping = true; controls.dampingFactor = 0.08;
-controls.minDistance = 5; controls.maxDistance = 22;
+controls.minDistance = 2.5; controls.maxDistance = 22;
 controls.maxPolarAngle = Math.PI * 0.49;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x6b8f4e, 1.0));
+{ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; pm.dispose(); }
+scene.add(new THREE.HemisphereLight(0xeaf6ff, 0x6b8f4e, 0.55));
 const sun = new THREE.DirectionalLight(0xfff3d6, 1.5);
 sun.position.set(6, 12, 5); sun.castShadow = true;
-sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-14; sun.shadow.camera.right=14; sun.shadow.camera.top=14; sun.shadow.camera.bottom=-14;
+sun.shadow.mapSize.set(2048,2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.camera.left=-14; sun.shadow.camera.right=14; sun.shadow.camera.top=14; sun.shadow.camera.bottom=-14;
 scene.add(sun);
 
-// ground
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(60,60), new THREE.MeshStandardMaterial({ color:0x6ab14f }));
+// mặt cỏ
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(60,60), new THREE.MeshStandardMaterial({ map: groundTex('co', 14, 14), roughness: 1, envMapIntensity: 0.4 }));
 ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+scene.add(grass(innerWidth < 720 ? 5000 : 11000, (x, z) => !(Math.abs(x) < 5.75 && Math.abs(z) > 0.25 && Math.abs(z) < 2.95)));
 
-// garden beds (2 rows of soil)
-const soilMat = new THREE.MeshStandardMaterial({ color:0x6b4a2f });
+// hai luống đất đóng thành gỗ
+const soilMat = new THREE.MeshStandardMaterial({ map: groundTex('dat', 5, 1.2), roughness: 1, envMapIntensity: 0.35 });
+const woodMat = new THREE.MeshStandardMaterial({ map: groundTex('go', 3, 0.4), roughness: 0.85, envMapIntensity: 0.4 });
+const box = (w, h, d, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; scene.add(b); return b; };
 [-1.6, 1.6].forEach(z => {
-  const bed = new THREE.Mesh(new THREE.BoxGeometry(11, 0.4, 2.4), soilMat);
-  bed.position.set(0, 0.2, z); bed.receiveShadow = true; scene.add(bed);
+  // mặt đất gồ ghề nhẹ, thấp hơn thành luống
+  const top = new THREE.PlaneGeometry(11, 2.4, 90, 22); top.rotateX(-Math.PI / 2); const p = top.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, 0.025 * Math.sin(p.getX(i) * 5.1) * Math.cos(p.getZ(i) * 6.3 + p.getX(i)) + 0.018 * Math.sin(p.getX(i) * 13 + p.getZ(i) * 9));
+  top.computeVertexNormals(); const soil = new THREE.Mesh(top, soilMat); soil.position.set(0, 0.4, z); soil.receiveShadow = true; scene.add(soil);
+  box(11.24, 0.5, 0.12, 0, 0.25, z - 1.26, woodMat); box(11.24, 0.5, 0.12, 0, 0.25, z + 1.26, woodMat); box(0.12, 0.5, 2.4, -5.56, 0.25, z, woodMat); box(0.12, 0.5, 2.4, 5.56, 0.25, z, woodMat);
 });
 
 // label sprite
@@ -58,53 +67,20 @@ function makeLabel(emoji, name) {
   x.fillStyle = '#fff'; x.font = 'bold 26px Inter, sans-serif'; x.fillText(name, 64, 40);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent:true }));
-  sp.scale.set(2.4, 0.68, 1); return sp;
+  sp.scale.set(1.5, 0.425, 1); return sp;
 }
 function roundRect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 
-// build a stylised plant group
+// Cây dựng theo hình thái loài trong /sim3d/herbs.js. Phần dưới đất nằm khuất,
+// chỉ lộ ra khi cây được chọn và nhổ lên (xem selectHerb).
 const pickables = [];
 const plantGroups = {};
 function makePlant(h) {
-  const g = new THREE.Group();
-  const stemMat = new THREE.MeshStandardMaterial({ color:0x5a7a2e });
-  const leafMat = new THREE.MeshStandardMaterial({ color:h.color, flatShading:true });
-  const height = h.h;
-  // stem
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, height, 6), stemMat);
-  stem.position.y = height/2 + 0.4; stem.castShadow = true; g.add(stem);
-  // foliage clusters
-  const foliage = new THREE.Group();
-  const clusters = h.id==='fishmint' ? 5 : (h.id==='ginger' ? 4 : 3);
-  for (let i=0;i<clusters;i++){
-    const r = 0.34 + Math.random()*0.18;
-    const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), leafMat);
-    const a = (i/clusters)*Math.PI*2;
-    blob.position.set(Math.cos(a)*0.34, height + 0.4 + (Math.random()*0.3 - (h.id==='fishmint'?0.2:0)), Math.sin(a)*0.34);
-    blob.castShadow = true; foliage.add(blob);
-  }
-  // top blob
-  const top = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 0), leafMat);
-  top.position.y = height + 0.7; top.castShadow = true; foliage.add(top);
-  g.add(foliage);
-  // flowers (chrysanthemum)
-  if (h.flower) {
-    const fMat = new THREE.MeshStandardMaterial({ color:h.flower, emissive:h.flower, emissiveIntensity:0.15 });
-    for (let i=0;i<5;i++){ const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16,0), fMat);
-      const a=(i/5)*Math.PI*2; f.position.set(Math.cos(a)*0.3, height+0.7+Math.sin(a)*0.2, Math.sin(a)*0.3); f.castShadow=true; g.add(f); }
-  }
-  // visible root (ginger/ginseng/licorice)
-  if (h.root) {
-    const rMat = new THREE.MeshStandardMaterial({ color:h.root, roughness:0.9 });
-    const root = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 6), rMat);
-    root.scale.set(1, 0.7, 1); root.position.y = 0.5; root.castShadow = true; g.add(root);
-    const r2 = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.5, 6), rMat);
-    r2.position.set(0.18, 0.32, 0); r2.rotation.z = 0.5; g.add(r2);
-  }
-  // label
-  const label = makeLabel(h.emoji, h.name); label.position.y = height + 1.5; g.add(label);
-  g.userData.herbId = h.id; g.userData.baseY = 0;
-  g.traverse(o => { if (o.isMesh) { o.userData.herbId = h.id; pickables.push(o); } });
+  const g = new THREE.Group(), { g: body, top, depth } = buildHerb(h.id);
+  body.position.y = 0.4; g.add(body);
+  const label = makeLabel(h.emoji, h.name); label.position.y = 0.68 + top; g.add(label);
+  g.userData = { herbId: h.id, lift: depth + 0.12, up: 0, body, label, top };
+  body.traverse(o => { if (o.isMesh) { o.userData.herbId = h.id; pickables.push(o); } });
   return g;
 }
 
@@ -112,7 +88,7 @@ function makePlant(h) {
 HERBS.forEach((h, i) => {
   const g = makePlant(h);
   const col = i % 3, row = Math.floor(i / 3);
-  g.position.set((col - 1) * 3.4, 0, row === 0 ? -1.6 : 1.6);
+  g.position.set((col - 1) * 3.4 + (row === 0 ? 0.85 : -0.85), 0, row === 0 ? -1.6 : 1.6); // so le để hàng sau không khuất
   scene.add(g); plantGroups[h.id] = g;
 });
 
@@ -138,8 +114,7 @@ let highlighted = null;
 function selectHerb(id) {
   const h = HERB_BY_ID[id]; if (!h) return;
   // highlight
-  if (highlighted) highlighted.scale.set(1,1,1);
-  highlighted = plantGroups[id]; highlighted.scale.set(1.12, 1.12, 1.12);
+  highlighted = plantGroups[id]; // vòng lặp vẽ sẽ nhổ cây này lên và hạ cây cũ xuống
   // info card
   document.getElementById('info-ic').textContent = h.emoji;
   document.getElementById('info-name').textContent = h.name;
@@ -148,7 +123,7 @@ function selectHerb(id) {
   document.getElementById('info').classList.add('show');
   if (quest.active) checkQuest(id);
 }
-document.getElementById('info-x').addEventListener('click', () => document.getElementById('info').classList.remove('show'));
+document.getElementById('info-x').addEventListener('click', () => { document.getElementById('info').classList.remove('show'); highlighted = null; });
 window.__pick = selectHerb; // test/demo hook
 
 // === quest mode ===
@@ -179,10 +154,16 @@ function checkQuest(id){
 document.getElementById('quest-btn').addEventListener('click', () => { if (quest.active) stopQuest(); else startQuest(); });
 
 // === loop ===
-const clock = new THREE.Clock();
+const clock = new THREE.Clock(); let last = 0;
 function animate(){
   const t = clock.getElapsedTime();
-  for (const id in plantGroups){ plantGroups[id].rotation.z = Math.sin(t*1.2 + id.length) * 0.03; }
+  const dt = Math.min(0.1, t - last); last = t;
+  for (const id in plantGroups){
+    const g = plantGroups[id], u = g.userData, want = g === highlighted ? 1 : 0;
+    u.up += (want - u.up) * (1 - Math.exp(-5 * dt));
+    u.body.position.y = 0.4 + u.lift * u.up; u.label.position.y = 0.68 + u.top + u.lift * u.up;
+    u.body.rotation.z = Math.sin(t*1.2 + id.length) * 0.018; u.body.rotation.y += want ? dt * 0.35 : 0;
+  }
   controls.update();
   renderer.render(scene, camera);
   requestAnimationFrame(animate);

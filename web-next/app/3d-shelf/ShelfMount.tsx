@@ -24,6 +24,10 @@ const LEGACY_CSS = `
     z-index: 10; max-width: calc(100vw - 24px);
   }
   canvas { display: block; touch-action: none; }
+  body > canvas { position: fixed; inset: 0; }
+  body > main { padding: 0; }
+  #info { top: 69px !important; }
+  body > div[style*="top:54px"][style*="left:12px"] { top: 111px !important; }
   @media (max-width: 720px) {
     #info { font-size: 10px; padding: 6px 10px; }
     /* Help panel (WebXR chrome help) inserted via JS — collapse to small icon on mobile */

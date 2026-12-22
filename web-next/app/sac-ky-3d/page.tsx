@@ -16,6 +16,11 @@ import { useEffect } from 'react';
 // CSS gốc (public/sac-ky-3d.html <style>) — nguyên văn. Engine append <canvas> thẳng
 // vào document.body nên để ở phạm vi document, không scope container.
 const LEGACY_CSS = `
+  /* Phòng 3D chiếm trọn màn hình: ẩn menu chung (nếu không sẽ đè lên thanh công cụ của phòng), khung vẽ ghim góc trên trái */
+  body > header { display: none; }
+  body > main { padding: 0; }
+  body > canvas { position: fixed; inset: 0; }
+
   html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1f2e; font-family: 'Inter', system-ui, sans-serif; color: white; touch-action: none; }
   canvas { display: block; touch-action: none; }
   .topbar {

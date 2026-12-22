@@ -12,7 +12,12 @@
 
 import { useEffect } from 'react';
 
-const LEGACY_CSS = `  html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(180deg, #e8efe9 0%, #c9d5cc 100%); font-family: system-ui, sans-serif; touch-action: none; -webkit-tap-highlight-color: transparent; color: #1f2937; }
+const LEGACY_CSS = `
+  /* Phòng 3D chiếm trọn màn hình: ẩn menu chung (nếu không sẽ đè lên thanh công cụ của phòng), khung vẽ ghim góc trên trái */
+  body > header { display: none; }
+  body > main { padding: 0; }
+  body > canvas { position: fixed; inset: 0; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: linear-gradient(180deg, #e8efe9 0%, #c9d5cc 100%); font-family: system-ui, sans-serif; touch-action: none; -webkit-tap-highlight-color: transparent; color: #1f2937; }
   canvas { display: block; touch-action: none; }
   a { color: inherit; }
 

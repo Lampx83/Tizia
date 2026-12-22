@@ -12,6 +12,13 @@ import { useEffect } from 'react';
 //    inject importmap trước rồi mới nạp /legacy/PS15-gmp-factory.js (type="module").
 
 const STYLE = `
+  /* Phòng 3D chiếm trọn màn hình: ẩn menu chung (nếu không sẽ đè lên thanh công cụ của phòng), khung vẽ ghim góc trên trái */
+  body > header { display: none; }
+  body > main { padding: 0; }
+  body > canvas { position: fixed; inset: 0; }
+  /* chữ trên thẻ nền sáng: không để màu chữ của giao diện tối lọt vào */
+  #topbar, #minimap, #panel, #progress, #result-card, #challenge .opt, #challenge .nav-dots { color: #1f2937; }
+
   html, body { margin: 0; height: 100%; overflow: hidden;
     background: linear-gradient(180deg, #e8efe9 0%, #c9d5cc 100%);
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;

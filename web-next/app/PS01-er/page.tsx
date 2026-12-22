@@ -22,13 +22,13 @@ const SCOPED_CSS = `
      KHÔNG phá layout chung của Next. */
   html, body { overflow: hidden; }
   .ps01-root {
-    position: fixed; inset: 0; z-index: 40; overflow: hidden;
-    background: linear-gradient(180deg, #eef3ee 0%, #cdd9d2 100%);
+    position: fixed; inset: 0; z-index: 41; overflow: hidden; /* trên khung vẽ (40), nền trong suốt */
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    touch-action: none; color: #1f2937;
+    color: #1f2937; pointer-events: none;
   }
   /* Canvas WebGL do engine append vào <body> — ép phủ toàn màn hình như bản gốc. */
   body > canvas { display: block; touch-action: none; position: fixed; inset: 0; z-index: 40; }
+  .ps01-root > * { pointer-events: auto; }
   .ps01-root a { color: inherit; }
 
   .ps01-root #topbar {

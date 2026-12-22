@@ -19,19 +19,20 @@ const LEGACY_CSS = `
   :root { --accent:#5bbd7c; --ok:#10b981; --err:#ef4444; }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; font-family:'Inter',system-ui,sans-serif; color:#fff; overflow:hidden; background:#0f172a; }
-  canvas { display:block; touch-action:none; }
-  .topbar { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; gap:14px; align-items:center; padding:10px 16px;
+  body > canvas { position:fixed; inset:0; display:block; touch-action:none; }
+  /* menu Tizia dính ở trên cùng cao 57px → thanh của phòng nằm ngay dưới */
+  .topbar { position:fixed; top:57px; left:0; right:0; z-index:10; display:flex; gap:14px; align-items:center; padding:10px 16px;
     background:rgba(0,0,0,.35); backdrop-filter:blur(10px); border-bottom:1px solid rgba(255,255,255,.08); font-size:13px; }
   .topbar a { color:#fff; opacity:.8; text-decoration:none; } .topbar a:hover { opacity:1; }
   .topbar .title { font-weight:700; } .topbar .spacer { flex:1; }
   .topbar .score { color:var(--accent); font-weight:800; }
   .btn { background:var(--accent); color:#08311a; border:none; padding:8px 14px; border-radius:10px; font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; }
   .btn:hover { filter:brightness(1.08); }
-  .quest { position:fixed; top:52px; left:50%; transform:translateX(-50%); z-index:9; background:rgba(2,6,23,.78); backdrop-filter:blur(8px);
+  .quest { position:fixed; top:122px; left:50%; transform:translateX(-50%); z-index:9; background:rgba(2,6,23,.78); backdrop-filter:blur(8px);
     border:1px solid rgba(91,189,124,.5); border-radius:12px; padding:9px 16px; font-size:14px; display:none; max-width:92vw; text-align:center; }
   .quest.show { display:block; }
   .quest b { color:var(--accent); }
-  .info { position:fixed; left:18px; bottom:18px; z-index:9; width:300px; max-width:calc(100vw - 36px); background:rgba(2,6,23,.82);
+  .info { position:fixed; left:92px; bottom:18px; z-index:9; width:300px; max-width:calc(100vw - 36px); background:rgba(2,6,23,.82);
     backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:16px 18px; transform:translateY(140%); transition:transform .3s; }
   .info.show { transform:translateY(0); }
   .info .ic { font-size:40px; } .info h3 { margin:4px 0 8px; font-size:20px; }
@@ -39,9 +40,9 @@ const LEGACY_CSS = `
   .info .x { position:absolute; top:10px; right:12px; cursor:pointer; opacity:.6; font-size:18px; } .info .x:hover { opacity:1; }
   .hint { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:8; font-size:12.5px; opacity:.7; text-align:center; pointer-events:none; }
   .loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:16px; opacity:.8; z-index:20; }
-  .toast { position:fixed; top:96px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.85); color:#fff; padding:10px 18px;
+  .toast { position:fixed; top:176px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.85); color:#fff; padding:10px 18px;
     border-radius:10px; font-size:14px; z-index:20; border-left:3px solid var(--accent); display:none; }
-  @media (max-width:720px){ .info{width:calc(100vw - 36px);} }
+  @media (max-width:720px){ .info{left:18px; bottom:92px; width:calc(100vw - 36px); transform:translateY(200%);} .hint{display:none;} }
 `;
 
 // importmap gốc trong public/herb-garden-3d.html — map bare specifier three CDN.
@@ -64,7 +65,7 @@ const SKELETON = `
 </div>
 
 <div class="quest" id="quest"></div>
-<div class="hint">🖱️ Kéo để xoay · cuộn để phóng to · bấm vào cây để xem thông tin</div>
+<div class="hint">🖱️ Kéo để xoay · cuộn để phóng to · bấm vào cây để nhổ lên xem rễ và thông tin</div>
 
 <div class="info" id="info">
   <span class="x" id="info-x">✕</span>
