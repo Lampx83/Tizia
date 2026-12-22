@@ -31,6 +31,7 @@ const nextConfig = {
       { source: '/index', destination: '/', permanent: true },
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/ugc/index.html', destination: '/ugc', permanent: true },
+      { source: '/it-english-reading', destination: '/doc-hieu-tieng-anh', permanent: true },
       { source: '/leaderboard', destination: '/bang-phong-than', permanent: true },
       { source: '/campus-proto/campus-3d.html', destination: '/khung/khuon-vien', permanent: true },
       { source: '/campus-proto/b-iso-canvas.html', destination: '/khung/khuon-vien-sua', permanent: true },

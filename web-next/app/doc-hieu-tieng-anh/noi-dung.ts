@@ -15,6 +15,7 @@ export const HTML = `
     <div class="passage">
       <h2 id="pTitle"></h2>
       <div class="en" id="pText"></div>
+      <ul class="tu" id="pTu"></ul>
     </div>
     <div id="questions"></div>
     <div class="bar" id="actionBar"></div>

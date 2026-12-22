@@ -55,3 +55,7 @@
   #scoreBox .big { font-size:34px; font-weight:800; }
   #scoreBox .big.good { color:var(--green); } #scoreBox .big.bad { color:var(--amber); }
   .loading, .err { text-align:center; color:var(--muted); padding:30px 0; }
+  .passage .en { white-space:pre-line; }
+  .passage .tu { display:flex; flex-wrap:wrap; gap:6px 18px; margin:14px 0 0; padding:0; list-style:none; font-size:14px; }
+  .passage .tu:empty { display:none; }
+  .passage .tu i { opacity:.7; font-style:normal; }

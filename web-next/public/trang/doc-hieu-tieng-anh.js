@@ -3,11 +3,16 @@
   const LETTER = ['A','B','C','D','E','F'];
   let PASSAGES = [], cur = null, submitted = false;
 
+  // Bộ it-english-reading (trang cũ /it-english-reading) dùng tên trường khác → đưa về cùng dạng.
+  const chuan = p => ({ ...p,
+    passage: [].concat(p.passage || []).join('\n\n'),
+    questions: (p.questions || []).map(q => ({ q: q.q, o: q.options || q.o, a: q.answer ?? q.a, ex: q.explain || q.ex })) });
+
   async function load() {
     try {
-      const r = await fetch('/api/content/reading-en', { credentials: 'same-origin' });
-      const data = await r.json();
-      PASSAGES = (data.items || []).filter(p => p && Array.isArray(p.questions) && p.questions.length);
+      const lay = c => fetch('/api/content/' + c, { credentials: 'same-origin' }).then(r => r.ok ? r.json() : { items: [] }).then(d => d.items || []);
+      const [a, b] = await Promise.all([lay('reading-en'), lay('it-english-reading').catch(() => [])]);
+      PASSAGES = [...a, ...b.map(chuan)].filter(p => p && Array.isArray(p.questions) && p.questions.length);
       renderList();
     } catch {
       $('#list').innerHTML = '<div class="err">Không tải được bài đọc — cần backend chạy.</div>';
@@ -32,6 +37,7 @@
     $('#scoreBox').style.display = 'none';
     $('#pTitle').textContent = cur.title || 'Bài đọc';
     $('#pText').textContent = cur.passage || '';
+    $('#pTu').innerHTML = (cur.glossary || []).map(g => '<li><b>' + esc(g.term) + '</b>' + (g.ipa ? ' <i>' + esc(g.ipa) + '</i>' : '') + ' ' + esc(g.vi || '') + '</li>').join('');
     $('#questions').innerHTML = cur.questions.map((q, qi) =>
       '<div class="q" id="q' + qi + '">' +
         '<div class="qt">' + (qi + 1) + '. ' + esc(q.q) + '</div>' +

@@ -402,6 +402,8 @@ function cleanLingeringModal() {
 
 async function maybeShow() {
   // 1) Đã hoàn thành/skip ở thiết bị này → bỏ qua ngay.
+  // Nhà thuốc thực hành: vào thẳng cảnh 3D, không che bằng hộp chào (hộp vẫn hiện ở trang khác).
+  if (location.pathname.startsWith('/tu-thuoc-mo-phong')) return;
   if (localStorage.getItem(STORAGE_KEY)) { cleanLingeringModal(); return; }
   // 2) Phải đăng nhập (HUD đã ẩn cho guest)
   let me = null;
