@@ -82,6 +82,9 @@ const OTC01 = {
     "Nhà thuốc GPP. 👩‍🍼 Chị H bế bé trai 6 tháng tuổi bước vào, vẻ lo lắng, đứng chờ trước quầy. Bệnh nhân sẽ KHÔNG nói trước — bạn hãy CHÀO HỎI và bắt đầu cuộc tư vấn.",
   npcRole: "Người nhà (mẹ của bé)",
   initialExpression: "worried",
+  // Cảm xúc gốc cho nét mặt avatar (GV #264): normal | anxious | hurried_grumpy | shy_embarrassed.
+  // Máy chủ chuyển về normal khi dược sĩ trấn an (server/pharmacy.js patientEmotion).
+  emotion: "anxious",
   // Nhân vật 3D do kịch bản cast: Chị H là NỮ — ép model nữ, không theo avatar đã lưu.
   avatarUrl: "/models/pharmacy/avatar/Feminine_TPose.glb",
   npcOpening: "",
@@ -237,6 +240,7 @@ const OTC02 = {
     "Nhà thuốc GPP. 🧑‍💼 Anh T bước nhanh vào quầy, tay ôm má, vẻ mặt nhăn nhó vì đau và liên tục nhìn đồng hồ. Bệnh nhân sẽ KHÔNG nói trước — bạn hãy CHÀO HỎI và bắt đầu cuộc tư vấn.",
   npcRole: "Người sử dụng thuốc (anh T)",
   initialExpression: "annoyed",
+  emotion: "hurried_grumpy",   // dịu (normal) khi dược sĩ vừa đồng cảm vừa giải thích lý do
   avatarUrl: "/models/pharmacy/avatar/Masculine_TPose.glb",
   npcOpening: "",
   greetingReply: "Chào dược sĩ.",

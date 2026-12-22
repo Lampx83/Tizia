@@ -59,7 +59,8 @@ export async function createCharacter(ctx) {
     { m: [1.0, 0.97, 0.94], l: 0.34 },      // 2 rất sáng (hồng nhạt)
     { m: [0.85, 0.70, 0.58], l: 0 },        // 3 ngăm
     { m: [0.66, 0.48, 0.38], l: 0 },        // 4 nâu
-    { m: [0.48, 0.34, 0.26], l: 0 }         // 5 đậm
+    { m: [0.48, 0.34, 0.26], l: 0 },        // 5 đậm
+    { m: [1.0, 0.93, 0.80], l: 0.24 }       // 6 vàng sáng tự nhiên — da người Việt (GV #264, mặc định cho khách)
   ];
   let _skinTone = Math.max(0, Math.min(SKIN_TONES.length - 1, ctx.skinTone || 0));
   let _shirtHex = ctx.shirtColor || null;            // null = giữ áo gốc
@@ -260,8 +261,34 @@ export async function createCharacter(ctx) {
     annoyed: {
       spine: _qeuler(0.06, 0, -0.05), neck: _qeuler(0.12, 0, -0.14), head: _qeuler(0.04, 0, -0.18),
       armR: _qeuler(0.35, -0.35, -2.15), foreR: _qeuler(0, 0, -2.35)   // tinh chỉnh trực quan 29/07
+    },
+    // E dè, ngại ngùng (GV #264, vd mua thuốc phụ khoa): cúi đầu, ánh nhìn tránh sang bên, vai hơi khép.
+    shy: {
+      spine: _qeuler(0.08, 0, 0), spine2: _qeuler(0.05, 0, 0),
+      neck: _qeuler(0.26, 0.18, 0.04), head: _qeuler(0.22, 0.22, 0.06)
     }
   };
+  // ── CẢM XÚC bệnh nhân (GV #264): normal | anxious | hurried_grumpy | shy_embarrassed ─────────
+  // Lấy từ hồ sơ tình huống lúc bắt đầu, rồi cập nhật theo trạng thái máy chủ trả về sau mỗi lượt chat.
+  // Thể hiện bằng 2 lớp, chuyển mượt: (1) tư thế đầu/thân (EXPR ở trên); (2) NÉT MẶT qua blendshape
+  // chuẩn ARKit nếu model có. Hai model hiện tại (Masculine/Feminine_TPose.glb) KHÔNG có blendshape
+  // nào → lớp (2) tự bật khi thay model có ARKit (vd Ready Player Me xuất kèm morphTargets=ARKit).
+  const EMO_POSE = { normal: null, anxious: 'worried', hurried_grumpy: 'annoyed', shy_embarrassed: 'shy' };
+  const FACE = {
+    normal: { mouthSmileLeft: 0.22, mouthSmileRight: 0.22 },
+    anxious: { browInnerUp: 0.75, browDownLeft: 0.10, browDownRight: 0.10, eyeWideLeft: 0.20, eyeWideRight: 0.20,
+      mouthFrownLeft: 0.35, mouthFrownRight: 0.35, mouthPressLeft: 0.30, mouthPressRight: 0.30 },
+    hurried_grumpy: { browDownLeft: 0.75, browDownRight: 0.75, eyeSquintLeft: 0.40, eyeSquintRight: 0.40,
+      mouthPressLeft: 0.55, mouthPressRight: 0.55, mouthFrownLeft: 0.30, mouthFrownRight: 0.30, noseSneerLeft: 0.20, noseSneerRight: 0.20 },
+    shy_embarrassed: { mouthSmileLeft: 0.12, mouthSmileRight: 0.12, mouthPressLeft: 0.30, mouthPressRight: 0.30,
+      eyeLookDownLeft: 0.55, eyeLookDownRight: 0.55, browInnerUp: 0.30, cheekSquintLeft: 0.15, cheekSquintRight: 0.15 }
+  };
+  const FACE_KEYS = [...new Set(Object.values(FACE).flatMap(Object.keys))];
+  const faceMeshes = [];
+  model.traverse(o => { if (o.isMesh && o.morphTargetDictionary && o.morphTargetInfluences) faceMeshes.push(o); });
+  const faceMissing = FACE_KEYS.filter(k => !faceMeshes.some(m => k in m.morphTargetDictionary));
+  let _emotion = 'normal';
+  const exprWs = {};          // trọng số từng tư thế biểu cảm → chuyển qua lại mượt, không giật
   function poseSlerp(bone, targetQuat, w) { if (bone) bone.quaternion.slerp(targetQuat, w); }
   const _qadd = new THREE.Quaternion();
   function poseAdd(bone, x, y, z) { if (bone) { _qadd.setFromEuler(new THREE.Euler(x, y, z)); bone.quaternion.multiply(_qadd); } }
@@ -469,11 +496,23 @@ export async function createCharacter(ctx) {
       poseSlerp(bones.armR, REACH.arm, reachW);
       poseSlerp(bones.foreR, REACH.fore, reachW);
     }
-    // Biểu cảm/tư thế (đau, lo lắng) — đắp lên thân trên khi đứng (không ngồi).
-    exprW += (((_expr && !sitting) ? 1 : 0) - exprW) * Math.min(1, 7 * dt);
-    if (exprW > 0.002 && _expr && EXPR[_expr]) {
-      const e = EXPR[_expr];
-      for (const k in e) poseSlerp(bones[k], e[k], exprW);
+    // Biểu cảm/tư thế (đau, lo lắng, sốt ruột, e dè) — đắp lên thân trên khi đứng (không ngồi).
+    // Mỗi tư thế có trọng số riêng tiến dần về 0/1 → đổi cảm xúc thì chuyển mượt (~0,4s).
+    const kExpr = Math.min(1, 5 * dt);
+    for (const name in EXPR) {
+      const tw = (_expr === name && !sitting) ? 1 : 0;
+      exprWs[name] = (exprWs[name] || 0) + (tw - (exprWs[name] || 0)) * kExpr;
+      if (exprWs[name] > 0.002) { const e = EXPR[name]; for (const k in e) poseSlerp(bones[k], e[k], exprWs[name]); }
+    }
+    exprW = Math.max(0, ...Object.values(exprWs));
+    // Nét mặt (chỉ khi model có blendshape ARKit).
+    if (faceMeshes.length) {
+      const tgt = FACE[_emotion] || {};
+      const kf = Math.min(1, 4 * dt);
+      for (const m of faceMeshes) for (const key of FACE_KEYS) {
+        const idx = m.morphTargetDictionary[key]; if (idx === undefined) continue;
+        m.morphTargetInfluences[idx] += ((tgt[key] || 0) - m.morphTargetInfluences[idx]) * kf;
+      }
     }
 
     // Chuyển động "sống" — thở + lắc nhẹ, KHÁC nhau theo trạng thái (đắp delta nhỏ
@@ -483,6 +522,7 @@ export async function createCharacter(ctx) {
     if (_expr === 'pain') { amp = 0.024; freq = 0.85; hd = 0.018; swy = 0.014; }      // thở chậm, nặng nhọc
     else if (_expr === 'worried') { amp = 0.012; freq = 1.9; hd = 0.030; swy = 0.024; } // bồn chồn, đầu động nhiều
     else if (_expr === 'annoyed') { amp = 0.016; freq = 2.3; hd = 0.026; swy = 0.032; } // sốt ruột: lắc nhanh, đảo người
+    else if (_expr === 'shy') { amp = 0.010; freq = 1.1; hd = 0.008; swy = 0.008; }      // e dè: ít cử động
     const breathe = Math.sin(_t * freq), slow = Math.sin(_t * freq * 0.45 + 0.6);
     poseAdd(bones.spine1 || bones.spine, breathe * amp, 0, slow * swy * 0.4);
     poseAdd(bones.spine2, breathe * amp * 0.6, 0, 0);
@@ -530,6 +570,11 @@ export async function createCharacter(ctx) {
     getHairColor: () => _hairColor,
     setExpression: (e) => { _expr = (e && e !== 'none') ? e : null; },
     getExpression: () => _expr || 'none',
+    // Cảm xúc theo tình huống/hội thoại: đổi cả tư thế lẫn nét mặt (nội suy mượt trong update()).
+    setEmotion: (e) => { _emotion = (e in EMO_POSE) ? e : 'normal'; _expr = EMO_POSE[_emotion]; },
+    getEmotion: () => _emotion,
+    // Blendshape ARKit còn thiếu để làm nét mặt 4 cảm xúc (model hiện tại: thiếu toàn bộ).
+    getMissingBlendshapes: () => faceMissing.slice(),
     _setExprPose: (state, key, x, y, z) => { if (EXPR[state]) EXPR[state][key] = _qeuler(x, y, z); },
     getSkinTone: () => _skinTone,
     getShirtColor: () => _shirtHex,

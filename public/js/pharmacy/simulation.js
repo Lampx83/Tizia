@@ -1,8 +1,9 @@
 // SimulationClient — port từ Pharmacy-AI/src/components/SimulationClient.tsx.
 // Wire chat panel + actions → /api/pharmacy/* + scoring panel.
-import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor } from './scene.js?v=ph1222';
+import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor } from './scene.js?v=ph1223';
 import { loadDrugs } from './catalog.js?v=ph0804';
 import { initMobileUI } from './mobile-ui.js?v=ph0804';
+import { hasSachetDesign, buildSachet } from './sachet.js?v=ph1223';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -124,7 +125,10 @@ if (typeof window !== 'undefined' && !window.__pcPageshow) {
   window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 }
 
-export async function startSimulation({ moduleId = 'gpp' } = {}) {
+// sandbox (#264, 21/12): giảng viên bấm "Xem nhà thuốc 3D" ở Khu giảng viên → vào nhà thuốc như khi thực hành
+// nhưng KHÔNG có bệnh nhân/kịch bản, không chat AI, không chấm điểm, và không gọi bất kỳ API nào ghi dữ liệu
+// (không tạo phiên, không ghi thao tác) → không có dòng mới trong "Lịch sử thực hành".
+export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}) {
   // 0. Nạp danh mục thuốc từ DB (content_datasets) TRƯỚC khi buildScene — scene.js
   //    đọc ALL_DRUGS/CABINETS lúc dựng kệ. loadDrugs() fill ALL_DRUGS bằng push.
   setLoadingStep('Đang tải danh mục thuốc…');
@@ -137,7 +141,7 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
   // (cùng session_id trong sessionStorage) nhưng trước đây AI bệnh nhân lại bắt đầu từ đầu, quên đoạn hội thoại
   // đã có. Nay lấy lại hội thoại + thao tác của lượt đó từ DB, dựng lại phiên AI và hiện lại khung chat.
   let resumed = null;
-  try {
+  if (!sandbox) try {
     const ps = getPracticeState();
     if (ps && !ps.finished && ps.moduleId === moduleId && ps.practiceId) {
       const rr = await fetch(`/api/pharmacy/practice/result/${encodeURIComponent(ps.practiceId)}`);
@@ -151,7 +155,11 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
       }
     }
   } catch {}
-  try {
+  if (sandbox) {
+    session = { id: null };
+    scenario = { title: 'Kiểm tra nhà thuốc 3D', npcRole: '— (không có bệnh nhân)', npcOpening: '',
+      setting: 'Chế độ kiểm tra 3D: đi lại, mở kệ/tủ, xem và lấy thuốc ra khay để thử. Không có kịch bản bệnh nhân, không chấm điểm, không lưu dữ liệu.' };
+  } else try {
     const r = await fetch('/api/pharmacy/session', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(resumed ? { moduleId, restore: resumed } : { moduleId })
@@ -167,7 +175,7 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
 
   // 1b. Phiên THỰC HÀNH lưu vào DB (#142) — độc lập với phiên chat in-memory ở
   // trên. Lỗi ở đây KHÔNG chặn người học vào bài; chỉ mất phần ghi nhận.
-  try {
+  if (!sandbox) try {
     await startPractice({ moduleId, chatSessionId: session.id });
     if (!resumed) logAction('session_start', { moduleId });
   } catch (e) {
@@ -211,7 +219,9 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
     || (() => { try { return localStorage.getItem(AVATAR_KEY); } catch { return null; } })()
     || null;
   const _avatarHeight = (() => { try { return +localStorage.getItem(AVATAR_HEIGHT_KEY) || 1; } catch { return 1; } })();
-  const _avatarSkin = (() => { try { return +localStorage.getItem(AVATAR_SKIN_KEY) || 0; } catch { return 0; } })();
+  // GV #264: chưa chọn màu da bao giờ → mặc định da vàng sáng người Việt (tông 6). Đã chọn (kể cả '0') thì giữ.
+  const SKIN_VN = 6;
+  const _avatarSkin = (() => { try { const v = localStorage.getItem(AVATAR_SKIN_KEY); return v === null ? SKIN_VN : (+v || 0); } catch { return SKIN_VN; } })();
   const _avatarShirt = (() => { try { return localStorage.getItem(AVATAR_SHIRT_KEY) || null; } catch { return null; } })();
   const _avatarCond = (() => { try { return localStorage.getItem(AVATAR_COND_KEY) || 'none'; } catch { return 'none'; } })();
   const _avatarExpr = (() => { try { return localStorage.getItem(AVATAR_EXPR_KEY) || 'none'; } catch { return 'none'; } })();
@@ -256,8 +266,12 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
     onXRChange: (inVR) => { const b = document.getElementById('pharm-xr-btn'); if (b) b.hidden = inVR; }
   });
   window.__sim = sim;
-  // Cảm xúc ban đầu theo kịch bản (vd OTC-01: mẹ đang lo lắng) — chờ nhân vật sẵn sàng.
-  if (scenario.initialExpression) {
+  // Cảm xúc ban đầu theo hồ sơ tình huống (GV #264: normal | anxious | hurried_grumpy | shy_embarrassed),
+  // rồi cập nhật theo máy chủ sau mỗi lượt chat (xem send()). Kịch bản cũ chỉ có initialExpression → quy đổi.
+  const EXPR_TO_EMOTION = { worried: 'anxious', pain: 'anxious', annoyed: 'hurried_grumpy', shy: 'shy_embarrassed' };
+  const startEmotion = scenario.emotion || EXPR_TO_EMOTION[scenario.initialExpression] || null;
+  if (startEmotion) sim.setPatientEmotion?.(startEmotion);
+  else if (scenario.initialExpression) {
     const applyExpr = () => { sim.isCharacterReady?.() ? sim.setAvatarExpression(scenario.initialExpression) : setTimeout(applyExpr, 200); };
     applyExpr();
   }
@@ -336,6 +350,7 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
   }
   async function postAction(type, payload) {
     localActions.push({ type, payload: payload || {}, ts: Date.now() });
+    if (sandbox) return;        // chế độ kiểm tra: không ghi gì lên máy chủ
     logAction(type, payload);   // #142 mục 6: ghi nhật ký thao tác 3D vào DB
     try {
       const r = await fetch('/api/pharmacy/action', {
@@ -383,6 +398,7 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
   }
 
   async function send() {
+    if (sandbox) return;
     const ta = $('ta');
     const text = ta.value.trim();
     if (!text) return;
@@ -427,7 +443,10 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
             if (!line) continue;
             let j; try { j = JSON.parse(line.slice(6)); } catch { continue; }
             if (j.delta) { shown += j.delta; if (shown.trim()) { thinking.textContent = shown.trimStart(); scrollBottom(); } }
-            if (j.done) { finalReply = j.reply || shown; usedProvider = j.provider || null; thinking.textContent = finalReply; scrollBottom(); }
+            if (j.done) {
+              finalReply = j.reply || shown; usedProvider = j.provider || null; thinking.textContent = finalReply; scrollBottom();
+              if (j.emotion) sim.setPatientEmotion?.(j.emotion);   // nét mặt đổi theo tâm lý bệnh nhân
+            }
           }
         }
         if (finalReply === null && !shown.trim()) throw new Error('empty-stream');
@@ -443,6 +462,7 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'chat failed');
         session = d.session;
+        if (d.session.context?.emotion) sim.setPatientEmotion?.(d.session.context.emotion);
         const lastMsg = d.session.messages[d.session.messages.length - 1];
         thinking.textContent = lastMsg.content;
         return { text: lastMsg.content, provider: lastMsg.provider || null };
@@ -474,6 +494,7 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
   }
 
   async function finish() {
+    if (sandbox) return;
     // #142 mục 9: hộp xác nhận → khoá lượt → chấm điểm → sang trang kết quả.
     if (!confirm('Kết thúc và chấm điểm?\n\nSau khi xác nhận, lượt thực hành sẽ được khoá lại và không ghi thêm được nữa.')) return;
     if (getPracticeId()) {
@@ -857,48 +878,84 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
 
   // Sales tray modal — bấm vào khay bán hàng để xem danh sách hộp thuốc đã
   // chuẩn bị (= picked drugs hiện tại). Hiện snapshot, không thay đổi pick.
+  // Khay bán hàng — danh sách GOM NHÓM theo thuốc + dạng bán, chỉnh số lượng + / − / xoá (GV #264).
+  const UNIT_WORD = { vi: 'vỉ', goi: 'gói', lo: 'lọ', ong: 'ống', vien: 'viên', device: 'cái' };
   function openSalesTray() {
     if (document.querySelector('.salestray-overlay')) return;
-    const picked = sim.getPickedIds();
     const catMap = {};
     (sim.getCatalog?.() || []).forEach(it => { catMap[it.drug.id] = it; });
     const overlay = document.createElement('div');
     overlay.className = 'salestray-overlay';
     overlay.innerHTML = `
+      <style>
+        .salestray-g { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid rgba(148,163,184,.18); }
+        .salestray-g .salestray-item { flex:1; min-width:0; text-align:left; }
+        .stg-kind { font-size:12px; opacity:.75; margin-left:4px; }
+        .stg-qty { display:flex; align-items:center; gap:4px; }
+        .stg-qty button { min-width:34px; min-height:34px; border-radius:8px; border:1px solid rgba(148,163,184,.4); background:rgba(15,23,42,.35); color:inherit; font:700 16px system-ui,sans-serif; cursor:pointer; }
+        .stg-qty button:disabled { opacity:.35; cursor:default; }
+        .stg-qty .stg-n { min-width:34px; text-align:center; font-weight:800; }
+        .stg-qty .stg-del { border-color:#ef4444; color:#fca5a5; font-size:14px; }
+      </style>
       <div class="salestray-modal">
         <div class="salestray-head">
-          <span>🛒 Khay bán hàng — đã chuẩn bị (${picked.length})</span>
+          <span class="salestray-title">🛒 Khay bán hàng</span>
           <button class="salestray-close" type="button" aria-label="Đóng">✕</button>
         </div>
-        <div class="salestray-body">
-          ${picked.length === 0
-            ? '<div class="salestray-empty">Chưa có thuốc nào trong khay.<br>Click vào hộp thuốc trên kệ để đưa vào khay.</div>'
-            : '<ul class="salestray-list">' + picked.map(id => {
-                const it = catMap[id];
-                const name = it ? (it.drug.brand || it.drug.name || id) : id;
-                return `<li><button class="salestray-item" type="button" data-id="${id}">💊 ${name} <span class="sti-go">› xem chi tiết</span></button></li>`;
-              }).join('') + '</ul>'}
-        </div>
+        <div class="salestray-body"></div>
         <div class="salestray-foot">
           <button class="salestray-done" type="button">Đóng</button>
         </div>
       </div>`;
     document.body.appendChild(overlay);
-    const close = () => { overlay.remove(); document.removeEventListener('keydown', esc); };
-    const esc = (e) => { if (e.key === 'Escape') close(); };
+    const body = overlay.querySelector('.salestray-body');
+    const esc = (x) => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function render() {
+      const groups = sim.getTrayGroups?.() || [];
+      const total = groups.reduce((t, g) => t + g.units, 0);
+      overlay.querySelector('.salestray-title').textContent = `🛒 Khay bán hàng — đã chuẩn bị (${total})`;
+      if (!groups.length) {
+        body.innerHTML = '<div class="salestray-empty">Chưa có thuốc nào trong khay.<br>Click vào hộp thuốc trên kệ để đưa vào khay.</div>';
+        return;
+      }
+      body.innerHTML = groups.map(g => {
+        const it = catMap[g.drugId];
+        const name = it ? (it.drug.brand || it.drug.name || g.drugId) : g.drugId;
+        const kind = g.kind === 'pack' ? `phong bì ra lẻ (${g.units} đơn vị)` : g.kind === 'unit' ? (UNIT_WORD[g.unitKind] || 'đơn vị lẻ') : 'hộp';
+        return `<div class="salestray-g" data-key="${esc(g.key)}">
+          <button class="salestray-item" type="button" data-id="${esc(g.drugId)}">💊 ${esc(name)}<span class="stg-kind">· ${esc(kind)}</span></button>
+          <span class="stg-qty">
+            <button type="button" data-d="-1" aria-label="Bớt 1">−</button>
+            <span class="stg-n">${g.count}</span>
+            <button type="button" data-d="1" aria-label="Thêm 1" ${g.canAdd ? '' : 'disabled title="Phong bì ra lẻ: đóng gói lại để đổi số lượng"'}>+</button>
+            <button type="button" class="stg-del" data-d="all" aria-label="Xoá khỏi khay">🗑</button>
+          </span>
+        </div>`;
+      }).join('');
+      body.querySelectorAll('.salestray-g').forEach(row => {
+        const key = row.dataset.key;
+        row.querySelectorAll('.stg-qty button').forEach(btn => btn.addEventListener('click', () => {
+          const d = btn.dataset.d === 'all' ? 'all' : +btn.dataset.d;
+          const ok = sim.adjustTrayGroup?.(key, d);
+          if (!ok && d === 1) showToast('Không thêm được: hết hàng trên kệ hoặc khay đã đầy.');
+          render();
+        }));
+        // Bấm tên thuốc → mở cửa sổ chi tiết (ẩn nút "Đưa vào khay" vì đã ở khay).
+        row.querySelector('.salestray-item').addEventListener('click', () => {
+          const it = catMap[row.querySelector('.salestray-item').dataset.id];
+          if (!it) return;
+          close();
+          openInspector({ drug: it.drug, meta: it.meta, fromTray: true, returnToShelf: () => {}, confirmToTray: () => {} });
+        });
+      });
+    }
+    render();
+    const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
     overlay.querySelector('.salestray-close').addEventListener('click', close);
     overlay.querySelector('.salestray-done').addEventListener('click', close);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-    // Bấm 1 thuốc trong khay → mở cửa sổ chi tiết (ẩn nút "Đưa vào khay" vì đã ở khay).
-    overlay.querySelectorAll('.salestray-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const it = catMap[btn.dataset.id];
-        if (!it) return;
-        close();
-        openInspector({ drug: it.drug, meta: it.meta, fromTray: true, returnToShelf: () => {}, confirmToTray: () => {} });
-      });
-    });
-    document.addEventListener('keydown', esc);
+    document.addEventListener('keydown', onKey);
   }
 
   // 6. Camera preset buttons
@@ -993,6 +1050,7 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
       const curHair = sim.getAvatarHair ? (sim.getAvatarHair() || 'none') : 'none';
       // {i: index thật trong SKIN_TONES, c: màu xem trước} — xếp sáng → đậm.
       const SKIN_SW = [
+        { i: 6, c: '#f3d3b0' }, // vàng sáng (người Việt) — mặc định
         { i: 2, c: '#fadcc8' }, // rất sáng
         { i: 1, c: '#f0c7a8' }, // sáng
         { i: 0, c: '#e3b491' }, // mặc định
@@ -1500,6 +1558,9 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
           g.add(new THREE.Mesh(new THREE.BoxGeometry(w * 0.5, h * 0.42, d * 0.5),
             new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 })));
         }
+      } else if (unitKind === 'goi' && hasSachetDesign(drug)) {
+        // GV #264: gói đã có thiết kế theo ảnh nhãn mẫu (túi màng nhôm phồng nhẹ, nhãn chữ 2 mặt, lô/HSD từ DB).
+        g.add(buildSachet({ drug, meta, width: w * 0.80 }));
       } else if (unitKind === 'goi') {
         // Gói bột/cốm: túi giấy-nhôm DẸT bo góc + mép răng cưa (crimp) 2 đầu +
         // dải accent đầu túi — giống mẫu gói Hapacol thầy gửi.
@@ -1564,7 +1625,7 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
       }
       // IN nhãn tiếp xúc trực tiếp LÊN đơn vị ra lẻ. VỈ đã in thẳng lên màng nhôm
       // ở khối dựng vỉ phía trên (child của tấm nhôm) → ở đây chỉ xử lý gói/lọ/ống.
-      if (unitKind === 'goi' || unitKind === 'lo' || unitKind === 'ong') {
+      if ((unitKind === 'goi' && !hasSachetDesign(drug)) || unitKind === 'lo' || unitKind === 'ong') {
         const cTex = makeContactLabelTex(drug, meta); cTex.anisotropy = 4;
         const cMat = new THREE.MeshStandardMaterial({ map: cTex, roughness: 0.55, side: THREE.DoubleSide,
           polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
@@ -1751,7 +1812,7 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
         close();
         showToast(n
           ? `Đã cho ${n} ${word} "${drug.brand}" vào khay bán hàng.`
-          : 'Khay bán hàng đã đầy (tối đa 8 món) — thanh toán bớt rồi thêm tiếp.');
+          : 'Khay bán hàng đã đầy — thanh toán bớt rồi thêm tiếp.');
       } else {
         confirmToTray?.();
         close();
@@ -2177,6 +2238,20 @@ export async function startSimulation({ moduleId = 'gpp' } = {}) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
   });
   $('finish').addEventListener('click', finish);
+  if (sandbox) {
+    // Ẩn phần hội thoại + chấm điểm; thanh trạng thái nhỏ phía trên kèm nút quay về Khu giảng viên.
+    for (const el of [$('chat'), $('finish'), document.querySelector('.chat-input'), document.querySelector('.model-select-row')]) if (el) el.style.display = 'none';
+    for (const h of document.querySelectorAll('aside.side h3')) if (/Hội thoại/.test(h.textContent)) h.style.display = 'none';
+    const bar = document.createElement('div');
+    bar.id = 'sandbox-bar';
+    bar.style.cssText = 'position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:215;display:flex;gap:10px;align-items:center;' +
+      'padding:7px 8px 7px 14px;border-radius:999px;background:rgba(120,53,15,.92);border:1px solid #f59e0b;color:#fef3c7;' +
+      'font:600 13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);white-space:nowrap;max-width:96vw;overflow:hidden';
+    bar.innerHTML = '<span>🧪 Đang ở chế độ kiểm tra 3D (Không lưu dữ liệu)</span>' +
+      '<a href="/pharmacomm-giang-vien.html" style="padding:5px 12px;border-radius:999px;background:#fbbf24;color:#3b1d06;text-decoration:none;font-weight:800">← Quay lại trang chủ</a>';
+    document.body.appendChild(bar);
+    document.title = 'Kiểm tra nhà thuốc 3D — Pharmacomm · Tizia';
+  }
   $('btn-pos').addEventListener('click', openPos);
   $('btn-label').addEventListener('click', openLabel);
   if ($('btn-rx')) $('btn-rx').addEventListener('click', openPrescription);

@@ -297,9 +297,25 @@ export function stripGuardedFacts(scenario, reply, userText) {
 const EMPATHY_RE = /((em|tôi|mình)\s*(cũng\s*|rất\s*)?(hiểu|biết|thấy|thông cảm|chia sẻ|đồng cảm)|thông cảm|đồng cảm|có vẻ\s*(rất\s*|khá\s*)?(đau|mệt|khó chịu|vội)|chắc\s*(là\s*)?(anh|chị)|(anh|chị)\s*(đang\s*)?(rất|khá|quá|hơi)\s*(đau|khó chịu|mệt|vội|bận|sốt ruột)|xin lỗi vì|làm phiền|mất thời gian|đừng lo|yên tâm)/i;
 const REASON_RE  = /(để[^.?!]{0,40}(an toàn|phù hợp|hiệu quả|đúng thuốc|chọn\s*(đúng\s*)?thuốc|tư vấn|dùng thuốc|đảm bảo|chắc chắn)|(vì|bởi|do)[^.?!]{0,40}(ibuprofen|alaxan|thuốc|dạ dày|gan|thận|dị ứng|tác dụng|tương tác|thận trọng|nguy cơ)|\blý do\b|\bsở dĩ\b|thận trọng|nguy cơ|nên\s*(em|tôi)\s*(phải|cần|xin phép)\s*(hỏi|kiểm tra))/i;
 export function updateMoodState(scenario, s, text) {
-  if (!Array.isArray(scenario?.impatientLines)) return;
-  if (EMPATHY_RE.test(text)) s.context.empathyShown = true;
-  if (REASON_RE.test(text))  s.context.reasonGiven  = true;
+  // GV #264 (21/12): biểu cảm khuôn mặt avatar theo tâm lý bệnh nhân. Trấn an → hết lo lắng/ngại ngùng.
+  if (REASSURE_RE.test(text || '')) s.context.reassured = true;
+  if (Array.isArray(scenario?.impatientLines)) {
+    if (EMPATHY_RE.test(text)) s.context.empathyShown = true;
+    if (REASON_RE.test(text))  s.context.reasonGiven  = true;
+  }
+  s.context.emotion = patientEmotion(scenario, s);
+}
+// Trạng thái cảm xúc của bệnh nhân AI cho avatar 3D: normal | anxious | hurried_grumpy | shy_embarrassed.
+// Gốc = scenario.emotion (tính cách/tâm lý trong hồ sơ tình huống); chuyển về normal khi dược sĩ làm đúng:
+//  · khó tính, vội (có impatientLines): dịu khi VỪA đồng cảm VỪA giải thích lý do (cùng điều kiện với pha 2 ở applyMood)
+//  · lo lắng / e dè: dịu khi dược sĩ trấn an.
+export const PATIENT_EMOTIONS = ['normal', 'anxious', 'hurried_grumpy', 'shy_embarrassed'];
+export function patientEmotion(scenario, s) {
+  const base = PATIENT_EMOTIONS.includes(scenario?.emotion) ? scenario.emotion : 'normal';
+  const ctx = s?.context || {};
+  if (base === 'hurried_grumpy') return (ctx.empathyShown && ctx.reasonGiven) ? 'normal' : base;
+  if (base === 'anxious' || base === 'shy_embarrassed') return ctx.reassured ? 'normal' : base;
+  return base;
 }
 // Giọng thúc giục ở PHA 1 — dùng để DỌN khỏi câu trả lời sau khi đã chuyển pha hợp
 // tác (#123 §3 & §5: không được dùng lại, không được trộn hai pha trong một lượt).
@@ -747,7 +763,7 @@ export function attachPharmacy(r) {
     const finish = (reply, extra = {}) => {
       s.messages.push({ role: 'npc', content: reply, ts: Date.now(), ...extra });
       saveSession(s);
-      sse({ done: true, reply, provider: extra.provider || null });
+      sse({ done: true, reply, provider: extra.provider || null, emotion: s.context.emotion || null });
       res.end();
     };
 

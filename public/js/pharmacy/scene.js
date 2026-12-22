@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CABINETS, ALL_DRUGS, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { DRUG_PLACEMENT } from './drug-placement.js?v=ph0804';
-import { createCharacter } from './character.js?v=ph0804';
+import { createCharacter } from './character.js?v=ph1223';
 
 const MODELS_BASE = './models/pharmacy/';
 
@@ -2467,9 +2467,10 @@ export function buildScene(canvas, opts = {}) {
   const WALL_H = 0.085, WALL_T = 0.012;
   const rimMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.5, side: THREE.DoubleSide });
   [
-    // [x, y, z, w, h, d] — thành sau cao, thành trước thấp (0.05) cho dễ thấy bên trong
-    [0,                        PICK_TRAY_T / 2 + WALL_H / 2,  -PICK_TRAY_D / 2 + WALL_T / 2, PICK_TRAY_W, WALL_H, WALL_T],
-    [0,                        PICK_TRAY_T / 2 + 0.05 / 2,     PICK_TRAY_D / 2 - WALL_T / 2, PICK_TRAY_W, 0.05,   WALL_T],
+    // [x, y, z, w, h, d] — gờ THẤP (0.022) ở phía dược sĩ (−Z, camera mặc định đứng sau quầy nhìn ra +Z)
+    // để nhìn rõ thuốc trong khay; thành cao ở phía khách (+Z). Trước 22/12 làm ngược → thành cao che hết gói thuốc.
+    [0,                        PICK_TRAY_T / 2 + 0.022 / 2,   -PICK_TRAY_D / 2 + WALL_T / 2, PICK_TRAY_W, 0.022,  WALL_T],
+    [0,                        PICK_TRAY_T / 2 + WALL_H / 2,   PICK_TRAY_D / 2 - WALL_T / 2, PICK_TRAY_W, WALL_H, WALL_T],
     [-PICK_TRAY_W / 2 + WALL_T / 2, PICK_TRAY_T / 2 + WALL_H / 2, 0,                         WALL_T,      WALL_H, PICK_TRAY_D],
     [ PICK_TRAY_W / 2 - WALL_T / 2, PICK_TRAY_T / 2 + WALL_H / 2, 0,                         WALL_T,      WALL_H, PICK_TRAY_D]
   ].forEach(p => {
@@ -2519,6 +2520,100 @@ export function buildScene(canvas, opts = {}) {
     const xz = TRAY_SLOTS_XZ[Math.min(idx, TRAY_SLOTS_XZ.length - 1)];
     // Đáy hộp ngồi sát mặt khay (+1mm tránh z-fight)
     return new THREE.Vector3(xz.x, TRAY_TOP_Y + boxH / 2 + 0.001, xz.z);
+  }
+
+  // ── Bố cục KHAY BÁN HÀNG theo nhóm (GV #264, 21/12) ─────────────────────────
+  // - KHÔNG xếp chồng: mọi món đặt trên mặt khay (cùng độ cao đáy).
+  // - Gom theo thuốc + dạng bán (hộp / gói / vỉ / lọ… / phong bì ra lẻ) vào 1 cụm riêng.
+  // - Gói (sachet): dựng đứng, 1 hàng ngang theo trục X, khe 2mm, vẽ tối đa 6 gói đại diện.
+  // - Hộp/chai/lọ/vỉ: cụm lưới 2 cột trên mặt khay, vẽ tối đa 4 món đại diện.
+  // - Mỗi cụm có nhãn tròn (sprite luôn quay về camera) ghi TỔNG số lượng thật (x10, x3).
+  // Món vượt số đại diện vẫn có trong khay (POS tính đủ) nhưng ẩn đi; đơn vị lẻ ẩn thì chưa dựng mesh.
+  const TRAY_MAX = 48;
+  const TRAY_SHOW_SACHET = 6, TRAY_SHOW_OTHER = 4;
+  const TRAY_GAP = 0.002, TRAY_GROUP_GAP = 0.016;
+  const TRAY_IN_X0 = PICK_TRAY_CX - PICK_TRAY_W / 2 + WALL_T + 0.008;
+  const TRAY_IN_X1 = PICK_TRAY_CX + PICK_TRAY_W / 2 - WALL_T - 0.008;
+  const TRAY_IN_Z0 = PICK_TRAY_CZ - PICK_TRAY_D / 2 + WALL_T + 0.008;   // mép sau (phía khách)
+  const trayBadges = new Map();
+  const trayKey = (s) => `${s.userData.isRetailPackage ? 'pack' : s.userData.isUnit ? 'unit:' + (s.userData.unitKind || '') : 'box'}|${s.userData.drugId}`;
+  const _trayEuler = new THREE.Euler();
+  function trayFootprint(s) {
+    const st = s.userData?.style || {};
+    let w = st.w || 0.08, d = st.d || 0.04;
+    const h = st.h || 0.1;
+    if (!s.userData.isUnit && !s.userData.isRetailPackage) {
+      // Hộp lấy từ tủ ở vách bên vẫn giữ hướng xoay của tủ → đổi rộng/sâu cho đúng chỗ chiếm trên khay.
+      _trayEuler.setFromQuaternion(s.quaternion, 'YXZ');
+      if (Math.abs(Math.sin(_trayEuler.y)) > 0.7) [w, d] = [d, w];
+    }
+    return { w, h, d };
+  }
+  function makeTrayBadgeTex(n) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.beginPath(); ctx.arc(64, 64, 58, 0, Math.PI * 2);
+    ctx.fillStyle = '#dc2626'; ctx.fill();
+    ctx.lineWidth = 8; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    const t = 'x' + n;
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `800 ${t.length > 3 ? 46 : 58}px Inter, system-ui, sans-serif`;
+    ctx.fillText(t, 64, 68);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  function setTrayBadge(key, n, pos) {
+    let sp = trayBadges.get(key);
+    if (!sp) {
+      sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeTrayBadgeTex(n), transparent: true, depthWrite: false, depthTest: false }));
+      sp.scale.set(0.036, 0.036, 1);
+      sp.renderOrder = 20;              // luôn nổi trên thành khay / hộp phía trước
+      sp.raycast = () => {};            // không chặn cú bấm vào khay/hộp phía dưới
+      sp.userData.n = n;
+      trayBadges.set(key, sp); scene.add(sp);
+    } else if (sp.userData.n !== n) {
+      sp.material.map.dispose(); sp.material.map = makeTrayBadgeTex(n); sp.material.needsUpdate = true; sp.userData.n = n;
+    }
+    sp.position.copy(pos);
+  }
+  function layoutTray() {
+    const groups = new Map();
+    for (const s of picked) { const k = trayKey(s); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
+    // Xếp theo góc nhìn dược sĩ (đứng ở −Z nhìn ra +Z): trái→phải là +X→−X, hàng đầu sát dược sĩ.
+    // Nhóm THẤP (gói, vỉ) xếp hàng trước, nhóm cao (hộp, chai) ra sau để không che nhau.
+    const ordered = [...groups].sort((a, b) => trayFootprint(a[1][0]).h - trayFootprint(b[1][0]).h);
+    let x = TRAY_IN_X1, z = TRAY_IN_Z0, rowD = 0;
+    for (const [k, items] of ordered) {
+      const s0 = items[0];
+      const fp = trayFootprint(s0);
+      const sachet = s0.userData.isUnit && s0.userData.unitKind === 'goi';
+      let show, cols;
+      if (sachet) {
+        const fit = Math.max(1, Math.floor((TRAY_IN_X1 - TRAY_IN_X0 + TRAY_GAP) / (fp.w + TRAY_GAP)));
+        show = Math.min(items.length, TRAY_SHOW_SACHET, fit); cols = show;
+      } else {
+        show = Math.min(items.length, TRAY_SHOW_OTHER); cols = Math.min(show, 2);
+      }
+      const rows = Math.ceil(show / cols);
+      const gw = cols * fp.w + (cols - 1) * TRAY_GAP, gd = rows * fp.d + (rows - 1) * TRAY_GAP;
+      if (x < TRAY_IN_X1 && x - gw < TRAY_IN_X0) { x = TRAY_IN_X1; z += rowD + TRAY_GROUP_GAP; rowD = 0; }
+      items.forEach((s, i) => {
+        const vis = i < show;
+        if (vis && !s.children.length && typeof s.userData.lazyBuild === 'function') {
+          const m = s.userData.lazyBuild(); if (m) { s.add(m); s.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
+        }
+        const c = vis ? i % cols : 0, rr = vis ? Math.floor(i / cols) : 0;
+        const p = new THREE.Vector3(x - c * (fp.w + TRAY_GAP) - fp.w / 2, TRAY_TOP_Y + fp.h / 2 + 0.001, z + rr * (fp.d + TRAY_GAP) + fp.d / 2);
+        s.visible = vis;
+        if (s.userData.isUnit || s.userData.isRetailPackage || !vis) { s.position.copy(p); s.userData.targetPosition = s.userData.isUnit || s.userData.isRetailPackage ? p.clone() : null; }
+        else s.userData.targetPosition = p;      // hộp từ kệ: bay vòng cung tới chỗ mới
+      });
+      setTrayBadge(k, items.length, new THREE.Vector3(x - gw / 2, TRAY_TOP_Y + fp.h + 0.03, z + gd / 2));
+      x -= gw + TRAY_GROUP_GAP; rowD = Math.max(rowD, gd);
+    }
+    for (const [k, sp] of trayBadges) if (!groups.has(k)) {
+      scene.remove(sp); sp.material.map?.dispose?.(); sp.material.dispose(); trayBadges.delete(k);
+    }
   }
 
   // ── KHAY DỤNG CỤ + RA LẺ + NHÃN HDSD (tool tray) — port 1-1 upstream ──
@@ -3108,6 +3203,7 @@ export function buildScene(canvas, opts = {}) {
   let _walkWanted = false;
   let _avatarHeight = opts.avatarHeight || 1;
   let _skinTone = opts.skinTone || 0;
+  let _patientEmotion = null;   // giữ cảm xúc đã đặt để áp lại khi đổi/nạp lại avatar
   let _shirtColor = opts.shirtColor || null;
   let _condition = opts.condition || 'none';
   let _expression = opts.expression || 'none';
@@ -3131,7 +3227,7 @@ export function buildScene(canvas, opts = {}) {
       expression: _expression,
       hairColor: _hairColor,
       onPrompt: (txt) => opts.onWalkPrompt?.(txt)
-    }).then(c => { character = c; if (wasWalking) c.setEnabled(true); opts.onCharacterReady?.(); return c; })
+    }).then(c => { character = c; if (_patientEmotion) c.setEmotion?.(_patientEmotion); if (wasWalking) c.setEnabled(true); opts.onCharacterReady?.(); return c; })
       .catch(e => console.warn('[scene] nhân vật lỗi:', e));
   }
   // Nhân vật BỆNH NHÂN đứng trong hiệu thuốc (tính năng "đi dạo / nhập vai" tạm tắt,
@@ -3648,7 +3744,7 @@ export function buildScene(canvas, opts = {}) {
     return pickSub(remaining[0]);
   }
   function pickSub(sub) {
-    if (picked.length >= 8) return false;
+    if (picked.length >= TRAY_MAX) return false;
     sub.userData.picked = true;
     picked.push(sub);
     const slotIdx = picked.length - 1;
@@ -3667,6 +3763,7 @@ export function buildScene(canvas, opts = {}) {
       sub.userData.homePosition = sub.position.clone();
     }
     sub.userData.targetPosition = pickSlotPos(slotIdx, boxH);
+    layoutTray();
     opts.onAction?.('pick_box', { drugId: sub.userData.drugId, boxIndex: sub.userData.boxIndex });
     return true;
   }
@@ -3713,11 +3810,12 @@ export function buildScene(canvas, opts = {}) {
         const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(mm => { mm.map?.dispose?.(); mm.dispose?.(); });
       });
       scene.remove(sub);
-      picked.forEach((s, k) => { s.userData.targetPosition = pickSlotPos(k, s.userData?.style?.h || 0.1); });
+      layoutTray();
       opts.onAction?.('unpick_unit', { drugId: sub.userData.drugId, unitKind: sub.userData.unitKind });
       return true;
     }
     sub.userData.picked = false;
+    sub.visible = true;                    // hộp đang ẩn (ngoài số đại diện) trả về kệ phải hiện lại
     const idx = picked.indexOf(sub);
     if (idx >= 0) picked.splice(idx, 1);
     // Yêu cầu 4: trả hộp về kệ → HỦY nhãn HDSD đã dán, trả về trạng thái ban đầu
@@ -3732,11 +3830,8 @@ export function buildScene(canvas, opts = {}) {
       sub.userData.originalParent = null;
     }
     sub.userData.targetPosition = sub.userData.homePosition.clone();
-    // Reflow các hộp còn lại để bít chỗ trống — mỗi hộp theo h riêng
-    picked.forEach((s, i) => {
-      const h = s.userData?.style?.h || 0.14;
-      s.userData.targetPosition = pickSlotPos(i, h);
-    });
+    // Sắp lại các món còn lại trong khay
+    layoutTray();
     opts.onAction?.('unpick_box', { drugId: sub.userData.drugId, boxIndex: sub.userData.boxIndex });
     return true;
   }
@@ -3751,13 +3846,7 @@ export function buildScene(canvas, opts = {}) {
   };
   const RETAIL_PACK_SPECIAL = { yellow: 'THUỐC DÙNG NGOÀI', pink: 'KIỂM SOÁT ĐẶC BIỆT' };
   const RETAIL_FORM_VN = { vi: 'Vỉ', goi: 'Gói', vien: 'Viên', ong: 'Ống', lo: 'Lọ' };
-  function reflowTray() {
-    picked.forEach((s, idx) => {
-      const slot = pickSlotPos(idx, s.userData?.style?.h || 0.12);
-      if (s.userData?.isUnit || s.userData?.isRetailPackage) { s.position.copy(slot); s.userData.targetPosition = slot.clone(); }
-      else s.userData.targetPosition = slot;
-    });
-  }
+  function reflowTray() { layoutTray(); }
   function findRetailPackage(o) {
     let cur = o;
     while (cur) { if (cur.userData && cur.userData.retailPackageRef) return cur.userData.retailPackageRef; cur = cur.parent; }
@@ -3790,7 +3879,7 @@ export function buildScene(canvas, opts = {}) {
     return tex;
   }
   function addRetailPackageMesh({ drug, packageType = 'white', formType = 'vi', label = null, qty = 1 }) {
-    if (!drug || picked.length >= 8) return false;
+    if (!drug || picked.length >= TRAY_MAX) return false;
     const col = RETAIL_PACK_COLORS[packageType] || RETAIL_PACK_COLORS.white;
     const pk = new THREE.Group();
     const W = 0.095, H = 0.125, T = 0.028;               // phong bì dẹt đứng
@@ -3804,11 +3893,12 @@ export function buildScene(canvas, opts = {}) {
       new THREE.MeshStandardMaterial({ map: makeRetailPackLabelTex(drug, formType, label, qty), roughness: 0.6,
         polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
     lab.position.set(0, -H * 0.02, T / 2 + 0.001); pk.add(lab);
-    pk.userData = { drugId: drug.id, drug, isRetailPackage: true, packageType, formType, qty, style: { h: H } };
+    pk.userData = { drugId: drug.id, drug, isRetailPackage: true, packageType, formType, qty, style: { w: W, h: H, d: T } };
     pk.traverse(o => { o.userData.retailPackageRef = pk; });
     pk.userData.retailPackageRef = pk;
     pk.position.copy(pickSlotPos(picked.length, H));
     scene.add(pk); picked.push(pk);
+    layoutTray();
     return true;
   }
   // Danh sách ĐƠN VỊ rời (isUnit) đang trong khay, gộp theo thuốc.
@@ -4251,7 +4341,7 @@ export function buildScene(canvas, opts = {}) {
     return true;
   }
 
-  return {
+  const api = {
     scene, camera, renderer, controls,
     cameraPresets: CAMERA_PRESETS,
     setCameraPreset,
@@ -4268,6 +4358,10 @@ export function buildScene(canvas, opts = {}) {
     setAvatarHeight: (s) => { _avatarHeight = Math.max(0.8, Math.min(1.25, s)); character?.setHeightScale(_avatarHeight); },
     getAvatarHeight: () => _avatarHeight,
     setAvatarSkin: (t) => { _skinTone = t | 0; character?.setSkinTone(_skinTone); },
+    // Cảm xúc bệnh nhân (GV #264): 'normal' | 'anxious' | 'hurried_grumpy' | 'shy_embarrassed'.
+    setPatientEmotion: (e) => { _patientEmotion = e || 'normal'; character?.setEmotion?.(_patientEmotion); },
+    getPatientEmotion: () => _patientEmotion,
+    getMissingBlendshapes: () => character?.getMissingBlendshapes?.() || null,
     getAvatarSkin: () => _skinTone,
     setAvatarShirt: (hex) => { _shirtColor = hex || null; character?.setShirtColor(_shirtColor); },
     setAvatarCondition: (c) => { _condition = c || 'none'; character?.setSkinCondition(_condition); },
@@ -4288,6 +4382,35 @@ export function buildScene(canvas, opts = {}) {
       : [s.userData.drugId]),
     getRetailUnitsInTray,
     packRetailUnitsInTray,
+    // Danh sách khay GOM NHÓM (GV #264): mỗi nhóm = 1 thuốc + 1 dạng bán, kèm tổng số lượng.
+    getTrayGroups: () => {
+      const map = new Map();
+      for (const s of picked) {
+        const k = trayKey(s);
+        if (!map.has(k)) map.set(k, {
+          key: k, drugId: s.userData.drugId,
+          kind: s.userData.isRetailPackage ? 'pack' : s.userData.isUnit ? 'unit' : 'box',
+          unitKind: s.userData.unitKind || null, count: 0, units: 0,
+          canAdd: !s.userData.isRetailPackage,
+        });
+        const g = map.get(k); g.count++; g.units += s.userData.isRetailPackage ? Math.max(1, s.userData.qty || 1) : 1;
+      }
+      return [...map.values()];
+    },
+    // delta = +1 (thêm 1 món cùng loại) / -1 (bớt 1) / 'all' (xoá cả nhóm). Trả về true nếu đổi được.
+    adjustTrayGroup: (key, delta) => {
+      const items = picked.filter(s => trayKey(s) === key);
+      if (!items.length) return false;
+      const s0 = items[0];
+      const drop = (s) => s.userData.isRetailPackage ? removeRetailPackage(s) : unpickSub(s);
+      if (delta === 'all') { items.slice().reverse().forEach(drop); return true; }
+      if (delta < 0) return !!drop(items[items.length - 1]);
+      if (picked.length >= TRAY_MAX || s0.userData.isRetailPackage) return false;
+      if (s0.userData.isUnit) {
+        return api.pickUnitToTray({ drugId: s0.userData.drugId, drug: s0.userData.drug, unitKind: s0.userData.unitKind, qty: 1, build: s0.userData.unitBuild }) > 0;
+      }
+      return api.pickToTray(s0.userData.drugId);
+    },
     // Món trong khay kèm dạng bán: 'box' = nguyên hộp, 'unit' = đơn vị ra lẻ
     // (vỉ/gói/ống…) → POS tính tiền + đếm theo đúng đơn vị.
     getPickedItems: () => picked.map(s => ({
@@ -4315,30 +4438,38 @@ export function buildScene(canvas, opts = {}) {
     pickUnitToTray: ({ drugId, drug, unitKind, qty = 1, build }) => {
       if (typeof build !== 'function') return 0;
       triggerBarcodeScan();
+      // Gói (sachet) DỰNG ĐỨNG, mặt nhãn quay về phía dược sĩ (GV #264). Mesh gói dựng nằm phẳng (XZ).
+      // Dựng đứng (xoay X 90°) rồi quay mặt nhãn về phía dược sĩ (−Z), đầu gói hướng lên.
+      const makeMesh = () => { const m = build(); if (m && unitKind === 'goi') m.rotation.set(Math.PI / 2, Math.PI, 0, 'YXZ'); return m; };
+      const cap = unitKind === 'goi' ? TRAY_SHOW_SACHET : TRAY_SHOW_OTHER;
+      const key = `unit:${unitKind || ''}|${drugId}`;
+      const same = picked.filter(s => trayKey(s) === key);
+      let style = same[0]?.userData?.style || null;
       let added = 0;
       const n = Math.max(1, Math.floor(qty) || 1);
       for (let i = 0; i < n; i++) {
-        if (picked.length >= 8) break;                 // khay tối đa 8 món
-        const mesh = build();
-        if (!mesh) break;
+        if (picked.length >= TRAY_MAX) break;          // khay tối đa TRAY_MAX món
         const sub = new THREE.Group();
-        sub.add(mesh);
-        const size = new THREE.Box3().setFromObject(sub).getSize(new THREE.Vector3());
-        const style = { w: size.x || 0.08, h: size.y || 0.05, d: size.z || 0.06 };
+        // Chỉ dựng mesh cho số món đại diện; món ẩn dựng sau khi cần (lazyBuild) → không tốn bộ nhớ đồ hoạ.
+        if (!style || same.length + i < cap) {
+          const mesh = makeMesh();
+          if (!mesh) break;
+          sub.add(mesh);
+          if (!style) {
+            const size = new THREE.Box3().setFromObject(sub).getSize(new THREE.Vector3());
+            style = { w: size.x || 0.08, h: size.y || 0.05, d: size.z || 0.06 };
+          }
+        }
         sub.userData = {
-          drugId, drug, picked: true, isUnit: true, unitKind,
+          drugId, drug, picked: true, isUnit: true, unitKind, lazyBuild: makeMesh, unitBuild: build,
           boxIndex: -1 - i, style, homePosition: new THREE.Vector3(),
         };
-        const pos = pickSlotPos(picked.length, style.h);
-        sub.position.copy(pos);
-        sub.userData.targetPosition = pos.clone();
         sub.traverse(o => { if (o.isMesh) o.castShadow = true; });
         picked.push(sub);
         scene.add(sub);
         added++;
       }
-      // Sắp lại toàn bộ món trong khay cho gọn theo slot.
-      picked.forEach((s, idx) => { s.userData.targetPosition = pickSlotPos(idx, s.userData?.style?.h || 0.1); });
+      layoutTray();
       if (added) opts.onAction?.('pick_unit', { drugId, unitKind, qty: added });
       return added;
     },
@@ -4366,4 +4497,5 @@ export function buildScene(canvas, opts = {}) {
       character?.dispose();
     }
   };
+  return api;
 }

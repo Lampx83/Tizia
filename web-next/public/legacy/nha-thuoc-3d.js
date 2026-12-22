@@ -14,11 +14,17 @@
 // ?v= phải BUMP mỗi lần sửa js/pharmacy/* — trình duyệt cache module theo URL này;
 // để nguyên version cũ thì máy đã ghé sẽ chạy JS cũ mãi. Giữ khớp với
 // public/nha-thuoc-3d.html (bản Express).
-import { startSimulation } from '/js/pharmacy/simulation.js?v=ph1222';
+import { startSimulation } from '/js/pharmacy/simulation.js?v=ph1223';
 import { showIntro } from '/js/pharmacy/intro.js?v=ph1222';
 import { SCENARIOS } from '/js/pharmacy/scenarios.js?v=ph0924';
 const params = new URLSearchParams(location.search);
 const moduleId = params.get('module') || 'otc01';
+// #264: ?sandbox=1 (nút "Xem nhà thuốc 3D" ở Khu giảng viên) → vào thẳng nhà thuốc, không chọn tình huống,
+// không tạo phiên thực hành.
+if (params.get('sandbox') === '1') {
+  document.getElementById('scenario-subtitle').textContent = 'Kiểm tra nhà thuốc 3D';
+  startSimulation({ moduleId: 'sandbox', sandbox: true });
+} else
 // CBS 20/07 #1: màn giới thiệu Pharmacomm + chọn tình huống TRƯỚC khi vào scene.
 showIntro({ moduleId, onPick: (id) => {
   // Trước đây in thẳng moduleId ("otc01", "otc02") — nay lấy tên thật của tình huống.

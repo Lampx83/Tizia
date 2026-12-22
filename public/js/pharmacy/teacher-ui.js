@@ -59,6 +59,9 @@ $('btn-try').addEventListener('click', () => {
   location.href = '/nha-thuoc-3d';
 });
 
+// #264: xem/kiểm tra nhà thuốc 3D (sandbox): không có kịch bản, không lưu lịch sử hay điểm.
+$('btn-sandbox')?.addEventListener('click', () => { location.href = '/nha-thuoc-3d?sandbox=1'; });
+
 // ---- đổi mật khẩu ---------------------------------------------------
 $('btn-pw').addEventListener('click', () => $('pw-box').classList.toggle('hide'));
 $('pw-save').addEventListener('click', async () => {
