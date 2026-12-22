@@ -32,7 +32,6 @@ export default function SpaceMount() {
     speak(text, { onend: () => setReading(false) });
   };
   useEffect(() => {
-    document.getElementById('wrap')!.textContent = 'Đang tải…';
     const s = document.createElement('script');
     s.type = 'module';
     // ?ts đảm bảo re-execute khi client-navigate lại vào trang.
@@ -45,9 +44,11 @@ export default function SpaceMount() {
 
   return (
     <div className="space-root">
-      <div className="wrap" id="wrap">
-        Đang tải…
-      </div>
+      <script
+        type="importmap"
+        dangerouslySetInnerHTML={{ __html: '{"imports":{"three":"/vendor/three-0.160/build/three.module.js","three/addons/":"/vendor/three-0.160/examples/jsm/"}}' }}
+      />
+      <div className="wrap" id="wrap" />
       <div id="toast" />
       <div className="modal" id="modal">
         <div className="modal-card">
@@ -72,7 +73,34 @@ export default function SpaceMount() {
       <style>{`
   .space-root { --bg-1:#0f172a; --bg-2:#1e293b; --bg-3:#312e81; --card:hsl(var(--foreground) / .06); --border:hsl(var(--foreground) / .12); color:hsl(var(--foreground)); }
   .space-root, .space-root * { box-sizing: border-box; }
-  .space-root .wrap { max-width:1100px; margin:0 auto; padding:18px 0 70px; }
+  .space-root .wrap { position:relative; height:calc(100dvh - 57px); margin:-1.5rem calc(50% - 50vw); width:100vw; overflow:hidden; background:hsl(var(--foreground) / .05); }
+  .space-root .r3 { position:absolute; inset:0; touch-action:pan-y; user-select:none; -webkit-user-select:none; opacity:0; transition:opacity .45s; }
+  .space-root .r3-ready, .space-root .r3-ds { opacity:1; }
+  .space-root .r3-keo { cursor:grab; }
+  .space-root .r3-cv { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .space-root .r3-lop { position:absolute; inset:0; overflow:hidden; transition:opacity .2s; }
+  .space-root .r3-an { opacity:0; pointer-events:none; }
+  .space-root .r3-nut { position:absolute; left:0; top:0; display:block; padding:0; border:0; background:none; cursor:pointer; border-radius:14px; -webkit-tap-highlight-color:transparent; }
+  .space-root .r3-nut:focus-visible { outline:3px solid #ffc93c; outline-offset:2px; }
+  .space-root .r3-nut span { position:absolute; left:50%; bottom:auto; top:100%; transform:translate(-50%,-14px); max-width:min(190px,118%); width:max-content; padding:5px 12px; border-radius:999px; background:#fff; color:#13263a; font-size:13.5px; font-weight:700; line-height:1.25; text-align:center; box-shadow:0 3px 10px rgba(10,25,45,.22); pointer-events:none; }
+  @media (hover:hover) { .space-root .r3-nut:hover span { background:var(--accent); color:#0e1b2a; } }
+  .space-root .r3-dau { position:absolute; left:14px; top:14px; display:flex; gap:8px; align-items:flex-start; z-index:4; }
+  .space-root .r3-ve, .space-root .r3-doi summary { height:44px; border-radius:22px; background:#fff; color:#13263a; box-shadow:0 3px 12px rgba(10,25,45,.2); display:flex; align-items:center; }
+  .space-root .r3-ve { width:44px; justify-content:center; text-decoration:none; font-size:19px; font-weight:700; }
+  .space-root .r3-doi summary { padding:0 16px; cursor:pointer; list-style:none; gap:8px; }
+  .space-root .r3-doi summary::-webkit-details-marker { display:none; }
+  .space-root .r3-doi summary::after { content:''; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); opacity:.55; }
+  .space-root .r3-doi h1 { margin:0; font-size:16px; font-weight:750; display:flex; gap:8px; align-items:center; }
+  .space-root .r3-doi i { font-style:normal; }
+  .space-root .r3-doi nav { margin-top:8px; padding:8px; width:max-content; max-width:calc(100vw - 90px); max-height:min(70dvh,560px); overflow:auto; border-radius:18px; background:#fff; color:#13263a; box-shadow:0 12px 34px rgba(10,25,45,.28); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; }
+  .space-root .r3-doi nav a { display:flex; gap:9px; align-items:center; min-height:42px; padding:6px 12px; border-radius:12px; color:inherit; text-decoration:none; font-size:14px; font-weight:600; }
+  .space-root .r3-doi nav a:hover, .space-root .r3-doi nav a[aria-current] { background:#e9f1f6; }
+  .space-root .r3-ds { position:relative; inset:auto; height:100%; overflow:auto; padding:74px 16px 30px; display:grid; gap:8px; align-content:start; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+  .space-root .r3-muc { display:flex; gap:10px; align-items:center; min-height:48px; padding:8px 14px; border-radius:12px; background:var(--card); border:1px solid var(--border); color:inherit; text-decoration:none; font-size:15px; font-weight:600; text-align:left; cursor:pointer; }
+  .space-root .r3-muc i { font-style:normal; font-size:20px; }
+  .space-root .doc { margin-top:16px; }
+  .space-root .doc > summary { cursor:pointer; padding:10px 14px; border-radius:12px; border:1px solid var(--border); font-weight:650; font-size:14px; }
+  @media (max-width:640px) { .space-root .r3-nut span { font-size:12.5px; padding:4px 10px; } .space-root .r3-doi nav { grid-template-columns:1fr; } .space-root .r3-doi h1 { font-size:15px; } }
   .space-root .back { color:hsl(var(--foreground)); text-decoration:none; opacity:.85; font-size:14px; background:hsl(var(--foreground) / .08); padding:8px 13px; border-radius:10px; }
   .space-root .back:hover { opacity:1; background:hsl(var(--foreground) / .15); }
   .space-root .banner { position:relative; overflow:hidden; border-radius:20px; padding:26px 28px; margin-bottom:22px; border:1px solid var(--border); }

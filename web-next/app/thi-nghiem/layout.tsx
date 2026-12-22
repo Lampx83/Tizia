@@ -1,0 +1,5 @@
+import './thi-nghiem.css';
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return children;
+}

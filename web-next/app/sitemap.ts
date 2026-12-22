@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL, xmlSafeUrl } from '@/lib/seo';
+import { THI_NGHIEM } from '@/lib/thi-nghiem';
 import { DOMAIN_META, getRequiredPlan } from './school/domains';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -107,7 +108,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     (d) => d.status !== 'locked' && getRequiredPlan(d.id) === 'guest',
   ).map((d) => ({ path: `/school?domain=${d.id}`, priority: 0.8, freq: 'weekly' as const }));
 
-  return [...CORE, ...schools, ...LEARNING, ...PLAY].map((e) => ({
+  const labs: Entry[] = Object.keys(THI_NGHIEM).map((b) => ({ path: `/thi-nghiem/${b}`, priority: 0.7, freq: 'monthly' as const }));
+
+  return [...CORE, ...schools, ...LEARNING, ...PLAY, ...labs].map((e) => ({
     // xmlSafeUrl: bắt buộc — Next ghi thẳng chuỗi này vào <loc>, một dấu & trần
     // là hỏng cả file (xem lib/seo.ts).
     url: xmlSafeUrl(`${SITE_URL}${e.path}`),

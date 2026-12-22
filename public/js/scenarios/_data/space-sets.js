@@ -2561,13 +2561,88 @@ const SPACES_HIGHSCHOOL = {
       {q:'Hành vi nào an toàn khi tham gia giao thông?',o:['Đi đúng phần đường, chú ý quan sát','Dùng điện thoại khi lái','Dàn hàng ngang','Lạng lách'],a:0}]},
 };
 
+// Phòng mô phỏng của từng trường: hiện ngay trên trang trường, bấm một lần là vào.
+// [toà nhà, tên thẻ, đường dẫn, biểu tượng]. Ảnh thẻ: /sim-thumb/<mã>.jpg (mã = phần cuối đường dẫn, bỏ .html).
+const SIMS = {
+  pharmacy: [
+    ['gpp', 'Nhà thuốc 3D', '/nha-thuoc-3d?sandbox=1&xem=1', '💊'], ['garden', 'Phân tích hoa', '/phan-tich-hoa', '🌺'],
+    ['garden', 'Vườn dược liệu', '/herb-garden-3d', '🌿'], ['clinic', 'Phòng cấp cứu', '/PS01-er', '🚑'],
+    ['gpp', 'Nhà thuốc thực hành', '/tu-thuoc-mo-phong', '🗄️'], ['gmp', 'Nhà máy GMP', '/PS15-gmp-factory', '🏭'],
+    ['gmp', 'Phòng bào chế', '/bao-che-hub', '⚗️'], ['lab_org', 'Chuẩn độ', '/L2-1-titration', '🧪'],
+    ['lab_qc', 'Sắc ký lớp mỏng', '/sac-ky-3d', '🧫'], ['lab_org', 'Hoá ảo', '/lab-hoa-ao', '🧪'],
+    ['garden', 'Kính hiển vi', '/kinh-hien-vi', '🔬'], ['lab_qc', 'Cân phân tích', '/can-phan-tich', '⚖️'],
+    ['lab_qc', 'Độ hoà tan', '/do-hoa-tan', '💧'], ['lab_qc', 'Kiểm nghiệm viên nén', '/qc-vien-nen', '💊'],
+    ['lab_org', 'Đọc phổ', '/doc-pho', '📈'], ['lab_qc', 'Pha loãng', '/dilution', '💧'],
+    ['lab_qc', 'Đường chuẩn UV-Vis', '/calibration-curve', '📈'], ['lab_micro', 'Kháng sinh đồ', '/antibiogram-2d', '🦠'],
+    ['clinpharm', 'Đường cong nồng độ', '/pk-curve', '📈'], ['clinpharm', 'Tương tác thuốc', '/L3-3-tuong-tac', '⚠️'],
+    ['clinpharm', 'Khám chống đông', '/theo-doi-inr', '🩸'], ['clinic', 'Truyền dịch', '/iv-infusion', '💧'],
+    ['clinic', 'Pha thuốc tiêm', '/tuong-ky-tiem', '💉'], ['clinic', 'Liều trẻ em', '/pediatric-dose', '👶'],
+    ['clinic', 'Chỉnh liều theo thận', '/chinh-lieu-than', '🩺'], ['clinic', 'PK/PD kháng sinh', '/khang-sinh-pkpd', '🦠'],
+    ['gmp', 'Độ ổn định thuốc', '/do-on-dinh', '⏳'], ['gpp', 'Dây chuyền lạnh', '/day-chuyen-lanh', '❄️'],
+    ['gpp', 'Soi đơn thuốc', '/soi-don', '📋'], ['gpp', 'Đo huyết áp', '/bp-measure', '🩺'],
+    ['gpp', 'Cấp phát thuốc', '/dispense', '📦'], ['gpp', 'Sắp xếp thuốc', '/sap-xep-hub', '🗂️'],
+    ['sim', 'Thi OSCE', '/GC07-osce-championship', '🏆'],
+  ],
+  highschool: [
+    ['lab_phys', 'Con lắc đơn', '/thi-nghiem/con-lac', '🕰️'], ['lab_phys', 'Ném xiên', '/thi-nghiem/nem-xien', '🎯'],
+    ['lab_phys', 'Quang điện', '/thi-nghiem/quang-dien', '💡'], ['lab_chem', 'Hình dạng phân tử', '/thi-nghiem/phan-tu', '⚛️'],
+    ['lab_bio', 'Tế bào', '/thi-nghiem/te-bao', '🔬'], ['lab_bio', 'Phân tử ADN', '/thi-nghiem/adn', '🧬'],
+    ['grade12', 'Cắt và trải hình khối', '/thi-nghiem/hinh-khoi', '📐'], ['lab_chem', 'Hoá ảo', '/lab-hoa-ao', '🧪'],
+    ['grade10', 'Vẽ đồ thị hàm số', '/grapher?domain=highschool&type=quad', '📈'], ['computer', 'Lập trình kéo thả', '/code-quest', '🤖'],
+  ],
+  secondary: [
+    ['lab', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'], ['lab', 'Khúc xạ ánh sáng', '/thi-nghiem/khuc-xa', '🌈'],
+    ['lab', 'Lắp nguyên tử', '/thi-nghiem/nguyen-tu', '⚛️'], ['lab', 'Ba thể của chất', '/thi-nghiem/the-chat', '🧊'],
+    ['grade6', 'Ngày đêm và bốn mùa', '/thi-nghiem/trai-dat', '🌍'], ['lab', 'Hoá ảo', '/lab-hoa-ao', '🧪'],
+    ['grade9', 'Vẽ đồ thị hàm số', '/grapher?domain=secondary&type=linear', '📈'], ['computer', 'Lập trình kéo thả', '/code-quest', '🤖'],
+    ['grade6', 'Bản đồ 34 tỉnh', '/ban-do-vn', '🗺️'], ['artmusic', 'Vẽ điểm ảnh', '/pixel-art-studio', '🎨'],
+  ],
+  primary: [
+    ['science', 'Hệ Mặt Trời', '/thi-nghiem/he-mat-troi', '🪐'], ['science', 'Cây lớn lên', '/thi-nghiem/cay-lon', '🌱'],
+    ['g4', 'Bản đồ 34 tỉnh', '/ban-do-vn', '🗺️'], ['computer', 'Lập trình kéo thả', '/code-quest', '🤖'],
+    ['g1', 'Đố chữ ghép vần', '/do-chu-ghep-van', '🔤'], ['art', 'Vẽ điểm ảnh', '/pixel-art-studio', '🎨'],
+    ['doi', 'Nuôi Tiziamon', '/pet-tri-thuc?grade=tieu-hoc', '🐾'],
+  ],
+  preschool: [
+    ['mam', 'Nông trại đếm số', '/thi-nghiem/nong-trai', '🐄'], ['la', 'Bão số học', '/bao-so-hoc', '🔢'],
+    ['la', 'Đố chữ ghép vần', '/do-chu-ghep-van', '🔤'], ['mam', 'Nuôi Tiziamon', '/pet-tri-thuc?grade=mam-non', '🐾'],
+  ],
+  it: [
+    ['netlab', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'], ['ailab', 'Mạng nơ-ron', '/thi-nghiem/mang-no-ron', '🧠'],
+    ['algolab', 'Trực quan giải thuật', '/it-algo-viz?domain=it', '📊'], ['dblab', 'Chạy thử SQL', '/it-sql-playground?domain=it', '🗃️'],
+    ['seclab', 'Mật mã và CTF', '/it-cipher-ctf?domain=it', '🔐'], ['webstudio', 'Viết web xem ngay', '/it-web-playground?domain=it', '🖥️'],
+    ['codelab', 'Lập trình Python', '/it-code-lab?domain=it&contest=325049', '🐍'], ['algolab', 'Lập trình kéo thả', '/code-quest', '🤖'],
+    ['museum', 'Bảo tàng công nghệ', '/bao-tang-cong-nghe?domain=it', '🏛️'],
+  ],
+  language: [
+    ['main-hall', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'], ['speaking-room', 'Luyện phát âm', '/luyen-phat-am', '🎙️'],
+    ['library-lang', '2000 từ tiếng Anh', '/tu-vung-tieng-anh', '📖'],
+  ],
+  driving: [
+    ['sim-room', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'], ['signs-room', 'Biển báo', '/bien-bao-giao-thong', '🚸'],
+    ['exam-theory', 'Thi thử 600 câu', '/luat-giao-thong-600?mode=exam', '📝'],
+  ],
+};
+const maPhong = (href) => href.split('?')[0].split('/').pop().replace(/\.html$/, '');
+/** Gắn mã phòng (sim) vào thẻ sẵn có trong toà nhà; toà chưa có thì thêm thẻ mới lên đầu. */
+function ganPhong(domain, spaces) {
+  const sims = SIMS[domain].map(([b, name, href, ic]) => ({ b, name, href, ic, sim: maPhong(href) }));
+  const ma = new Set(sims.map((x) => x.sim));
+  for (const sp of Object.values(spaces)) for (const r of sp.rooms) if (r.href && ma.has(maPhong(r.href))) r.sim = maPhong(r.href);
+  for (const x of [...sims].reverse()) {
+    const sp = spaces[x.b]; if (!sp) throw new Error(`Không có toà ${domain}/${x.b}`);
+    if (!sp.rooms.some((r) => r.sim === x.sim)) sp.rooms.unshift({ ic: x.ic, name: x.name, rd: '', href: x.href, sim: x.sim });
+  }
+  return { domain, spaces, sims };
+}
+
 export const SPACE_SETS_ITEMS = [
-  { domain: 'pharmacy', spaces: SPACES_PHARMACY },
-  { domain: 'secondary', spaces: SPACES_SECONDARY },
-  { domain: 'it', spaces: SPACES_IT },
-  { domain: 'primary', spaces: SPACES_PRIMARY },
-  { domain: 'preschool', spaces: SPACES_PRESCHOOL },
-  { domain: 'language', spaces: SPACES_LANGUAGE },
-  { domain: 'driving', spaces: SPACES_DRIVING },
-  { domain: 'highschool', spaces: SPACES_HIGHSCHOOL },
+  ganPhong('pharmacy', SPACES_PHARMACY),
+  ganPhong('secondary', SPACES_SECONDARY),
+  ganPhong('it', SPACES_IT),
+  ganPhong('primary', SPACES_PRIMARY),
+  ganPhong('preschool', SPACES_PRESCHOOL),
+  ganPhong('language', SPACES_LANGUAGE),
+  ganPhong('driving', SPACES_DRIVING),
+  ganPhong('highschool', SPACES_HIGHSCHOOL),
 ];

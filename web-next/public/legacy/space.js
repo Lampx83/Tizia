@@ -46,35 +46,39 @@ if(!document.getElementById('mb-code-style')){
 }
 
 const wrap=document.getElementById('wrap');
-const roomCard=(r,idx)=> r.href
-  ? `<a class="room" href="${r.href}"><div class="ri">${r.ic}</div><h3>${r.name}</h3><div class="rd">${r.rd}</div><span class="tag">Vào trải nghiệm →</span></a>`
-  : `<div class="room" data-room="${idx}"><div class="ri">${r.ic}</div><h3>${r.name}</h3><div class="rd">${r.rd}</div><span class="tag${r.board?'':' soon'}">${r.board?'Vào Ban điều hành →':'Khám phá →'}</span></div>`;
-
+// Bài có phần thao tác trong bảng (không chỉ chữ) thì thành đồ vật trên sàn; bài chỉ đọc thành tranh treo tường.
+const coLam=(r)=> (r.panel||[]).some(b=>b && typeof b==='object' && Object.keys(b).some(k=>['match','order','piano','rhythm','mixer','draw'].includes(k)));
+const simName=Object.fromEntries(((_spaceSetsItems.find(it=>it.domain===dom)||{}).sims||[]).map(x=>[x.sim,x.name]));
 wrap.style.setProperty('--accent', S.accent);
-// Nút quay lại về campus trường (req #102+#103 Thì Dũng): mọi không gian /space
-// đều vào từ bản đồ trường mà trước đó không có đường về → kẹt phải bấm Back trình duyệt.
-wrap.innerHTML = `
-  <a class="spaceBack" href="/school?domain=${dom}" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:8px 14px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:inherit;text-decoration:none;font-size:13.5px;font-weight:600">← Quay lại</a>
-  <div class="banner" style="background:linear-gradient(120deg, ${S.accent}33, rgba(255,255,255,.04));--accent:${S.accent}">
-    <div class="ic">${S.emoji}</div><h1>${S.name}</h1><p>${S.intro}</p>
-  </div>
-  <div class="sec-title">🚪 Không gian & hoạt động</div>
-  <div class="rooms">${S.rooms.map(roomCard).join('')}</div>
-  <div class="sec-title">🎯 Kỹ năng đạt được tại đây</div>
-  <div class="skills-meta" id="skills-meta">Đang tải tiến độ năng lực…</div>
-  <div class="skills" id="skills-list">${S.skills.map(s=>`<span class="chip pending"><span class="chip-i">⬜</span>${s}</span>`).join('')}</div>
-  <div class="sec-title">🧠 Củng cố kiến thức</div>
-  <div class="quiz" id="quiz"></div>
-`;
 document.documentElement.style.setProperty('--accent', S.accent);
-[...document.querySelectorAll('.room[data-room]')].forEach(el=>el.addEventListener('click',()=>openRoom(S.rooms[+el.dataset.room])));
+const cacPhong=Object.entries(SPACES).map(([k,sp])=>`<a href="/space?b=${k}&domain=${dom}"${sp===S?' aria-current="page"':''}><i>${sp.emoji}</i>${sp.name}</a>`).join('');
+wrap.innerHTML = `
+  <div class="r3" id="r3"></div>
+  <div class="r3-dau"><a class="r3-ve" href="/school?domain=${dom}" aria-label="Quay lại ${DOMAIN_TITLES[dom]||'trường'}">←</a>
+    <details class="r3-doi"><summary><h1><i>${S.emoji}</i>${S.name}</h1></summary><nav aria-label="Các phòng khác">${cacPhong}</nav></details></div>
+  <div class="modal" id="qm"><div class="modal-card"><div class="modal-head"><span class="mh-ic">📝</span><h3>Ôn tập</h3><button class="modal-x" id="qm-x" aria-label="Đóng">✕</button></div>
+    <div class="modal-body"><div class="quiz" id="quiz"></div>
+    <details class="doc"><summary>Kỹ năng đạt được</summary><div class="skills-meta" id="skills-meta"></div>
+      <div class="skills" id="skills-list">${S.skills.map(s=>`<span class="chip pending"><span class="chip-i">⬜</span>${s}</span>`).join('')}</div></details></div></div></div>`;
+let phong=null;
+const qm=document.getElementById('qm'), dongQm=()=>{ if(qm.classList.contains('show')){ qm.classList.remove('show'); phong?.back(); } };
+document.getElementById('qm-x').addEventListener('click',dongQm);
+qm.addEventListener('click',e=>{ if(e.target===qm) dongQm(); });
+document.addEventListener('click',e=>{ const d=document.querySelector('.r3-doi[open]'); if(d && !d.contains(e.target)) d.open=false; });
+const moQm=()=>qm.classList.add('show');
+const doVat=S.rooms.map(r=>({ name:r.name, short:(r.sim && simName[r.sim]) || r.name, ic:r.ic, href:r.href, sim:r.sim, board:r.board, act:!r.href&&coLam(r), mon:/^\/(lop|module)/.test(r.href||''), open:()=>openRoom(r) }));
+if((S.quiz||[]).length || dom==='primary') doVat.push({ name:'Ôn tập: 5 câu hỏi', short:'Ôn tập', ic:'📝', quiz:true, open:moQm });
+// Máy không dựng được 3D: vẫn có danh sách để vào từng mục.
+const danhSach=()=>{ const h=document.getElementById('r3'); h.className='r3 r3-ds'; h.innerHTML=''; doVat.forEach(it=>{ const a=document.createElement(it.href?'a':'button'); if(it.href) a.href=it.href; a.className='r3-muc'; a.innerHTML=`<i>${it.ic}</i>`; a.append(it.name); if(!it.href) a.addEventListener('click',it.open); h.append(a); }); };
+import('/js/3d/room.js?v=1').then(m=>m.mountRoom({ host:document.getElementById('r3'), dom, id, accent:S.accent, items:doVat }))
+  .then(p=>{ phong=p; if(!p) danhSach(); }).catch(e=>{ console.warn('[phòng 3D]', e); danhSach(); });
 
 // ---- room detail modal ----
 const modal=document.getElementById('modal');
-const mClose=()=>modal.classList.remove('show');
+const mClose=()=>{ if(modal.classList.contains('show')){ modal.classList.remove('show'); phong?.back(); } };
 document.getElementById('m-x').addEventListener('click',mClose);
 modal.addEventListener('click',e=>{ if(e.target===modal) mClose(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') mClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ mClose(); dongQm(); } });
 function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 let _pr=[];
 function prShell(i,icon,title,sub){ return '<div class="pr" data-pr="'+i+'"><div class="pr-h">'+icon+' '+esc(title)+' <span class="pr-badge">Thực hành</span></div>'+(sub?'<div class="pr-sub">'+esc(sub)+'</div>':'')+'<div class="pr-body"></div></div>'; }
