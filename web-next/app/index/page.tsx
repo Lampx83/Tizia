@@ -95,16 +95,14 @@ export default async function IndexPage() {
         <DaoTruong my={me?.enrolled_domain ?? null} />
         <div className={styles.dau}>
           <div>
-            <h1>{me ? <>Chào {me.display_name}</> : <>Học trong thế giới 3D</>}</h1>
-            {dash ? (
+            {me ? <h1>Chào {me.display_name}</h1> : <h1 className="sr-only">Tizia: học trong thế giới 3D</h1>}
+            {dash && (
               <p className={styles.hud}>
                 <a href="/dashboard" title={dash.personal.rank.name}>{dash.personal.rank.icon} Cấp {dash.personal.level}<i style={{ width: `${dash.personal.xp_pct}%` }} /></a>
                 {streak > 0 && <span title="Chuỗi ngày học liên tục">🔥 {streak} ngày</span>}
                 <span title="Coin tích luỹ">🪙 {dash.wallet.coins}</span>
                 {quests.length > 0 && <a href="#nhiem-vu">🎯 Nhiệm vụ {dash.engagement?.quests_done || 0}/{dash.engagement?.quests_total || quests.length}</a>}
               </p>
-            ) : (
-              <p>Chọn một hòn đảo để vào trường.</p>
             )}
           </div>
           <div className={styles.nut}>

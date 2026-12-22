@@ -1,0 +1,19 @@
+.trang { position: relative; margin: -24px -16px 0; height: calc(100dvh - 57px); min-height: 520px; background: #dfeae7; }
+@media (min-width: 640px) { .trang { margin-inline: -24px; } }
+.dau { position: absolute; z-index: 3; left: 14px; right: 14px; top: 14px; display: flex; gap: 8px; align-items: center; pointer-events: none; }
+.dau > * { pointer-events: auto; display: flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 22px; background: #fff; color: #13263a; font-size: 15px; font-weight: 700; text-decoration: none; box-shadow: 0 3px 12px rgba(10, 25, 45, .2); }
+.dau h1 { margin: 0; font-size: 16px; }
+.dau .ve { width: 44px; padding: 0; justify-content: center; font-size: 19px; }
+.dau .ban { margin-left: auto; background: #13263a; color: #fff; }
+.dau a:focus-visible, .ke a:focus-visible { outline: 3px solid #ffb020; outline-offset: 2px; }
+
+.ke { position: absolute; inset: 58px 0 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-content: start; padding: 16px; }
+.ke a { color: #13263a; text-decoration: none; }
+.ke span { display: block; padding: 6px 10px; border-radius: 9px; background: #fff; color: #13263a; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; box-shadow: 0 2px 7px rgba(60, 35, 10, .25); }
+.ke:global(.ke-xong) { display: block; padding: 0; overflow: hidden; }
+.ke:global(.ke-xong) canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ke:global(.ke-xong) a { position: absolute; left: 0; top: 0; }
+.ke:global(.ke-xong) span { position: absolute; left: 50%; top: calc(100% - 24px); transform: translateX(-50%); width: max-content; max-width: 98%; min-width: min-content; }
+.ke:global(.ke-vao) a { opacity: 0; transition: opacity .2s; }
+@media (hover: hover) { .ke a:hover span { background: #13263a; color: #fff; } }
+@media (max-width: 640px) { .ke span { font-size: 11px; padding: 4px 5px; letter-spacing: -.01em; } .dau > * { font-size: 13px; padding: 0 13px; } .dau h1 { font-size: 14px; } }

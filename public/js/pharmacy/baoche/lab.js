@@ -10,7 +10,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { submitAttempt, getPlayerName } from '../../api.js';
 import { sfx } from '../../sfx.js';
 import { showWelcomeCard } from '../../welcome-card.js';
-import { STATIONS, buildApparatus, buildLabRoom } from './stations.js?v=7';
+import { STATIONS, buildApparatus, buildLabRoom } from './stations.js?v=8';
 
 const $ = (s) => document.querySelector(s);
 const modalRoot = $('#modal-root');
@@ -35,8 +35,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0e1626);
-scene.fog = new THREE.Fog(0x0e1626, 7, 18);
+scene.background = new THREE.Color(0xcfe0dd);
 // PBR reflections cho thuỷ tinh/kim loại
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -47,14 +46,14 @@ camera.position.set(0, 1.15, 2.35);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 0.72, 0);
 controls.enablePan = false;
-controls.minDistance = 1.2;
+controls.minDistance = 0.5;
 controls.maxDistance = 4;
 controls.maxPolarAngle = Math.PI * 0.52;
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 
 // Lights — key ấm + fill lạnh + rim
-scene.add(new THREE.HemisphereLight(0xc8dbff, 0x1a2130, 0.75));
+scene.add(new THREE.HemisphereLight(0xf4fbff, 0xcdb797, 0.7));
 const key = new THREE.DirectionalLight(0xfff2e0, 1.2);
 key.position.set(2.6, 5.5, 3.4); key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -110,16 +109,19 @@ function startRecipe(r) {
     qualityScore: 0, qualityMax: (r.quality || []).length,
     pedagogyDone: false,
   };
-  $('#tb-lesson').innerHTML = `Bài ${r.lesson}: <b>${r.lessonTitle || r.name}</b> — ${r.name}`;
+  $('#tb-lesson').textContent = r.name; $('#tb-ct').hidden = false; $('#recipe').classList.remove('show');
+  $('#tb-vaitro').hidden = !state.roleMax; $('#tb-vaitro').classList.remove('xong'); $('#tb-vaitro').textContent = 'Vai trò các chất';
   $('#lvl-pill').textContent = r.methodName || r.method;
   $('#lvl-pill').classList.remove('hidden');
   renderRecipePanel();
   renderEquipHint();
-  $('#recipe').classList.remove('hidden');
+  $('#recipe').classList.remove('hidden'); $('#tb-vaitro').disabled = false;
   $('#equip-hint').classList.remove('hidden');
   $('#step').classList.remove('hidden');
-  // Pedagogy gate 1: phân tích công thức trước khi thao tác
-  if (state.roleMax > 0) openRoleMatch(); else { state.pedagogyDone = true; renderStep(); }
+  // Vào là thấy thiết bị ngay. Ghép vai trò thành phần làm lúc nào cũng được (nút trên đầu);
+  // chưa làm thì hỏi trước khi kiểm tra chất lượng, cách tính điểm giữ nguyên.
+  state.pedagogyDone = !state.roleMax;
+  renderStep();
 }
 
 function renderRecipePanel() {
@@ -167,14 +169,15 @@ function renderStep() {
     // all steps done → quality check gate
     renderRail();
     $('#step-num').textContent = 'HOÀN TẤT QUY TRÌNH';
-    $('#step-title').textContent = '🎉 Đã thực hiện xong các bước!';
+    $('#step-title').textContent = 'Đã làm xong các bước';
     $('#step-why').textContent = 'Kiểm tra chất lượng thành phẩm rồi nộp bài.';
     $('#step-std').textContent = '';
     $('#meter-bar').style.width = '100%';
     $('#step-frac').textContent = `${recipe.steps.length}/${recipe.steps.length}`;
-    actBtn.textContent = '🔍 Kiểm tra chất lượng thành phẩm';
+    actBtn.textContent = state.pedagogyDone ? 'Kiểm tra chất lượng thành phẩm' : 'Ghép vai trò các chất';
+    $('#vi-sao').hidden = true;
     actBtn.classList.add('done');
-    actBtn.onclick = () => { if (state.qualityMax > 0) openQualityCheck(); else finishAndSubmit(); };
+    actBtn.onclick = () => { if (!state.pedagogyDone) openRoleMatch(); else if (state.qualityMax > 0) openQualityCheck(); else finishAndSubmit(); };
     clearHero();
     heroSpot.intensity = 0;
     return;
@@ -183,16 +186,17 @@ function renderStep() {
   const st = currentStation();
   state.clicks = 0;
   renderRail();
+  $('#vi-sao').hidden = !(s.purpose || s.standard);
   $('#step-num').textContent = `BƯỚC ${i + 1} / ${recipe.steps.length}`;
   $('#step-title').textContent = s.label;
-  $('#step-why').textContent = s.purpose ? `Ý nghĩa: ${s.purpose}` : '';
+  $('#step-why').textContent = s.purpose || '';
   $('#step-std').innerHTML = s.standard ? `<b>Tiêu chuẩn:</b> ${s.standard}` : '';
   $('#meter-bar').style.width = '0%';
   $('#step-frac').textContent = `${i + 1}/${recipe.steps.length}`;
   $('#step-hint').textContent = st.hint(s);
   actBtn.classList.remove('done');
   actBtn.disabled = false;
-  actBtn.textContent = `${st.icon} ${st.verb(s)}`;
+  actBtn.textContent = `${st.verb(s)}`;
   actBtn.onclick = doAction;
   // highlight equip hint
   document.querySelectorAll('#equip-hint .eq').forEach(e => e.classList.toggle('on', e.dataset.key === st.key));
@@ -204,8 +208,25 @@ function renderStep() {
   heroTick = built.tick;
   scene.add(heroGroup);
   heroSpot.intensity = 1.4;
-  // frame camera softly
-  controls.target.set(0, 0.95, 0);
+  canKhung();
+}
+
+// Đưa thiết bị vào giữa khoảng trống (dưới hàng nút, trên bảng bước), to vừa mắt ở mọi cỡ màn hình.
+function canKhung() {
+  if (!heroGroup) return;
+  heroGroup.updateMatrixWorld(true);
+  const hop = new THREE.Box3(), b = new THREE.Box3();
+  heroGroup.traverse((m) => { if (!m.isMesh || !m.visible) return; hop.union(b.setFromObject(m)); m.castShadow = !m.material.transparent; });
+  if (hop.isEmpty()) return;
+  const c = hop.getCenter(new THREE.Vector3()), sz = hop.getSize(new THREE.Vector3());
+  const tren = 70, duoi = innerHeight - $('#step').getBoundingClientRect().top;
+  const cao = Math.max(160, innerHeight - tren - duoi), t = Math.tan(camera.fov * Math.PI / 360);
+  const d = Math.max((sz.y * 1.2) / 2 / t * innerHeight / cao, (Math.max(sz.x, sz.z) * 1.25) / 2 / (t * camera.aspect), 0.42) + sz.z / 2;
+  controls.maxDistance = Math.max(4, d * 1.6);
+  controls.target.copy(c);
+  camera.position.set(c.x, c.y + d * 0.2, c.z + d * 0.98);
+  camera.setViewOffset(innerWidth, innerHeight, 0, (duoi - tren) / 2, innerWidth, innerHeight);
+  controls.update();
 }
 
 function stepClicksNeeded(st, s) {
@@ -248,6 +269,7 @@ function advance() {
 // ============================================================
 function openRoleMatch() {
   const comps = recipe.components || [];
+  state.roleScore = 0;
   // xáo vai trò bằng Fisher–Yates (đảm bảo hoán vị, không trùng)
   const shuffled = comps.map(c => ({ role: c.role, characteristic: c.characteristic, name: c.name }));
   for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
@@ -255,8 +277,8 @@ function openRoleMatch() {
   const matched = {};
   const html = `
     <div class="modal"><div class="card">
-      <h2>📖 Phân tích công thức — ${recipe.name}</h2>
-      <div class="desc">Ghép mỗi <b>thành phần</b> với <b>vai trò</b> đúng của nó trong công thức. Hiểu vai trò trước khi bào chế.</div>
+      <h2>Mỗi chất làm nhiệm vụ gì?</h2>
+      <div class="desc">Bấm một chất, rồi bấm vai trò của nó.</div>
       <div class="match-wrap">
         <div class="match-col"><div class="mh">Thành phần</div><div id="col-names"></div></div>
         <div class="match-col"><div class="mh">Vai trò</div><div id="col-roles"></div></div>
@@ -302,7 +324,9 @@ function openRoleMatch() {
 function closeRoleMatch() {
   modalRoot.innerHTML = '';
   state.pedagogyDone = true;
-  renderStep();
+  $('#tb-vaitro').classList.add('xong'); $('#tb-vaitro').textContent = `Vai trò ${state.roleScore}/${state.roleMax}`; $('#tb-vaitro').disabled = true;
+  // đang làm dở bước nào thì giữ nguyên bước đó; xong hết rồi mới đổi nút sang kiểm tra chất lượng
+  if (state.stepIdx >= recipe.steps.length) renderStep();
 }
 function cssEsc(s) { return String(s).replace(/"/g, '\\"'); }
 
@@ -313,10 +337,10 @@ function openQualityCheck() {
   const qs = recipe.quality || [];
   const checked = new Set();
   let h = `<div class="modal"><div class="card">
-    <h2>🔍 Kiểm tra chất lượng — ${recipe.name}</h2>
-    <div class="desc">Đối chiếu thành phẩm với các tiêu chuẩn của giáo trình. Đánh dấu tiêu chuẩn đã đạt (quan sát cảm quan).</div>
+    <h2>Thành phẩm đạt chưa?</h2>
+    <div class="desc">Đánh dấu tiêu chuẩn đã đạt.</div>
     <div id="qlist"></div>
-    <div class="row-btns"><button class="btn" id="q-done">Xác nhận &amp; Nộp bài</button></div>
+    <div class="row-btns"><button class="btn" id="q-done">Xong</button></div>
   </div></div>`;
   modalRoot.innerHTML = h;
   const list = $('#qlist');
@@ -367,22 +391,22 @@ async function finishAndSubmit() {
 
 function showResult(score, res) {
   try { sfx.perfect(); } catch {}
-  const saved = res ? '✅ Đã lưu điểm' : '⚠️ Chưa đăng nhập — điểm không được lưu';
+  const saved = res ? 'Đã lưu điểm' : 'Chưa đăng nhập nên điểm không được lưu';
   const stepsDone = state.stepDone.filter(Boolean).length;
   modalRoot.innerHTML = `<div class="modal"><div class="card" style="max-width:460px;text-align:center">
-    <h2>Kết quả — ${recipe.name}</h2>
+    <h2>${recipe.name}</h2>
     <div class="score-big">${score}</div>
     <div style="opacity:.8;font-size:13px;margin:4px 0 14px">${saved}</div>
-    <div style="text-align:left;font-size:13px;line-height:1.9;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:12px">
+    <div style="text-align:left;font-size:13px;line-height:1.9;background:#eef3f6;border-radius:14px;padding:12px 16px">
       <div>Quy trình: <b>${stepsDone}/${recipe.steps.length}</b> bước</div>
-      <div>Phân tích thành phần: <b>${state.roleScore}/${state.roleMax}</b></div>
+      <div>Vai trò các chất: <b>${state.roleScore}/${state.roleMax}</b></div>
       <div>Kiểm tra chất lượng: <b>${state.qualityScore}/${state.qualityMax}</b></div>
       <div>Lỗi thao tác: <b>${state.errors}</b></div>
     </div>
     <details style="margin-top:14px;text-align:left">
-      <summary style="cursor:pointer;font-size:13px;opacity:.85;font-weight:700">📋 Xem lại quy trình (${recipe.steps.length} bước)</summary>
+      <summary style="cursor:pointer;font-size:13px;opacity:.85;font-weight:700">Xem lại quy trình (${recipe.steps.length} bước)</summary>
       <div style="margin-top:8px;font-size:12px;line-height:1.5;max-height:220px;overflow:auto">
-        ${recipe.steps.map((s, i) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+        ${recipe.steps.map((s, i) => `<div style="padding:6px 0;border-bottom:1px solid #e3eaee">
           <b style="color:var(--accent2)">${state.stepDone[i] ? '✓' : '○'} B${i + 1}.</b> ${s.label}
           ${s.standard ? `<div style="opacity:.6;padding-left:20px">→ ${s.standard}</div>` : ''}</div>`).join('')}
       </div>
@@ -394,7 +418,7 @@ function showResult(score, res) {
     </div>
   </div></div>`;
   $('#r-again').onclick = () => { modalRoot.innerHTML = ''; startRecipe(recipe); };
-  $('#r-pick').onclick = openPicker;
+  $('#r-pick').onclick = () => { location.href = '/bao-che-hub'; };
   const nx = $('#r-next'); if (nx) nx.onclick = () => { modalRoot.innerHTML = ''; startRecipe(nextRecipe()); };
 }
 
@@ -438,6 +462,10 @@ function openPicker() {
   }
 }
 
+$('#tb-ct').addEventListener('click', () => $('#recipe').classList.toggle('show'));
+$('#tb-vaitro').addEventListener('click', () => { if (state && !state.pedagogyDone) openRoleMatch(); });
+renderer.domElement.addEventListener('pointerdown', () => $('#recipe').classList.remove('show'));
+
 // ---------- mobile panel toggles ----------
 $('#tg-recipe')?.addEventListener('click', () => { $('#recipe').classList.toggle('show'); $('#equip-hint').classList.remove('show'); });
 $('#tg-equip')?.addEventListener('click', () => { $('#equip-hint').classList.toggle('show'); $('#recipe').classList.remove('show'); });
@@ -449,24 +477,18 @@ function markDone(id) { const s = getDone(); s.add(id); try { localStorage.setIt
 
 // ---------- welcome card (1 lần) ----------
 showWelcomeCard({
-  icon: '🧪',
-  title: 'Phòng Bào chế — thực hành theo giáo trình',
-  intro: 'Mỗi bài mô phỏng đúng quy trình bào chế: phân tích công thức → thao tác 3D từng bước → kiểm tra chất lượng thành phẩm.',
+  title: 'Cách làm',
   bullets: [
-    'Đọc công thức + yêu cầu chất lượng (bảng bên trái) trước khi làm.',
-    'Mỗi bước có một thiết bị 3D — bấm nút thao tác (hoặc bấm thẳng vào thiết bị) đến khi đủ tiến độ.',
-    'Ghép đúng vai trò thành phần (đầu bài) và đánh dấu tiêu chuẩn đạt (cuối bài) để được điểm cao.',
-    'Kéo chuột để xoay · cuộn để phóng to.',
+    'Bấm vào thiết bị, hoặc bấm nút màu cam, đến khi đầy thanh tiến độ.',
+    'Kéo để xoay, cuộn để phóng to.',
+    'Điểm: quy trình 60%, vai trò các chất 20%, kiểm chất lượng 20%.',
   ],
-  tip: 'Điểm = quy trình 60% + phân tích thành phần 20% + kiểm chất lượng 20%.',
-  persistKey: 'tizia:welcome:bao-che-lab',
-  dismissLabel: 'Bắt đầu',
 });
 
 // ---------- init selection ----------
 const urlId = new URLSearchParams(location.search).get('recipe');
 if (urlId && LESSONS.find(r => r.id === urlId)) startRecipe(LESSONS.find(r => r.id === urlId));
-else if (LESSONS.length) openPicker();
+else if (LESSONS.length) location.replace('/bao-che-hub');
 
 // ---------- click / hover trực tiếp lên thiết bị 3D ----------
 const raycaster = new THREE.Raycaster();
@@ -527,4 +549,5 @@ animate();
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  canKhung();
 });

@@ -19,7 +19,7 @@
 .dau a, .dau button { pointer-events: auto; }
 .dau h1 { margin: 0; font-size: clamp(28px, 3.3vw, 48px); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
 .dau p { margin: 8px 0 0; font-size: clamp(15px, 1.25vw, 18px); color: #dfe6ff; }
-.nut { display: flex; gap: 10px; flex: none; }
+.nut { display: flex; gap: 10px; flex: none; margin-left: auto; }
 .nutChinh, .nutPhu {
   display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 22px;
   border: 0; border-radius: 23px; font: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; text-decoration: none; cursor: pointer;
@@ -81,6 +81,7 @@
   .hero { min-height: 730px; }
   .dau { flex-direction: column; gap: 10px; padding-top: 14px; }
   .dau p { margin-top: 4px; }
+  .nut { margin-left: 0; }
   .nutChinh, .nutPhu { height: 40px; padding: 0 16px; font-size: 14px; }
   .hud > * { height: 30px; padding: 0 10px; font-size: 13px; }
   .tranh { gap: 8px; }

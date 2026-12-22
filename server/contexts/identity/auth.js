@@ -323,6 +323,8 @@ const PUBLIC_PATH_EXACT = new Set([
   '/ban-do-vn.html',
   // Lab Hoá Học Ảo — kéo thả 2 hoá chất xem phản ứng. Standalone, guest chơi được.
   '/lab-hoa-ao.html',
+  // Phòng bào chế 3D (21 bài), mở như các phòng mô phỏng khác; nộp điểm vẫn cần đăng nhập.
+  '/bao-che-lab.html',
   // Đố Chữ Ghép Vần — ghép âm tiết Tiếng Việt cho lớp 1-3. Standalone, guest chơi được.
   '/do-chu-ghep-van.html',
   // Pet Tri Thức — virtual pet "Tiziamon" tiến hoá theo XP. State trong localStorage,
