@@ -1,0 +1,151 @@
+// Hoa thức, hoa đồ và mặt cắt ngang bầu, vẽ thẳng từ dữ liệu mẫu hoa.
+// Góc: 0 = phía trục cụm hoa (trên), tăng theo chiều kim đồng hồ.
+import * as React from 'react';
+
+type Ring = { n: number; start: number; dinh?: boolean; kieu?: string; tieu?: boolean; moi?: boolean };
+export type SoDo = {
+  bract: boolean;
+  E?: { n: number; start: number };
+  K?: Partial<Ring> & { at?: [number, number][] };
+  C?: Partial<Ring> & { co?: boolean };
+  P?: (Partial<Ring> & { xoan?: number })[];
+  A?: { n?: number; start?: number; vong?: number; dinh?: boolean; tren?: boolean; at?: [number, number][]; bo9?: boolean; lep?: number[]; lepBen?: number[]; moi?: boolean | number; xoan?: number; boNhieu?: number; dinhBao?: boolean };
+  D?: number[] | string;
+  G?: { start?: number; roi?: number };
+};
+export type Cat = { n: number; kieu: string; noan: number; gia?: boolean; roi?: boolean; motO?: boolean; xien?: number; start?: number };
+
+const R = Math.PI / 180;
+const pt = (th: number, r: number, cx = 0, cy = 0): [number, number] => [cx + r * Math.sin(th * R), cy - r * Math.cos(th * R)];
+const f = (n: number) => n.toFixed(1);
+
+/** Lát cắt ngang một phiến: dày ở giữa, mỏng ở hai mép; tilt < 0 thì mép cuối chui vào trong. */
+function crescent(th: number, half: number, r: number, thick: number, tilt = 0, keel = 0) {
+  const out: string[] = [], inn: string[] = [], N = 18;
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * 2 - 1, a = th + t * half, rr = r + tilt * t, w = thick * Math.sqrt(Math.max(0, 1 - t * t * 0.96));
+    out.push(pt(a, rr + w / 2 + keel * Math.max(0, 1 - Math.abs(t) * 7)).map(f).join(','));
+    inn.unshift(pt(a, rr - w / 2).map(f).join(','));
+  }
+  return 'M' + out.concat(inn).join('L') + 'Z';
+}
+function arc(a0: number, a1: number, r: number) {
+  const n = Math.max(6, Math.round(Math.abs(a1 - a0) / 6));
+  return 'M' + Array.from({ length: n + 1 }, (_, i) => pt(a0 + ((a1 - a0) * i) / n, r).map(f).join(',')).join('L');
+}
+/** Vị trí từng phiến theo tiền khai hoa: [lệch bán kính, độ nghiêng]. */
+function overlap(kieu: string | undefined, n: number, i: number): [number, number, number] {
+  const step = 360 / n / 2;
+  if (kieu === 'van') return [0, 6, step * 1.22];
+  if (kieu === 'van-manh') return [0, 0, step * 0.93];
+  if (n === 5) return ([[4, 0], [-4, 0], [4, 0], [-4, 0], [0, -5]] as [number, number][]).map((p) => [...p, step * 1.16] as [number, number, number])[i];
+  if (n === 3) return ([[4, 0], [-4, 0], [0, -5]] as [number, number][]).map((p) => [...p, step * 1.06] as [number, number, number])[i];
+  return [i % 2 ? -4 : 4, 0, step * 1.08];
+}
+
+function Whorl({ w, r, fill, thick, keel }: { w: Partial<Ring>; r: number; fill: string; thick: number; keel?: number }) {
+  const n = w.n || 0, start = w.start || 0;
+  return (
+    <g>
+      {w.dinh ? <circle r={w.kieu === 'van-manh' ? r : r - thick} fill="none" stroke={fill} strokeWidth={2} /> : null}
+      {Array.from({ length: n }, (_, i) => {
+        const [dr, tilt, half] = overlap(w.kieu, n, i), th = start + (i * 360) / n;
+        return w.tieu ? <circle key={i} cx={pt(th, r)[0]} cy={pt(th, r)[1]} r={2.6} fill={fill} />
+          : <path key={i} d={crescent(th, half, r + dr, thick, tilt, keel)} fill={fill} stroke="#0b1220" strokeWidth={0.8} />;
+      })}
+    </g>
+  );
+}
+function Anther({ th, r, k = 1 }: { th: number; r: number; k?: number }) {
+  const [x, y] = pt(th, r);
+  return (
+    <g transform={`translate(${f(x)} ${f(y)}) rotate(${th}) scale(${k})`}>
+      <path d="M-6.4,1 C-7,-4.4 -1.4,-5.2 0,-1.6 C1.4,-5.2 7,-4.4 6.4,1 C5.8,4.8 -5.8,4.8 -6.4,1Z" fill="#fbbf24" stroke="#7c4a03" strokeWidth={0.8} />
+      <circle cx={-3} cy={-0.4} r={1.2} fill="#7c4a03" /><circle cx={3} cy={-0.4} r={1.2} fill="#7c4a03" />
+    </g>
+  );
+}
+
+/** Mặt cắt ngang bầu, tâm (0,0), bán kính r. */
+export function Ovary({ cat, r, start = 0 }: { cat: Cat; r: number; start?: number }) {
+  const W = '#a7c96b', H = '#22361a', O = '#fff7d6', sw = Math.max(1, r / 22), st = cat.start ?? start, n = cat.n;
+  const ov = (x: number, y: number, k: number | string, q = 0.13) => <circle key={k} cx={f(x)} cy={f(y)} r={r * q} fill={O} stroke="#8a7a35" strokeWidth={sw * 0.7} />;
+  const seg = (a: number, r0: number, r1: number, key: string, dash = false) => { const p = pt(a, r0), q = pt(a, r1); return <line key={key} x1={f(p[0])} y1={f(p[1])} x2={f(q[0])} y2={f(q[1])} stroke={W} strokeWidth={dash ? sw * 1.6 : sw * 3} strokeDasharray={dash ? `${sw * 3} ${sw * 2}` : undefined} />; };
+  const wall = (k: React.ReactNode) => <g><circle r={r} fill={W} /><circle r={r * 0.8} fill={H} />{k}</g>;
+
+  if (cat.roi) return <g>{[0, 180].map((a) => { const [x, y] = pt(a, r * 0.52), s = a ? 1 : -1; return <g key={a} transform={`translate(${f(x)} ${f(y)})`}><ellipse rx={r * 0.6} ry={r * 0.47} fill={W} /><ellipse rx={r * 0.44} ry={r * 0.31} fill={H} />{ov(-r * 0.14, -s * r * 0.16, 1, 0.11)}{ov(r * 0.14, -s * r * 0.16, 2, 0.11)}</g>; })}</g>;
+  if (cat.kieu === 'mep') return wall(<><path d={`M${-r * 0.2},${-r * 0.86}L0,${-r * 0.5}L${r * 0.2},${-r * 0.86}Z`} fill={W} />{ov(-r * 0.2, -r * 0.42, 1, 0.16)}{ov(r * 0.2, -r * 0.42, 2, 0.16)}</>);
+  if (cat.kieu === 'ben') {
+    const b = Array.from({ length: n }, (_, i) => st + 180 / n + (i * 360) / n);
+    return wall(<>{cat.gia ? <line x1={f(pt(b[0], r * 0.8)[0])} y1={f(pt(b[0], r * 0.8)[1])} x2={f(pt(b[1], r * 0.8)[0])} y2={f(pt(b[1], r * 0.8)[1])} stroke={W} strokeWidth={sw * 1.6} strokeDasharray={`${sw * 3} ${sw * 2}`} /> : null}
+      {b.map((a) => cat.gia
+        ? <g key={a}><path d={crescent(a, 16, r * 0.76, r * 0.2)} fill={W} />{[-22, 22].map((d) => { const p = pt(a + d, r * 0.55); return ov(p[0], p[1], d, 0.15); })}</g>
+        : <g key={a}>{seg(a, r * 0.82, r * 0.22, 's')}<path d={crescent(a, 30, r * 0.32, r * 0.13)} fill={W} />{[-34, 34].flatMap((d) => [0.42, 0.6].map((q) => { const p = pt(a + d * (0.42 / q) * 0.9, r * q); return ov(p[0], p[1], d + '-' + q, 0.095); }))}</g>)}</>);
+  }
+  if (cat.kieu === 'day') {
+    if (cat.motO) return wall(ov(0, 0, 1, 0.34));
+    return <g>{[45, 135, 225, 315].map((a) => { const [x, y] = pt(a, r * 0.52); return <g key={a} transform={`translate(${f(x)} ${f(y)})`}><circle r={r * 0.47} fill={W} /><circle r={r * 0.3} fill={H} />{ov(0, 0, 1, 0.17)}</g>; })}<circle r={r * 0.14} fill="#e9d5e6" /></g>;
+  }
+  if (cat.kieu === 'noc') return wall(n === 1 ? ov(0, 0, 1, 0.36) : <>{Array.from({ length: n }, (_, i) => seg(st + 180 / n + (i * 360) / n, 0, r * 0.85, 'v' + i))}{Array.from({ length: n }, (_, i) => { const p = pt(st + (i * 360) / n, r * 0.42); return ov(p[0], p[1], i, 0.22); })}</>);
+  // đính noãn trung trụ
+  const x0 = cat.xien ? 45 : st;
+  return wall(<>
+    {Array.from({ length: n }, (_, i) => seg(x0 + 180 / n + (i * 360) / n, 0, r * 0.85, 'v' + i))}
+    {cat.gia ? Array.from({ length: n }, (_, i) => seg(x0 + (i * 360) / n, r * 0.4, r * 0.85, 'g' + i, true)) : null}
+    <circle r={r * (cat.gia ? 0.2 : n > 6 ? 0.26 : 0.16)} fill={W} />
+    {Array.from({ length: n }, (_, i) => {
+      const a = x0 + (i * 360) / n;
+      if (cat.gia) return <g key={i}><path d={crescent(a, 52, r * 0.34, r * 0.24)} fill={W} />{[-58, -34, 34, 58].map((d) => { const p = pt(a + d * 0.95, r * 0.54); return ov(p[0], p[1], d, 0.085); })}</g>;
+      if (cat.noan === 1) { const p = pt(a, r * 0.46); return ov(p[0], p[1], i, 0.08); }
+      return <g key={i}>{[-1, 1].map((s) => { const p = pt(a + s * (n > 4 ? 15 : 21), r * 0.37); return ov(p[0], p[1], s, n > 4 ? 0.09 : 0.13); })}</g>;
+    })}
+  </>);
+}
+
+/** Hoa đồ. */
+export function FloralDiagram({ so, cat, size = 260, label }: { so: SoDo; cat: Cat; size?: number; label?: string }) {
+  const K = '#6fae4e', C = '#f08bb4', P = '#efc7d8', A = so.A, co = so.C?.co;
+  const ringA = (A?.at ? A.at : Array.from({ length: A?.n || 0 }, (_, i) => [(A?.start || 0) + (i * 360) / (A?.n || 1), A?.vong ? i % 2 : 0] as [number, number])) as [number, number][];
+  const rA = (v: number) => (A?.at && A.at.length > 12 ? 48 + v * 13 : 58 + v * 13);
+  return (
+    <svg viewBox="-160 -168 320 336" width={size} height={size * 1.05} role="img" aria-label={label || 'Hoa đồ'} style={{ maxWidth: '100%' }}>
+      <circle cy={-156} r={7} fill="#94a3b8" /><circle cy={-156} r={2.4} fill="#0b1220" />
+      {so.bract ? <path d={crescent(180, 26, 152, 9, 0, 5)} fill="#4d7f35" /> : null}
+      {so.E ? <Whorl w={{ n: so.E.n, start: so.E.start, kieu: 'van-manh', dinh: true }} r={138} fill="#4d7f35" thick={7} /> : null}
+      {so.K?.at ? so.K.at.map(([th, v], i) => <path key={i} d={crescent(th, 44, 112 + v * 12, 10, 0, 5)} fill={K} />) : so.K ? <Whorl w={so.K} r={118} fill={K} thick={10} keel={5} /> : null}
+      {so.P ? (so.P[0].xoan
+        ? Array.from({ length: so.P[0].xoan }, (_, i) => <path key={i} d={crescent(i * 137.5, 27, 136 - i * 3.4, 6)} fill={P} stroke="#0b1220" strokeWidth={0.7} />)
+        : so.P.map((w, i) => <Whorl key={i} w={{ ...w, kieu: 'le' }} r={i ? 92 : 112} fill={P} thick={11} />)) : null}
+      {co ? <g fill={C} stroke="#0b1220" strokeWidth={0.8}><path d={crescent(0, 86, 100, 11)} /><path d={crescent(100, 46, 88, 10)} /><path d={crescent(260, 46, 88, 10)} /><path d={crescent(153, 32, 77, 9)} /><path d={crescent(207, 32, 77, 9)} /><path d={arc(172, 188, 77)} fill="none" stroke={C} strokeWidth={2.5} /></g>
+        : so.C ? <Whorl w={so.C} r={92} fill={C} thick={11} /> : null}
+      {so.C?.moi ? <g stroke="#0b1220" strokeWidth={3}>{[72, 288].map((a) => { const p = pt(a, 84), q = pt(a, 100); return <line key={a} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} />; })}</g> : null}
+      {A?.xoan ? Array.from({ length: A.xoan }, (_, i) => <Anther key={i} th={i * 137.5} r={76 - i * 0.75} k={0.62} />) : null}
+      {A?.bo9 ? <g><path d={arc(36, 324, 56)} fill="none" stroke="#fbbf24" strokeWidth={2} />{Array.from({ length: 10 }, (_, i) => <Anther key={i} th={i * 36} r={56} k={0.9} />)}</g> : null}
+      {A?.boNhieu ? Array.from({ length: A.boNhieu }, (_, g) => { const m = Number(A.moi), c = (g * 360) / A.boNhieu!; return <g key={g}><path d={arc(c - 27, c + 27, 66)} fill="none" stroke="#fbbf24" strokeWidth={2} />{Array.from({ length: m }, (_, i) => <Anther key={i} th={c + (i - (m - 1) / 2) * 11} r={66} k={0.66} />)}</g>; }) : null}
+      {A && !A.xoan && !A.bo9 && !A.boNhieu ? <g>
+        {A.dinh || A.dinhBao ? <circle r={A.dinhBao ? 52 : 64} fill="none" stroke="#fbbf24" strokeWidth={A.dinhBao ? 3 : 2} /> : null}
+        {ringA.map(([th, v], i) => { const r = A.dinhBao ? 58 : rA(v), p = pt(th, r + 5), q = pt(th, 88); return <g key={i}>{A.tren ? <line x1={f(p[0])} y1={f(p[1])} x2={f(q[0])} y2={f(q[1])} stroke="#fbbf24" strokeWidth={1.6} /> : null}<Anther th={th} r={r} k={ringA.length > 12 ? 0.68 : 1.05} /></g>; })}
+        {[...(A.lep || []), ...(A.lepBen || [])].map((th) => { const [x, y] = pt(th, 60); return <path key={th} d={`M${f(x - 4)},${f(y - 4)}l8,8m0,-8l-8,8`} stroke="#fca5a5" strokeWidth={2} />; })}
+        {A.moi ? <path d={crescent(180, 52, 62, 12)} fill="#fbd9a0" stroke="#b91c1c" strokeWidth={1.2} /> : null}
+      </g> : null}
+      {so.D === 'vong' ? <circle r={46} fill="none" stroke="#bfe36b" strokeWidth={5} /> : Array.isArray(so.D) ? so.D.map((th) => { const [x, y] = pt(th, 38); return <ellipse key={th} cx={x} cy={y} rx={4} ry={9} fill="#bfe36b" />; }) : null}
+      {so.G?.roi ? [[0, 0], ...Array.from({ length: so.G.roi - 1 }, (_, i) => pt((i * 360) / (so.G!.roi! - 1), 25))].map(([x, y], i) => <g key={i} transform={`translate(${f(x)} ${f(y)})`}><Ovary cat={cat} r={9} /></g>) : <Ovary cat={cat} r={33} start={so.G?.start} />}
+    </svg>
+  );
+}
+
+export type Phieu = Partial<Record<'doiXung' | 'gioi' | 'bh' | 'K' | 'C' | 'P' | 'A' | 'G' | 'bau' | 'o' | 'dinhNoan', string>>;
+/** Hoa thức: gạch dưới G = bầu trên, gạch trên G = bầu dưới. */
+export function Formula({ p, E }: { p: Phieu; E?: string }) {
+  const T = ({ k, v }: { k: string; v?: string }) => <span>{k}<sub>{v ?? '…'}</sub>{' '}</span>;
+  return (
+    <span style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontSize: 25, letterSpacing: 0.5, whiteSpace: 'nowrap' }}>
+      {p.doiXung === 'deu' ? '✶' : p.doiXung === 'khong-deu' ? '↑' : '…'}{' '}
+      {p.gioi === 'luong' ? '⚥' : p.gioi === 'duc' ? '♂' : p.gioi === 'cai' ? '♀' : '…'}{' '}
+      {E ? <T k="E" v={E} /> : null}
+      {p.bh === 'p' ? <T k="P" v={p.P} /> : <><T k="K" v={p.K} /><T k="C" v={p.C} /></>}
+      <T k="A" v={p.A} />
+      <span style={{ borderBottom: p.bau === 'tren' ? '2px solid' : undefined, borderTop: p.bau === 'duoi' ? '2px solid' : undefined, lineHeight: 1 }}>G</span><sub>{p.G ?? '…'}</sub>
+    </span>
+  );
+}

@@ -1,0 +1,61 @@
+/* Phần riêng của phòng Phân tích hoa; khung chung lấy từ components/sim/sim.module.css. */
+.wide > div > div:nth-child(2) { max-width: 1320px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.chip {
+  padding: 8px 13px; min-height: 40px; border-radius: 999px; font: inherit; font-size: 13.5px; cursor: pointer;
+  color: #e2e8f0; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.chip:hover { background: rgba(255, 255, 255, 0.12); }
+.on { background: var(--sim-accent); color: #0f172a; border-color: transparent; font-weight: 700; }
+.on:hover { background: var(--sim-accent); }
+.done::after { content: ' ✓'; font-weight: 800; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr); gap: 16px; align-items: start; }
+.stage {
+  position: relative; margin-top: 10px; height: clamp(380px, 64vh, 640px); border-radius: 14px; overflow: hidden;
+  background: radial-gradient(120% 90% at 35% 30%, #22344a 0%, #101c2d 55%, #0a1322 100%); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.canvas { position: absolute; inset: 0; }
+.cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; font-size: 15px; line-height: 1.6; background: rgba(6, 12, 24, 0.72); }
+.info {
+  position: absolute; left: 12px; top: 12px; max-width: min(330px, calc(100% - 24px)); padding: 10px 13px; border-radius: 12px;
+  background: rgba(4, 10, 22, 0.86); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 13.5px; line-height: 1.55; pointer-events: none;
+}
+.info b { display: block; font-size: 15px; margin-bottom: 2px; }
+.scale { position: absolute; left: 14px; bottom: 12px; text-align: center; font-size: 12.5px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.scale i { display: block; height: 7px; margin-top: 3px; border: 2px solid #e2e8f0; border-top: 0; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.bar button { min-height: 40px; }
+.lbl { font-size: 13px; opacity: 0.75; margin-right: 2px; }
+.slider { flex: 1 1 190px; max-width: 300px; }
+.count { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 14px; }
+.count td { padding: 7px 6px; border-top: 1px solid rgba(255, 255, 255, 0.09); vertical-align: top; line-height: 1.5; }
+.count td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.row { display: grid; grid-template-columns: 1fr 148px; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 14px; }
+.row:first-of-type { border-top: 0; }
+.row small { display: block; font-size: 12.5px; line-height: 1.45; opacity: 0.68; }
+.row select {
+  width: 100%; min-height: 40px; padding: 7px 8px; border-radius: 9px; font: inherit; font-size: 14px; color: #f1f5f9;
+  background: #0b1526; border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.okRow select { border-color: #34d399; }
+.badRow select { border-color: #f87171; }
+.verdict { grid-column: 1 / -1; font-size: 13px; line-height: 1.5; color: #fecaca; }
+.formula { margin: 12px 0; padding: 14px 10px; text-align: center; border-radius: 12px; background: rgba(255, 255, 255, 0.05); overflow-x: auto; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.fig { text-align: center; font-size: 13.5px; line-height: 1.55; }
+.fig svg { display: block; margin: 0 auto 6px; }
+.dias { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.dia { padding: 8px; border-radius: 12px; cursor: pointer; background: rgba(255, 255, 255, 0.04); border: 2px solid rgba(255, 255, 255, 0.12); color: inherit; font: inherit; font-size: 13px; }
+.dia:hover { border-color: rgba(255, 255, 255, 0.35); }
+.diaOn { border-color: var(--sim-accent); background: rgba(255, 255, 255, 0.09); }
+.diaOk { border-color: #34d399; }
+.diaBad { border-color: #f87171; }
+.keyBtn { display: block; width: 100%; text-align: left; margin-top: 8px; min-height: 46px; white-space: normal; line-height: 1.45; }
+.text { font-size: 14px; line-height: 1.65; margin: 6px 0; }
+.text ul, .list { margin: 6px 0; padding-left: 20px; }
+.list li { margin: 3px 0; font-size: 14px; line-height: 1.6; }
+.muted { font-size: 13px; line-height: 1.6; opacity: 0.72; }
+@media (max-width: 960px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .stage { height: 62vh; min-height: 380px; }
+}

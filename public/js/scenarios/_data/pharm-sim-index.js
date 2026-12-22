@@ -85,6 +85,8 @@ export const PHARM_SIM_INDEX = [
     rd: 'Đi dạo trong vườn, bấm vào từng cây để xem bộ phận dùng và công dụng.', href: '/herb-garden-3d' },
   { id: 'kinh-hien-vi', ic: '🔬', name: 'Kính hiển vi ảo soi bột dược liệu', b: 'garden', year: 2, tag: 'moi',
     rd: 'Đổi vật kính, lấy nét, quét trường nhìn để tìm đặc điểm vi học rồi định danh dược liệu.', href: '/kinh-hien-vi' },
+  { id: 'phan-tich-hoa', ic: '🌸', name: 'Phân tích hoa 3D', b: 'garden', year: 1, tag: 'moi',
+    rd: 'Xoay hoa 3D, gắp từng vòng, bổ dọc, cắt ngang bầu rồi viết hoa thức và định họ cho 14 cây thuốc.', href: '/phan-tich-hoa' },
 
   // ── Nhà thuốc GPP ────────────────────────────────────────
   { id: 'nha-thuoc-3d', ic: '🏪', name: 'Nhà thuốc GPP 3D', b: 'gpp', year: 5, tag: '3d',

@@ -68,6 +68,7 @@ const REGISTRY = [
   { collection: 'pharm-qc-vien-nen', file: 'pharm-qc-vien-nen.js', export: 'PHARM_QC_VIEN_NEN' },
   { collection: 'pharm-do-on-dinh', file: 'pharm-do-on-dinh.js', export: 'PHARM_DO_ON_DINH' },
   { collection: 'pharm-kinh-hien-vi', file: 'pharm-kinh-hien-vi.js', export: 'MICROSCOPE_SLIDES' },
+  { collection: 'pharm-phan-tich-hoa', file: 'pharm-phan-tich-hoa.js', export: 'PHARM_PHAN_TICH_HOA' },
   { collection: 'pharm-doc-pho', file: 'pharm-doc-pho.js', export: 'SPECTRA' },
   { collection: 'driving-600',        file: 'driving-bank.js',        export: 'ITEMS' },
   { collection: 'exam-sets',          file: 'exam-sets.js',          export: 'EXAM_SETS' },

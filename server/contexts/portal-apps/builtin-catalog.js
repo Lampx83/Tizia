@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-22-v6-mo-phong-duoc';
+export const CATALOG_VERSION = '2026-12-22-v7-phan-tich-hoa';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -189,6 +189,9 @@ export const BUILTIN_APPS = [
   { alias: 'kinh-hien-vi', name: 'Kính hiển vi ảo soi bột dược liệu', icon: '🔬',
     description: 'Đổi vật kính, lấy nét, quét trường nhìn để tìm đặc điểm vi học rồi định danh dược liệu.',
     target_url: '/kinh-hien-vi', category: 'lab', domain: 'pharmacy' },
+  { alias: 'phan-tich-hoa', name: 'Phân tích hoa 3D', icon: '🌸',
+    description: 'Xoay hoa 3D, gắp từng vòng, bổ dọc, cắt ngang bầu rồi viết hoa thức và định họ cho 14 cây thuốc.',
+    target_url: '/phan-tich-hoa', category: 'lab', domain: 'pharmacy' },
   { alias: 'soi-don', name: 'Soi đơn phát hiện vấn đề dùng thuốc', icon: '🔍',
     description: 'Bắt vấn đề trên đơn thuốc ảo — kể cả đơn đúng, vì báo bừa cũng bị trừ điểm.',
     target_url: '/soi-don', category: 'sim', domain: 'pharmacy' },

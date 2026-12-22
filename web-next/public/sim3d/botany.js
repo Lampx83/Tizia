@@ -1,0 +1,343 @@
+// ─────────────────────────────────────────────────────────────────────────
+// Bộ công cụ dựng hình thực vật bằng Three.js (không dùng file mô hình ngoài).
+//
+// Dùng chung cho phòng "Phân tích hoa" (flower-lab.js) và "Vườn dược liệu 3D".
+// Đơn vị hình học là CENTIMET THẬT của cây; nơi dùng tự phóng to.
+//
+// Hệ trục của một bông hoa:
+//   +Y  dọc trục hoa, từ cuống lên
+//   −Z  phía SAU (phía trục cụm hoa)        θ = 0°
+//   +X  bên phải                            θ = 90°
+//   +Z  phía TRƯỚC (phía lá bắc)            θ = 180°
+// Nhìn từ trên xuống thì đúng bằng hoa đồ: trục ở trên, lá bắc ở dưới.
+//
+// Một bộ phận (cánh, nhị…) luôn được dựng ở θ = 0, gốc đính tại (0,0,0), "ra
+// ngoài" là −Z; sau đó nhóm chứa nó mới xoay về đúng góc θ.
+// ─────────────────────────────────────────────────────────────────────────
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+export { THREE, mergeGeometries };
+
+const RAD = Math.PI / 180;
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+/** Số ngẫu nhiên có hạt giống: cùng một mẫu thì mọi máy dựng ra y hệt. */
+export function rng(seed) {
+  let h = 2166136261;
+  for (const c of String(seed)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return () => {
+    h |= 0; h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ── Lưới tham số ──────────────────────────────────────────────────────────
+/** Mặt tham số: fn(u∈0..1, v∈0..1) → [x,y,z]. */
+export function grid(nu, nv, fn) {
+  const pos = new Float32Array((nu + 1) * (nv + 1) * 3), uv = new Float32Array((nu + 1) * (nv + 1) * 2), idx = [];
+  let p = 0, q = 0;
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+    const u = i / nu, v = j / nv, r = fn(u, v);
+    pos[p++] = r[0]; pos[p++] = r[1]; pos[p++] = r[2];
+    uv[q++] = v; uv[q++] = u;
+  }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    const a = i * (nv + 1) + j, b = a + 1, c = a + nv + 1, d = c + 1;
+    idx.push(a, b, d, a, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Hàn pháp tuyến ở đường nối của mặt tròn xoay (tránh vệt sáng dọc ống). */
+function weldSeam(g, nu, nv) {
+  const n = g.attributes.normal;
+  for (let i = 0; i <= nu; i++) {
+    const a = i * (nv + 1), b = a + nv;
+    const x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z) || 1;
+    n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l);
+  }
+  return g;
+}
+
+/** Nội suy mượt danh sách mốc [[t, giá trị], …]. */
+export function keys(list) {
+  return (t) => {
+    if (t <= list[0][0]) return list[0][1];
+    for (let i = 1; i < list.length; i++) if (t <= list[i][0]) {
+      const [t0, a] = list[i - 1], [t1, b] = list[i], k = (t - t0) / (t1 - t0 || 1);
+      return a + (b - a) * (k * k * (3 - 2 * k));
+    }
+    return list[list.length - 1][1];
+  };
+}
+
+/** Đường giữa của cánh: tích phân góc nghiêng (0° = dựng đứng, 90° = nằm ngang ra ngoài). */
+export function spine(L, ang, N = 48) {
+  const f = Array.isArray(ang) ? keys(ang) : () => ang, r = [0], y = [0];
+  for (let i = 0; i < N; i++) {
+    const a = f((i + 0.5) / N) * RAD;
+    r.push(r[i] + Math.sin(a) * L / N); y.push(y[i] + Math.cos(a) * L / N);
+  }
+  return (t) => {
+    const x = clamp(t, 0, 1) * N, i = Math.min(N - 1, Math.floor(x)), k = x - i;
+    return { r: lerp(r[i], r[i + 1], k), y: lerp(y[i], y[i + 1], k), a: f(t) * RAD };
+  };
+}
+
+/**
+ * Phiến cánh hoa / lá đài / lá.
+ * L, W      dài, rộng (cm)        ang   góc nghiêng theo chiều dài [[t,độ],…]
+ * claw      bề rộng ở gốc (tỉ lệ) m     vị trí rộng nhất     e  bề rộng ở ngọn
+ * er, ek    độ tròn/nhọn của ngọn (ek=1 nhọn, 2–3 tròn)      notch  khuyết ở đỉnh
+ * cup       lòng máng             twist nghiêng quanh gân giữa (tiền khai hoa vặn)
+ * ruf, rn   độ và số nếp gợn mép  teeth răng ở ngọn
+ */
+export function petal(o) {
+  const { L, W, claw = 0.2, m = 0.6, e = 0.6, er = 0.3, ek = 2.2, notch = 0, cup = 0.1, twist = 0, skew = 0,
+    ruf = 0, rn = 3, ph = 0, teeth = 0, tn = 3, fold = 0, nu = 26, nv = 18, wp = 1 } = o;
+  const sp = spine(L, o.ang ?? 30);
+  const w = (t) => t < m
+    ? claw + (1 - claw) * Math.pow(Math.sin((Math.PI / 2) * (t / m)), wp)
+    : e + (1 - e) * Math.cos((Math.PI / 2) * ((t - m) / (1 - m)));
+  return grid(nu, nv, (u, q) => {
+    const v = Math.sin((q - 0.5) * Math.PI), av = Math.abs(v); // điểm lưới dày ở hai mép
+    // ek ≤ 1.2: ngọn nhọn; lớn hơn: ngọn tròn, nối mượt vào hai mép bên
+    const drop = ek <= 1.2 ? er * Math.pow(av, ek) : er * 1.3 * (1 - Math.sqrt(Math.max(0, 1 - Math.pow(av, ek))));
+    let edge = 1 - drop - notch * Math.exp(-((v / 0.26) ** 2));
+    if (teeth) edge -= teeth * (0.5 - 0.5 * Math.cos((v * 0.5 + 0.5) * tn * 2 * Math.PI)) * 0.9;
+    const t = u * edge, s = sp(t), hw = w(t) * W / 2, x = v * hw;
+    let off = cup * hw * v * v * 1.6 + twist * x
+      + ruf * Math.pow(av, 1.6) * Math.pow(t, 1.5) * Math.sin(v * rn * Math.PI + ph + t * 4)
+      + ruf * 0.4 * t * t * Math.sin(v * 5 + t * 9 + ph);
+    if (fold) off += fold * hw * (av - 0.5);
+    return [x + skew * hw * t, s.y + Math.sin(s.a) * off, -(s.r - Math.cos(s.a) * off)];
+  });
+}
+
+/**
+ * Ống dính liền (đài hợp, tràng hợp).
+ * prof [[bán kính, cao], …]; edge(θ rad) ∈ 0..1 tạo răng/thuỳ; mod chỉnh từng điểm;
+ * from/to (độ) để dựng ống ĐÃ RẠCH DỌC.
+ */
+export function tube(o) {
+  const { prof, edge = () => 1, mod, nu = 30, nv = 60, from = 0, to = 360 } = o;
+  const c = new THREE.CatmullRomCurve3(prof.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'centripetal');
+  const lut = Array.from({ length: 121 }, (_, i) => c.getPointAt(i / 120));
+  const at = (t) => { const x = clamp(t, 0, 1) * 120, i = Math.min(119, Math.floor(x)), k = x - i; return [lerp(lut[i].x, lut[i + 1].x, k), lerp(lut[i].y, lut[i + 1].y, k)]; };
+  const g = grid(nu, nv, (u, v) => {
+    const th = lerp(from, to, v) * RAD, t = u * edge(th);
+    let [r, y] = at(t);
+    if (mod) [r, y] = mod(t, th, r, y);
+    return [r * Math.sin(th), y, -r * Math.cos(th)];
+  });
+  return to - from >= 360 ? weldSeam(g, nu, nv) : g;
+}
+
+/** Răng đều quanh miệng ống: n răng, sâu d (tỉ lệ chiều dài), nhọn k. */
+export const teeth = (n, d, k = 1, start = 0) => (th) => {
+  const x = (((th / RAD - start) / (360 / n)) % 1 + 1) % 1;
+  return 1 - d * Math.pow(Math.min(1, Math.abs(x < 0.5 ? x : 1 - x) * 2), k);
+};
+
+/** Khối tròn xoay đặc (bầu, đế hoa). */
+export function lathe(prof, seg = 40) {
+  const c = new THREE.CatmullRomCurve3(prof.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'centripetal');
+  const n = Math.max(18, prof.length * 5);
+  return weldSeam(grid(n, seg, (u, v) => {
+    const p = c.getPointAt(u), th = -v * 2 * Math.PI, r = Math.max(0, p.x); // −v: pháp tuyến hướng ra ngoài
+    return [r * Math.sin(th), p.y, -r * Math.cos(th)];
+  }), n, seg);
+}
+
+const V = (p) => (p.isVector3 ? p : new THREE.Vector3(p[0], p[1], p[2]));
+
+/** Quét ống dọc đường cong (chỉ nhị, vòi nhuỵ, cuống). rad: số hoặc hàm(t). */
+export function sweep(pts, rad, seg = 20, sides = 8) {
+  const c = new THREE.CatmullRomCurve3(pts.map(V)), fr = c.computeFrenetFrames(seg, false);
+  const rf = typeof rad === 'function' ? rad : () => rad;
+  const P = Array.from({ length: seg + 1 }, (_, i) => c.getPointAt(i / seg));
+  return weldSeam(grid(seg, sides, (u, v) => {
+    const i = Math.round(u * seg), a = v * 2 * Math.PI, r = rf(u), n = fr.normals[i], b = fr.binormals[i], p = P[i];
+    const cx = Math.cos(a) * r, sx = Math.sin(a) * r;
+    return [p.x + n.x * cx + b.x * sx, p.y + n.y * cx + b.y * sx, p.z + n.z * cx + b.z * sx];
+  }), seg, sides);
+}
+
+/** Khối bầu dục, tuỳ chọn gồ ghề. */
+export function blob(rx, ry, rz, at = [0, 0, 0], seg = 14) {
+  const g = new THREE.SphereGeometry(1, seg, Math.max(6, Math.round(seg * 0.75)));
+  g.scale(rx, ry, rz); g.translate(at[0], at[1], at[2]);
+  return g;
+}
+
+/** Bao phấn hai ô, dài L, rộng w, đặt dọc trục Y, tâm ở gốc toạ độ. */
+export function antherGeo(L, w) {
+  const one = (s) => sweep([[s * w * 0.27, -L / 2, 0], [s * w * 0.31, -L * 0.2, 0], [s * w * 0.31, L * 0.2, 0], [s * w * 0.24, L / 2, 0]],
+    (t) => w * 0.27 * Math.pow(Math.max(0, Math.sin(Math.PI * clamp(t, 0.02, 0.98))), 0.45), 12, 8);
+  return mergeGeometries([one(-1), one(1), blob(w * 0.16, L * 0.4, w * 0.2, [0, 0, w * 0.08], 8)]);
+}
+
+/** Gộp nhiều hình (bỏ thuộc tính lệch nhau) để vẽ một lần. */
+export function merge(list) {
+  return mergeGeometries(list.map((g) => {
+    const h = g.index ? g : g.toNonIndexed();
+    for (const k of Object.keys(h.attributes)) if (!['position', 'normal', 'uv'].includes(k)) h.deleteAttribute(k);
+    return h;
+  }));
+}
+
+/** Đặt một hình đã dựng ở θ=0 vào đúng góc θ (độ), bán kính r, cao y. */
+export function placed(g, th = 0, r = 0, y = 0, scale = 1) {
+  const h = g.clone(); if (scale !== 1) h.scale(scale, scale, scale);
+  h.translate(0, y, -r); h.rotateY(-th * RAD);
+  return h;
+}
+
+/** Lông phủ: rải n sợi ngắn theo pháp tuyến mặt. */
+export function fuzz(geo, n, len, color, seed = 'fuzz', filter) {
+  const p = geo.attributes.position, m = geo.attributes.normal, rnd = rng(seed), out = [];
+  for (let i = 0, guard = 0; i < n && guard < n * 8; guard++) {
+    const k = Math.floor(rnd() * p.count), x = p.getX(k), y = p.getY(k), z = p.getZ(k);
+    if (filter && !filter(x, y, z)) continue;
+    const j = () => (rnd() - 0.5) * 0.7, l = len * (0.6 + rnd() * 0.7);
+    out.push(x, y, z, x + (m.getX(k) + j()) * l, y + (m.getY(k) + j()) * l, z + (m.getZ(k) + j()) * l);
+    i++;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  const line = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.75 }));
+  line.raycast = () => {};
+  return line;
+}
+
+// ── Chất liệu và vân ──────────────────────────────────────────────────────
+const texCache = new Map();
+/**
+ * Vân cánh hoa vẽ bằng canvas: chuyển màu từ gốc (t=0) tới ngọn (t=1), gân toả
+ * hình quạt, vệt/đốm. Trả {map, bump}. Kết quả được nhớ lại theo tham số.
+ */
+export function petalTex(o) {
+  const key = JSON.stringify(o); if (texCache.has(key)) return texCache.get(key);
+  const S = 512, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
+  const a = mk(), b = mk(), x = a.getContext('2d'), z = b.getContext('2d'), rnd = rng(key);
+  const g = x.createLinearGradient(0, S, 0, 0); o.stops.forEach(([t, c]) => g.addColorStop(t, c));
+  x.fillStyle = g; x.fillRect(0, 0, S, S); z.fillStyle = '#808080'; z.fillRect(0, 0, S, S);
+  // hạt biểu bì
+  for (let i = 0; i < 5200; i++) {
+    const px = rnd() * S, py = rnd() * S, l = rnd();
+    x.fillStyle = l > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)'; x.fillRect(px, py, 2, 5);
+    z.fillStyle = l > 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)'; z.fillRect(px, py, 2, 4);
+  }
+  const n = o.veins ?? 9, col = o.vein ?? 'rgba(90,0,30,0.25)';
+  const stroke = (ctx, style, w, pts) => { ctx.strokeStyle = style; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); ctx.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); ctx.stroke(); };
+  if (o.parallel) {
+    for (let i = 0; i <= n; i++) { const px = S * (0.06 + 0.88 * i / n), p = [px * 0.5 + S * 0.25, S, px, S * 0.6, px * 0.86 + S * 0.07, 0]; const w = i === n / 2 ? 7 : 2.4; stroke(x, col, w, p); stroke(z, 'rgba(255,255,255,0.45)', w, p); }
+  } else for (let i = 0; i < n; i++) {
+    const f = n > 1 ? i / (n - 1) * 2 - 1 : 0, w = 4.6 - Math.abs(f) * 2.4;
+    const p = [S / 2 + f * 26, S, S / 2 + f * S * 0.36, S * 0.62, S / 2 + f * S * 0.47, S * (0.03 + 0.3 * f * f)];
+    stroke(x, col, w, p); stroke(z, 'rgba(255,255,255,0.5)', w + 1, p);
+    for (let k = 0; k < 7; k++) { // gân bên
+      const t = 0.25 + k * 0.1, u = 1 - t, bx = u * u * p[0] + 2 * u * t * p[2] + t * t * p[4], by = u * u * p[1] + 2 * u * t * p[3] + t * t * p[5], d = k % 2 ? 1 : -1;
+      const q = [bx, by, bx + d * 16, by - 26, bx + d * (24 + rnd() * 18), by - 58];
+      stroke(x, col, 1.3, q); stroke(z, 'rgba(255,255,255,0.25)', 1.6, q);
+    }
+  }
+  if (o.streaks) for (let i = 0; i < o.streaks.n; i++) {
+    const f = i / (o.streaks.n - 1) * 2 - 1, r = o.streaks.r ?? 0.42;
+    stroke(x, o.streaks.color, o.streaks.w ?? 9, [S / 2 + f * 34, S * 0.94, S / 2 + f * S * r * 0.6, S * 0.6, S / 2 + f * S * r, S * (o.streaks.top ?? 0.2) + Math.abs(f) * 90]);
+  }
+  if (o.spots) for (let i = 0; i < o.spots.n; i++) {
+    const t = lerp(o.spots.from, o.spots.to, rnd()), px = S * (0.12 + rnd() * 0.76), py = S * (1 - t), r = (o.spots.r ?? 3) * (0.5 + rnd());
+    x.fillStyle = o.spots.color; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+    if (o.spots.bump) { z.fillStyle = 'rgba(0,0,0,0.5)'; z.beginPath(); z.arc(px, py, r, 0, 7); z.fill(); }
+  }
+  const map = new THREE.CanvasTexture(a), bump = new THREE.CanvasTexture(b);
+  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = bump.anisotropy = 8;
+  const res = { map, bump }; texCache.set(key, res); return res;
+}
+
+/** Chất liệu mô thực vật: mềm, hơi nhung, ngược sáng vẫn ánh màu (giả xuyên sáng). */
+export function tissue(o = {}) {
+  const t = o.tex ? petalTex(o.tex) : null;
+  const m = new THREE.MeshPhysicalMaterial({
+    color: o.color ?? 0xffffff, map: t ? t.map : null, bumpMap: t ? t.bump : null, bumpScale: o.bump ?? 1.2,
+    roughness: o.rough ?? 0.62, metalness: 0, side: o.side ?? THREE.DoubleSide,
+    sheen: (o.sheen ?? 0.35) * 0.35, sheenRoughness: 0.45, sheenColor: new THREE.Color(o.sheenColor ?? 0xffffff),
+    clearcoat: o.coat ?? 0, clearcoatRoughness: 0.35,
+    transparent: !!o.opacity, opacity: o.opacity ?? 1, envMapIntensity: 0.55,
+  });
+  const glow = o.glow ?? 0.1;
+  if (t) { m.emissiveMap = t.map; m.emissive.set(0xffffff); } else m.emissive.set(o.color ?? 0xffffff);
+  m.emissiveIntensity = glow;
+  return m;
+}
+
+export function mesh(geo, mat) {
+  const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; return m;
+}
+
+/** Phiến hai mặt khác màu (vd bách hợp trắng trong, tím ngoài). */
+export function twoSided(geo, inner, outer) {
+  // mặt trước của lưới petal() quay vào trục hoa → là mặt trong
+  const a = tissue({ ...inner, side: THREE.FrontSide }), b = tissue({ ...outer, side: THREE.BackSide });
+  const g = new THREE.Group(); g.add(mesh(geo, a), mesh(geo, b)); g.children[1].castShadow = false; return g;
+}
+
+/** Nhị: chỉ nhị cong theo ang, bao phấn ở đầu. pose: độ nghiêng thêm của bao phấn. */
+export function stamen(o) {
+  const { L, ang = 10, r = 0.03, aL = 0.3, aW = 0.12, pose = 0, dy = 0.4, flat = 1 } = o;
+  const sp = spine(L, ang), pts = Array.from({ length: 7 }, (_, i) => { const p = sp(i / 6); return [0, p.y, -p.r]; });
+  const fil = sweep(pts, (t) => r * (1.25 - 0.5 * t), 16, 8); if (flat !== 1) fil.scale(flat, 1, 1);
+  const an = antherGeo(aL, aW), end = sp(1), a = end.a + pose * RAD;
+  an.translate(0, aL * dy, 0); an.rotateX(-a); an.translate(0, end.y, -end.r);
+  return { fil, an, end };
+}
+
+// ── Mặt cắt dọc (mặt phẳng giữa x = 0) ────────────────────────────────────
+/** Mặt cắt đặc: outer [[u,y]…] kín; u>0 là phía SAU. holes tương tự. */
+export function cutFace(outer, holes, mat, x = 0) {
+  const s = new THREE.Shape(outer.map(([u, y]) => new THREE.Vector2(u, y)));
+  (holes || []).forEach((h) => s.holes.push(new THREE.Path(h.map(([u, y]) => new THREE.Vector2(u, y)))));
+  const g = new THREE.ShapeGeometry(s); g.rotateY(Math.PI / 2); g.translate(x, 0, 0);
+  const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m;
+}
+/** Biên khép kín từ nửa profile [[r,y]…] (đối xứng hai bên). */
+export const mirror = (prof) => {
+  const c = new THREE.CatmullRomCurve3(prof.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'centripetal').getPoints(40).map((p) => [Math.max(0, p.x), p.y]);
+  return [...c, ...c.slice().reverse().map(([r, y]) => [-r, y])];
+};
+export const oval = (cu, cy, ru, ry, n = 28) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI; return [cu + Math.cos(a) * ru, cy + Math.sin(a) * ry]; });
+
+/** Lá: phiến có gân lông chim, dùng cho vườn dược liệu và lá bắc. */
+export function leafTex(base, vein = 'rgba(225,245,190,0.55)', n = 9) {
+  const key = 'leaf' + base + vein + n; if (texCache.has(key)) return texCache.get(key);
+  const S = 512, a = document.createElement('canvas'); a.width = a.height = S; const b = document.createElement('canvas'); b.width = b.height = S;
+  const x = a.getContext('2d'), z = b.getContext('2d'), rnd = rng(key);
+  x.fillStyle = base; x.fillRect(0, 0, S, S); z.fillStyle = '#808080'; z.fillRect(0, 0, S, S);
+  for (let i = 0; i < 1400; i++) { x.fillStyle = rnd() > 0.5 ? 'rgba(255,255,200,0.04)' : 'rgba(0,40,0,0.07)'; const r = 3 + rnd() * 16; x.beginPath(); x.arc(rnd() * S, rnd() * S, r, 0, 7); x.fill(); }
+  const line = (c, st, w, p) => { c.strokeStyle = st; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[2], p[3], p[4], p[5]); c.stroke(); };
+  for (const [c, st] of [[x, vein], [z, 'rgba(0,0,0,0.6)']]) {
+    line(c, st, 9, [S / 2, S, S / 2, S / 2, S / 2, 0]);
+    for (let i = 0; i < n; i++) for (const d of [-1, 1]) { const y0 = S * (0.94 - i * 0.86 / n); line(c, st, 3.6, [S / 2, y0, S / 2 + d * S * 0.26, y0 - 34, S / 2 + d * S * 0.5, y0 - S * 0.2]); }
+  }
+  const map = new THREE.CanvasTexture(a), bump = new THREE.CanvasTexture(b); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const r = { map, bump }; texCache.set(key, r); return r;
+}
+export function leafMat(base, opt = {}) {
+  const t = leafTex(base, opt.vein, opt.n);
+  return new THREE.MeshPhysicalMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 1.6, roughness: opt.rough ?? 0.5, side: THREE.DoubleSide, sheen: 0.2, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.07, envMapIntensity: 0.7 });
+}
+
+/** Giải phóng bộ nhớ GPU của một nhóm (vân dùng chung thì giữ lại). */
+export function disposeTree(root) {
+  root.traverse((o) => { o.geometry?.dispose?.(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((k) => k.dispose()); });
+}
