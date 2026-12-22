@@ -14,10 +14,10 @@ export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (
 export const so = (v, d = 1) => (Number.isFinite(v) ? v : 0).toFixed(d).replace('.', ',');
 export { THREE };
 
-const FILES = { 'con-lac': 'vat-li', 'nem-xien': 'vat-li', 'quang-dien': 'vat-li', 'mach-dien': 'vat-li', 'khuc-xa': 'vat-li', 'phan-tu': 'hoa-sinh', 'nguyen-tu': 'hoa-sinh', 'the-chat': 'hoa-sinh', 'te-bao': 'hoa-sinh', adn: 'hoa-sinh', 'cay-lon': 'hoa-sinh', 'trai-dat': 'vu-tru', 'he-mat-troi': 'vu-tru', 'hinh-khoi': 'vu-tru', 'goi-tin': 'cntt', 'mang-no-ron': 'cntt', 'nong-trai': 'tre-em', 'do-vat': 'tre-em', 'lai-xe': 'lai-xe' };
+const FILES = { 'do-huyet-ap': 'duoc', 'truyen-dich': 'duoc', 'hut-thuoc': 'duoc', 'pha-loang': 'duoc', 'cap-phat': 'duoc', 'con-lac': 'vat-li', 'nem-xien': 'vat-li', 'quang-dien': 'vat-li', 'mach-dien': 'vat-li', 'khuc-xa': 'vat-li', 'phan-tu': 'hoa-sinh', 'nguyen-tu': 'hoa-sinh', 'the-chat': 'hoa-sinh', 'te-bao': 'hoa-sinh', adn: 'hoa-sinh', 'cay-lon': 'hoa-sinh', 'trai-dat': 'vu-tru', 'he-mat-troi': 'vu-tru', 'hinh-khoi': 'vu-tru', 'goi-tin': 'cntt', 'mang-no-ron': 'cntt', 'nong-trai': 'tre-em', 'do-vat': 'tre-em', 'lai-xe': 'lai-xe' };
 
 export async function createLab(root, id, data, cb = {}) {
-  const make = (await import(`./${FILES[id]}.js?v=1`))[id.replace(/-(\w)/g, (_, c) => c.toUpperCase())];
+  const make = (await import(`./${FILES[id]}.js?v=2`))[id.replace(/-(\w)/g, (_, c) => c.toUpperCase())];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, el = (t, c, p, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; p?.append(e); return e; };
   root.replaceChildren(); const view = el('div', 'tn-view', root), hud = el('div', 'tn-hud', root), dock = el('div', 'tn-dock', root), goalBox = el('div', 'tn-goal', root), note = el('div', 'tn-note', root); note.hidden = true; note.setAttribute('role', 'status'); goalBox.setAttribute('role', 'status');
   const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false }); R.setPixelRatio(min(devicePixelRatio || 1, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; view.append(R.domElement);

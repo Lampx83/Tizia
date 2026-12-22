@@ -1,5 +1,5 @@
 // Hoá học, Sinh học: hình dạng phân tử, lắp nguyên tử, ba thể của chất, tế bào, ADN, cây lớn lên.
-import { THREE, PI, sin, cos, sqrt, abs, min, max, round, floor, hypot, V3, clamp, lerp, ease, so } from './core.js?v=1';
+import { THREE, PI, sin, cos, sqrt, abs, min, max, round, floor, hypot, V3, clamp, lerp, ease, so } from './core.js?v=2';
 const TAU = PI * 2, UP = V3(0, 1, 0), rnd = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
 // ── HÌNH DẠNG PHÂN TỬ ─────────────────────────────────────────────────────

@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { submitAttempt, getPlayerName } from '../../api.js';
 import { sfx } from '../../sfx.js';
-import { showWelcomeCard } from '../../welcome-card.js';
+import { showWelcomeCard } from '../../welcome-card.js?v=2';
 import { STATIONS, buildApparatus, buildLabRoom } from './stations.js?v=8';
 
 const $ = (s) => document.querySelector(s);

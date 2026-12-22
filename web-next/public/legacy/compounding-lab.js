@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { submitAttempt, getPlayerName, ensurePlayerName } from '/js/api.js';
 import { sfx } from '/js/sfx.js';
-import { showWelcomeCard } from '/js/welcome-card.js';
+import { showWelcomeCard } from '/js/welcome-card.js?v=2';
 // Công thức pha chế + hoá chất từ DB (/api/content/lab-recipes, lab-reagents)
 // — không bundle nữa. REAGENTS lưu dạng 1 doc (object map).
 const [RECIPES, REAGENTS] = await Promise.all([

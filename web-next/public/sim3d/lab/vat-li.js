@@ -1,5 +1,5 @@
 // Vật lí: con lắc đơn, ném xiên, quang điện, mạch điện, khúc xạ ánh sáng.
-import { THREE, PI, sin, cos, tan, atan2, sqrt, abs, min, max, round, floor, hypot, V3, clamp, lerp, so } from './core.js?v=1';
+import { THREE, PI, sin, cos, tan, atan2, sqrt, abs, min, max, round, floor, hypot, V3, clamp, lerp, so } from './core.js?v=2';
 
 // ── CON LẮC ĐƠN ───────────────────────────────────────────────────────────
 export function conLac(L) {

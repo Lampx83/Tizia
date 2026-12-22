@@ -1,17 +1,10 @@
 import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
-import DispenseClient from './dispense-client';
+import LabMount from '../thi-nghiem/[bai]/LabMount';
+import '../thi-nghiem/thi-nghiem.css';
 
-// Trang mô phỏng cấp phát thuốc "5 Đúng" (quiz 2 pha + canvas lọ thuốc).
-// Server component chỉ giữ metadata SEO; toàn bộ tương tác (đếm viên, vẽ lọ,
-// kiểm nhãn) nằm ở client component.
-export const metadata: Metadata = pageMeta({
-  title: 'Cấp phát thuốc · 5 Đúng',
-  description:
-    'Mô phỏng cấp phát thuốc GPP: tính đúng số viên + kiểm "5 Đúng" trước khi giao để chặn sai sót thuốc.',
-  path: '/dispense',
-});
+export const metadata: Metadata = pageMeta({ title: 'Cấp phát thuốc theo năm đúng 3D', description: 'Đếm đủ số viên theo đơn, so nhãn với đơn trước khi giao thuốc.', path: '/dispense' });
 
-export default function DispensePage() {
-  return <DispenseClient />;
+export default function Page() {
+  return <LabMount bai="cap-phat" ten="Cấp phát thuốc" ve={['pharmacy', 'gpp']} ma="dispense" />;
 }

@@ -1,6 +1,6 @@
 // Mầm non: đếm con vật trong nông trại. Ngoại ngữ: từ vựng trong căn phòng.
 // Tên con vật, câu nhiệm vụ và từ vựng lấy từ dữ liệu (collection "thi-nghiem"), ở đây chỉ dựng hình.
-import { THREE, PI, sin, cos, abs, min, max, round, hypot, V3, clamp } from './core.js?v=1';
+import { THREE, PI, sin, cos, abs, min, max, round, hypot, V3, clamp } from './core.js?v=2';
 import { Batch } from '/js/3d/kit.js?v=1';
 const SO = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'], DK = '#26303a', W = '#ffffff';
 

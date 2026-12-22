@@ -18,7 +18,7 @@ import { submitAttempt } from '/js/api.js';
 import { pickRoundMedicines, getDifficulty } from '/js/medicines.js';
 import { sfx } from '/js/sfx.js';
 import { XRHandModelFactory } from 'three/addons/webxr/XRHandModelFactory.js';
-import { showWelcomeCard } from '/js/welcome-card.js';
+import { showWelcomeCard } from '/js/welcome-card.js?v=2';
 
 showWelcomeCard({
   icon: '🥽',

@@ -1,5 +1,5 @@
 // Công nghệ thông tin: gói tin trong mạng, mạng nơ-ron.
-import { THREE, PI, sin, cos, sqrt, abs, min, max, round, floor, exp, V3, clamp, ease, so } from './core.js?v=1';
+import { THREE, PI, sin, cos, sqrt, abs, min, max, round, floor, exp, V3, clamp, ease, so } from './core.js?v=2';
 import { Batch } from '/js/3d/kit.js?v=1';
 
 // ── GÓI TIN ĐI TRONG MẠNG ─────────────────────────────────────────────────

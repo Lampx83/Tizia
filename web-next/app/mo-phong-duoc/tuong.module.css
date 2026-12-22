@@ -1,0 +1,23 @@
+/* Tường ảnh: màn rộng thì mọi phòng nằm gọn trong một màn hình, màn hẹp thì cuộn. */
+.trang { margin: -24px -16px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.dau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dau h1 { margin: 0 6px 0 4px; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+.dau a { display: inline-flex; align-items: center; height: 38px; padding: 0 15px; border-radius: 19px; background: hsl(var(--muted)); color: hsl(var(--foreground)); font-size: 14px; font-weight: 600; text-decoration: none; }
+.dau a:hover { background: hsl(var(--foreground)); color: hsl(var(--background)); }
+.ve { width: 38px; padding: 0 !important; justify-content: center; font-size: 17px; }
+.them { position: relative; margin-left: auto; }
+.them summary { display: flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 19px; background: hsl(var(--muted)); font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.them summary::-webkit-details-marker { display: none; }
+.them summary:focus-visible { outline: 3px solid #ffb020; outline-offset: 2px; }
+.them nav { position: absolute; z-index: 5; right: 0; top: 46px; width: min(340px, calc(100vw - 20px)); max-height: 70dvh; overflow: auto; padding: 8px; border-radius: 18px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
+.them nav a { height: 42px; width: 100%; background: none; }
+.luoi { flex: 1; min-height: 0; display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(112px, 1fr); }
+.luoi a { position: relative; overflow: hidden; border-radius: 14px; background: #1c2b3a; color: #fff; text-decoration: none; }
+.luoi img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.luoi span { position: absolute; inset: auto 0 0; padding: 26px 11px 9px; font-size: 14px; font-weight: 700; line-height: 1.2; text-wrap: balance; background: linear-gradient(transparent, rgba(6, 14, 28, .86)); }
+.luoi a:hover img { transform: scale(1.06); }
+.luoi a:focus-visible, .dau a:focus-visible { outline: 3px solid #ffb020; outline-offset: 2px; }
+.loi { padding: 40px 10px; font-size: 16px; }
+@media (min-width: 640px) { .trang { margin-inline: -24px; } .luoi { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1000px) { .trang { height: calc(100dvh - 57px); min-height: 600px; } .luoi { grid-template-columns: repeat(var(--cot), 1fr); grid-auto-rows: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .luoi img { transition: none; } }

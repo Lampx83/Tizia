@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { submitAttempt, ensurePlayerName, getPlayerName } from '/js/api.js';
 import { sfx } from '/js/sfx.js';
-import { showWelcomeCard } from '/js/welcome-card.js';
+import { showWelcomeCard } from '/js/welcome-card.js?v=2';
 
 showWelcomeCard({
   icon: '🌐',

@@ -562,7 +562,7 @@ export default function CompoundingLabPage() {
     // 2) engine module gốc (ES module, có top-level await + import three qua map).
     const engine = document.createElement('script');
     engine.type = 'module';
-    engine.src = '/legacy/compounding-lab.js';
+    engine.src = '/legacy/compounding-lab.js?v=2';
     document.body.appendChild(engine);
     appended.push(engine);
 

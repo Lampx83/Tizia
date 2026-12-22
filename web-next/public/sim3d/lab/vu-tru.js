@@ -1,5 +1,5 @@
 // Trái Đất, Hệ Mặt Trời, hình khối.
-import { THREE, PI, sin, cos, tan, atan2, sqrt, abs, min, max, round, floor, hypot, V3, clamp, lerp, ease, so } from './core.js?v=1';
+import { THREE, PI, sin, cos, tan, atan2, sqrt, abs, min, max, round, floor, hypot, V3, clamp, lerp, ease, so } from './core.js?v=2';
 const TAU = PI * 2, UP = V3(0, 1, 0), rnd = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
 // ── bản đồ thế giới giản lược (kinh độ, vĩ độ) ────────────────────────────

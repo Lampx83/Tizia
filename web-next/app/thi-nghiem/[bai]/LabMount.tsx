@@ -18,12 +18,13 @@ function napDongCo(): Promise<Create> {
   return new Promise((ok, loi) => {
     window.addEventListener('tizia-lab', () => ok(window.TiziaLab!), { once: true });
     const sc = document.createElement('script'); sc.type = 'module';
-    sc.textContent = "import { createLab } from '/sim3d/lab/core.js?v=1'; window.TiziaLab = createLab; window.dispatchEvent(new Event('tizia-lab'));";
+    sc.textContent = "import { createLab } from '/sim3d/lab/core.js?v=2'; window.TiziaLab = createLab; window.dispatchEvent(new Event('tizia-lab'));";
     sc.onerror = () => loi(new Error('tai')); document.head.appendChild(sc);
   });
 }
 
-export default function LabMount({ bai, ten, ve, noiDung }: { bai: string; ten: string; ve: [string, string]; noiDung: boolean }) {
+// ma: mã bài ghi vào kết quả học (các phòng cũ chuyển sang 3D giữ mã cũ để điểm không đứt đoạn)
+export default function LabMount({ bai, ten, ve, noiDung = false, ma = `thi-nghiem-${bai}` }: { bai: string; ten: string; ve: [string, string]; noiDung?: boolean; ma?: string }) {
   const box = React.useRef<HTMLDivElement>(null);
   const [loi, setLoi] = React.useState('');
   const [nha, setNha] = React.useState(`/space?domain=${ve[0]}&b=${ve[1]}`);
@@ -38,13 +39,13 @@ export default function LabMount({ bai, ten, ve, noiDung }: { bai: string; ten: 
         const [tao, all] = await Promise.all([napDongCo(), noiDung ? fetchContent<{ bai?: string }>('thi-nghiem') : []]);
         if (huy || !box.current) return;
         const x = await tao(box.current, bai, all.filter((i) => i.bai === bai), {
-          done: ({ total, ms }) => { markSpaceDone(`thi-nghiem-${bai}`); void submitAttempt({ version: `thi-nghiem-${bai}`, score: 100, correct: total, total, durationMs: ms }); },
+          done: ({ total, ms }) => { markSpaceDone(ma); void submitAttempt({ version: ma, score: 100, correct: total, total, durationMs: ms }); },
         });
         if (huy) x.dispose(); else lab = x;
       } catch (e) { console.error(e); if (!huy) setLoi('Máy này chưa mở được thí nghiệm 3D. Thử tải lại trang hoặc dùng Chrome, Edge, Safari bản mới.'); }
     })();
     return () => { huy = true; lab?.dispose(); };
-  }, [bai, noiDung]);
+  }, [bai, noiDung, ma]);
 
   return (
     <div className="tn-page">
