@@ -46,7 +46,8 @@ scene.background = new THREE.Color(0xd3e4e4);
 scene.fog = new THREE.Fog(0xd3e4e4, 18, 40);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 100);
-camera.position.set(0, 2.55, 5.4);
+// Lùi đủ xa để thấy trọn hàng hộp thuốc, kể cả màn hẹp
+camera.position.set(0, 2.6, 5.4).multiplyScalar(Math.max(1.12, 1.75 / (innerWidth / innerHeight)));
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(devicePixelRatio);
@@ -109,7 +110,7 @@ const windowFrame = new THREE.Mesh(
   new THREE.MeshStandardMaterial({ color: 0xa0d8ef, emissive: 0x6ab8e0, emissiveIntensity: 0.3, roughness: 0.4 })
 );
 windowFrame.position.set(0, 2.2, -ROOM_D/2 + 0.02);
-scene.add(windowFrame);
+// tên phòng đã có ở góc trên, tường để trống cho bảng tên ngăn
 
 // Pharmacy logo on back wall
 const logoCanvas = document.createElement('canvas');
@@ -127,7 +128,7 @@ const logo = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ map: logoTex })
 );
 logo.position.set(0, 3.05, -ROOM_D/2 + 0.03);
-scene.add(logo);
+
 
 // Counter
 const counter = new THREE.Mesh(
