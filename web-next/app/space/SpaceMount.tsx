@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { speak, stopSpeaking } from '@/lib/tts';
 
 // Client mount cho trang Next /space. Dựng đúng khung DOM (#wrap, #toast,
 // #modal) mà logic vanilla của public/space.html cần, kèm toàn bộ CSS gốc
@@ -9,6 +10,27 @@ import { useEffect } from 'react';
 // dựng banner/rooms/skills/quiz, mở modal phòng với các widget thực hành
 // (canvas/audio/SRS), grant kỹ năng — GIỮ NGUYÊN hành vi + text tiếng Việt gốc.
 export default function SpaceMount() {
+  // Góp ý SV 15/12 ("không nghe được tiếng" ở bảng Đo HA & đường huyết): bảng chữ của phòng không có âm thanh nào.
+  // Nút 🔊 đọc to nội dung bảng đang mở; đóng bảng thì dừng đọc.
+  const [reading, setReading] = useState(false);
+  useEffect(() => {
+    const m = document.getElementById('modal');
+    if (!m) return;
+    const ob = new MutationObserver(() => {
+      if (!m.classList.contains('show')) { stopSpeaking(); setReading(false); }
+    });
+    ob.observe(m, { attributes: true, attributeFilter: ['class'] });
+    return () => { ob.disconnect(); stopSpeaking(); };
+  }, []);
+  const toggleRead = () => {
+    if (reading) { stopSpeaking(); setReading(false); return; }
+    const text = (document.getElementById('m-title')?.textContent || '') + '. ' + (document.getElementById('m-body')?.innerText || '');
+    // iPhone/iPad chỉ cho Web Speech phát khi lệnh nằm trong chính cú chạm; speak() còn chờ hỏi máy chủ nên
+    // phát một câu rỗng ngay tại đây để "mở khoá" trước.
+    try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {}
+    setReading(true);
+    speak(text, { onend: () => setReading(false) });
+  };
   useEffect(() => {
     document.getElementById('wrap')!.textContent = 'Đang tải…';
     const s = document.createElement('script');
@@ -34,6 +56,9 @@ export default function SpaceMount() {
               📌
             </span>
             <h3 id="m-title">…</h3>
+            <button className="modal-x modal-say" type="button" onClick={toggleRead} aria-label={reading ? 'Dừng đọc' : 'Đọc to nội dung'} title={reading ? 'Dừng đọc' : 'Đọc to nội dung'}>
+              {reading ? '⏹' : '🔊'}
+            </button>
             <button className="modal-x" id="m-x">
               ✕
             </button>

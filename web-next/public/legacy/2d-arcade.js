@@ -81,6 +81,9 @@ function updateHandTracking(time) {
 
   const result = handState.landmarker.detectForVideo(handState.video, time);
   camCtx.drawImage(handState.video, 0, 0, camPreview.width, camPreview.height);
+  // Góp ý SV 15/12 (iPhone, từ màn 2 bật webcam thì kéo thuốc không lên kệ được): webcam không thấy tay thì mỗi khung
+  // hình lại "thả" hộp đang kéo bằng ngón tay. Đang chạm/kéo bằng chuột thì nhận diện tay không đụng tới con trỏ.
+  if (game.pointerActive) return;
 
   if (!result.landmarks || result.landmarks.length === 0) {
     game.cursor.visible = false;
@@ -220,6 +223,9 @@ function onPinchRelease() {
   if (!game.grabbed) return;
   const med = game.grabbed;
   med.dragging = false;
+  // Hộp chỉ lướt dần theo con trỏ (0,45 mỗi khung) → vuốt nhanh rồi buông thì hộp chưa tới kệ đã bị thả (hay gặp trên
+  // điện thoại vì khung chơi nhỏ). Lúc thả: đặt hộp tại chỗ ngón tay/con trỏ rồi mới tìm ô kệ gần nhất.
+  if (game.cursor.visible) { med.x = game.cursor.x; med.y = game.cursor.y; }
   // Find nearest slot
   let best = null, bestDist = Infinity;
   for (const s of game.slots) {
@@ -715,6 +721,16 @@ function resize() {
   canvas.style.transformOrigin = 'top left';
   canvas.style.left = ((innerWidth - W * scale) / 2) + 'px';
   canvas.style.top  = ((innerHeight - H * scale) / 2) + 'px';
+  // Điện thoại cầm dọc: khung chơi 16:9 chỉ còn một dải nhỏ giữa màn hình → nhắc xoay ngang.
+  let tip = document.getElementById('rotate-tip');
+  const portrait = innerHeight > innerWidth * 1.2 && innerWidth < 700;
+  if (portrait && !tip) {
+    tip = document.createElement('div'); tip.id = 'rotate-tip';
+    tip.textContent = '📱↻ Xoay ngang điện thoại để khung chơi to hơn';
+    tip.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);z-index:5;background:rgba(0,0,0,.55);color:#fde68a;font:600 13px system-ui,sans-serif;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none';
+    canvas.parentNode.appendChild(tip);
+  }
+  if (tip) { tip.style.display = portrait ? '' : 'none'; tip.style.top = (((innerHeight + H * scale) / 2) + 12) + 'px'; }
 }
 addEventListener('resize', resize);
 resize();
@@ -751,6 +767,7 @@ document.getElementById('start-btn').addEventListener('click', async () => {
   const btn = document.getElementById('start-btn');
   btn.disabled = true;
   btn.textContent = '⏳ Đang tải MediaPipe…';
+  try { localStorage.setItem('tizia:arcade-input', 'cam'); } catch {}
   try {
     await initHandTracking();
     launchGame();
@@ -769,12 +786,29 @@ document.getElementById('start-btn').addEventListener('click', async () => {
 
 document.getElementById('mouse-only').addEventListener('click', (e) => {
   e.preventDefault();
+  try { localStorage.setItem('tizia:arcade-input', 'touch'); } catch {}
   launchGame();
 });
+// Điện thoại/máy tính bảng, hoặc lần trước đã chọn chơi không webcam: nút chính là chơi bằng chạm/chuột,
+// webcam thành lựa chọn phụ (màn sau mở trang mới nên trước đây lại hiện nút webcam to, người chơi bấm nhầm).
+(() => {
+  if (!SECURE_FOR_CAMERA) return;   // nhánh trên đã đổi nút
+  let pref = '';
+  try { pref = localStorage.getItem('tizia:arcade-input') || ''; } catch {}
+  const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (pref !== 'touch' && !(coarse && pref !== 'cam')) return;
+  const start = document.getElementById('start-btn'), mouseLink = document.getElementById('mouse-only');
+  mouseLink.style.cssText = 'background:linear-gradient(135deg,#fbbf24,#f97316);color:#3e2723;padding:14px 28px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none;display:inline-block;margin-top:8px';
+  mouseLink.textContent = coarse ? '👆 Bắt đầu (chạm và kéo)' : '🖱️ Bắt đầu (dùng chuột)';
+  start.parentNode.insertBefore(mouseLink, start);
+  start.style.cssText = 'background:transparent;border:1px solid rgba(255,255,255,.35);color:#fde68a;font-size:14px;padding:8px 16px;border-radius:10px;margin-top:6px;cursor:pointer';
+  start.textContent = '📷 Chơi bằng webcam';
+})();
 
 // Mouse / touch fallback — works whether MediaPipe enabled or not
 canvas.addEventListener('pointerdown', (e) => {
   if (game.state !== 'playing') return;
+  game.pointerActive = true;
   const rect = canvas.getBoundingClientRect();
   game.cursor.x = ((e.clientX - rect.left) / rect.width) * W;
   game.cursor.y = ((e.clientY - rect.top) / rect.height) * H;
@@ -792,6 +826,7 @@ canvas.addEventListener('pointermove', (e) => {
   game.cursor.y = ((e.clientY - rect.top) / rect.height) * H;
 });
 canvas.addEventListener('pointerup', () => {
+  game.pointerActive = false;
   if (game.state !== 'playing') return;
   if (!game.cursor.pinching) return;
   game.cursor.wasPinching = true;
@@ -799,5 +834,6 @@ canvas.addEventListener('pointerup', () => {
   onPinchRelease();
 });
 canvas.addEventListener('pointercancel', () => {
+  game.pointerActive = false;
   if (game.cursor.pinching) { game.cursor.pinching = false; onPinchRelease(); }
 });

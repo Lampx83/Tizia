@@ -3625,17 +3625,30 @@ function renderM1Checklist(){
       st.confirmed[key] = true; saveM1State(st); renderM1Checklist();
     });
     row.querySelector('[data-act="bad"]').addEventListener('click', () => {
-      row.insertAdjacentHTML('beforeend', `<div class="m1-fix">Tồn thực tế: <input type="number" min="0" step="1" class="m1-fix-in"><button type="button" class="m1-ok" data-act="save">Lưu</button></div>`);
-      row.querySelector('[data-act="save"]').addEventListener('click', () => {
-        const v = row.querySelector('.m1-fix-in').value;
-        if(v === '' || Number(v) < 0) return;
+      // Góp ý SV 17/12 ("Ấn k đc", điện thoại thấp 360×427): ô nhập hiện khuất dưới thẻ nên bấm ❌ Sai nhiều lần → mỗi lần
+      // chèn thêm một ô, mà Lưu chỉ đọc ô ĐẦU (trống) → bấm Lưu không có tác dụng. Nay chỉ một ô, cuộn tới và đặt con trỏ vào đó.
+      let fix = row.querySelector('.m1-fix');
+      if(!fix){
+        row.insertAdjacentHTML('beforeend', `<div class="m1-fix">Tồn thực tế: <input type="number" min="0" step="1" inputmode="numeric" class="m1-fix-in"><button type="button" class="m1-ok" data-act="save">Lưu</button></div>`);
+        fix = row.querySelector('.m1-fix');
+        fix.querySelector('.m1-fix-in').addEventListener('keydown', e => { if(e.key === 'Enter') fix.querySelector('[data-act="save"]').click(); });
+      }
+      fix.scrollIntoView({ block:'nearest' });
+      fix.querySelector('.m1-fix-in').focus();
+      fix.querySelector('[data-act="save"]').onclick = () => {
+        const v = fix.querySelector('.m1-fix-in').value;
+        if(v === '' || Number(v) < 0){
+          row.querySelector('.m1-warn')?.remove();
+          row.insertAdjacentHTML('beforeend', '<div class="m1-warn" style="color:#b91c1c;font-size:.72rem;margin-top:4px">⚠️ Nhập số hộp đếm được trên tủ (x…) vào ô "Tồn thực tế" rồi bấm Lưu.</div>');
+          fix.querySelector('.m1-fix-in').focus(); return;
+        }
         if(it1 && Number(v) !== it1.tonThuc){
           row.querySelector('.m1-warn')?.remove();
           row.insertAdjacentHTML('beforeend', '<div class="m1-warn" style="color:#b91c1c;font-size:.72rem;margin-top:4px">⚠️ Số này chưa đúng — đếm lại số hộp ghi trên tủ (x…).</div>');
           return;
         }
         st.actual[key] = Number(v); st.confirmed[key] = true; saveM1State(st); renderM1Checklist();
-      });
+      };
     });
   });
 }
@@ -4205,6 +4218,15 @@ function doZoneAction(zone){
     const m2s = getM2State();
     if(zone.id === 'zCashier' && typeof openPOS === 'function') openPOS();
     else if(zone.classList.contains('z-receive') && (['inbox','packaging','quality','price'].includes(m2s.step) || m3CrateStep(getM3State().step))) m2OpenCrate();
+    // Góp ý SV 20/12 ("k ấn đc vào kho kiểm nhập"): xong NV2 rồi ra đây tìm NV3 nhưng chưa có thùng → chỉ thấy
+    // "nghiệp vụ ở nhiệm vụ sau". Nay: NV3 chưa bắt đầu thì bắt đầu luôn và mở thùng (m3Click tự báo khoá / đang bận).
+    else if(zone.classList.contains('z-receive') && m2Count() >= 1 && !ttMissionDoing(2) && getM3State().step === 'idle'){
+      m3Click();
+      if(m3CrateStep(getM3State().step)) m2OpenCrate();
+    }
+    else if(zone.classList.contains('z-receive') && m2Count() >= 1 && !ttMissionDoing(2) && getM3State().step === 'done'){
+      pmZoneLabel.textContent = '✅ Bạn đã xong Nhiệm vụ 3. Muốn luyện lại, chọn Nhiệm vụ 3 trong bảng Hướng dẫn rồi bấm "🔁 Luyện lại".';
+    }
     else if(zone.classList.contains('z-process') && m2s.step === 'toProcess'){
       m2s.step = 'mail'; saveM2State(m2s);
       pmZoneLabel.textContent = '✉️ Thùng hàng đã chuyển sang khu chờ xử lý — đến Quầy thu ngân, mở máy tính → Quản lý nhà cung ứng → Gửi thư cho nhà cung ứng.';

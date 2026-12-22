@@ -481,12 +481,12 @@ export function joinNameStrength(brand, strength) {
   return `${b} ${s}`;
 }
 
-export function makeDrugLabelTex(drug) {
+export function makeDrugLabelTex(drug, SS = 3) {
   const c = document.createElement('canvas');
   const MAIN_H = 320, REG_H = 150;
   // Render ở độ phân giải GẤP 3 (SS=3) rồi scale ctx → chữ SẮC NÉT, hết mờ
   // (yêu cầu thầy #6: chữ trên nhãn rõ ràng, dễ đọc). Toạ độ vẽ giữ nguyên.
-  const SS = 3;
+  // Nhãn trên kệ dựng cho MỌI thuốc cùng lúc thì truyền SS nhỏ hơn trên điện thoại (xem SHELF_LABEL_SS).
   c.width = 256 * SS; c.height = (MAIN_H + REG_H) * SS;
   const ctx = c.getContext('2d');
   ctx.scale(SS, SS);
@@ -746,8 +746,8 @@ export function makeDrugLabelTex(drug) {
 // Nhãn MẶT SAU hộp — in ĐỦ trường nhãn bao bì ngoài theo TT 01/VBHN-BYT (yêu cầu
 // thầy 28/6 #4: mọi thông tin nhãn mô phỏng phải in lên hộp). Mặt trước giữ nhận
 // diện thương hiệu; mặt sau là "nhãn chi tiết" để dược sĩ xoay hộp đọc trong 3D.
-export function makeDrugBackLabelTex(drug) {
-  const W = 280, H = 470, SS = 3;
+export function makeDrugBackLabelTex(drug, SS = 3) {
+  const W = 280, H = 470;
   const c = document.createElement('canvas'); c.width = W * SS; c.height = H * SS;
   const ctx = c.getContext('2d'); ctx.scale(SS, SS);
   const accent = drug.groupAccent || '#0d9488';
@@ -817,6 +817,19 @@ export function makeDrugBackLabelTex(drug) {
 // texture thay vì mỗi hộp sinh canvas 256×320 riêng. Giảm mạnh RAM GPU + thời gian
 // dựng cảnh → mượt trên Safari/mobile (trước: ~1000 texture, sau: ~số thuốc).
 const _drugTexCache = new Map();
+// Góp ý SV 15/12 (iPhone: chọn tình huống xong trang tự tải lại, "không vào được"): nhật ký máy chủ cho thấy 14/21
+// lượt bắt đầu trên iPhone bị Safari tải lại trong vài giây, máy tính/Android không lượt nào. Nhãn trước + sau của
+// ~165 thuốc vẽ ở SS=3 (768×1410 và 840×1410 px mỗi mặt) ≈ 1,5–2 GB bộ nhớ đồ hoạ → Safari iOS hết bộ nhớ, đóng trang.
+// Nhãn TRÊN KỆ (nhìn xa) nay vẽ thưa hơn trên thiết bị di động; nhãn phóng to khi cầm hộp lên đọc vẫn SS=3.
+const SHELF_LABEL_SS = (() => {
+  try {
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) return 1;
+    if (/Android/.test(ua) || matchMedia('(pointer: coarse)').matches) return 1.5;
+  } catch {}
+  return 3;
+})();
 function cachedDrugTex(kind, drug, bodyHex, accentHex) {
   const key = `${kind}|${drug.id || drug.sku}|${bodyHex}|${accentHex}`;
   let t = _drugTexCache.get(key);
@@ -825,11 +838,11 @@ function cachedDrugTex(kind, drug, bodyHex, accentHex) {
       // Nhãn MẶT SAU = nhãn CHI TIẾT (đủ trường TT 01/VBHN-BYT). Lật ngang để đọc
       // xuôi khi nhìn từ phía sau hộp (tủ kính 2 mặt).
       const props = { ...drug, bodyColor: bodyHex, groupAccent: accentHex, textDark: drug.textDark !== false };
-      t = makeDrugBackLabelTex(props);
+      t = makeDrugBackLabelTex(props, SHELF_LABEL_SS);
       t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.needsUpdate = true;
     } else {
       const props = { ...drug, bodyColor: bodyHex, groupAccent: accentHex, textDark: drug.textDark !== false };
-      t = kind === 'side' ? makeDrugSideLabelTex(props) : makeDrugLabelTex(props);
+      t = kind === 'side' ? makeDrugSideLabelTex(props) : makeDrugLabelTex(props, SHELF_LABEL_SS);
     }
     _drugTexCache.set(key, t);
   }
