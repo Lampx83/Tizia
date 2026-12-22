@@ -9,7 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/js/tu-thuoc/style.css?v=mb35">
+<link rel="stylesheet" href="/js/tu-thuoc/style.css?v=mb36">
+<script type="importmap">{"imports":{"three":"/vendor/three-0.160/build/three.module.js","three/addons/":"/vendor/three-0.160/examples/jsm/"}}</script>
 </head>
 <body class="view-facade">
 <script>
@@ -405,13 +406,14 @@
 <script src="/api/content/tu-thuoc-catalog/script.js"></script>
 <script src="/js/tu-thuoc/app.js?v=mb35"></script>
 <script src="/js/tu-thuoc/m45.js?v=18"></script>
+<script type="module" src="/js/tu-thuoc/map3d.js?v=1"></script>
 <script>
 /* req #240: trợ lý AI ở góc màn hình — gửi kèm nhiệm vụ/bước người học đang làm để AI trả lời đúng ngữ cảnh */
 window.EduTutorContext = function(){
   try{
     const n = typeof activeMissionN === 'function' ? activeMissionN() : 1;
     const hint = n >= 4 && window.m45Hint ? window.m45Hint(n) : n === 3 ? m3Hint() : n === 2 ? m2Hint() : (document.getElementById('pmZone')?.textContent || '');
-    return `Trang "Nhà thuốc thực hành" (mô phỏng 2D nhà thuốc đạt chuẩn GPP cho sinh viên dược). Người học đang làm nhiệm vụ ${n} `
+    return `Trang "Nhà thuốc thực hành" (mô phỏng 3D nhà thuốc đạt chuẩn GPP cho sinh viên dược). Người học đang làm nhiệm vụ ${n} `
       + `(1: Lập dự trù và mua thuốc; 2: Kiểm nhập thuốc, niêm yết giá; 3: Bảo quản thuốc và sắp xếp hàng hóa; 4: Kiểm kê và kiểm soát chất lượng định kỳ; 5: Xử lý thuốc bị thu hồi). Gợi ý bước hiện tại trên màn hình: ${hint}. `
       + (typeof hintsOffFor === 'function' && hintsOffFor(n) ? 'Người học đã làm nhiệm vụ này từ 2 lần, gợi ý trên màn hình đã ẩn: hướng dẫn theo kiểu gợi mở, hỏi lại để người học tự nghĩ. ' : '')
       + 'Hãy hướng dẫn cách làm, giải thích quy định GPP liên quan; KHÔNG làm hộ hay đưa thẳng đáp án của bài.';

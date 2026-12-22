@@ -1625,3 +1625,11 @@ html{overflow:hidden;overscroll-behavior:none}
 .mc-start:hover{background:#256b46}
 .mc-busy{margin:6px 0 10px;font:700 .76rem/1.4 'Nunito',sans-serif;color:#8a5a00;background:#fff4d6;border-radius:8px;padding:8px 10px}
 #m2Offer .m2-again{margin-top:8px;min-height:36px;border:0;background:none;color:#1f5fa8;font:800 .82rem 'Nunito',sans-serif;text-decoration:underline;cursor:pointer}
+
+/* 22/12/2026: sơ đồ 3D (map3d.js). Chỉ có hiệu lực khi cảnh 3D đã vẽ được; máy không có WebGL vẫn thấy ảnh sơ đồ cũ. */
+.map-stage.m3d{overflow:visible}
+.map-stage.m3d .pharmacy-map.iso{background:none;border-color:transparent;box-shadow:none;z-index:1}
+.map-stage.m3d .pm-char{visibility:hidden}
+.map-stage.m3d .pharmacy-map.iso .pm-zone,.map-stage.m3d .pharmacy-map.iso .pm-zone.here,.map-stage.m3d .pharmacy-map.iso .pm-zone:hover{border-color:transparent !important;background:transparent;box-shadow:none;outline:none}
+.map-stage.m3d .pharmacy-map .pm-zone.m1-next{animation:none}
+.map-stage.m3d .pharmacy-map.iso .pm-zone:focus-visible{border-color:#ffc93c !important}
