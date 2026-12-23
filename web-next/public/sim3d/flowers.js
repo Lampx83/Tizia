@@ -44,8 +44,8 @@ class Bloom {
 const GREEN = '#7ea653';
 const greenTex = (a = '#5f8f3c', b = '#8fb860') => ({ stops: [[0, a], [1, b]], veins: 5, vein: 'rgba(230,245,190,0.35)' });
 const green = (a, b, o = {}) => tissue({ tex: greenTex(a, b), sheen: 0.25, glow: 0.05, ...o });
-const wall = () => tissue({ color: 0xdcebb0, rough: 0.8, glow: 0.22, sheen: 0 });
-const pith = () => tissue({ color: 0xeef3d2, rough: 0.85, glow: 0.22, sheen: 0 });
+const wall = () => tissue({ color: 0xdcebb0, rough: 0.8, bump: 0.3, glow: 0.22, sheen: 0 });
+const pith = () => tissue({ color: 0xeef3d2, rough: 0.85, bump: 0.3, glow: 0.22, sheen: 0 });
 const ovuleMat = () => tissue({ color: 0xfffbe6, rough: 0.35, coat: 0.5, glow: 0.3 });
 const pedicel = (b, r, len, col = '#6f9a45', bend = 0.25) =>
   b.add({ part: 'cuong', w: 'S', fixed: true }, mesh(sweep([[0, 0, 0], [0, -len * 0.4, 0], [0, -len * 0.75, bend * 0.4], [0, -len, bend]], (t) => r * (1.15 - 0.2 * t), 16, 12), tissue({ color: col, glow: 0.05 })));
@@ -53,26 +53,33 @@ const ovulesAt = (list, r, mat = ovuleMat()) => mesh(merge(list.map(([u, y, k = 
 
 // ── 1. Dâm bụt — Malvaceae ────────────────────────────────────────────────
 function damBut() {
-  const b = new Bloom({ tilt: 52, stem: 3 }); pedicel(b, 0.14, 3);
+  const b = new Bloom({ tilt: 60, stem: 3 }); b.dir = [-0.6, 0.14, 1]; pedicel(b, 0.14, 3);
+  const deHoa = [[0.0, -0.12], [0.2, -0.08], [0.42, 0.06], [0.4, 0.14], [0.0, 0.16]]; b.add({ part: 'cuong', w: 'S', fixed: true }, mesh(lathe(deHoa), tissue({ color: 0x6f9a45 }))); b.cut(cutFace(mirror(deHoa), [], pith(), 0.001));
   const g1 = green('#4d7f35', '#79aa4c');
   ring(7, 12).forEach((th) => b.add({ part: 'dai-phu', w: 'E', th, r: 0.36, y: 0.02, ang: 40 }, mesh(petal({ L: 1.2, W: 0.22, claw: 0.7, m: 0.3, e: 0.35, er: 0.4, ek: 1, ang: [[0, 62], [1, 26]], cup: 0.2 }), g1)));
-  const kal = tube({ prof: [[0.3, 0.02], [0.62, 0.3], [0.74, 1.1], [0.86, 1.9], [1.06, 2.5]], edge: teeth(5, 0.46, 1.15), nv: 100, nu: 34 });
+  const kal = tube({ prof: [[0.3, 0.02], [0.62, 0.3], [0.8, 1.1], [1.05, 1.8], [1.5, 2.35]], edge: teeth(5, 0.46, 1.15), nv: 100, nu: 34 });
   b.add({ part: 'dai', w: 'K', fused: true, n: 5, ang: 0 }, mesh(kal, green('#5b8d3b', '#9cc268')), fuzz(kal, 700, -0.05, 0xe9f2c4, 'k1'));
-  const tex = { stops: [[0, '#4a0512'], [0.14, '#7d0a1c'], [0.3, '#c2132d'], [0.75, '#e3293c'], [1, '#ee4a50']], veins: 13, vein: 'rgba(110,0,20,0.30)' };
-  ring(5, 36).forEach((th, i) => b.add({ part: 'canh', w: 'C', th, r: 0.3, y: 0.18, ang: 55 },
-    mesh(petal({ L: 7, W: 6.2, claw: 0.16, m: 0.74, e: 0.8, er: 0.24, ek: 2.4, ang: [[0, 6], [0.28, 16], [0.6, 62], [1, 96]], twist: 0.13, skew: 0.12, cup: 0.05, ruf: 0.2, rn: 3.2, ph: i * 1.7, nu: 40, nv: 30 }), tissue({ tex, bump: 2.2, glow: 0.14, sheen: 0.6, sheenColor: 0xff8a8a }))));
-  // ống nhị: toàn bộ chỉ nhị dính thành một ống bao quanh vòi nhuỵ
-  const colTube = lathe([[0.44, 0.1], [0.46, 0.55], [0.36, 1.05], [0.2, 1.5], [0.16, 3], [0.135, 6], [0.11, 7.7]], 24);
-  const rnd = rng('hib'), fil = [], ant = [];
-  for (let i = 0; i < 74; i++) {
-    const y = lerp(3.9, 7.7, Math.pow(i / 73, 0.9)), th = i * 137.5, s = stamen({ L: 0.42 + rnd() * 0.2, ang: [[0, 82], [1, 45 + rnd() * 25]], r: 0.018, aL: 0.16, aW: 0.19, pose: 60, dy: 0 });
-    fil.push(placed(s.fil, th, 0.12, y)); ant.push(placed(s.an, th, 0.12, y));
+  const tex = { stops: [[0, '#2a0208'], [0.17, '#5a0410'], [0.3, '#a80a1a'], [0.44, '#d40d1f'], [0.85, '#df1221'], [0.97, '#e41c29'], [1, '#d01522']], veins: 5, vw: 2, vein: 'rgba(255,150,185,0.55)', fade: 0.1, spread: 0.74, crepe: 1,
+    halo: [{ from: 0.2, to: 0.66, color: 'rgba(240,120,190,0.36)' }, { from: 0.02, to: 0.5, color: 'rgba(70,0,12,0.34)', w: 7 }] };
+  ring(5, 36).forEach((th, i) => { const k = [0, 7, -5, 4, -6][i]; b.add({ part: 'canh', w: 'C', th, r: 0.3, y: 0.18, ang: 55 },
+    mesh(petal({ L: 7.3, W: 6, claw: 0.2, m: 0.7, e: 0.74, er: 0.25, ek: 2.2, ang: [[0, 8], [0.2, 24], [0.46, 64 + k], [0.75, 82 + k], [1, 100 + 2 * k]], twist: 0.17, skew: 0.12, cup: -0.02, ruf: 0.36, rn: 2.4, ph: i * 1.7 + 1, crisp: 0.026, wave: 0.045, pleat: 0.004, pn: 7, nu: 60, nv: 50 }), tissue({ tex, bump: 1.8, glow: 0.16, rough: 0.55, sheen: 0.25, sheenColor: 0xff5a5a }))); });
+  // ống nhị: toàn bộ chỉ nhị dính thành một ống bao quanh vòi nhuỵ; cả cột hơi cong lên
+  const cong = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = Math.max(0, p.getY(i) - 1); p.setZ(i, p.getZ(i) - 0.011 * y * y); } g.computeVertexNormals(); return g; };
+  const colTube = cong(lathe([[0.44, 0.1], [0.46, 0.55], [0.36, 1.05], [0.21, 1.6], [0.175, 3], [0.15, 6], [0.12, 8.3]], 24));
+  const rnd = rng('hib'), fil = [], ant = [], N = 82;
+  for (let i = 0; i < N; i++) { // chỉ nhị mảnh, bao phấn một ô hình thận phủ đầy hạt phấn
+    const y = lerp(4.4, 8.2, Math.pow(i / (N - 1), 0.85)), th = i * 137.5 + rnd() * 20, L = 0.62 + rnd() * 0.42, s = stamen({ L, ang: [[0, 70 + rnd() * 20], [1, 34 + rnd() * 30]], r: 0.02, aL: 0.1, aW: 0.1, pose: 60, dy: 0 }), E = s.end, k = [];
+    k.push(blob(0.095, 0.075, 0.08, [0, E.y, -E.r], 8));
+    for (let j = 0; j < 9; j++) { const u = rnd() * 6.28, q = Math.acos(rnd() * 2 - 1), R = 0.085; k.push(blob(0.034, 0.034, 0.034, [Math.sin(q) * Math.cos(u) * R * 1.15, E.y + Math.cos(q) * R * 0.95, -E.r + Math.sin(q) * Math.sin(u) * R], 5)); }
+    fil.push(placed(s.fil, th, 0.13, y)); ant.push(placed(merge(k), th, 0.13, y));
   }
-  b.add({ part: 'nhi', w: 'A', fused: true, n: 74, ang: 0 }, mesh(colTube, tissue({ color: 0xf0b3ac, glow: 0.12 })), mesh(merge(fil), tissue({ color: 0xf6c6bd, glow: 0.12 })), mesh(merge(ant), tissue({ color: 0xf2bf3a, rough: 0.85, bump: 2, glow: 0.12 })));
+  const cot = { stops: [[0, '#8a0818'], [0.12, '#b80f20'], [0.35, '#de1c2a'], [1, '#ec3a40']], veins: 7, vein: 'rgba(255,140,140,0.16)', parallel: true };
+  b.add({ part: 'nhi', w: 'A', fused: true, n: 74, ang: 0 }, mesh(colTube, tissue({ tex: cot, glow: 0.3, rough: 0.45 })), mesh(cong(merge(fil)), tissue({ color: 0xec4a4c, glow: 0.25 })), mesh(cong(merge(ant)), tissue({ color: 0xffb70c, rough: 0.8, glow: 0.24 })));
   const op = [[0.02, 0.08], [0.3, 0.16], [0.36, 0.5], [0.26, 0.95], [0.08, 1.2]];
   const ov = lathe(op), arms = [], st = [];
-  ring(5, 0).forEach((th) => { const a = spine(0.62, [[0, 8], [1, 62]]), p = [0, 0.5, 1].map((t) => { const q = a(t); return [0, q.y, -q.r]; }); arms.push(placed(sweep(p, 0.032, 10, 6), th, 0, 8.05)); st.push(placed(blob(0.11, 0.085, 0.11, [0, a(1).y + 0.04, -a(1).r], 12), th, 0, 8.05)); });
-  b.add({ part: 'nhuy', w: 'G', n: 5, ang: 0, fused: true }, mesh(ov, tissue({ color: 0xbcd487 })), mesh(merge([sweep([[0, 1.15, 0], [0, 4.5, 0], [0, 8.1, 0]], 0.05, 20, 8), ...arms]), tissue({ color: 0xf3c9bd })), mesh(merge(st), tissue({ color: 0xc8102e, rough: 0.95, sheen: 1 })), fuzz(ov, 220, 0.05, 0xffffff, 'h2'));
+  ring(5, 0).forEach((th, i) => { const a = spine(0.78, [[0, 6], [0.5, 26 + i * 3], [1, 52]]), p = [0, 0.35, 0.7, 1].map((t) => { const q = a(t); return [0, q.y, -q.r]; }); arms.push(placed(sweep(p, 0.036, 12, 7), th, 0, 8.4)); st.push(placed(blob(0.135, 0.11, 0.135, [0, a(1).y + 0.05, -a(1).r], 16), th, 0, 8.4)); });
+  const nuom = cong(merge(st));
+  b.add({ part: 'nhuy', w: 'G', n: 5, ang: 0, fused: true }, mesh(ov, tissue({ color: 0xbcd487 })), mesh(cong(merge([sweep([[0, 1.15, 0], [0, 4.5, 0], [0, 8.45, 0]], 0.055, 30, 8), ...arms])), tissue({ color: 0xe8323a, glow: 0.25 })), mesh(nuom, tissue({ color: 0xc00a1e, glow: 0.2, rough: 0.9, sheen: 1, sheenColor: 0xff7a86 })), fuzz(nuom, 900, 0.045, 0xd23a50, 'num'), fuzz(ov, 220, 0.05, 0xffffff, 'h2'));
   b.cut(cutFace(mirror(op), [[[0.05, 0.26], [0.27, 0.3], [0.29, 0.55], [0.2, 0.86], [0.05, 0.92]]], wall(), 0.002), ovulesAt([[0.12, 0.36], [0.12, 0.5], [0.12, 0.64], [0.12, 0.78]], 0.055));
   return b;
 }
@@ -159,7 +166,7 @@ function caiCanh() {
   const b = new Bloom({ tilt: 38, stem: 0.7 }); pedicel(b, 0.04, 0.7, '#8db557', 0.08);
   const kt = green('#93b24a', '#c6cf62');
   [[0, 0.075], [180, 0.075], [90, 0.09], [270, 0.09]].forEach(([th, r]) => b.add({ part: th % 180 ? 'dai-ben' : 'dai-giua', w: 'K', th, r, y: 0, ang: 40 }, mesh(petal({ L: 0.55, W: 0.17, claw: 0.8, m: 0.4, e: 0.6, er: 0.3, ek: 1.8, ang: [[0, 30], [1, 52]], cup: 0.5, nu: 14, nv: 8 }), kt)));
-  const yel = { stops: [[0, '#d9dc7a'], [0.4, '#f2d324'], [1, '#ffe23c']], veins: 9, vein: 'rgba(190,140,0,0.28)' };
+  const yel = { stops: [[0, '#c9cf60'], [0.4, '#eec40c'], [1, '#f9d516']], veins: 9, vein: 'rgba(190,140,0,0.28)' };
   ring(4, 45).forEach((th) => b.add({ part: 'canh', w: 'C', th, r: 0.06, y: 0.02, ang: 48 }, mesh(petal({ L: 1.08, W: 0.72, claw: 0.17, m: 0.74, e: 0.8, er: 0.26, ek: 2.3, notch: 0.03, wp: 2.3, ang: [[0, 8], [0.36, 12], [0.54, 82], [1, 90]], cup: 0.05, ruf: 0.015, nu: 30, nv: 18 }), tissue({ tex: yel, glow: 0.2 }))));
   const an = () => tissue({ color: 0xf0c419, rough: 0.9 }), fl = () => tissue({ color: 0xe4e78c });
   const L = stamen({ L: 0.62, ang: [[0, 5], [1, 13]], r: 0.017, aL: 0.18, aW: 0.075, pose: 12 }), Sh = stamen({ L: 0.42, ang: [[0, 40], [0.4, 26], [1, 6]], r: 0.017, aL: 0.18, aW: 0.075, pose: 12 });
@@ -318,7 +325,7 @@ function sen() {
   b.add({ part: 'nhi', w: 'A', fused: true, free: true, n: 210, ang: 0 }, mesh(merge(fil), tissue({ color: 0xfbf3cf })), mesh(merge(an), tissue({ color: 0xf5c932, rough: 0.9, glow: 0.15 })), mesh(merge(ap), tissue({ color: 0xfffbea, glow: 0.2 })));
   const rp = [[0.5, 0], [0.6, 0.6], [0.9, 1.6], [1.5, 2.55], [1.62, 2.72], [1.45, 2.8], [0.8, 2.82], [0, 2.82]], rec = lathe(rp, 60);
   const spots = [[0, 0], ...ring(6, 0).map((t) => [0.62, t]), ...ring(11, 8).map((t) => [1.18, t])];
-  b.add({ part: 'de', w: 'R', fixed: true }, mesh(rec, tissue({ tex: { stops: [[0, '#8fae4e'], [0.6, '#c9cf52'], [1, '#e0da6a']], veins: 11, parallel: true, vein: 'rgba(120,140,40,0.35)' } })), mesh(merge(spots.map(([r, t]) => placed(new THREE.TorusGeometry(0.17, 0.035, 8, 20).rotateX(Math.PI / 2), t, r, 2.83))), tissue({ color: 0x9fae3c })));
+  b.add({ part: 'de', w: 'R', fixed: true }, mesh(rec, tissue({ tex: { stops: [[0, '#7f9a48'], [0.6, '#a9b04a'], [1, '#c2bd58']], veins: 11, parallel: true, vein: 'rgba(120,140,40,0.35)' } })), mesh(merge(spots.map(([r, t]) => placed(new THREE.TorusGeometry(0.17, 0.035, 8, 20).rotateX(Math.PI / 2), t, r, 2.83))), tissue({ color: 0x9fae3c })));
   spots.forEach(([r, t]) => b.add({ part: 'nhuy', w: 'G', th: t, r, y: 2.45, ang: 0 }, mesh(merge([blob(0.135, 0.3, 0.135, [0, 0.22, 0], 14), lathe([[0.04, 0.48], [0.085, 0.54], [0.08, 0.57], [0, 0.55]], 14)]), tissue({ color: 0xd9d84a, coat: 0.3 }))));
   const cav = (u) => [[u - 0.15, 2.8], [u - 0.17, 2.4], [u, 2.2], [u + 0.17, 2.4], [u + 0.15, 2.8]].map(([a, y]) => [a, y]);
   b.cut(cutFace(mirror(rp), [cav(0), cav(0.62), cav(-0.62)], tissue({ color: 0xf2efc6, rough: 0.95, glow: 0.18, sheen: 0 }), 0.002), [0, 0.62, -0.62].map((u) => cutFace(oval(u, 2.67, 0.13, 0.3), [oval(u, 2.66, 0.08, 0.22)], wall(), 0.004)), ovulesAt([0, 0.62, -0.62].map((u) => [u, 2.66, 1.7]), 0.062));

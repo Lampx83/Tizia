@@ -11,7 +11,7 @@
 .done::after { content: ' ✓'; font-weight: 800; }
 /* hình chiếm phần lớn màn hình, phiếu nằm bên phải và cuộn riêng */
 .room { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 440px); height: 100%; }
-.stage { position: relative; overflow: hidden; min-height: 0; background: radial-gradient(120% 90% at 40% 35%, #22344a 0%, #101c2d 55%, #0a1322 100%); }
+.stage { position: relative; overflow: hidden; min-height: 0; background: #fff; color: #16202c; }
 .top { position: absolute; left: 14px; right: 14px; top: 12px; display: grid; gap: 10px; justify-items: start; pointer-events: none; }
 .top > * { max-width: 100%; }
 .name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; pointer-events: auto; }
@@ -20,6 +20,7 @@
 .seg button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 999px; color: inherit; background: none; font: inherit; font-size: 13px; cursor: pointer; }
 .seg .segOn { background: var(--sim-accent); color: #0f172a; font-weight: 700; }
 .tools { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 10px 12px; border-radius: 18px; background: rgba(8, 16, 30, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); }
+.tools, .info, .ovary, .cover, .seg { color: #e8eef6; }
 .tools .bar { justify-content: center; margin-top: 0; }
 .tools .bar + .bar { margin-top: 8px; }
 .ovary { position: absolute; right: 14px; top: 64px; padding: 10px; border-radius: 16px; text-align: center; font-size: 13px; background: rgba(4, 10, 22, 0.82); border: 1px solid rgba(255, 255, 255, 0.14); }
@@ -33,7 +34,7 @@
 .foot { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .foot > span { flex: 1; }
 .goi { grid-column: 1 / -1; font-size: 13px; line-height: 1.45; color: color-mix(in srgb, var(--sim-accent) 70%, #fff); }
-.canvas { position: absolute; inset: 0 0 64px; }
+.canvas { --day: 104px; --dinh: 34px; position: absolute; inset: 0; }
 .cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; font-size: 15px; line-height: 1.6; background: rgba(6, 12, 24, 0.72); }
 .info {
   max-width: min(330px, 100%); padding: 10px 13px; border-radius: 12px;
@@ -41,7 +42,7 @@
 }
 .info b { display: block; font-size: 15px; margin-bottom: 2px; }
 .scale { position: absolute; left: 14px; bottom: 16px; text-align: center; font-size: 12.5px; font-variant-numeric: tabular-nums; pointer-events: none; }
-.scale i { display: block; height: 7px; margin-top: 3px; border: 2px solid #e2e8f0; border-top: 0; }
+.scale i { display: block; height: 7px; margin-top: 3px; border: 2px solid #334155; border-top: 0; }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .bar button { min-height: 40px; }
 .lbl { font-size: 13px; opacity: 0.75; margin-right: 2px; }
@@ -77,6 +78,7 @@
 @media (max-width: 960px) {
   .room { grid-template-columns: minmax(0, 1fr); height: auto; }
   .stage { height: calc(100dvh - 190px); min-height: 440px; }
+  .canvas { --day: 124px; --dinh: 104px; }
   .scale { bottom: auto; top: 104px; left: auto; right: 14px; }
   .tools { width: calc(100% - 20px); max-width: none; bottom: 10px; padding: 8px; }
   .tools .bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }

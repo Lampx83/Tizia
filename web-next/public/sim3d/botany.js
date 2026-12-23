@@ -104,24 +104,35 @@ export function spine(L, ang, N = 48) {
  */
 export function petal(o) {
   const { L, W, claw = 0.2, m = 0.6, e = 0.6, er = 0.3, ek = 2.2, notch = 0, cup = 0.1, twist = 0, skew = 0,
-    ruf = 0, rn = 3, ph = 0, teeth = 0, tn = 3, fold = 0, nu = 26, nv = 18, wp = 1 } = o;
-  const sp = spine(L, o.ang ?? 30);
+    ruf = 0, rn = 3, ph = 0, teeth = 0, tn = 3, fold = 0, wp = 1, crisp = 0.007, wave = 0.03, pleat = 0.006, pn = 9, serr = 0, sn = 14 } = o;
+  const nu = Math.round((o.nu ?? 26) * 1.35), nv = Math.round((o.nv ?? 18) * 1.9);
+  const sp = spine(L, o.ang ?? 30), rnd = rng('canh' + ph + L + W), P = Array.from({ length: 16 }, () => rnd() * 6.283);
   const w = (t) => t < m
     ? claw + (1 - claw) * Math.pow(Math.sin((Math.PI / 2) * (t / m)), wp)
     : e + (1 - e) * Math.cos((Math.PI / 2) * ((t - m) / (1 - m)));
-  return grid(nu, nv, (u, q) => {
+  // nhiễu mượt chạy dọc mép: vài sóng lệch pha, không lặp đều
+  const ns = (x, f, k) => (Math.sin(x * f + P[k]) + 0.6 * Math.sin(x * f * 1.83 + P[k + 1]) + 0.35 * Math.sin(x * f * 3.1 + P[k + 2])) / 1.95;
+  const pos = new Float32Array((nu + 1) * (nv + 1) * 2); let c = 0;
+  const g = grid(nu, nv, (u, q) => {
     const v = Math.sin((q - 0.5) * Math.PI), av = Math.abs(v); // điểm lưới dày ở hai mép
     // ek ≤ 1.2: ngọn nhọn; lớn hơn: ngọn tròn, nối mượt vào hai mép bên
     const drop = ek <= 1.2 ? er * Math.pow(av, ek) : er * 1.3 * (1 - Math.sqrt(Math.max(0, 1 - Math.pow(av, ek))));
     let edge = 1 - drop - notch * Math.exp(-((v / 0.26) ** 2));
     if (teeth) edge -= teeth * (0.5 - 0.5 * Math.cos((v * 0.5 + 0.5) * tn * 2 * Math.PI)) * 0.9;
-    const t = u * edge, s = sp(t), hw = w(t) * W / 2, x = v * hw;
+    edge -= crisp * (0.5 + ns(v, 7, 0) + 0.35 * (1 + Math.sin(v * 21 + P[3] + 1.5 * Math.sin(v * 5 + P[4]))));
+    const t = u * edge, s = sp(t);
+    let hw = w(t) * W / 2 * (1 + 1.6 * crisp * ns(t * (v < 0 ? 1 : 1.13) + (v < 0 ? 0 : 3), 11, 5) * smooth(0.25, 0.7, t));
+    if (serr) { const z = t * sn - Math.floor(t * sn); hw *= 1 - serr * (z < 0.8 ? 1 - z / 0.8 : (z - 0.8) / 0.2) * smooth(0.5, 1, av) * smooth(0.04, 0.2, t); }
+    const x = v * hw, fi = Math.atan2(v, (u - 0.2) * 1.3), rim = Math.max(Math.pow(av, 2.6) * smooth(0.12, 0.6, t), Math.pow(u, 5));
     let off = cup * hw * v * v * 1.6 + twist * x
-      + ruf * Math.pow(av, 1.6) * Math.pow(t, 1.5) * Math.sin(v * rn * Math.PI + ph + t * 4)
-      + ruf * 0.4 * t * t * Math.sin(v * 5 + t * 9 + ph);
+      + ruf * rim * (Math.sin(fi * rn * 1.5 + ph) + 0.7 * ns(fi, rn * 2.6, 8) + 0.35 * ns(fi, rn * 6, 11))
+      + wave * W * smooth(0.15, 0.8, t) * (0.6 * Math.sin(v * 2.6 + t * 3 + P[13]) + 0.4 * Math.sin(v * 4.4 - t * 5 + P[14]))
+      + pleat * W * smooth(0.12, 0.55, t) * Math.sin(v * pn * 2 + P[15] + 0.8 * Math.sin(t * 6 + P[12]));
     if (fold) off += fold * hw * (av - 0.5);
+    pos[c++] = v * 0.5 + 0.5; pos[c++] = u;
     return [x + skew * hw * t, s.y + Math.sin(s.a) * off, -(s.r - Math.cos(s.a) * off)];
   });
+  g.setAttribute('uv', new THREE.BufferAttribute(pos, 2)); return g; // vân trải đều theo bề rộng thật
 }
 
 /**
@@ -221,63 +232,114 @@ export function fuzz(geo, n, len, color, seed = 'fuzz', filter) {
 
 // ── Chất liệu và vân ──────────────────────────────────────────────────────
 const texCache = new Map();
+/** Bỏ vân của mẫu cũ (gọi trước khi dựng mẫu mới) để máy yếu không đầy bộ nhớ. */
+export function clearTex() { texCache.forEach((t) => { t.map?.dispose(); t.normal?.dispose(); t.bump?.dispose(); }); texCache.clear(); }
+const canvas = (S) => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
+
+/** Ảnh độ cao xám → normal map (có làm mượt nhẹ để không lộ bậc 8 bit). */
+function toNormal(c, k = 3) {
+  const S = c.width, x = c.getContext('2d'), im = x.getImageData(0, 0, S, S), d = im.data, h = new Float32Array(S * S), f = new Float32Array(S * S);
+  for (let i = 0; i < h.length; i++) h[i] = d[i * 4] / 255;
+  const at = (a, X, Y) => a[((Y + S) % S) * S + ((X + S) % S)];
+  for (let Y = 0, i = 0; Y < S; Y++) for (let X = 0; X < S; X++, i++) f[i] = (4 * h[i] + 2 * (at(h, X - 1, Y) + at(h, X + 1, Y) + at(h, X, Y - 1) + at(h, X, Y + 1)) + at(h, X - 1, Y - 1) + at(h, X + 1, Y - 1) + at(h, X - 1, Y + 1) + at(h, X + 1, Y + 1)) / 16;
+  for (let Y = 0, i = 0; Y < S; Y++) for (let X = 0; X < S; X++, i++) {
+    const dx = (at(f, X + 1, Y) - at(f, X - 1, Y)) * k, dy = (at(f, X, Y + 1) - at(f, X, Y - 1)) * k, l = 1 / Math.hypot(dx, dy, 1), j = i * 4;
+    d[j] = (-dx * l * 0.5 + 0.5) * 255; d[j + 1] = (dy * l * 0.5 + 0.5) * 255; d[j + 2] = (l * 0.5 + 0.5) * 255; d[j + 3] = 255;
+  }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+}
+const rgba = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c); if (m) { const v = m[1].split(',').map(Number); return [v[0], v[1], v[2], v[3] ?? 1]; } const h = parseInt(c.slice(1), 16); return [h >> 16, (h >> 8) & 255, h & 255, 1]; };
+
 /**
- * Vân cánh hoa vẽ bằng canvas: chuyển màu từ gốc (t=0) tới ngọn (t=1), gân toả
- * hình quạt, vệt/đốm. Trả {map, bump}. Kết quả được nhớ lại theo tham số.
+ * Vân cánh hoa vẽ bằng canvas: chuyển màu từ gốc (t=0) tới ngọn (t=1); gân toả
+ * quạt từ gốc rồi phân nhánh, mảnh dần; sợi biểu bì chạy theo hướng gân; vệt/đốm.
+ * halo {from,to,color}: quầng màu loang theo gân ở gốc. Trả {map, normal}.
  */
 export function petalTex(o) {
   const key = JSON.stringify(o); if (texCache.has(key)) return texCache.get(key);
-  const S = 512, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
-  const a = mk(), b = mk(), x = a.getContext('2d'), z = b.getContext('2d'), rnd = rng(key);
+  const S = 1024, a = canvas(S), b = canvas(S), x = a.getContext('2d'), z = b.getContext('2d', { willReadFrequently: true }), rnd = rng(key);
   const g = x.createLinearGradient(0, S, 0, 0); o.stops.forEach(([t, c]) => g.addColorStop(t, c));
   x.fillStyle = g; x.fillRect(0, 0, S, S); z.fillStyle = '#808080'; z.fillRect(0, 0, S, S);
-  // hạt biểu bì
-  for (let i = 0; i < 5200; i++) {
-    const px = rnd() * S, py = rnd() * S, l = rnd();
-    x.fillStyle = l > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)'; x.fillRect(px, py, 2, 5);
-    z.fillStyle = l > 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)'; z.fillRect(px, py, 2, 4);
+  x.lineCap = z.lineCap = 'round';
+  const X = (f) => S * (0.5 + f * 0.5), Y = (t) => S * (1 - t), sp0 = o.parallel ? 0.95 : o.spread ?? 0.8;
+  // mảng đậm nhạt loang, kéo dài theo chiều cánh
+  for (let i = 0; i < 70; i++) {
+    const px = rnd() * S, py = rnd() * S, r = 40 + rnd() * 130, up = rnd() > 0.5, q = x.createRadialGradient(0, 0, 0, 0, 0, r);
+    q.addColorStop(0, up ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.05)'); q.addColorStop(1, up ? 'rgba(255,255,255,0)' : 'rgba(0,0,0,0)');
+    x.save(); x.translate(px, py); x.scale(0.45, 1.5); x.fillStyle = q; x.fillRect(-r, -r, 2 * r, 2 * r); x.restore();
   }
-  const n = o.veins ?? 9, col = o.vein ?? 'rgba(90,0,30,0.25)';
-  const stroke = (ctx, style, w, pts) => { ctx.strokeStyle = style; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); ctx.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); ctx.stroke(); };
-  if (o.parallel) {
-    for (let i = 0; i <= n; i++) { const px = S * (0.06 + 0.88 * i / n), p = [px * 0.5 + S * 0.25, S, px, S * 0.6, px * 0.86 + S * 0.07, 0]; const w = i === n / 2 ? 7 : 2.4; stroke(x, col, w, p); stroke(z, 'rgba(255,255,255,0.45)', w, p); }
-  } else for (let i = 0; i < n; i++) {
-    const f = n > 1 ? i / (n - 1) * 2 - 1 : 0, w = 4.6 - Math.abs(f) * 2.4;
-    const p = [S / 2 + f * 26, S, S / 2 + f * S * 0.36, S * 0.62, S / 2 + f * S * 0.47, S * (0.03 + 0.3 * f * f)];
-    stroke(x, col, w, p); stroke(z, 'rgba(255,255,255,0.5)', w + 1, p);
-    for (let k = 0; k < 7; k++) { // gân bên
-      const t = 0.25 + k * 0.1, u = 1 - t, bx = u * u * p[0] + 2 * u * t * p[2] + t * t * p[4], by = u * u * p[1] + 2 * u * t * p[3] + t * t * p[5], d = k % 2 ? 1 : -1;
-      const q = [bx, by, bx + d * 16, by - 26, bx + d * (24 + rnd() * 18), by - 58];
-      stroke(x, col, 1.3, q); stroke(z, 'rgba(255,255,255,0.25)', 1.6, q);
-    }
+  // một đường chạy từ gốc lên: f lệch dần, càng lên càng xoè
+  const path = (f, t, df, end, wob) => { const p = [[f, t]]; while (t < end && Math.abs(f) < 1.03) { t += 0.025; f += df * 0.025; df = df * 0.95 + (rnd() - 0.5) * wob; p.push([f, t]); } return p; };
+  const draw = (c, p, col, al, w0, w1, a1 = 1) => { for (let i = 1; i < p.length; i++) { const k = i / p.length; c.strokeStyle = `rgba(${col},${(al * lerp(1, a1, k)).toFixed(3)})`; c.lineWidth = lerp(w0, w1, k); c.beginPath(); c.moveTo(X(p[i - 1][0]), Y(p[i - 1][1])); c.lineTo(X(p[i][0]), Y(p[i][1])); c.stroke(); } };
+  // sợi biểu bì mảnh: tạo nếp lụa dọc cánh
+  for (let i = 0; i < 420; i++) {
+    const f = rnd() * 2 - 1, t0 = rnd() * 0.8 - 0.1, p = path(f * (sp0 + (1 - sp0) * Math.max(0, t0)), t0, f * (1 - sp0) * 1.2, t0 + 0.2 + rnd() * 0.5, 0.012), up = rnd() > 0.5, w = 0.8 + rnd() * 2.6;
+    draw(x, p, up ? '255,255,255' : '0,0,0', up ? 0.035 : 0.05, w, w * 0.6, 0.2); draw(z, p, up ? '255,255,255' : '0,0,0', 0.10 + rnd() * 0.12, w * 1.3, w, 0.3);
   }
-  if (o.streaks) for (let i = 0; i < o.streaks.n; i++) {
-    const f = i / (o.streaks.n - 1) * 2 - 1, r = o.streaks.r ?? 0.42;
-    stroke(x, o.streaks.color, o.streaks.w ?? 9, [S / 2 + f * 34, S * 0.94, S / 2 + f * S * r * 0.6, S * 0.6, S / 2 + f * S * r, S * (o.streaks.top ?? 0.2) + Math.abs(f) * 90]);
+  if (o.crepe) for (let i = 0; i < 9000; i++) { // da cánh nhăn như giấy lụa: nét ngắn chéo hai chiều
+    const px = rnd() * S, py = rnd() * S, l = 8 + rnd() * 22, k = (px / S - 0.5) * 0.9 + (rnd() > 0.5 ? 0.38 : -0.38) + (rnd() - 0.5) * 0.3, up = rnd() > 0.5;
+    for (const [c, al] of [[z, 0.17 * o.crepe], [x, 0.045 * o.crepe]]) { c.strokeStyle = `rgba(${up ? '255,255,255' : '0,0,0'},${al})`; c.lineWidth = 1.2 + rnd() * 1.8; c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.sin(k) * l, py - Math.cos(k) * l); c.stroke(); }
+  }
+  for (const h of [o.halo || []].flat()) { const [r, gg, bl, al] = rgba(h.color), n = 70; for (let i = 0; i < n; i++) { const f = (i / (n - 1) * 2 - 1) * sp0 + (rnd() - 0.5) * 0.05, t0 = h.from + rnd() * 0.04; draw(x, path(f, t0, f * 0.3, t0 + (h.to - h.from) * (0.45 + 0.55 * rnd()) * (1 - 0.3 * Math.abs(f)), 0.03), `${r},${gg},${bl}`, al, h.w ?? 14, 3, 0); } }
+  const n = o.veins ?? 9, [vr, vg, vb, va] = rgba(o.vein ?? 'rgba(90,0,30,0.25)'), col = `${vr},${vg},${vb}`, light = vr + vg + vb > 450, fade = o.fade ?? 0.35;
+  const vein = (f, t, df, w, lv) => {
+    const p = path(f, t, df, lv ? Math.min(1, t + 0.25 + rnd() * 0.45) : 0.9 + rnd() * 0.08, 0.02), k0 = [1, 0.75, 0.5, 0.4][lv];
+    draw(x, p, col, va * 0.5 * k0, w * 3, w * 1.4, fade * 0.5); draw(x, p, col, Math.min(1, va * 1.5 * k0), w, Math.max(0.7, w * 0.35), fade);
+    draw(z, p, light ? '0,0,0' : '255,255,255', 0.3, w * 2.4, w); draw(z, p, light ? '0,0,0' : '255,255,255', 0.3, w * 1.1, w * 0.5);
+    if (lv < 2 && !o.parallel) { let d = rnd() > 0.5 ? 1 : -1; for (let i = 9 + Math.floor(rnd() * 5); i < p.length - 3; i += 6 + Math.floor(rnd() * 7)) { vein(p[i][0], p[i][1], d * (0.22 + rnd() * 0.22) + p[i][0] * 0.1, w * lerp(0.62, 0.42, i / p.length), lv + 1); d = -d; } }
+  };
+  if (n) for (let i = 0; i < n; i++) { const f = n > 1 ? i / (n - 1) * 2 - 1 : 0, c = 1 - Math.abs(f); vein(f * sp0 + (o.parallel ? 0 : (rnd() - 0.5) * 0.06), o.parallel ? 0 : 0.02, f * (1 - sp0) * 1.6, o.parallel ? (c > 0.97 ? 4 : 1.7) : (2.2 + 1.8 * c) * (o.vw ?? 1), 0); }
+  if (o.streaks) for (let i = 0; i < o.streaks.n; i++) { // vệt màu: nhiều nét chồng nhau, mép nhoè, loang ở ngọn
+    const f = i / (o.streaks.n - 1) * 2 - 1, r = o.streaks.r ?? 0.42, w = (o.streaks.w ?? 9) * 2, [sr, sg, sb, sa] = rgba(o.streaks.color);
+    for (let k = 0; k < 9; k++) { const j = () => (rnd() - 0.5) * w * 0.9; const p0 = [S / 2 + f * 90, S * 0.94], p1 = [S / 2 + f * S * r * 0.6 + j(), S * 0.6], p2 = [S / 2 + f * S * r + j(), S * ((o.streaks.top ?? 0.2) + rnd() * 0.16) + Math.abs(f) * 170], W0 = w * (0.2 + rnd() * 0.55); draw(x, Array.from({ length: 19 }, (_, q) => { const t = q / 18, m = [0, 1].map((h) => (1 - t) ** 2 * p0[h] + 2 * t * (1 - t) * p1[h] + t * t * p2[h]); return [(m[0] / S - 0.5) * 2, 1 - m[1] / S]; }), `${sr},${sg},${sb}`, sa * 0.42, W0, W0 * 0.35, 0.05); }
   }
   if (o.spots) for (let i = 0; i < o.spots.n; i++) {
-    const t = lerp(o.spots.from, o.spots.to, rnd()), px = S * (0.12 + rnd() * 0.76), py = S * (1 - t), r = (o.spots.r ?? 3) * (0.5 + rnd());
-    x.fillStyle = o.spots.color; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
-    if (o.spots.bump) { z.fillStyle = 'rgba(0,0,0,0.5)'; z.beginPath(); z.arc(px, py, r, 0, 7); z.fill(); }
+    const t = lerp(o.spots.from, o.spots.to, rnd()), px = S * (0.12 + rnd() * 0.76), py = Y(t), r = (o.spots.r ?? 3) * 2 * (0.4 + rnd());
+    const q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, o.spots.color); q.addColorStop(0.6, o.spots.color); q.addColorStop(1, `rgba(${rgba(o.spots.color).slice(0, 3)},0)`); x.fillStyle = q; x.fillRect(px - r, py - r, 2 * r, 2 * r);
+    if (o.spots.bump) { z.fillStyle = 'rgba(0,0,0,0.4)'; z.beginPath(); z.arc(px, py, r, 0, 7); z.fill(); }
   }
-  const map = new THREE.CanvasTexture(a), bump = new THREE.CanvasTexture(b);
-  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = bump.anisotropy = 8;
-  const res = { map, bump }; texCache.set(key, res); return res;
+  const map = new THREE.CanvasTexture(a); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const res = { map, normal: toNormal(b, 2.6) }; texCache.set(key, res); return res;
 }
 
-/** Chất liệu mô thực vật: mềm, hơi nhung, ngược sáng vẫn ánh màu (giả xuyên sáng). */
+/** Hạt li ti cho bao phấn, núm nhuỵ, mặt cắt mô: chỉ là normal map lặp lại. */
+function grainTex() {
+  if (texCache.has('hat')) return texCache.get('hat').normal;
+  const S = 256, c = canvas(S), z = c.getContext('2d', { willReadFrequently: true }), rnd = rng('hat'); z.fillStyle = '#505050'; z.fillRect(0, 0, S, S);
+  for (let i = 0; i < 900; i++) { const px = rnd() * S, py = rnd() * S, r = 3 + rnd() * 6; for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { if (px + dx < -r || px + dx > S + r || py + dy < -r || py + dy > S + r) continue; const q = z.createRadialGradient(px + dx, py + dy, 0, px + dx, py + dy, r); q.addColorStop(0, 'rgba(255,255,255,0.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); z.fillStyle = q; z.beginPath(); z.arc(px + dx, py + dy, r, 0, 7); z.fill(); } }
+  const t = toNormal(c, 3); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); texCache.set('hat', { normal: t }); return t;
+}
+
+/**
+ * Mô thực vật mỏng: ánh sáng quấn quanh mép và XUYÊN QUA phiến (mặt khuất nắng
+ * vẫn sáng màu cánh, đậm hơn). trans 0..1 là độ mỏng.
+ */
+const CHUNK = 'uniform float uTrans;\n' + THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+  /reflectedLight\.directDiffuse \+= irradiance \* BRDF_Lambert\( material\.diffuseColor \);/,
+  `float nl = dot( geometryNormal, directLight.direction );
+	vec3 qua = pow( material.diffuseColor, vec3( 1.3 ) ) * 1.15;
+	reflectedLight.directDiffuse += directLight.color * RECIPROCAL_PI * ( material.diffuseColor * mix( dotNL, saturate( ( nl + 0.3 ) / 1.3 ), uTrans ) + qua * uTrans * 0.75 * saturate( - nl ) );`);
+export class TissueMaterial extends THREE.MeshPhysicalMaterial {
+  constructor(p = {}) {
+    const { trans = 0.4, ...q } = p; super(q); this.trans = trans;
+    this.onBeforeCompile = (s) => { s.uniforms.uTrans = { value: this.trans }; s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', CHUNK); };
+    this.customProgramCacheKey = () => 'mo-thuc-vat';
+  }
+  copy(m) { super.copy(m); this.trans = m.trans; return this; }
+}
+
+/** Chất liệu mô thực vật. glow giữ nghĩa cũ (mức sáng tự thân) và cũng quyết định độ mỏng. */
 export function tissue(o = {}) {
-  const t = o.tex ? petalTex(o.tex) : null;
-  const m = new THREE.MeshPhysicalMaterial({
-    color: o.color ?? 0xffffff, map: t ? t.map : null, bumpMap: t ? t.bump : null, bumpScale: o.bump ?? 1.2,
-    roughness: o.rough ?? 0.62, metalness: 0, side: o.side ?? THREE.DoubleSide,
-    sheen: (o.sheen ?? 0.35) * 0.35, sheenRoughness: 0.45, sheenColor: new THREE.Color(o.sheenColor ?? 0xffffff),
-    clearcoat: o.coat ?? 0, clearcoatRoughness: 0.35,
-    transparent: !!o.opacity, opacity: o.opacity ?? 1, envMapIntensity: 0.55,
+  const t = o.tex ? petalTex(o.tex) : null, glow = o.glow ?? 0.1, rough = o.rough ?? 0.58, nm = t ? t.normal : grainTex(), k = t ? (o.bump ?? 1.2) * 0.5 : o.bump ?? (rough >= 0.8 ? 1.0 : 0.07);
+  const m = new TissueMaterial({
+    color: o.color ?? 0xffffff, map: t ? t.map : null, normalMap: nm, normalScale: new THREE.Vector2(k, k),
+    roughness: rough, metalness: 0, side: o.side ?? THREE.DoubleSide, trans: o.trans ?? clamp(glow * 3.6, 0.1, 0.8),
+    sheen: (o.sheen ?? 0.35) * 0.3, sheenRoughness: 0.5, sheenColor: new THREE.Color(o.sheenColor ?? 0xffffff),
+    clearcoat: o.coat ?? 0, clearcoatRoughness: 0.3,
+    transparent: !!o.opacity, opacity: o.opacity ?? 1, envMapIntensity: 0.52,
   });
-  const glow = o.glow ?? 0.1;
   if (t) { m.emissiveMap = t.map; m.emissive.set(0xffffff); } else m.emissive.set(o.color ?? 0xffffff);
-  m.emissiveIntensity = glow;
+  m.emissiveIntensity = glow * 0.3;
   return m;
 }
 
@@ -317,24 +379,27 @@ export const mirror = (prof) => {
 };
 export const oval = (cu, cy, ru, ry, n = 28) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI; return [cu + Math.cos(a) * ru, cy + Math.sin(a) * ry]; });
 
-/** Lá: phiến có gân lông chim, dùng cho vườn dược liệu và lá bắc. */
+/** Lá: phiến có gân lông chim + mạng gân nhỏ, thịt lá phồng giữa các gân. */
 export function leafTex(base, vein = 'rgba(225,245,190,0.55)', n = 9) {
   const key = 'leaf' + base + vein + n; if (texCache.has(key)) return texCache.get(key);
-  const S = 512, a = document.createElement('canvas'); a.width = a.height = S; const b = document.createElement('canvas'); b.width = b.height = S;
-  const x = a.getContext('2d'), z = b.getContext('2d'), rnd = rng(key);
-  x.fillStyle = base; x.fillRect(0, 0, S, S); z.fillStyle = '#808080'; z.fillRect(0, 0, S, S);
-  for (let i = 0; i < 1400; i++) { x.fillStyle = rnd() > 0.5 ? 'rgba(255,255,200,0.04)' : 'rgba(0,40,0,0.07)'; const r = 3 + rnd() * 16; x.beginPath(); x.arc(rnd() * S, rnd() * S, r, 0, 7); x.fill(); }
-  const line = (c, st, w, p) => { c.strokeStyle = st; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[2], p[3], p[4], p[5]); c.stroke(); };
-  for (const [c, st] of [[x, vein], [z, 'rgba(0,0,0,0.6)']]) {
-    line(c, st, 9, [S / 2, S, S / 2, S / 2, S / 2, 0]);
-    for (let i = 0; i < n; i++) for (const d of [-1, 1]) { const y0 = S * (0.94 - i * 0.86 / n); line(c, st, 3.6, [S / 2, y0, S / 2 + d * S * 0.26, y0 - 34, S / 2 + d * S * 0.5, y0 - S * 0.2]); }
+  const S = 1024, a = canvas(S), b = canvas(S), x = a.getContext('2d'), z = b.getContext('2d', { willReadFrequently: true }), rnd = rng(key), [r, g, bl, al] = rgba(vein), col = `${r},${g},${bl}`;
+  x.fillStyle = base; x.fillRect(0, 0, S, S); z.fillStyle = '#707070'; z.fillRect(0, 0, S, S); x.lineCap = z.lineCap = 'round';
+  const dab = (c, px, py, R, k0, k1) => { const q = c.createRadialGradient(px, py, 0, px, py, R); q.addColorStop(0, k0); q.addColorStop(1, k1); c.fillStyle = q; c.fillRect(px - R, py - R, 2 * R, 2 * R); };
+  for (let i = 0; i < 260; i++) { const up = rnd() > 0.5; dab(x, rnd() * S, rnd() * S, 20 + rnd() * 90, up ? 'rgba(235,255,160,0.055)' : 'rgba(0,35,10,0.10)', up ? 'rgba(235,255,160,0)' : 'rgba(0,35,10,0)'); }
+  for (let i = 0; i < 1500; i++) dab(z, rnd() * S, rnd() * S, 10 + rnd() * 22, 'rgba(255,255,255,0.16)', 'rgba(255,255,255,0)');
+  const seg = (p, w0, w1, k) => { for (let i = 1; i < p.length; i++) { const t = i / p.length, w = lerp(w0, w1, t); for (const [c, st, m] of [[x, `rgba(${col},${al * 0.35 * k})`, 2.6], [x, `rgba(${col},${Math.min(1, al * 1.3 * k)})`, 1], [z, `rgba(0,0,0,${0.35 * k})`, 3.4], [z, `rgba(0,0,0,${0.4 * k})`, 1.4]]) { c.strokeStyle = st; c.lineWidth = w * m; c.beginPath(); c.moveTo(p[i - 1][0], p[i - 1][1]); c.lineTo(p[i][0], p[i][1]); c.stroke(); } } };
+  const curve = (x0, y0, x1, y1, bow, N = 14) => Array.from({ length: N + 1 }, (_, i) => { const t = i / N; return [lerp(x0, x1, t) + (rnd() - 0.5) * 3, lerp(y0, y1, t) - Math.sin(Math.PI * t) * bow * 0.2 + bow * (t - t * t) + (rnd() - 0.5) * 3]; });
+  for (let i = 0; i < n; i++) for (const d of [-1, 1]) {
+    const y0 = S * (0.97 - i * 0.88 / n) - (d > 0 ? S * 0.03 : 0), y1 = y0 - S * 0.21, p = curve(S / 2, y0, S / 2 + d * S * 0.5, y1, S * 0.07); seg(p, 5, 1.6, 1);
+    for (let k = 1; k < 9; k++) { const q = p[Math.min(14, 1 + Math.round(k * 1.5))], h = S * 0.88 / n; seg(curve(q[0], q[1], q[0] + d * (10 + rnd() * 26), q[1] - h * (0.7 + rnd() * 0.35), 10, 5), 1.8, 1, 0.42); }
   }
-  const map = new THREE.CanvasTexture(a), bump = new THREE.CanvasTexture(b); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-  const r = { map, bump }; texCache.set(key, r); return r;
+  seg(curve(S / 2, S, S / 2, 4, 0, 24), 11, 3, 1);
+  const map = new THREE.CanvasTexture(a); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const res = { map, normal: toNormal(b, 3) }; texCache.set(key, res); return res;
 }
 export function leafMat(base, opt = {}) {
-  const t = leafTex(base, opt.vein, opt.n);
-  return new THREE.MeshPhysicalMaterial({ map: t.map, bumpMap: t.bump, bumpScale: 1.6, roughness: opt.rough ?? 0.5, side: THREE.DoubleSide, sheen: 0.2, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.07, envMapIntensity: 0.7 });
+  const t = leafTex(base, opt.vein, opt.n), k = opt.bump ?? 0.7;
+  return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(k, k), roughness: opt.rough ?? 0.5, side: THREE.DoubleSide, trans: opt.trans ?? 0.35, clearcoat: opt.coat ?? 0.12, clearcoatRoughness: 0.35, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.03, envMapIntensity: 0.8 });
 }
 
 /** Giải phóng bộ nhớ GPU của một nhóm (vân dùng chung thì giữ lại). */
