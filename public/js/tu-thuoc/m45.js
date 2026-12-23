@@ -126,7 +126,10 @@
   // mặt hộp in số lô, ngày sản xuất, hạn dùng (kiểu in phun lên hộp); mỗi thuốc một kiểu ghi nhãn
   function flapHtml(it){
     const R = seeded(it.key + 'flap'), v = [['Số lô SX','NSX','HD'],['Lot','Mfg','Exp'],['SLSX','NSX','HSD']][Math.floor(R() * 3)];
-    const mfg = addM(-(R() < .5 ? 24 : 36), it.exp);
+    // Tuổi thọ 24 hoặc 36 tháng; hạn dùng còn xa thì chỉ 36 mới hợp lý, nếu không ngày sản xuất rơi vào tương lai
+    // (sinh viên báo 23/12/2026). Hộp đã nằm trên kệ nên phải sản xuất trước ngày kiểm kê ít nhất 3 tháng.
+    let mfg = addM(-(R() < .5 ? 24 : 36), it.exp);
+    if(mfg > addM(-3, get4().day)) mfg = addM(-36, it.exp);
     return `<div class="m45-flap${defOf(it) === 'wet' ? ' wet' : ''}"><div>${v[0]}: ${it.lot}</div><div>${v[1]}: ${fmtD(mfg)}</div><div>${v[2]}: ${fmtD(it.exp)}</div></div>`;
   }
   function obsHtml(it){
