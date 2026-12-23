@@ -149,3 +149,29 @@ export function Formula({ p, E }: { p: Phieu; E?: string }) {
     </span>
   );
 }
+
+/** Sơ đồ cách xếp hoa trên trục. Chấm to nở trước, chấm nhỏ nở sau; gạch lục là lá. */
+export function CumHoa({ so }: { so: string }) {
+  const L: string[] = [], la: string[] = [], o: [number, number, number, string?][] = [];
+  const truc = (y0: number, y1: number) => L.push(`M60 ${y0}V${y1}`), nhanh = (x0: number, y0: number, x: number, y: number, r: number, c?: string) => { L.push(`M${x0} ${y0}L${x} ${y}`); o.push([x, y, r, c]); };
+  const doi = (y: number, k = 1) => la.push(`M60 ${y}Q${60 - 14 * k} ${y - 16 * k} ${60 - 34 * k} ${y - 9 * k}`, `M60 ${y}Q${60 + 14 * k} ${y - 16 * k} ${60 + 34 * k} ${y - 9 * k}`);
+  const mot = (y: number, s: number) => la.push(`M60 ${y}Q${60 + 16 * s} ${y + 4} ${60 + 36 * s} ${y - 2}`);
+  if (so === 'don-nach' || so === 'don-tinh') { truc(116, 10); [92, 66, 40, 20].forEach((y, i) => { const s = i % 2 ? -1 : 1; mot(y, s); nhanh(60, y, 60 + 20 * s, y - 15, 7.5 - i * 1.5, so === 'don-tinh' ? (i % 2 ? '#f08bb4' : '#ffd24a') : undefined); }); }
+  else if (so === 'don-cuong-ngan') { truc(116, 6); [100, 84, 66, 50, 34, 20].forEach((y, i) => nhanh(60, y, 60 + (i % 2 ? -9 : 9), y - 3, 7.5 - i)); }
+  else if (so === 'don-ngon') { truc(116, 24); o.push([60, 20, 9]); L.push('M28 116V62'); la.push('M8 58Q28 66 48 58'); }
+  else if (so === 'xim') { truc(116, 34); doi(92); doi(64, 0.8); o.push([60, 26, 9]); nhanh(60, 64, 42, 40, 6); nhanh(60, 64, 78, 42, 4.5); }
+  else if (so === 'chac') { truc(116, 74); L.push('M60 74Q34 56 26 24', 'M60 74Q86 56 94 24'); nhanh(60, 74, 60, 46, 9); o.push([26, 20, 5], [94, 20, 5]); la.push('M38 50Q24 48 12 54', 'M82 50Q96 48 108 54'); }
+  else if (so === 'chum') { truc(116, 8); [92, 78, 64, 50, 37, 25, 15].forEach((y, i) => nhanh(60, y, 60 + (i % 2 ? -1 : 1) * (24 - i * 2.4), y - 5, 8 - i)); o.push([60, 7, 1.8]); }
+  else if (so === 'chum-mau') { truc(116, 8); mot(108, -1); [88, 68, 49, 32, 18].forEach((y, i) => [-1, 1].forEach((s) => { const k = 1 - i * 0.15; nhanh(60, y, 60 + 24 * k * s, y - 8, 6.5 * k); nhanh(60, y, 60 + 19 * k * s, y + 5, 5.5 * k); })); }
+  else if (so === 'chum-ngan') { truc(116, 34); [[84, 26, 44], [84, 94, 44], [70, 36, 26], [70, 84, 26], [54, 49, 16], [54, 71, 16]].forEach(([y, x, yy], i) => nhanh(60, y, x, yy, 8.5 - i)); o.push([60, 20, 2.6]); }
+  else if (so === 'vong') { truc(116, 6); [92, 62, 34, 13].forEach((y, i) => { doi(y, 1.1 - i * 0.2); [-17, -10, 10, 17].forEach((x) => o.push([60 + x * (1 - i * 0.16), y - Math.abs(x) / 5, 5 - i])); }); }
+  else if (so === 'ngu') { truc(116, 24); [[92, 14], [92, 106], [76, 29], [76, 91], [60, 44], [60, 76]].forEach(([y, x]) => nhanh(60, y, x, 26, 6)); o.push([60, 22, 7]); }
+  else if (so === 'tan') { truc(116, 72); [[18, 46], [102, 46], [38, 26], [82, 26], [60, 18]].forEach(([x, y], i) => nhanh(60, 72, x, y, 8 - i)); }
+  else if (so === 'tan-kep') { truc(116, 80); [-58, -29, 0, 29, 58].forEach((a) => { const x = 60 + 44 * Math.sin(a * R), y = 80 - 44 * Math.cos(a * R); L.push(`M60 80L${f(x)} ${f(y)}`); [-50, -17, 17, 50].forEach((b) => nhanh(x, y, x + 13 * Math.sin((a + b) * R), y - 13 * Math.cos((a + b) * R), 2.6)); }); }
+  return (
+    <svg viewBox="0 0 120 120" width={104} height={104} role="img" aria-label="Sơ đồ cụm hoa">
+      <path d={L.join('')} fill="none" stroke="#a9c58a" strokeWidth={2} strokeLinecap="round" /><path d={la.join('')} fill="none" stroke="#5fae52" strokeWidth={5} strokeLinecap="round" />
+      {o.map(([x, y, r, c], i) => <circle key={i} cx={x} cy={y} r={r} fill={c || '#f08bb4'} stroke="#0b1220" strokeWidth={0.8} />)}
+    </svg>
+  );
+}

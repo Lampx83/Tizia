@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildFlower } from './flowers.js';
+import './canh.js';
 import { clearTex, rng } from './botany.js';
 
 const VIEW = 6;                       // hoa luôn được phóng về ~6 đơn vị cảnh
@@ -76,23 +77,24 @@ class FlowerLab {
   resize() {
     const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight);
     this.renderer.setSize(w, h, false); this.cam.aspect = w / h;
-    const css = getComputedStyle(this.el), px = (k) => Math.min(h * 0.25, parseFloat(css.getPropertyValue(k)) || 0), day = px('--day'), dinh = px('--dinh'); // chừa chỗ thanh công cụ ở đáy, hàng tên mẫu ở đỉnh
+    const css = getComputedStyle(this.el), px = (k) => Math.min(h * 0.3, parseFloat(css.getPropertyValue(k)) || 0), day = px('--day'), dinh = px('--dinh'); // chừa chỗ thanh công cụ ở đáy, hàng tên mẫu ở đỉnh
     this.pad = day + dinh; this.cam.setViewOffset(w, h, 0, (day - dinh) / 2, w, h); this.cam.updateProjectionMatrix();
     this.wide = w / h > 1.15; this.placeBoard(); this.dirty = true;
   }
   placeBoard() { this.board.position.set(this.wide ? 8.2 : 0, this.wide ? 0 : -9.4, 0); }
 
   load(id, labels = {}) {
+    this.resize(); // khoảng chừa cho thanh công cụ đổi theo chế độ xem
     if (this.bloom) { this.pivot.remove(this.bloom.root); [this.bloom.root, ...this.bloom.organs].forEach((o) => { o.removeFromParent(); o.traverse((m) => { m.geometry?.dispose(); [].concat(m.material || []).forEach((k) => k.dispose()); }); }); }
     this.anims = []; this.labels = labels; this.sel = null; this.lit = null; this.cutOn = false; this.explodeV = 0; this.clearMarks(); this.board.visible = false;
     clearTex(); const b = this.bloom = buildFlower(id); this.k = VIEW / b.size;
-    b.root.scale.setScalar(this.k); this.pivot.rotation.set(b.tilt * Math.PI / 180, 0, 0); this.pivot.position.set(0, 0, 0); this.pivot.add(b.root);
+    b.root.scale.setScalar(this.k); this.pivot.rotation.set(b.tilt * Math.PI / 180, 0, (b.lean || 0) * Math.PI / 180); this.pivot.position.set(0, 0, 0); this.pivot.add(b.root);
     b.root.position.copy(b.center).multiplyScalar(-this.k);
     // hai cánh của cùng một hoa không bao giờ y hệt màu
     const rnd = rng(id); b.organs.forEach((o) => { if ('CPK'.includes(o.userData.organ.w)) { const k = 0.9 + rnd() * 0.1; o.traverse((m) => { if (m.material?.map) m.material.color.multiplyScalar(k); }); } });
     b.organs.forEach((o) => {
-      const seen = new Map(); o.userData.pos = o.position.clone(); o.userData.quat = o.quaternion.clone(); o.userData.out = false;
-      o.traverse((m) => { if (!m.material) return; m.userData.organ = o; if (!seen.has(m.material)) { const c = m.material.clone(); c.userData.e = c.emissiveIntensity ?? 0; seen.set(m.material, c); } m.material = seen.get(m.material); });
+      const seen = new Map(), tint = 0.93 + rnd() * 0.07; o.userData.pos = o.position.clone(); o.userData.quat = o.quaternion.clone(); o.userData.out = false;
+      o.traverse((m) => { if (!m.material) return; m.userData.organ = o; if (!seen.has(m.material)) { const c = m.material.clone(); if (o.userData.organ.w === 'H' && c.map) c.color.multiplyScalar(tint); c.userData.e = c.emissiveIntensity ?? 0; seen.set(m.material, c); } m.material = seen.get(m.material); });
     });
     const used = [...new Set(b.organs.filter((o) => !o.userData.organ.fixed).map((o) => o.userData.organ.w))];
     this.rows = ORDER.filter((w) => used.includes(w));

@@ -20,6 +20,10 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export { THREE, mergeGeometries };
 
 const RAD = Math.PI / 180;
+let CT = 1;
+/** Mức chi tiết lưới (1 = hoa đơn xem gần; nhỏ hơn khi vẽ cả cành nhiều hoa). */
+export const chiTiet = (k) => { CT = k; };
+const luoi = (n, min = 4) => Math.max(Math.min(n, min), Math.round(n * CT));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -100,12 +104,12 @@ export function spine(L, ang, N = 48) {
  * claw      bề rộng ở gốc (tỉ lệ) m     vị trí rộng nhất     e  bề rộng ở ngọn
  * er, ek    độ tròn/nhọn của ngọn (ek=1 nhọn, 2–3 tròn)      notch  khuyết ở đỉnh
  * cup       lòng máng             twist nghiêng quanh gân giữa (tiền khai hoa vặn)
- * ruf, rn   độ và số nếp gợn mép  teeth răng ở ngọn
+ * ruf, rn   độ và số nếp gợn mép  teeth răng ở ngọn       serr  mép răng cưa
  */
 export function petal(o) {
-  const { L, W, claw = 0.2, m = 0.6, e = 0.6, er = 0.3, ek = 2.2, notch = 0, cup = 0.1, twist = 0, skew = 0,
+  const { L, W, claw = 0.2, m = 0.6, e = 0.6, er = 0.3, ek = 2.2, notch = 0, thuy, cup = 0.1, twist = 0, skew = 0,
     ruf = 0, rn = 3, ph = 0, teeth = 0, tn = 3, fold = 0, wp = 1, crisp = 0.007, wave = 0.03, pleat = 0.006, pn = 9, serr = 0, sn = 14 } = o;
-  const nu = Math.round((o.nu ?? 26) * 1.35), nv = Math.round((o.nv ?? 18) * 1.9);
+  const nu = luoi((o.nu ?? 26) * 1.35, 8), nv = luoi((o.nv ?? 18) * 1.9, 8);
   const sp = spine(L, o.ang ?? 30), rnd = rng('canh' + ph + L + W), P = Array.from({ length: 16 }, () => rnd() * 6.283);
   const w = (t) => t < m
     ? claw + (1 - claw) * Math.pow(Math.sin((Math.PI / 2) * (t / m)), wp)
@@ -123,6 +127,7 @@ export function petal(o) {
     const t = u * edge, s = sp(t);
     let hw = w(t) * W / 2 * (1 + 1.6 * crisp * ns(t * (v < 0 ? 1 : 1.13) + (v < 0 ? 0 : 3), 11, 5) * smooth(0.25, 0.7, t));
     if (serr) { const z = t * sn - Math.floor(t * sn); hw *= 1 - serr * (z < 0.8 ? 1 - z / 0.8 : (z - 0.8) / 0.2) * smooth(0.5, 1, av) * smooth(0.04, 0.2, t); }
+    if (thuy) hw *= 1 - thuy[1] * (0.5 - 0.5 * Math.cos(2 * Math.PI * thuy[0] * t)) * smooth(0.02, 0.15, t) * smooth(1, 0.8, t); // lá xẻ thuỳ: [số thuỳ, độ sâu]
     const x = v * hw, fi = Math.atan2(v, (u - 0.2) * 1.3), rim = Math.max(Math.pow(av, 2.6) * smooth(0.12, 0.6, t), Math.pow(u, 5));
     let off = cup * hw * v * v * 1.6 + twist * x
       + ruf * rim * (Math.sin(fi * rn * 1.5 + ph) + 0.7 * ns(fi, rn * 2.6, 8) + 0.35 * ns(fi, rn * 6, 11))
@@ -141,7 +146,7 @@ export function petal(o) {
  * from/to (độ) để dựng ống ĐÃ RẠCH DỌC.
  */
 export function tube(o) {
-  const { prof, edge = () => 1, mod, nu = 30, nv = 60, from = 0, to = 360 } = o;
+  const { prof, edge = () => 1, mod, from = 0, to = 360 } = o, nu = luoi(o.nu ?? 30, 8), nv = luoi(o.nv ?? 60, 24);
   const c = new THREE.CatmullRomCurve3(prof.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'centripetal');
   const lut = Array.from({ length: 121 }, (_, i) => c.getPointAt(i / 120));
   const at = (t) => { const x = clamp(t, 0, 1) * 120, i = Math.min(119, Math.floor(x)), k = x - i; return [lerp(lut[i].x, lut[i + 1].x, k), lerp(lut[i].y, lut[i + 1].y, k)]; };
@@ -163,7 +168,7 @@ export const teeth = (n, d, k = 1, start = 0) => (th) => {
 /** Khối tròn xoay đặc (bầu, đế hoa). */
 export function lathe(prof, seg = 40) {
   const c = new THREE.CatmullRomCurve3(prof.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'centripetal');
-  const n = Math.max(18, prof.length * 5);
+  seg = luoi(seg, 10); const n = luoi(Math.max(18, prof.length * 5), 10);
   return weldSeam(grid(n, seg, (u, v) => {
     const p = c.getPointAt(u), th = -v * 2 * Math.PI, r = Math.max(0, p.x); // −v: pháp tuyến hướng ra ngoài
     return [r * Math.sin(th), p.y, -r * Math.cos(th)];
@@ -174,7 +179,7 @@ const V = (p) => (p.isVector3 ? p : new THREE.Vector3(p[0], p[1], p[2]));
 
 /** Quét ống dọc đường cong (chỉ nhị, vòi nhuỵ, cuống). rad: số hoặc hàm(t). */
 export function sweep(pts, rad, seg = 20, sides = 8) {
-  const c = new THREE.CatmullRomCurve3(pts.map(V)), fr = c.computeFrenetFrames(seg, false);
+  seg = luoi(seg, 4); sides = luoi(sides, 4); const c = new THREE.CatmullRomCurve3(pts.map(V)), fr = c.computeFrenetFrames(seg, false);
   const rf = typeof rad === 'function' ? rad : () => rad;
   const P = Array.from({ length: seg + 1 }, (_, i) => c.getPointAt(i / seg));
   return weldSeam(grid(seg, sides, (u, v) => {
@@ -186,7 +191,7 @@ export function sweep(pts, rad, seg = 20, sides = 8) {
 
 /** Khối bầu dục, tuỳ chọn gồ ghề. */
 export function blob(rx, ry, rz, at = [0, 0, 0], seg = 14) {
-  const g = new THREE.SphereGeometry(1, seg, Math.max(6, Math.round(seg * 0.75)));
+  seg = luoi(seg, 5); const g = new THREE.SphereGeometry(1, seg, Math.max(6, Math.round(seg * 0.75)));
   g.scale(rx, ry, rz); g.translate(at[0], at[1], at[2]);
   return g;
 }

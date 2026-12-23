@@ -23,7 +23,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'dam-but', ten: 'Dâm bụt', la: 'Hibiscus rosa-sinensis L.', ho: 'Malvaceae', hoVi: 'họ Bông', lop: 'Hai lá mầm', mua: 'Hoa đỏ, rộng khoảng 10 cm',
     boPhanDung: 'Hoa, lá, vỏ rễ (kinh nghiệm dân gian)',
-    mau: [{ id: 'dam-but', ten: 'Hoa' }],
+    mau: [{ id: 'dam-but', ten: 'Hoa' }, { id: 'dam-but:canh', ten: 'Trên cành' }],
+    canh: { id: 'dam-but:canh', kieu: 'Hoa đơn độc ở nách lá', so: 'don-nach', mo: 'Mỗi nách lá gần ngọn cành mang một hoa, thường rủ xuống. Lá mọc cách.' },
     bo: {
       'dai-phu': { ten: 'Đài phụ', mo: '6–7 mảnh hẹp, dính nhau ở gốc, nằm ngoài đài chính.' },
       dai: { ten: 'Đài hoa', mo: 'Dài 2–3 cm, 5 lá đài dính nhau thành hình chuông, phủ lông.' },
@@ -43,7 +44,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'dua-can', ten: 'Dừa cạn', la: 'Catharanthus roseus (L.) G.Don', ho: 'Apocynaceae', hoVi: 'họ Trúc đào', lop: 'Hai lá mầm', mua: 'Hoa hồng, mắt hoa sẫm, rộng 3–4 cm',
     boPhanDung: 'Lá, phần trên mặt đất (nguyên liệu chiết vinblastin, vincristin)',
-    mau: [{ id: 'dua-can', ten: 'Hoa' }],
+    mau: [{ id: 'dua-can', ten: 'Hoa' }, { id: 'dua-can:canh', ten: 'Trên cành' }],
+    canh: { id: 'dua-can:canh', kieu: 'Hoa đơn độc hoặc xim 2–3 hoa', so: 'xim', mo: 'Hoa ở ngọn và ở nách lá. Lá mọc đối chéo chữ thập.' },
     bo: {
       dai: { ten: 'Lá đài', mo: '5 lá đài hẹp, dài 2–6 mm, chia gần tới gốc.' },
       canh: { ten: 'Tràng hoa hình đinh', mo: '5 cánh dính thành ống dài 2,5–3 cm, họng thắt và có lông; thuỳ dài 1,2–2 cm, vặn. Tách ra thì nhị đi theo vì nhị dính trên ống tràng.' },
@@ -63,7 +65,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'ca-doc-duoc', ten: 'Cà độc dược', la: 'Datura metel L.', ho: 'Solanaceae', hoVi: 'họ Cà', lop: 'Hai lá mầm', mua: 'Hoa trắng hình phễu, dài 14–20 cm',
     boPhanDung: 'Lá, hoa (thuốc độc, chứa scopolamin, hyoscyamin)',
-    mau: [{ id: 'ca-doc-duoc', ten: 'Hoa' }],
+    mau: [{ id: 'ca-doc-duoc', ten: 'Hoa' }, { id: 'ca-doc-duoc:canh', ten: 'Trên cành' }],
+    canh: { id: 'ca-doc-duoc:canh', kieu: 'Hoa đơn độc ở chạc cành', so: 'chac', mo: 'Hoa đứng thẳng, nằm giữa chỗ cành chia đôi hoặc ở nách lá.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình ống dài 4–9 cm, 5 lá đài dính nhau, miệng 5 răng.' },
       canh: { ten: 'Tràng hoa hình phễu', mo: 'Dài 14–20 cm, miệng rộng 6–10 cm, xếp nếp, 5 thuỳ có mũi nhọn.' },
@@ -82,7 +85,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'dau-van-trang', ten: 'Đậu ván trắng', la: 'Lablab purpureus (L.) Sweet', ho: 'Fabaceae', hoVi: 'họ Đậu (phân họ Đậu)', lop: 'Hai lá mầm', mua: 'Hoa trắng hình bướm, cỡ 1,5 cm',
     boPhanDung: 'Hạt (Bạch biển đậu)',
-    mau: [{ id: 'dau-van-trang', ten: 'Hoa' }],
+    mau: [{ id: 'dau-van-trang', ten: 'Hoa' }, { id: 'dau-van-trang:canh', ten: 'Trên cành' }],
+    canh: { id: 'dau-van-trang:canh', kieu: 'Chùm ở nách lá', so: 'chum-mau', mo: 'Trục chùm có các mấu phồng, mỗi mấu mang 2–5 hoa. Hoa nở từ gốc chùm lên ngọn.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Dài khoảng 6 mm; 2 răng trên dính hẳn vào nhau, 3 răng dưới gần đều.' },
       'canh-co': { ten: 'Cánh cờ', mo: '1 cánh lớn nhất, nằm phía sau, khi nụ thì bọc ngoài cùng.' },
@@ -104,7 +108,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'cai-canh', ten: 'Cải canh', la: 'Brassica juncea (L.) Czern.', ho: 'Brassicaceae', hoVi: 'họ Cải', lop: 'Hai lá mầm', mua: 'Hoa vàng, 4 cánh chữ thập, rộng khoảng 1,5 cm',
     boPhanDung: 'Hạt (Giới tử)',
-    mau: [{ id: 'cai-canh', ten: 'Hoa' }],
+    mau: [{ id: 'cai-canh', ten: 'Hoa' }, { id: 'cai-canh:canh', ten: 'Trên cành' }],
+    canh: { id: 'cai-canh:canh', kieu: 'Chùm ở ngọn, không có lá bắc', so: 'chum-ngan', mo: 'Hoa nở từ dưới lên: quả non ở dưới, hoa nở ở giữa, nụ ở đỉnh. Trục dài ra khi kết quả.' },
     bo: {
       'dai-giua': { ten: 'Lá đài vòng ngoài', mo: '2 lá đài phía trước và phía sau, dài 4–6 mm, toả ra.' },
       'dai-ben': { ten: 'Lá đài vòng trong', mo: '2 lá đài ở hai bên.' },
@@ -126,7 +131,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'ich-mau', ten: 'Ích mẫu', la: 'Leonurus japonicus Houtt.', ho: 'Lamiaceae', hoVi: 'họ Bạc hà', lop: 'Hai lá mầm', mua: 'Hoa hồng tím hai môi, dài 1–1,2 cm',
     boPhanDung: 'Phần trên mặt đất; quả (Sung uý tử)',
-    mau: [{ id: 'ich-mau', ten: 'Hoa' }],
+    mau: [{ id: 'ich-mau', ten: 'Hoa' }, { id: 'ich-mau:canh', ten: 'Trên cành' }],
+    canh: { id: 'ich-mau:canh', kieu: 'Vòng giả ở nách lá', so: 'vong', mo: 'Hoa không cuống, xúm quanh thân ở nách đôi lá mọc đối. Các vòng xếp cách nhau thành bông dài. Thân vuông.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình ống chuông dài 6–8 mm, 5 răng nhọn như gai.' },
       canh: { ten: 'Tràng hoa hai môi', mo: 'Dài 1–1,2 cm. Môi trên (2 cánh) thẳng, lõm, có lông; môi dưới (3 cánh) có thuỳ giữa hình tim ngược.' },
@@ -145,7 +151,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'bach-hop', ten: 'Bách hợp', la: 'Lilium brownii F.E.Br. ex Miellez', ho: 'Liliaceae', hoVi: 'họ Loa kèn', lop: 'Một lá mầm', mua: 'Hoa trắng hình phễu, dài 13–18 cm',
     boPhanDung: 'Vảy thân hành',
-    mau: [{ id: 'bach-hop', ten: 'Hoa' }],
+    mau: [{ id: 'bach-hop', ten: 'Hoa' }, { id: 'bach-hop:canh', ten: 'Trên cành' }],
+    canh: { id: 'bach-hop:canh', kieu: 'Đơn độc hoặc vài hoa gần như tán', so: 'tan', mo: 'Các cuống hoa toả ra gần cùng một chỗ ở ngọn thân. Lá mọc rải rác quanh thân.' },
     bo: {
       'bao-ngoai': { ten: 'Phiến bao hoa vòng ngoài', mo: '3 phiến dài 13–18 cm, rộng 2–4,3 cm, mặt ngoài phớt tía, đầu cong ra.' },
       'bao-trong': { ten: 'Phiến bao hoa vòng trong', mo: '3 phiến rộng hơn, 3,4–5 cm, gốc có tuyến mật.' },
@@ -165,7 +172,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'rieng', ten: 'Riềng', la: 'Alpinia officinarum Hance', ho: 'Zingiberaceae', hoVi: 'họ Gừng', lop: 'Một lá mầm', mua: 'Hoa trắng, cánh môi sọc đỏ, cỡ 3 cm',
     boPhanDung: 'Thân rễ (Cao lương khương)',
-    mau: [{ id: 'rieng', ten: 'Hoa' }],
+    mau: [{ id: 'rieng', ten: 'Hoa' }, { id: 'rieng:canh', ten: 'Trên cành' }],
+    canh: { id: 'rieng:canh', kieu: 'Chùm ở ngọn', so: 'chum', mo: 'Chùm đứng thẳng, cuống hoa rất ngắn, nở từ dưới lên. Lá xếp hai dãy.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: '3 lá đài dính thành ống ngắn, có lông, miệng 3 răng.' },
       canh: { ten: 'Tràng hoa', mo: 'Ống tràng ngắn, 3 thuỳ dài khoảng 1,5 cm, thuỳ giữa hình mũ.' },
@@ -186,7 +194,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'cuc-hoa-vang', ten: 'Cúc hoa vàng', la: 'Chrysanthemum indicum L.', ho: 'Asteraceae', hoVi: 'họ Cúc', lop: 'Hai lá mầm', mua: 'Cụm hoa đầu màu vàng, rộng 3–4 cm',
     boPhanDung: 'Cụm hoa',
-    mau: [{ id: 'cuc-hoa-vang', ten: 'Hoa hình ống' }, { id: 'cuc-hoa-vang:cum', ten: 'Cụm hoa đầu' }, { id: 'cuc-hoa-vang:luoi', ten: 'Hoa hình lưỡi' }],
+    mau: [{ id: 'cuc-hoa-vang', ten: 'Hoa hình ống' }, { id: 'cuc-hoa-vang:cum', ten: 'Cụm hoa đầu' }, { id: 'cuc-hoa-vang:luoi', ten: 'Hoa hình lưỡi' }, { id: 'cuc-hoa-vang:canh', ten: 'Trên cành' }],
+    canh: { id: 'cuc-hoa-vang:canh', kieu: 'Các đầu xếp thành xim ngọn phẳng', so: 'ngu', mo: 'Mỗi “bông” là một cụm hoa đầu. Cuống dài ngắn khác nhau nên các đầu nằm gần ngang nhau.' },
     bo: {
       canh: { ten: 'Tràng hình ống', mo: '5 cánh dính thành ống, miệng 5 thuỳ nhỏ.' },
       nhi: { ten: 'Nhị dính bao phấn', mo: '5 nhị: chỉ nhị rời, dính trên ống tràng; bao phấn dính nhau thành ống quanh vòi.' },
@@ -209,7 +218,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'tieu-hoi', ten: 'Tiểu hồi', la: 'Foeniculum vulgare Mill.', ho: 'Apiaceae', hoVi: 'họ Hoa tán', lop: 'Hai lá mầm', mua: 'Tán kép, hoa vàng rất nhỏ (vài mm)',
     boPhanDung: 'Quả',
-    mau: [{ id: 'tieu-hoi', ten: 'Hoa' }, { id: 'tieu-hoi:cum', ten: 'Tán kép' }],
+    mau: [{ id: 'tieu-hoi', ten: 'Hoa' }, { id: 'tieu-hoi:cum', ten: 'Cụm hoa' }],
+    canh: { id: 'tieu-hoi:cum', kieu: 'Tán kép', so: 'tan-kep', mo: 'Các tia toả ra từ một điểm, đầu mỗi tia lại mang một tán con.' },
     bo: {
       canh: { ten: 'Cánh hoa', mo: '5 cánh rời màu vàng, đầu gập vào trong.' },
       nhi: { ten: 'Nhị', mo: '5 nhị rời, xen kẽ cánh hoa.' },
@@ -228,7 +238,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'sen', ten: 'Sen', la: 'Nelumbo nucifera Gaertn.', ho: 'Nelumbonaceae', hoVi: 'họ Sen', lop: 'Hai lá mầm', mua: 'Hoa hồng, rộng 10–23 cm',
     boPhanDung: 'Hạt, tâm sen, tua nhị, gương sen, lá, thân rễ',
-    mau: [{ id: 'sen', ten: 'Hoa' }],
+    mau: [{ id: 'sen', ten: 'Hoa' }, { id: 'sen:canh', ten: 'Trên cành' }],
+    canh: { id: 'sen:canh', kieu: 'Hoa đơn độc trên cuống dài', so: 'don-ngon', mo: 'Mỗi hoa đứng một mình, cuống mọc từ nách lá trên thân rễ dưới bùn và cao hơn cuống lá. Lá hình lọng.' },
     bo: {
       'bao-ngoai': { ten: 'Phiến bao hoa ngoài cùng', mo: 'Vài phiến nhỏ, hơi lục, sớm rụng.' },
       'bao-hoa': { ten: 'Phiến bao hoa', mo: 'Nhiều phiến, dài 5–10 cm, rộng 3–5 cm, xếp xoắn.' },
@@ -248,7 +259,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'muop-dang', ten: 'Mướp đắng', la: 'Momordica charantia L.', ho: 'Cucurbitaceae', hoVi: 'họ Bầu bí', lop: 'Hai lá mầm', mua: 'Hoa vàng, đơn tính cùng gốc',
     boPhanDung: 'Quả, hạt',
-    mau: [{ id: 'muop-dang', ten: 'Hoa cái' }, { id: 'muop-dang:duc', ten: 'Hoa đực' }],
+    mau: [{ id: 'muop-dang', ten: 'Hoa cái' }, { id: 'muop-dang:duc', ten: 'Hoa đực' }, { id: 'muop-dang:canh', ten: 'Trên cành' }],
+    canh: { id: 'muop-dang:canh', kieu: 'Hoa đơn độc ở nách lá, đơn tính cùng gốc', so: 'don-tinh', mo: 'Hoa đực có lá bắc ở giữa cuống. Hoa cái có lá bắc ở gốc cuống và bầu sần dưới bao hoa. Tua cuốn mọc cạnh lá.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: '5 lá đài dính nhau ở gốc, thuỳ dài 4–6 mm.' },
       canh: { ten: 'Cánh hoa', mo: '5 thuỳ tràng màu vàng, dài 1,5–2 cm, chia gần tới gốc nên gỡ ra được từng mảnh.' },
@@ -269,7 +281,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'buoi', ten: 'Bưởi', la: 'Citrus maxima (Burm.) Merr.', ho: 'Rutaceae', hoVi: 'họ Cam', lop: 'Hai lá mầm', mua: 'Hoa trắng thơm, cánh dày, rộng khoảng 4 cm',
     boPhanDung: 'Vỏ quả, hoa, lá (tinh dầu)',
-    mau: [{ id: 'buoi', ten: 'Hoa' }],
+    mau: [{ id: 'buoi', ten: 'Hoa' }, { id: 'buoi:canh', ten: 'Trên cành' }],
+    canh: { id: 'buoi:canh', kieu: 'Chùm hoặc hoa đơn độc', so: 'chum-ngan', mo: 'Nhiều hoa và nụ chụm trên một trục ngắn. Cuống lá có cánh.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình chén, 3–5 thuỳ. Mẫu này 5 thuỳ.' },
       canh: { ten: 'Cánh hoa', mo: '4–5 cánh rời, dày, dài 1,5–2 cm, có chấm túi tinh dầu.' },
@@ -289,7 +302,8 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'dao', ten: 'Đào', la: 'Prunus persica (L.) Batsch', ho: 'Rosaceae', hoVi: 'họ Hoa hồng', lop: 'Hai lá mầm', mua: 'Hoa hồng nhạt, rộng khoảng 3 cm',
     boPhanDung: 'Nhân hạt (Đào nhân)',
-    mau: [{ id: 'dao', ten: 'Hoa' }],
+    mau: [{ id: 'dao', ten: 'Hoa' }, { id: 'dao:canh', ten: 'Trên cành' }],
+    canh: { id: 'dao:canh', kieu: 'Hoa đơn độc, cuống rất ngắn', so: 'don-cuong-ngan', mo: 'Hoa đính sát dọc cành và nở trước khi ra lá.' },
     bo: {
       dai: { ten: 'Lá đài', mo: '5 lá đài đính trên miệng đế hoa.' },
       canh: { ten: 'Cánh hoa', mo: '5 cánh rời, hồng hoặc trắng, đính trên miệng đế hoa.' },

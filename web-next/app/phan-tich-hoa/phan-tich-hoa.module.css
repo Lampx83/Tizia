@@ -20,6 +20,11 @@
 .seg button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 999px; color: inherit; background: none; font: inherit; font-size: 13px; cursor: pointer; }
 .seg .segOn { background: var(--sim-accent); color: #0f172a; font-weight: 700; }
 .tools { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 10px 12px; border-radius: 18px; background: rgba(8, 16, 30, 0.8); border: 1px solid rgba(255, 255, 255, 0.12); }
+.toolsCanh { display: flex; align-items: center; gap: 14px; }
+.toolsCanh .bar + .bar, .toolsCanh .bar { margin-top: 0; flex-wrap: nowrap; }
+.cum { display: flex; align-items: center; gap: 12px; max-width: 400px; font-size: 13.5px; line-height: 1.45; }
+.cum svg { flex: none; width: 84px; height: 84px; }
+.cum b { display: block; margin-bottom: 2px; font-size: 15px; }
 .tools, .info, .ovary, .cover, .seg { color: #e8eef6; }
 .tools .bar { justify-content: center; margin-top: 0; }
 .tools .bar + .bar { margin-top: 8px; }
@@ -35,6 +40,7 @@
 .foot > span { flex: 1; }
 .goi { grid-column: 1 / -1; font-size: 13px; line-height: 1.45; color: color-mix(in srgb, var(--sim-accent) 70%, #fff); }
 .canvas { --day: 104px; --dinh: 34px; position: absolute; inset: 0; }
+.canvas.thap { --day: 128px; --dinh: 84px; }
 .cover { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; font-size: 15px; line-height: 1.6; background: rgba(6, 12, 24, 0.72); }
 .info {
   max-width: min(330px, 100%); padding: 10px 13px; border-radius: 12px;
@@ -84,6 +90,12 @@
   .tools .bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .tools .bar button { flex: none; }
   .slider { flex: 0 0 150px; }
+  .canvas.thap { --day: 188px; --dinh: 156px; }
+  .toolsCanh { display: grid; justify-content: stretch; gap: 8px; }
+  .toolsCanh .bar { justify-content: center; }
+  .cum { max-width: none; font-size: 13px; }
+  .cum svg { width: 72px; height: 72px; }
+  .scale { top: 142px; }
   .side { border-left: 0; }
   .ovary svg { width: 120px; height: 120px; }
 }
