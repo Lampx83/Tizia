@@ -23,7 +23,7 @@ const RAD = Math.PI / 180;
 let CT = 1;
 /** Mức chi tiết lưới (1 = hoa đơn xem gần; nhỏ hơn khi vẽ cả cành nhiều hoa). */
 export const chiTiet = (k) => { CT = k; };
-const luoi = (n, min = 4) => Math.max(Math.min(n, min), Math.round(n * CT));
+export const luoi = (n, min = 4) => Math.max(Math.min(n, min), Math.round(n * CT));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -320,17 +320,22 @@ function grainTex() {
  * vẫn sáng màu cánh, đậm hơn). trans 0..1 là độ mỏng.
  */
 const CHUNK = 'uniform float uTrans;\n' + THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+  /reflectedLight\.indirectDiffuse \+= irradiance \* BRDF_Lambert\( material\.diffuseColor \);/,
+  // chỗ khuất: ánh sáng tán qua mô mỏng nên bóng mang màu của cánh, không xám
+  'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor ) * ( 1.0 + 0.55 * uTrans );').replace(
   /reflectedLight\.directDiffuse \+= irradiance \* BRDF_Lambert\( material\.diffuseColor \);/,
   `float nl = dot( geometryNormal, directLight.direction );
 	vec3 qua = pow( material.diffuseColor, vec3( 1.3 ) ) * 1.15;
 	reflectedLight.directDiffuse += directLight.color * RECIPROCAL_PI * ( material.diffuseColor * mix( dotNL, saturate( ( nl + 0.3 ) / 1.3 ), uTrans ) + qua * uTrans * 0.75 * saturate( - nl ) );`);
 export class TissueMaterial extends THREE.MeshPhysicalMaterial {
   constructor(p = {}) {
-    const { trans = 0.4, ...q } = p; super(q); this.trans = trans;
-    this.onBeforeCompile = (s) => { s.uniforms.uTrans = { value: this.trans }; s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', CHUNK); };
+    const { trans = 0.4, lung = 0, ...q } = p; super(q); this.trans = trans; this.lung = lung;
+    this.onBeforeCompile = (s) => { s.uniforms.uTrans = { value: this.trans }; s.uniforms.uLung = { value: this.lung };
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', CHUNK + '\nuniform float uLung;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\n\tif ( ! gl_FrontFacing ) diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.52, 0.30 ), uLung ); // mặt dưới lá nhạt hơn'); };
     this.customProgramCacheKey = () => 'mo-thuc-vat';
   }
-  copy(m) { super.copy(m); this.trans = m.trans; return this; }
+  copy(m) { super.copy(m); this.trans = m.trans; this.lung = m.lung; return this; }
 }
 
 /** Chất liệu mô thực vật. glow giữ nghĩa cũ (mức sáng tự thân) và cũng quyết định độ mỏng. */
@@ -404,7 +409,27 @@ export function leafTex(base, vein = 'rgba(225,245,190,0.55)', n = 9) {
 }
 export function leafMat(base, opt = {}) {
   const t = leafTex(base, opt.vein, opt.n), k = opt.bump ?? 0.7;
-  return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(k, k), roughness: opt.rough ?? 0.5, side: THREE.DoubleSide, trans: opt.trans ?? 0.35, clearcoat: opt.coat ?? 0.12, clearcoatRoughness: 0.35, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.03, envMapIntensity: 0.8 });
+  return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(k, k), roughness: opt.rough ?? 0.5, side: THREE.DoubleSide, trans: opt.trans ?? 0.35, lung: opt.lung ?? 0.4, clearcoat: opt.coat ?? 0.12, clearcoatRoughness: 0.35, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.03, envMapIntensity: 0.8 });
+}
+
+/** Lá phẳng (z = −khoảng cách từ gốc) uốn theo gân giữa: ang [[t, độ so với trục đứng]…], mang = độ gấp lòng máng. */
+export function uon(g, L, ang, mang = 0) {
+  const sp = spine(L, ang), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), d = -p.getZ(i), h = p.getY(i) + mang * Math.abs(x), s = sp(Math.max(0, d) / L), q = Math.max(0, d - L) + Math.min(0, d);
+    p.setXYZ(i, x, s.y + Math.sin(s.a) * h + Math.cos(s.a) * q, -(s.r - Math.cos(s.a) * h + Math.sin(s.a) * q));
+  }
+  g.computeVertexNormals(); return g;
+}
+/** Lá xẻ thuỳ: mỗi thuỳ { d: đính cách gốc, th: góc toả, L, W, con: [thuỳ phụ], … } là một phiến có gân riêng. */
+export function thuyLa(list, o = {}) {
+  const out = [];
+  const di = (l, M, cap) => l.forEach(({ d = 0, th = 0, L, W, con, ...q }, i) => {
+    const T = M.clone().multiply(new THREE.Matrix4().makeTranslation(0, -0.006 * (cap + 1) * (1 + i * 0.4), -d)).multiply(new THREE.Matrix4().makeRotationY(-th * RAD));
+    out.push(petal({ claw: 0.4, m: 0.4, e: 0.1, er: 0.05, ek: 1, cup: 0.04, crisp: 0.004, wave: 0.012, pleat: 0.002, nu: 30, nv: 10, ph: i + cap * 7 + d, ...o, ...q, L, W, ang: 90 }).applyMatrix4(T));
+    if (con) di(con, T, cap + 1);
+  });
+  di(list, new THREE.Matrix4(), 0); return merge(out);
 }
 
 /** Giải phóng bộ nhớ GPU của một nhóm (vân dùng chung thì giữ lại). */

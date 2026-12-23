@@ -132,7 +132,7 @@ export const FLOWER_SPECIMENS = [
     id: 'ich-mau', ten: 'Ích mẫu', la: 'Leonurus japonicus Houtt.', ho: 'Lamiaceae', hoVi: 'họ Bạc hà', lop: 'Hai lá mầm', mua: 'Hoa hồng tím hai môi, dài 1–1,2 cm',
     boPhanDung: 'Phần trên mặt đất; quả (Sung uý tử)',
     mau: [{ id: 'ich-mau', ten: 'Hoa' }, { id: 'ich-mau:canh', ten: 'Trên cành' }],
-    canh: { id: 'ich-mau:canh', kieu: 'Vòng giả ở nách lá', so: 'vong', mo: 'Hoa không cuống, xúm quanh thân ở nách đôi lá mọc đối. Các vòng xếp cách nhau thành bông dài. Thân vuông.' },
+    canh: { id: 'ich-mau:canh', kieu: 'Vòng giả ở nách lá', so: 'vong', mo: 'Hoa không cuống, xúm quanh thân ở nách đôi lá mọc đối. Càng gần ngọn các vòng càng sít nhau. Thân vuông; lá dưới xẻ 3 thuỳ sâu, lá phần mang hoa hẹp như dải.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình ống chuông dài 6–8 mm, 5 răng nhọn như gai.' },
       canh: { ten: 'Tràng hoa hai môi', mo: 'Dài 1–1,2 cm. Môi trên (2 cánh) thẳng, lõm, có lông; môi dưới (3 cánh) có thuỳ giữa hình tim ngược.' },
@@ -219,7 +219,7 @@ export const FLOWER_SPECIMENS = [
     id: 'tieu-hoi', ten: 'Tiểu hồi', la: 'Foeniculum vulgare Mill.', ho: 'Apiaceae', hoVi: 'họ Hoa tán', lop: 'Hai lá mầm', mua: 'Tán kép, hoa vàng rất nhỏ (vài mm)',
     boPhanDung: 'Quả',
     mau: [{ id: 'tieu-hoi', ten: 'Hoa' }, { id: 'tieu-hoi:cum', ten: 'Cụm hoa' }],
-    canh: { id: 'tieu-hoi:cum', kieu: 'Tán kép', so: 'tan-kep', mo: 'Các tia toả ra từ một điểm, đầu mỗi tia lại mang một tán con.' },
+    canh: { id: 'tieu-hoi:cum', kieu: 'Tán kép', so: 'tan-kep', mo: 'Các tia toả ra từ một điểm, đầu mỗi tia lại mang một tán con. Lá xẻ nhiều lần thành sợi mảnh.' },
     bo: {
       canh: { ten: 'Cánh hoa', mo: '5 cánh rời màu vàng, đầu gập vào trong.' },
       nhi: { ten: 'Nhị', mo: '5 nhị rời, xen kẽ cánh hoa.' },

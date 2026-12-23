@@ -71,7 +71,11 @@ export default function Page() {
   const [toast, say] = useSimToast(4200);
   const box = React.useRef<HTMLDivElement>(null), lab = React.useRef<Lab | null>(null), t0 = React.useRef(Date.now());
   const sBar = React.useRef<HTMLElement>(null), sTxt = React.useRef<HTMLSpanElement>(null);
+  const hang = React.useRef<HTMLDivElement>(null);
   const m = items?.find((x) => x.id === id) || null;
+  React.useEffect(() => { // loài đang chọn luôn nằm trong tầm nhìn của hàng tên
+    const h = hang.current, e = h?.querySelector<HTMLElement>(`.${css.on}`); if (h && e) h.scrollTo({ left: h.scrollLeft + e.getBoundingClientRect().left - h.getBoundingClientRect().left - (h.clientWidth - e.offsetWidth) / 2, behavior: 'smooth' });
+  }, [id, an, items]);
 
   React.useEffect(() => {
     fetchContent<Mau | Khoa>('pharm-phan-tich-hoa').then((all) => {
@@ -106,7 +110,7 @@ export default function Page() {
     window.addEventListener('tizia-flower-lab', start);
     if (window.TiziaFlowerLab) start();
     else if (!document.getElementById('tizia-flower-lab')) {
-      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=3';
+      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=4';
       sc.onerror = () => setLoi('Không tải được phần dựng hình 3D. Kiểm tra mạng rồi tải lại trang.'); document.head.appendChild(sc);
     }
     return () => { huy = true; window.removeEventListener('tizia-flower-lab', start); lab.current?.dispose(); lab.current = null; setReady(false); };
@@ -154,11 +158,8 @@ export default function Page() {
       source={<><b>Nguồn mô tả:</b> Flora of China; Watson &amp; Dallwitz, <i>The Families of Flowering Plants</i>; riêng dâm bụt có thêm Flora of North America. Mô hình 3D dựng theo số đo trong các mô tả này; độ cong, sắc độ và số hạt phấn là phần vẽ thêm cho giống mẫu tươi. Thuật ngữ tiếng Việt và cách viết hoa thức <b>chưa đối chiếu</b> với giáo trình Thực vật dược của trường.</>}>
       <div className={css.room}>
         <div className={css.stage}>
-          <div ref={box} className={`${css.canvas} ${canh ? css.thap : ''}`} aria-label="Mô hình hoa 3D, kéo để xoay" />
-          {loi || !ready || !items ? <div className={css.cover}>{loi || 'Đang dựng mô hình…'}</div> : null}
-
           <div className={css.top}>
-            <div className={css.chips}>
+            <div className={css.chips} ref={hang}>
               <button type="button" className={`${css.chip} ${an ? css.on : ''}`} onClick={() => items && mo(tron(items.filter((x) => x.id !== id))[0], true)}>🎲 Mẫu ẩn danh</button>
               {items?.map((x) => <button key={x.id} type="button" className={`${css.chip} ${!an && x.id === id ? css.on : ''} ${xong.includes(x.id) ? css.done : ''}`} onClick={() => mo(x, false)}>{x.ten}</button>)}
             </div>
@@ -166,14 +167,23 @@ export default function Page() {
               {hien ? <><b>{m.ten}</b> <i>{m.la}</i></> : <b>Mẫu ẩn danh</b>}
               {hien && m.mau.length > 1 ? <span className={css.seg}>{m.mau.map((v) => <button key={v.id} type="button" className={mauId === v.id ? css.segOn : ''} onClick={() => setMauId(v.id)}>{v.ten}</button>)}</span> : null}
             </div> : null}
-            {pick ? <div className={css.info}><b>{hien ? bo?.ten || VONG[pick.w] || 'Bộ phận' : 'Bộ phận chưa đặt tên'}</b>{hien ? bo?.mo : 'Hãy tự xác định đây là vòng nào.'}{pick.on && hien ? <div className={css.muted}>Đính trên {m?.bo[pick.on]?.ten.toLowerCase()}.</div> : null}</div> : null}
           </div>
 
-          {ngang && m ? <div className={css.ovary}><svg viewBox="-110 -110 220 220" width={190} height={190} role="img" aria-label="Sơ đồ mặt cắt ngang bầu"><Ovary cat={m.cat} r={98} start={m.so.G?.start} /></svg>Mặt cắt ngang bầu{m.cat.gia ? ' (nét đứt: vách giả)' : ''}</div> : null}
-          <div className={css.scale}><span ref={sTxt} /><i ref={sBar} /></div>
+          <div className={css.giua}>
+            <div className={css.khung}>
+              <div ref={box} className={css.canvas} aria-label="Mô hình hoa 3D, kéo để xoay" />
+              {loi || !ready || !items ? <div className={css.cover}>{loi || 'Đang dựng mô hình…'}</div> : null}
+            </div>
+            {ngang && m ? <div className={css.ovary}><svg viewBox="-110 -110 220 220" width={190} height={190} role="img" aria-label="Sơ đồ mặt cắt ngang bầu"><Ovary cat={m.cat} r={98} start={m.so.G?.start} /></svg>Mặt cắt ngang bầu{m.cat.gia ? ' (nét đứt: vách giả)' : ''}</div> : null}
+          </div>
+
+          <div className={css.chu}>
+            <div className={css.scale}><span ref={sTxt} /><i ref={sBar} /></div>
+            <div className={css.info} aria-live="polite">{pick ? <><b>{hien ? bo?.ten || VONG[pick.w] || 'Bộ phận' : 'Bộ phận chưa đặt tên'}</b> {hien ? bo?.mo : 'Hãy tự xác định đây là vòng nào.'}{pick.on && hien ? <span className={css.muted}> Đính trên {m?.bo[pick.on]?.ten.toLowerCase()}.</span> : null}</> : cum ? <><b>{cum.kieu}</b> {cum.mo}</> : <span className={css.muted}>Chạm vào một bộ phận để xem tên.</span>}</div>
+          </div>
 
           <div className={`${css.tools} ${cum ? css.toolsCanh : ''}`}>
-            {cum ? <div className={css.cum}><CumHoa so={cum.so} /><div><b>{cum.kieu}</b>{cum.mo}</div></div> : <div className={css.bar}>
+            {cum ? <div className={css.cum}><CumHoa so={cum.so} /></div> : <div className={css.bar}>
               <SimButton primary={tool === 'xem'} onClick={() => setTool('xem')}>👆 Xem</SimButton>
               <SimButton primary={tool === 'gap'} onClick={() => { setTool('gap'); say('Chạm vào từng bộ phận để gắp ra bảng. Chạm vào bộ phận trên bảng để đặt lại.'); }}>🥢 Kẹp gắp</SimButton>
               <SimButton primary={cut} onClick={() => { lab.current?.cut(!cut); setCut(!cut); }}>🔪 Bổ dọc</SimButton>

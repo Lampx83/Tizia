@@ -23,7 +23,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
 /** Phòng chụp nền trắng: vòm sáng dịu, trần sáng hơn sàn để cánh hoa có khối. */
 function studio() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
-  [[0, '#ffffff'], [0.4, '#eef1f4'], [0.62, '#a9adb0'], [1, '#6f7173']].forEach(([t, k]) => g.addColorStop(t, k)); x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+  [[0, '#ffffff'], [0.4, '#eef1f4'], [0.62, '#c3c5c4'], [1, '#a5a39c']].forEach(([t, k]) => g.addColorStop(t, k)); x.fillStyle = g; x.fillRect(0, 0, 64, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
@@ -60,7 +60,7 @@ class FlowerLab {
     slab.position.z = -0.1; slab.receiveShadow = true; this.board.add(slab); this.marks = new THREE.Group(); this.board.add(this.marks);
     this.plane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
     const c = this.ctl = new OrbitControls(this.cam, r.domElement); c.enableDamping = true; c.dampingFactor = 0.09; c.zoomToCursor = true; c.minDistance = 0.8; c.maxDistance = 46;
-    c.addEventListener('change', () => { this.dirty = true; });
+    c.addEventListener('change', () => { this.dirty = true; }); c.addEventListener('start', () => { this.daXoay = true; });
     this.ray = new THREE.Raycaster(); this.bind();
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el); this.resize();
     this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
@@ -77,24 +77,22 @@ class FlowerLab {
   resize() {
     const w = Math.max(1, this.el.clientWidth), h = Math.max(1, this.el.clientHeight);
     this.renderer.setSize(w, h, false); this.cam.aspect = w / h;
-    const css = getComputedStyle(this.el), px = (k) => Math.min(h * 0.3, parseFloat(css.getPropertyValue(k)) || 0), day = px('--day'), dinh = px('--dinh'); // chừa chỗ thanh công cụ ở đáy, hàng tên mẫu ở đỉnh
-    this.pad = day + dinh; this.cam.setViewOffset(w, h, 0, (day - dinh) / 2, w, h); this.cam.updateProjectionMatrix();
-    this.wide = w / h > 1.15; this.placeBoard(); this.dirty = true;
+    this.cam.updateProjectionMatrix(); this.wide = w / h > 1.15; this.placeBoard(); this.dirty = true;
+    if (this.bloom && this.viewName && !this.daXoay) this.view(this.viewName, true); // khung đổi cỡ thì căn lại, trừ khi người xem đã tự xoay
   }
   placeBoard() { this.board.position.set(this.wide ? 8.2 : 0, this.wide ? 0 : -9.4, 0); }
 
   load(id, labels = {}) {
-    this.resize(); // khoảng chừa cho thanh công cụ đổi theo chế độ xem
     if (this.bloom) { this.pivot.remove(this.bloom.root); [this.bloom.root, ...this.bloom.organs].forEach((o) => { o.removeFromParent(); o.traverse((m) => { m.geometry?.dispose(); [].concat(m.material || []).forEach((k) => k.dispose()); }); }); }
     this.anims = []; this.labels = labels; this.sel = null; this.lit = null; this.cutOn = false; this.explodeV = 0; this.clearMarks(); this.board.visible = false;
     clearTex(); const b = this.bloom = buildFlower(id); this.k = VIEW / b.size;
     b.root.scale.setScalar(this.k); this.pivot.rotation.set(b.tilt * Math.PI / 180, 0, (b.lean || 0) * Math.PI / 180); this.pivot.position.set(0, 0, 0); this.pivot.add(b.root);
     b.root.position.copy(b.center).multiplyScalar(-this.k);
     // hai cánh của cùng một hoa không bao giờ y hệt màu
-    const rnd = rng(id); b.organs.forEach((o) => { if ('CPK'.includes(o.userData.organ.w)) { const k = 0.9 + rnd() * 0.1; o.traverse((m) => { if (m.material?.map) m.material.color.multiplyScalar(k); }); } });
+    const rnd = rng(id);
     b.organs.forEach((o) => {
       const seen = new Map(), tint = 0.93 + rnd() * 0.07; o.userData.pos = o.position.clone(); o.userData.quat = o.quaternion.clone(); o.userData.out = false;
-      o.traverse((m) => { if (!m.material) return; m.userData.organ = o; if (!seen.has(m.material)) { const c = m.material.clone(); if (o.userData.organ.w === 'H' && c.map) c.color.multiplyScalar(tint); c.userData.e = c.emissiveIntensity ?? 0; seen.set(m.material, c); } m.material = seen.get(m.material); });
+      o.traverse((m) => { if (!m.material) return; m.userData.organ = o; if (!seen.has(m.material)) { const c = m.material.clone(); if ('HCPK'.includes(o.userData.organ.w) && c.map) c.color.multiplyScalar(tint); c.userData.e = c.emissiveIntensity ?? 0; seen.set(m.material, c); } m.material = seen.get(m.material); });
     });
     const used = [...new Set(b.organs.filter((o) => !o.userData.organ.fixed).map((o) => o.userData.organ.w))];
     this.rows = ORDER.filter((w) => used.includes(w));
@@ -190,18 +188,18 @@ class FlowerLab {
 
   // ── máy quay ───────────────────────────────────────────────────────────
   /** Khung nhìn ôm vừa bông hoa theo hướng dir: đo trên chính các đỉnh lưới, có tính phối cảnh. */
-  khung(dir, f, a, kh) {
+  khung(dir, f, a) {
     const d = dir.clone().normalize(), X = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize(), Y = new THREE.Vector3().crossVectors(d, X), p = new THREE.Vector3(), P = [];
     this.pivot.updateWorldMatrix(true, true);
     this.bloom.organs.forEach((o) => { const g = o.userData; if (g.organ.w === 'S' || g.out) return; (g.body || o).traverse((m) => { const q = m.isMesh && m.geometry.attributes.position; if (q) for (let i = 0, n = Math.max(1, Math.floor(q.count / 700)); i < q.count; i += n) { p.fromBufferAttribute(q, i).applyMatrix4(m.matrixWorld); P.push([p.dot(X), p.dot(Y), p.dot(d)]); } }); });
     const mid = (k) => { let lo = 1e9, hi = -1e9; P.forEach((q) => { lo = Math.min(lo, q[k]); hi = Math.max(hi, q[k]); }); return (lo + hi) / 2; }, x = mid(0), y = mid(1); let far = 1;
-    P.forEach((q) => { far = Math.max(far, Math.abs(q[0] - x) * 1.1 / f / a + q[2], Math.abs(q[1] - y) * 1.1 * kh / f + q[2]); });
+    P.forEach((q) => { far = Math.max(far, Math.abs(q[0] - x) * 1.1 / f / a + q[2], Math.abs(q[1] - y) * 1.1 / f + q[2]); });
     return [X.multiplyScalar(x).addScaledVector(Y, y), far];
   }
   view(name, now) {
-    this.placeBoard(); const f = Math.tan(this.cam.fov * Math.PI / 360), a = this.cam.aspect, H = this.el.clientHeight || 1, kh = H / (H - this.pad), fit = (w, h) => Math.max(h / 2 / f * kh, w / 2 / f / a);
+    this.placeBoard(); const f = Math.tan(this.cam.fov * Math.PI / 360), a = this.cam.aspect, fit = (w, h) => Math.max(h / 2 / f, w / 2 / f / a); this.daXoay = false;
     let t = new THREE.Vector3(), d, dir = new THREE.Vector3(0.12, 0.2, 1);
-    if (name === 'hoa') { if (this.bloom.dir) dir.set(...this.bloom.dir); [t, d] = this.khung(dir, f, a, kh); }
+    if (name === 'hoa') { if (this.bloom.dir) dir.set(...this.bloom.dir); [t, d] = this.khung(dir, f, a); }
     else if (name === 'tren') { d = fit(8, 8); dir = new THREE.Vector3(0, 1, 0.001).applyEuler(this.pivot.rotation); }
     else if (name === 'nghieng') { d = fit(9, 9); dir = new THREE.Vector3(1, 0.05, 0.1); }
     else if (name === 'catdoc') { d = fit(9, 9); dir = new THREE.Vector3(1, 0.12, 0.16); }
