@@ -19,8 +19,8 @@
 .top > * { max-width: 100%; }
 .name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; pointer-events: auto; }
 .name b { font-size: 19px; }
-.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(14, 26, 44, 0.78); }
-.seg button { min-height: 32px; padding: 4px 12px; border: 0; border-radius: 999px; color: inherit; background: none; font: inherit; font-size: 13px; cursor: pointer; }
+.seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 3px; border-radius: 999px; background: rgba(14, 26, 44, 0.78); }
+.seg button { flex: none; min-height: 32px; padding: 4px 12px; border: 0; border-radius: 999px; color: inherit; background: none; font: inherit; font-size: 13px; cursor: pointer; }
 .seg .segOn { background: var(--sim-accent); color: #0f172a; font-weight: 700; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 7px 12px; background: #131f33; }
 .cum { flex: none; background: #fff; border-radius: 10px; }

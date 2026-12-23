@@ -32,7 +32,7 @@ export class Bloom {
     const th = d.th ?? 0, r = d.r ?? 0;
     h.position.set(r * Math.sin(th * RAD), d.y ?? 0, -r * Math.cos(th * RAD));
     h.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -th * RAD);
-    h.userData.organ = { part: d.part, w: d.w, th, ang: d.ang ?? 45, fused: !!d.fused, lay: d.lay ?? (d.w === 'C' && d.fused && !d.free ? 42 : d.ang ?? 45), n: d.n ?? 1, fixed: !!d.fixed, free: !!d.free };
+    h.userData.organ = { part: d.part, w: d.w, th, ang: d.ang ?? 45, fused: !!d.fused, lay: d.lay ?? (d.w === 'C' && d.fused && !d.free ? 42 : d.ang ?? 45), n: d.n ?? 1, fixed: !!d.fixed, free: !!d.free, no: d.no, quay: d.quay };
     if (d.open) { const o = new THREE.Group(); d.open.flat().filter(Boolean).forEach((m) => o.add(m)); o.visible = false; h.add(o); h.userData.open = o; h.userData.body = body; }
     this.root.add(h); this.organs.push(h); return h;
   }

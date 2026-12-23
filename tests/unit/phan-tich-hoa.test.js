@@ -7,10 +7,11 @@ import { FLOWER_SPECIMENS, FLOWER_KEY } from '../../public/js/scenarios/_data/ph
 const src = readFileSync(new URL('../../web-next/public/sim3d/flowers.js', import.meta.url), 'utf8');
 
 const canh = readFileSync(new URL('../../web-next/public/sim3d/canh.js', import.meta.url), 'utf8');
+const quaHat = readFileSync(new URL('../../web-next/public/sim3d/qua-hat.js', import.meta.url), 'utf8');
 const figs = readFileSync(new URL('../../web-next/app/phan-tich-hoa/figures.tsx', import.meta.url), 'utf8');
 
 test('mỗi mẫu có mô hình 3D và đủ mục phiếu', () => {
-  const models = new Set([...(src.slice(src.indexOf('export const FLOWERS')) + canh.slice(canh.indexOf('Object.assign(FLOWERS'))).matchAll(/'([\w-]+(?::\w+)?)':|\b(rieng|sen|buoi|dao)\b/g)].map((m) => m[1] || m[2]));
+  const models = new Set([...(src.slice(src.indexOf('export const FLOWERS')) + canh.slice(canh.indexOf('Object.assign(FLOWERS')) + quaHat.slice(quaHat.indexOf('Object.assign(FLOWERS'))).matchAll(/'([\w-]+(?::\w+)?)':|\b(rieng|sen|buoi|dao)\b/g)].map((m) => m[1] || m[2]));
   for (const s of FLOWER_SPECIMENS) {
     for (const v of s.mau) assert.ok(models.has(v.id), `thiếu mô hình ${v.id}`);
     assert.ok(s.mau.some((v) => v.id === s.canh.id) && s.canh.kieu && s.canh.mo, `${s.id}: thiếu cảnh trên cành`);
@@ -27,4 +28,23 @@ test('khoá định họ dẫn tới đúng 14 họ, mỗi họ một lần', ()
   const by = new Map(FLOWER_KEY.buoc.map((b) => [b.id, b]));
   const walk = (id) => [by.get(id).a[1], by.get(id).b[1]].flatMap((d) => (typeof d === 'number' ? walk(d) : [d]));
   assert.deepEqual(walk(1).sort(), FLOWER_SPECIMENS.map((s) => s.ho).sort());
+});
+
+test('mỗi loài có quả và hạt, mọi bộ phận trong mô hình đều có tên', () => {
+  const LUA = { loai: ['dai', 'nang', 'dau', 'cai', 'be', 'be-doi', 'hach-nho', 'cam', 'bi', 'hach'], vo: ['kho', 'nac'], mo: ['co', 'khong'], soHat: ['1', '2', 'vai', 'nhieu'], phu: ['khong', 'ao-hat', 'canh'], noiNhu: ['co', 'khong'], laMam: ['1', '2'] };
+  // tên bộ phận của từng hàm dựng: khoi('…') hoặc part: '…'; các hạt dựng bằng hat({…}) có thêm vỏ hạt, nội nhũ, lá mầm, phôi
+  const than = (ten) => { const i = quaHat.indexOf(`function ${ten}(`); return quaHat.slice(i, quaHat.indexOf('\n}', i)); };
+  const HAM = Object.fromEntries([...quaHat.slice(quaHat.indexOf('Object.assign(FLOWERS')).matchAll(/'([\w-]+:\w+)': (\w+)/g)].map((m) => [m[1], m[2]]));
+  for (const s of FLOWER_SPECIMENS) {
+    const q = s.qua; assert.ok(q?.ten && q.mo && q.hat && q.nguon.length, `${s.id}: thiếu mô tả quả, hạt`);
+    for (const k of ['loai', 'laMam']) assert.ok(q.dap[k]?.length, `${s.id}: thiếu ${k}`);
+    for (const [k, v] of Object.entries(q.dap)) v.forEach((x) => assert.ok(LUA[k]?.includes(x), `${s.id}: ${k}=${x} không có trong lựa chọn`));
+    assert.equal(q.dap.laMam[0], s.lop === 'Một lá mầm' ? '1' : '2', `${s.id}: số lá mầm lệch với lớp`);
+    for (const v of ['qua', 'hat']) {
+      const src = than(HAM[`${s.id}:${v}`]), parts = [...src.matchAll(/khoi\('([\w-]+)'|part: '([\w-]+)'/g)].map((m) => m[1] || m[2]);
+      if (/\.cuong\(/.test(src)) parts.push('cuong'); if (/hat\(\{/.test(src)) { parts.push('vo-hat'); if (/nhu: /.test(src)) parts.push('noi-nhu'); if (/phoi: /.test(src)) parts.push('phoi'); if (/la: /.test(src)) parts.push('la-mam'); if (/truc: /.test(src)) parts.push('choi-re'); }
+      assert.ok(parts.length, `${s.id}:${v}: không đọc được bộ phận`);
+      parts.forEach((x) => assert.ok(q.bo[x], `${s.id}:${v}: bộ phận ${x} chưa có tên`));
+    }
+  }
 });

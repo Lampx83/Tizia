@@ -6,26 +6,28 @@ import { fetchContent, markSpaceDone, submitAttempt } from '@/lib/sim';
 import { CumHoa, FloralDiagram, Formula, Ovary, type Cat, type Phieu, type SoDo } from './figures';
 import css from './phan-tich-hoa.module.css';
 
-// Phòng "Phân tích hoa": mô hình 3D dựng bằng mã trong public/sim3d (flowers.js,
+// Phòng "Phân tích hoa": mô hình 3D dựng bằng mã trong public/sim3d (flowers.js, canh.js, qua-hat.js,
 // flower-lab.js), số liệu và đáp án ở DB collection pharm-phan-tich-hoa.
 
 type Dap = { doiXung: string; gioi: string; K?: string[]; C?: string[]; P?: string[]; A: string[]; G: string[]; bau: string; o: string[]; dinhNoan: string };
+type Qua = { ten: string; mo: string; hat: string; dung?: string; dap: Record<string, string[]>; bo: Record<string, { ten: string; mo: string }>; luuY: string[]; nguon: string[] };
 type Mau = {
   id: string; ten: string; la: string; ho: string; hoVi: string; lop: string; mua: string; boPhanDung: string;
   mau: { id: string; ten: string }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh: string; phu?: { E?: string };
-  so: SoDo; cat: Cat; dauHieu: string[]; luuY: string[]; nguon: string[];
+  so: SoDo; cat: Cat; dauHieu: string[]; luuY: string[]; nguon: string[]; qua?: Qua;
 };
 type Buoc = { id: number; a: [string, string | number]; b: [string, string | number] };
 type Khoa = { id: string; loai: 'khoa'; buoc: Buoc[] };
 type Part = { part: string; w: string; total: number; out: number; n: number };
 type Pick = { part: string; w: string; on: string | null; out: boolean; fixed: boolean } | null;
 type Lab = {
-  load(id: string, labels: Record<string, string>): { parts: Part[]; cm: number }; setTool(t: string): void; view(v: string): void; cut(on: boolean): void;
+  load(id: string, labels: Record<string, string>): { parts: Part[]; cm: number }; setTool(t: string): void; view(v: string): void; cut(on: boolean | 'ngang'): void;
   explode(v: number): void; pluckWhorl(w?: string): number; reset(): void; image(): string; dispose(): void;
 };
 declare global { interface Window { TiziaFlowerLab?: { create(el: HTMLElement, cb: object): Lab } } }
 
 const VONG: Record<string, string> = { E: 'Đài phụ', B: 'Lá bắc', K: 'Đài', P: 'Bao hoa', C: 'Tràng', A: 'Nhị', D: 'Đĩa mật', G: 'Nhuỵ' };
+const VONG_QUA: Record<string, string> = { Q1: 'Vỏ quả', Q2: 'Vỏ quả giữa', Q3: 'Phần trong', Q4: 'Vách, trục', X1: 'Phần phụ của hạt', X2: 'Hạt, vỏ hạt', X3: 'Mô dự trữ', X4: 'Phôi' };
 const TREN_CANH: Record<string, string> = { hoa: 'Hoa đã nở', 'hoa-duc': 'Hoa đực', 'hoa-cai': 'Hoa cái', nu: 'Nụ', la: 'Lá', truc: 'Trục mang hoa', mau: 'Mấu trên trục', cuong: 'Cuống hoa', 'cuong-la': 'Cuống lá', qua: 'Quả non', 'la-bac': 'Lá bắc', 'tua-cuon': 'Tua cuốn', 'choi-la': 'Chồi lá chưa mở', 'mat-nuoc': 'Mặt nước', guong: 'Gương sen (đế hoa lớn lên)', giot: 'Giọt nước đọng trên lá' };
 const LUA: Record<string, [string, string][]> = {
   doiXung: [['deu', 'Đều ✶'], ['khong-deu', 'Không đều ↑']],
@@ -48,6 +50,24 @@ const CAU: { k: keyof Phieu; hoi: string; goi: string }[] = [
   { k: 'o', hoi: 'Số ô của bầu', goi: 'Đếm trên mặt cắt ngang.' },
   { k: 'dinhNoan', hoi: 'Đính noãn', goi: 'Noãn bám vào đâu: trục giữa, vách, mép, đáy hay nóc?' },
 ];
+const LUA_QUA: Record<string, [string, string][]> = {
+  loai: [['nang', 'Quả nang'], ['dai', 'Quả đại'], ['dau', 'Quả loại đậu'], ['cai', 'Quả loại cải'], ['be', 'Quả bế'], ['be-doi', 'Quả bế đôi'], ['hach-nho', 'Bốn quả hạch nhỏ'], ['hach', 'Quả hạch'], ['cam', 'Quả loại cam'], ['bi', 'Quả mọng loại bí']],
+  vo: [['kho', 'Khô'], ['nac', 'Nạc, mọng nước']],
+  mo: [['co', 'Tự mở'], ['khong', 'Không tự mở']],
+  soHat: [['1', '1 hạt'], ['2', '2 hạt'], ['vai', 'Vài hạt (3–5)'], ['nhieu', 'Nhiều hạt']],
+  phu: [['khong', 'Không có'], ['ao-hat', 'Áo hạt hoặc mồng'], ['canh', 'Cánh']],
+  noiNhu: [['co', 'Có'], ['khong', 'Không có']],
+  laMam: [['1', '1 lá mầm'], ['2', '2 lá mầm']],
+};
+const CAU_QUA: { k: string; hoi: string; goi: string }[] = [
+  { k: 'loai', hoi: 'Loại quả', goi: 'Tách tầng rồi xem: vỏ có mấy lớp, nứt thành mấy mảnh?' },
+  { k: 'vo', hoi: 'Vỏ quả khi chín', goi: 'Cắt ngang: vỏ mỏng khô hay dày, mọng nước?' },
+  { k: 'mo', hoi: 'Cách mở', goi: 'Chín rồi, hạt có tự ra ngoài được không?' },
+  { k: 'soHat', hoi: 'Số hạt một quả', goi: 'Đếm khi bổ dọc hoặc tách tầng.' },
+  { k: 'phu', hoi: 'Phần phụ của hạt', goi: 'Chuyển sang Hạt: ngoài vỏ hạt còn lớp hay viền nào không?' },
+  { k: 'noiNhu', hoi: 'Nội nhũ', goi: 'Bổ dọc hạt: quanh phôi còn mô dự trữ riêng không?' },
+  { k: 'laMam', hoi: 'Số lá mầm', goi: 'Tách tầng hạt rồi đếm.' },
+];
 const chuan = (m: Mau): Phieu => ({ doiXung: m.dap.doiXung, gioi: m.dap.gioi, bh: m.dap.P ? 'p' : 'kc', K: m.dap.K?.[0], C: m.dap.C?.[0], P: m.dap.P?.[0], A: m.dap.A[0], G: m.dap.G[0], bau: m.dap.bau, o: m.dap.o[0], dinhNoan: m.dap.dinhNoan });
 const dung = (m: Mau, k: keyof Phieu, v?: string) => {
   if (!v) return false; const c = chuan(m); if (k === 'bh') return v === c.bh;
@@ -68,6 +88,7 @@ export default function Page() {
   const [cham, setCham] = React.useState(false); const [xong, setXong] = React.useState<string[]>([]);
   const [loi, setLoi] = React.useState(''); const [ready, setReady] = React.useState(false);
   const [the, setThe] = React.useState<'phieu' | 'khoa' | 'dia' | 'tach' | 'kq'>('phieu');
+  const [q, setQ] = React.useState<Record<string, string>>({}); const [chamQ, setChamQ] = React.useState(false); const [theQ, setTheQ] = React.useState<'phieu' | 'tach' | 'kq'>('phieu');
   const [toast, say] = useSimToast(4200);
   const box = React.useRef<HTMLDivElement>(null), lab = React.useRef<Lab | null>(null), t0 = React.useRef(Date.now());
   const sBar = React.useRef<HTMLElement>(null), sTxt = React.useRef<HTMLSpanElement>(null);
@@ -76,6 +97,8 @@ export default function Page() {
   React.useEffect(() => { // loài đang chọn luôn nằm trong tầm nhìn của hàng tên
     const h = hang.current, e = h?.querySelector<HTMLElement>(`.${css.on}`); if (h && e) h.scrollTo({ left: h.scrollLeft + e.getBoundingClientRect().left - h.getBoundingClientRect().left - (h.clientWidth - e.offsetWidth) / 2, behavior: 'smooth' });
   }, [id, an, items]);
+  const hangMau = React.useRef<HTMLSpanElement>(null);
+  React.useEffect(() => { const h = hangMau.current, e = h?.querySelector<HTMLElement>(`.${css.segOn}`); if (h && e) h.scrollLeft += e.getBoundingClientRect().left - h.getBoundingClientRect().left - (h.clientWidth - e.offsetWidth) / 2; }, [mauId]);
 
   React.useEffect(() => {
     fetchContent<Mau | Khoa>('pharm-phan-tich-hoa').then((all) => {
@@ -110,7 +133,7 @@ export default function Page() {
     window.addEventListener('tizia-flower-lab', start);
     if (window.TiziaFlowerLab) start();
     else if (!document.getElementById('tizia-flower-lab')) {
-      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=6';
+      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=7';
       sc.onerror = () => setLoi('Không tải được phần dựng hình 3D. Kiểm tra mạng rồi tải lại trang.'); document.head.appendChild(sc);
     }
     return () => { huy = true; window.removeEventListener('tizia-flower-lab', start); lab.current?.dispose(); lab.current = null; setReady(false); };
@@ -118,13 +141,14 @@ export default function Page() {
 
   React.useEffect(() => {
     if (!ready || !mauId || !lab.current) return;
-    setPick(null); setCut(false); setNo(0); if (/:canh$|^tieu-hoi:cum$/.test(mauId)) { setTool('xem'); setNgang(false); }
-    try { lab.current.load(mauId, an ? { E: 'Vòng 1', B: 'Vòng', K: 'Vòng', P: 'Vòng', C: 'Vòng', A: 'Vòng', D: 'Vòng', G: 'Vòng trong cùng' } : VONG); } catch { setLoi('Mẫu này chưa dựng được, hãy chọn mẫu khác.'); }
+    const quaHat = /:(qua|hat)$/.test(mauId);
+    setPick(null); setCut(false); setNo(0); if (quaHat) setNgang(false); if (/:canh$|^tieu-hoi:cum$/.test(mauId)) { setTool('xem'); setNgang(false); }
+    try { lab.current.load(mauId, an ? { E: 'Vòng 1', B: 'Vòng', K: 'Vòng', P: 'Vòng', C: 'Vòng', A: 'Vòng', D: 'Vòng', G: 'Vòng trong cùng' } : quaHat ? VONG_QUA : VONG); } catch { setLoi('Mẫu này chưa dựng được, hãy chọn mẫu khác.'); }
   }, [ready, mauId, an]);
   React.useEffect(() => { lab.current?.setTool(tool); }, [tool, ready]);
 
   const mo = React.useCallback((x: Mau, blind: boolean) => {
-    setId(x.id); setMauId(x.mau[0].id); setAn(blind); setP({}); setDia(''); setDuong([1]); setHoKq(''); setCham(false); setNgang(false); setThe('phieu'); t0.current = Date.now();
+    setId(x.id); setMauId(x.mau[0].id); setAn(blind); setP({}); setDia(''); setDuong([1]); setHoKq(''); setCham(false); setNgang(false); setThe('phieu'); setQ({}); setChamQ(false); setTheQ('phieu'); t0.current = Date.now();
   }, []);
   React.useEffect(() => { if (!items || !m) return; setDias(tron([m, ...tron(items.filter((x) => x.id !== m.id)).slice(0, 3)])); }, [items, m]);
 
@@ -142,8 +166,19 @@ export default function Page() {
     submitAttempt({ version: 'phan-tich-hoa', score, correct: ok, total: all, durationMs: Date.now() - t0.current, details: { mau: m.id, anDanh: an } });
     if (score >= 70) { markSpaceDone('phan-tich-hoa'); setXong((x) => (x.includes(m.id) ? x : [...x, m.id])); }
   };
+  const laQua = /:(qua|hat)$/.test(mauId), qh = laQua ? m?.qua || null : null, laHat = mauId.endsWith(':hat');
+  const cauQ = CAU_QUA.filter((c) => m?.qua?.dap[c.k]), daQ = cauQ.filter((c) => q[c.k]).length, okQ = cauQ.filter((c) => m?.qua?.dap[c.k].includes(q[c.k])).length;
+  const chamQua = () => {
+    if (!m) return; const score = Math.round((okQ / cauQ.length) * 100); setChamQ(true); setTool('xem'); setTheQ('kq');
+    say(`${score >= 70 ? 'Đạt' : 'Chưa đạt'}: đúng ${okQ}/${cauQ.length} mục.`);
+    submitAttempt({ version: 'phan-tich-hoa', score, correct: okQ, total: cauQ.length, durationMs: Date.now() - t0.current, details: { mau: m.id, phan: 'qua-hat' } });
+    if (score >= 70) markSpaceDone('phan-tich-hoa');
+  };
+  const boCua = (x: string) => (laQua ? m?.qua?.bo[x] : m?.bo[x]);
+  const catNgang = () => { if (!laQua) { setNgang(!ngang); return; } lab.current?.cut(ngang ? false : 'ngang'); setNgang(!ngang); setCut(false); };
+  const catDoc = () => { lab.current?.cut(!cut); setCut(!cut); if (laQua) setNgang(false); };
   const cum = m?.canh?.id === mauId ? m.canh : null, canh = !!cum;
-  const hien = !an || cham, bo = canh && pick && TREN_CANH[pick.part] ? { ten: TREN_CANH[pick.part], mo: '' } : pick && m ? m.bo[pick.part] : null, buoc = khoa?.buoc.find((b) => b.id === duong[duong.length - 1]);
+  const hien = !an || cham, bo = canh && pick && TREN_CANH[pick.part] ? { ten: TREN_CANH[pick.part], mo: '' } : pick ? boCua(pick.part) : null, buoc = khoa?.buoc.find((b) => b.id === duong[duong.length - 1]);
   const chonKhoa = (d: string | number) => { if (typeof d === 'number') setDuong((x) => [...x, d]); else setHoKq(d); };
   const vongCon = [...new Map(parts.map((x) => [x.w, x])).keys()], kq = diem();
   const nut = (v: string, t: string) => <SimButton key={v} onClick={() => lab.current?.view(v)}>{t}</SimButton>;
@@ -151,10 +186,13 @@ export default function Page() {
   const daDien = cau.filter((c) => p[c.k]).length;
   const cacThe = [['phieu', `Phiếu ${daDien}/${cau.length}`], ['khoa', hoKq ? `Khoá: ${hoKq}` : 'Khoá định họ'], ['dia', dia ? 'Hoa đồ ✓' : 'Hoa đồ'], ['tach', 'Bộ phận'], ...(cham ? [['kq', 'Kết quả']] : [])] as [typeof the, string][];
 
+  const cacTheQ = [['phieu', `Phiếu quả và hạt ${daQ}/${cauQ.length}`], ['tach', 'Bộ phận'], ...(chamQ ? [['kq', 'Kết quả']] : [])] as [typeof theQ, string][];
+  const tab = laQua ? theQ : the;
+
   return (
     <SimShell full accent="#f08bb4" backHref="/space?b=garden&domain=pharmacy" backLabel="Vườn dược liệu" title="🌸 Phân tích hoa"
-      status={cham ? { text: `${kq.ok}/${kq.all} mục đúng`, tone: kq.ok / kq.all >= 0.7 ? 'ok' : 'warn' } : undefined} toast={toast}
-      hint={<>Chọn một mẫu, xoay để quan sát, dùng kẹp tách từng vòng từ ngoài vào trong, bổ dọc và cắt ngang bầu. Sau đó điền phiếu, chọn hoa đồ và tra khoá để định họ. Gạch dưới chữ G là bầu trên, gạch trên là bầu dưới; ngoặc đơn là dính liền.</>}
+      status={laQua ? (chamQ ? { text: `${okQ}/${cauQ.length} mục đúng`, tone: okQ / cauQ.length >= 0.7 ? 'ok' : 'warn' } : undefined) : cham ? { text: `${kq.ok}/${kq.all} mục đúng`, tone: kq.ok / kq.all >= 0.7 ? 'ok' : 'warn' } : undefined} toast={toast}
+      hint={<>Chọn một mẫu, xoay để quan sát, dùng kẹp tách từng vòng từ ngoài vào trong, bổ dọc và cắt ngang bầu. Mỗi loài còn có Quả và Hạt để bổ dọc, cắt ngang, tách lớp và điền phiếu riêng. Sau đó điền phiếu, chọn hoa đồ và tra khoá để định họ. Gạch dưới chữ G là bầu trên, gạch trên là bầu dưới; ngoặc đơn là dính liền.</>}
       source={<><b>Nguồn mô tả:</b> Flora of China; Watson &amp; Dallwitz, <i>The Families of Flowering Plants</i>; riêng dâm bụt có thêm Flora of North America. Mô hình 3D dựng theo số đo trong các mô tả này; độ cong, sắc độ và số hạt phấn là phần vẽ thêm cho giống mẫu tươi. Thuật ngữ tiếng Việt và cách viết hoa thức <b>chưa đối chiếu</b> với giáo trình Thực vật dược của trường.</>}>
       <div className={css.room}>
         <div className={css.stage}>
@@ -165,42 +203,56 @@ export default function Page() {
             </div>
             {m ? <div className={css.name}>
               {hien ? <><b>{m.ten}</b> <i>{m.la}</i></> : <b>Mẫu ẩn danh</b>}
-              {hien && m.mau.length > 1 ? <span className={css.seg}>{m.mau.map((v) => <button key={v.id} type="button" className={mauId === v.id ? css.segOn : ''} onClick={() => setMauId(v.id)}>{v.ten}</button>)}</span> : null}
+              {hien && m.mau.length > 1 ? <span className={css.seg} ref={hangMau}>{m.mau.map((v) => <button key={v.id} type="button" className={mauId === v.id ? css.segOn : ''} onClick={() => setMauId(v.id)}>{v.ten}</button>)}</span> : null}
             </div> : null}
           </div>
 
           <div className={css.giua}>
             <div className={css.khung}>
-              <div ref={box} className={css.canvas} aria-label="Mô hình hoa 3D, kéo để xoay" />
+              <div ref={box} className={css.canvas} aria-label="Mô hình 3D, kéo để xoay" />
               {loi || !ready || !items ? <div className={css.cover}>{loi || 'Đang dựng mô hình…'}</div> : null}
             </div>
-            {ngang && m ? <div className={css.ovary}><svg viewBox="-110 -110 220 220" width={190} height={190} role="img" aria-label="Sơ đồ mặt cắt ngang bầu"><Ovary cat={m.cat} r={98} start={m.so.G?.start} /></svg>Mặt cắt ngang bầu{m.cat.gia ? ' (nét đứt: vách giả)' : ''}</div> : null}
+            {ngang && m && !laQua ? <div className={css.ovary}><svg viewBox="-110 -110 220 220" width={190} height={190} role="img" aria-label="Sơ đồ mặt cắt ngang bầu"><Ovary cat={m.cat} r={98} start={m.so.G?.start} /></svg>Mặt cắt ngang bầu{m.cat.gia ? ' (nét đứt: vách giả)' : ''}</div> : null}
           </div>
 
           <div className={css.chu}>
             <div className={css.scale}><span ref={sTxt} /><i ref={sBar} /></div>
-            <div className={css.info} aria-live="polite">{pick ? <><b>{hien ? bo?.ten || VONG[pick.w] || 'Bộ phận' : 'Bộ phận chưa đặt tên'}</b> {hien ? bo?.mo : 'Hãy tự xác định đây là vòng nào.'}{pick.on && hien ? <span className={css.muted}> Đính trên {m?.bo[pick.on]?.ten.toLowerCase()}.</span> : null}</> : cum ? <><b>{cum.kieu}</b> {cum.mo}</> : <span className={css.muted}>Chạm vào một bộ phận để xem tên.</span>}</div>
+            <div className={css.info} aria-live="polite">{pick ? <><b>{hien ? bo?.ten || VONG[pick.w] || VONG_QUA[pick.w] || 'Bộ phận' : 'Bộ phận chưa đặt tên'}</b> {hien ? bo?.mo : 'Hãy tự xác định đây là vòng nào.'}{pick.on && hien && !laQua ? <span className={css.muted}> Đính trên {m?.bo[pick.on]?.ten.toLowerCase()}.</span> : null}</> : cum ? <><b>{cum.kieu}</b> {cum.mo}</> : qh && hien ? (laHat ? <><b>Hạt</b> {qh.hat}</> : <><b>{chamQ ? qh.ten : 'Quả'}</b> {qh.mo}</>) : <span className={css.muted}>Chạm vào một bộ phận để xem tên.</span>}</div>
           </div>
 
           <div className={`${css.tools} ${cum ? css.toolsCanh : ''}`}>
             {cum ? <div className={css.cum}><CumHoa so={cum.so} /></div> : <div className={css.bar}>
               <SimButton primary={tool === 'xem'} onClick={() => setTool('xem')}>👆 Xem</SimButton>
               <SimButton primary={tool === 'gap'} onClick={() => { setTool('gap'); say('Chạm vào từng bộ phận để gắp ra bảng. Chạm vào bộ phận trên bảng để đặt lại.'); }}>🥢 Kẹp gắp</SimButton>
-              <SimButton primary={cut} onClick={() => { lab.current?.cut(!cut); setCut(!cut); }}>🔪 Bổ dọc</SimButton>
-              <SimButton primary={ngang} onClick={() => setNgang(!ngang)}>⭕ Cắt ngang bầu</SimButton>
-              <SimButton onClick={() => { lab.current?.reset(); lab.current?.explode(0); setNo(0); }}>Lắp lại</SimButton>
+              <SimButton primary={cut} onClick={catDoc}>🔪 Bổ dọc</SimButton>
+              <SimButton primary={ngang} onClick={catNgang}>⭕ {laQua ? 'Cắt ngang' : 'Cắt ngang bầu'}</SimButton>
+              <SimButton onClick={() => { lab.current?.reset(); lab.current?.explode(0); setNo(0); if (laQua && (cut || ngang)) { lab.current?.cut(false); setCut(false); setNgang(false); } }}>Lắp lại</SimButton>
             </div>}
             <div className={css.bar}>
-              {nut('hoa', 'Chính')}{nut('tren', 'Từ trên')}{nut('nghieng', 'Bên')}{canh ? null : nut('bau', 'Cận bầu')}{parts.some((x) => x.out) ? nut('khay', 'Bảng') : null}
+              {nut('hoa', 'Chính')}{nut('tren', 'Từ trên')}{nut('nghieng', 'Bên')}{canh || laQua ? null : nut('bau', 'Cận bầu')}{parts.some((x) => x.out) ? nut('khay', 'Bảng') : null}
               {canh ? null : <div className={css.slider}><SimRange label="Tách tầng" value={no} min={0} max={100} unit="%" onChange={(v) => { setNo(v); lab.current?.explode(v / 100); }} /></div>}
             </div>
           </div>
         </div>
 
         <aside className={css.side}>
-          <div className={css.tabs} role="tablist">{cacThe.map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={the === k} onClick={() => setThe(k)}>{t}</button>)}</div>
+          <div className={css.tabs} role="tablist">{laQua ? cacTheQ.map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={theQ === k} onClick={() => setTheQ(k)}>{t}</button>) : cacThe.map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={the === k} onClick={() => setThe(k)}>{t}</button>)}</div>
           <div className={css.pane}>
-            {the === 'phieu' ? <>
+            {qh && tab === 'phieu' ? cauQ.map((c) => { const ok = chamQ ? qh.dap[c.k].includes(q[c.k]) : null; return (
+              <label key={c.k} title={c.goi} className={`${css.row} ${ok === true ? css.okRow : ok === false ? css.badRow : ''}`}>
+                <span>{c.hoi}</span>
+                <select value={q[c.k] || ''} disabled={chamQ} onChange={(e) => setQ({ ...q, [c.k]: e.target.value })}><option value="">Chọn…</option>{LUA_QUA[c.k].map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>
+                {ok === false ? <span className={css.verdict}>Đáp án: {LUA_QUA[c.k].find(([v]) => v === qh.dap[c.k][0])?.[1]}</span> : !q[c.k] && !chamQ && cauQ.find((x) => !q[x.k])?.k === c.k ? <small className={css.goi}>{c.goi}</small> : null}
+              </label>); }) : null}
+            {qh && tab === 'kq' && chamQ && m ? <>
+              <p className={css.text}><b>{qh.ten}.</b> {qh.mo}</p>
+              <p className={css.text}><b>Hạt.</b> {qh.hat}</p>
+              {qh.dung ? <p className={css.text}><b>Bộ phận dùng làm thuốc:</b> {qh.dung}.</p> : null}
+              <p className={css.text}><b>Lưu ý</b></p><ul className={css.list}>{qh.luuY.map((t) => <li key={t}>{t}</li>)}</ul>
+              <p className={css.muted}>Nguồn: {qh.nguon.join('; ')}.</p>
+            </> : null}
+
+            {!laQua && the === 'phieu' ? <>
               {m && mauId !== m.mau[0].id ? <p className={css.text}>Phiếu này dùng cho <b>{m.mau[0].ten.toLowerCase()}</b>.</p> : null}
               {cau.map((c) => { const ok = cham && m ? dung(m, c.k, p[c.k]) : null, dd = m ? chuan(m)[c.k] : undefined; return (
                 <label key={c.k} title={c.goi} className={`${css.row} ${ok === true ? css.okRow : ok === false ? css.badRow : ''}`}>
@@ -211,25 +263,25 @@ export default function Page() {
               <div className={css.formula}><Formula p={p} /></div>
             </> : null}
 
-            {the === 'khoa' ? <>
+            {!laQua && the === 'khoa' ? <>
               {hoKq ? <p className={css.text}>Kết quả tra: <b>{hoKq}</b> ({items?.find((x) => x.ho === hoKq)?.hoVi}). {cham && m ? (hoKq === m.ho ? 'Đúng.' : `Chưa đúng, mẫu này thuộc ${m.hoVi} (${m.ho}).`) : null}</p>
                 : buoc ? <><p className={css.muted}>Bước {duong.length}. Hoa của bạn thuộc bên nào?</p>{[buoc.a, buoc.b].map(([t, d]) => <SimButton key={t} className={css.keyBtn} onClick={() => chonKhoa(d)}>{t}</SimButton>)}</> : null}
               {duong.length > 1 || hoKq ? <div className={css.bar}><SimButton disabled={cham} onClick={() => { if (hoKq) setHoKq(''); else setDuong(duong.slice(0, -1)); }}>← Bước trước</SimButton></div> : null}
             </> : null}
 
-            {the === 'dia' ? <>
+            {!laQua && the === 'dia' ? <>
               <div className={css.dias}>{dias.map((x, i) => <button key={x.id} type="button" disabled={cham} aria-pressed={dia === x.id} className={`${css.dia} ${dia === x.id ? css.diaOn : ''} ${cham && m && x.id === m.id ? css.diaOk : ''} ${cham && m && dia === x.id && x.id !== m.id ? css.diaBad : ''}`} onClick={() => setDia(x.id)}><FloralDiagram so={x.so} cat={x.cat} size={170} label={`Hoa đồ ${i + 1}`} /></button>)}</div>
               <details className={css.muted}><summary>Chú giải</summary>Vòng tròn nhỏ phía trên là trục cụm hoa, vạch dưới cùng là lá bắc. Lục: đài. Hồng: tràng hoặc bao hoa. Vàng: nhị. Đường tròn mảnh nối các phần: dính nhau. Vạch nối nhị với tràng: nhị đính trên tràng. Dấu ×: nhị tiêu giảm.</details>
             </> : null}
 
-            {the === 'tach' ? <>
+            {tab === 'tach' ? <>
               <SimButton onClick={() => lab.current?.pluckWhorl(vongCon.length ? parts.find((x) => x.out < x.total)?.w : undefined)}>🥢 Gắp cả vòng tiếp theo</SimButton>
               <table className={css.count}><tbody>
-                {parts.map((x, i) => <tr key={x.part}><td>{hien ? <><b>{m?.bo[x.part]?.ten || x.part}</b><br /><span className={css.muted}>{m?.bo[x.part]?.mo}</span></> : `Bộ phận ${i + 1}`}</td><td>{x.out}/{x.total}</td></tr>)}
+                {parts.map((x, i) => <tr key={x.part}><td>{hien ? <><b>{boCua(x.part)?.ten || x.part}</b><br /><span className={css.muted}>{boCua(x.part)?.mo}</span></> : `Bộ phận ${i + 1}`}</td><td>{x.out}/{x.total}</td></tr>)}
               </tbody></table>
             </> : null}
 
-            {the === 'kq' && cham && m ? <>
+            {!laQua && the === 'kq' && cham && m ? <>
               <p className={css.text}><b>{m.ten}</b>, {m.hoVi} ({m.ho}). {m.mua}. Bộ phận dùng: {m.boPhanDung}.</p>
               <div className={css.fig}><FloralDiagram so={m.so} cat={m.cat} size={230} label={`Hoa đồ ${m.ten}`} />Tiền khai hoa của tràng: {TKH[m.tkh]}</div>
               <div className={css.formula}><Formula p={chuan(m)} E={m.phu?.E} /></div>
@@ -239,9 +291,9 @@ export default function Page() {
             </> : null}
           </div>
           <div className={css.foot}>
-            {cham && m ? <SimButton primary onClick={() => mo(m, false)}>Làm lại mẫu này</SimButton> : <SimButton primary disabled={!du} onClick={chamBai}>Chấm phiếu</SimButton>}
-            {!du && !cham ? <span className={css.muted}>Còn {[daDien < cau.length && 'phiếu', !hoKq && 'khoá định họ', !dia && 'hoa đồ'].filter(Boolean).join(', ')}</span> : null}
-            <SimButton aria-label="Lưu ảnh" title="Lưu ảnh" onClick={() => { const a = document.createElement('a'); a.href = lab.current?.image() || ''; a.download = `phan-tich-hoa-${an ? 'mau' : id}.png`; a.click(); }}>📷</SimButton>
+            {laQua ? (chamQ ? <SimButton primary onClick={() => { setQ({}); setChamQ(false); setTheQ('phieu'); t0.current = Date.now(); }}>Làm lại phiếu này</SimButton> : <SimButton primary disabled={daQ < cauQ.length} onClick={chamQua}>Chấm phiếu</SimButton>) : cham && m ? <SimButton primary onClick={() => mo(m, false)}>Làm lại mẫu này</SimButton> : <SimButton primary disabled={!du} onClick={chamBai}>Chấm phiếu</SimButton>}
+            {laQua ? null : !du && !cham ? <span className={css.muted}>Còn {[daDien < cau.length && 'phiếu', !hoKq && 'khoá định họ', !dia && 'hoa đồ'].filter(Boolean).join(', ')}</span> : null}
+            <SimButton aria-label="Lưu ảnh" title="Lưu ảnh" onClick={() => { const a = document.createElement('a'); a.href = lab.current?.image() || ''; a.download = `phan-tich-hoa-${an ? 'mau' : mauId.replace(':', '-')}.png`; a.click(); }}>📷</SimButton>
           </div>
         </aside>
       </div>

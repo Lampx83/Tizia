@@ -63,7 +63,7 @@ export function grid(nu, nv, fn) {
 }
 
 /** Hàn pháp tuyến ở đường nối của mặt tròn xoay (tránh vệt sáng dọc ống). */
-function weldSeam(g, nu, nv) {
+export function weldSeam(g, nu, nv) {
   const n = g.attributes.normal;
   for (let i = 0; i <= nu; i++) {
     const a = i * (nv + 1), b = a + nv;

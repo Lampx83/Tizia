@@ -14,7 +14,10 @@
 //   dap      đáp án phiếu phân tích; mảng: phần tử ĐẦU là đáp án chính, sau là cách ghi chấp nhận
 //   so       hoa đồ: góc theo độ, 0 = phía trục (trên), chạy theo chiều kim đồng hồ
 //   cat      mặt cắt ngang bầu
+//   qua      quả và hạt (pharm-phan-tich-hoa-qua.js); mô hình '<id>:qua' và '<id>:hat' ở sim3d/qua-hat.js
 //   Hoa thức: K đài · C tràng · P bao hoa · A bộ nhị · G bộ nhuỵ · ( ) dính liền · ∞ trên 12
+
+import { FLOWER_FRUITS } from './pharm-phan-tich-hoa-qua.js';
 
 const FOC = 'Flora of China';
 const WD = 'Watson & Dallwitz, The Families of Flowering Plants';
@@ -321,6 +324,8 @@ export const FLOWER_SPECIMENS = [
     nguon: [`${FOC}, Rosaceae`, WD],
   },
 ];
+
+for (const s of FLOWER_SPECIMENS) { s.qua = FLOWER_FRUITS[s.id]; s.mau.push({ id: `${s.id}:qua`, ten: 'Quả' }, { id: `${s.id}:hat`, ten: 'Hạt' }); }
 
 // Khoá lưỡng phân định họ — chỉ dùng cho 14 mẫu của phòng này.
 export const FLOWER_KEY = {
