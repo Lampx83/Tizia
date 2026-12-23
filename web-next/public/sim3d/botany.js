@@ -407,6 +407,21 @@ export function leafTex(base, vein = 'rgba(225,245,190,0.55)', n = 9) {
   const map = new THREE.CanvasTexture(a); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const res = { map, normal: toNormal(b, 3) }; texCache.set(key, res); return res;
 }
+/** Lá sen (toạ độ cực: ngang = vòng quanh, dọc = tâm ra mép): gân toả từ rốn lá, chia đôi gần mép. */
+export function laSenMat(n = 21) {
+  const key = 'lasen' + n; if (!texCache.has(key)) {
+    const S = 1024, a = canvas(S), b = canvas(S), x = a.getContext('2d'), z = b.getContext('2d', { willReadFrequently: true }), rnd = rng(key);
+    const g = x.createLinearGradient(0, S, 0, 0); [[0, '#c3d6a4'], [0.035, '#9fc18c'], [0.09, '#47794a'], [0.55, '#376a42'], [0.95, '#3f7544'], [0.99, '#64904a'], [1, '#9a9054']].forEach(([t, c]) => g.addColorStop(t, c));
+    x.fillStyle = g; x.fillRect(0, 0, S, S); z.fillStyle = '#808080'; z.fillRect(0, 0, S, S); x.lineCap = z.lineCap = 'round';
+    for (let i = 0; i < 240; i++) { const px = rnd() * S, py = rnd() * S, r = 30 + rnd() * 110, up = rnd() > 0.45, q = x.createRadialGradient(px, py, 0, px, py, r), c = up ? '190,232,214' : '10,50,30'; q.addColorStop(0, `rgba(${c},0.09)`); q.addColorStop(1, `rgba(${c},0)`); x.fillStyle = q; x.fillRect(px - r, py - r, 2 * r, 2 * r); } // lớp phấn sáp loang
+    const nhanh = (px, t0, dx, t1, w0, w1, k) => { const N = 16; for (let i = 0; i < N; i++) { const u = i / N, v = (i + 1) / N, X = (q) => px + dx * q ** 1.3 + Math.sin(q * 7 + px) * 2, Y = (q) => S * (1 - lerp(t0, t1, q)), w = lerp(w0, w1, u); for (const o of [-S, 0, S]) for (const [c, st, m] of [[x, `rgba(150,192,130,${0.07 * k})`, 3], [x, `rgba(172,208,146,${0.34 * k})`, 1], [z, `rgba(0,0,0,${0.3 * k})`, 3.6], [z, `rgba(0,0,0,${0.4 * k})`, 1.4]]) { c.strokeStyle = st; c.lineWidth = w * m; c.beginPath(); c.moveTo(X(u) + o, Y(u)); c.lineTo(X(v) + o, Y(v)); c.stroke(); } } };
+    const B = S / n; for (let i = 0; i < n; i++) { const px = (i + 0.5) * B, m = 0.56 + rnd() * 0.14; nhanh(px, 0.03, 0, m, 4, 2.2, 1); [-1, 1].forEach((d) => { const e = m + 0.17 + rnd() * 0.06; nhanh(px, m, d * B * 0.2, e, 2, 1.4, 0.7); [-1, 1].forEach((h) => nhanh(px + d * B * 0.2, e, h * B * 0.11, 1, 1.3, 0.8, 0.5)); });
+      for (let j = 0; j < 9; j++) { const t = 0.16 + j * 0.085 + rnd() * 0.04, d = j % 2 ? 1 : -1; nhanh(px, t, d * B * (0.42 + rnd() * 0.1), t + 0.07 + rnd() * 0.05, 1.5, 0.9, 0.42); } }
+    const map = new THREE.CanvasTexture(a); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; texCache.set(key, { map, normal: toNormal(b, 3) });
+  }
+  const t = texCache.get(key);
+  return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.66, side: THREE.DoubleSide, trans: 0.55, lung: 0.5, sheen: 0.35, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xa8dccb), emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.05, envMapIntensity: 0.75 });
+}
 export function leafMat(base, opt = {}) {
   const t = leafTex(base, opt.vein, opt.n), k = opt.bump ?? 0.7;
   return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(k, k), roughness: opt.rough ?? 0.5, side: THREE.DoubleSide, trans: opt.trans ?? 0.35, lung: opt.lung ?? 0.4, clearcoat: opt.coat ?? 0.12, clearcoatRoughness: 0.35, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.03, envMapIntensity: 0.8 });

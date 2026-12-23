@@ -26,7 +26,7 @@ type Lab = {
 declare global { interface Window { TiziaFlowerLab?: { create(el: HTMLElement, cb: object): Lab } } }
 
 const VONG: Record<string, string> = { E: 'Đài phụ', B: 'Lá bắc', K: 'Đài', P: 'Bao hoa', C: 'Tràng', A: 'Nhị', D: 'Đĩa mật', G: 'Nhuỵ' };
-const TREN_CANH: Record<string, string> = { hoa: 'Hoa đã nở', 'hoa-duc': 'Hoa đực', 'hoa-cai': 'Hoa cái', nu: 'Nụ', la: 'Lá', truc: 'Trục mang hoa', mau: 'Mấu trên trục', cuong: 'Cuống hoa', 'cuong-la': 'Cuống lá', qua: 'Quả non', 'la-bac': 'Lá bắc', 'tua-cuon': 'Tua cuốn', 'choi-la': 'Chồi lá chưa mở', 'mat-nuoc': 'Mặt nước' };
+const TREN_CANH: Record<string, string> = { hoa: 'Hoa đã nở', 'hoa-duc': 'Hoa đực', 'hoa-cai': 'Hoa cái', nu: 'Nụ', la: 'Lá', truc: 'Trục mang hoa', mau: 'Mấu trên trục', cuong: 'Cuống hoa', 'cuong-la': 'Cuống lá', qua: 'Quả non', 'la-bac': 'Lá bắc', 'tua-cuon': 'Tua cuốn', 'choi-la': 'Chồi lá chưa mở', 'mat-nuoc': 'Mặt nước', guong: 'Gương sen (đế hoa lớn lên)', giot: 'Giọt nước đọng trên lá' };
 const LUA: Record<string, [string, string][]> = {
   doiXung: [['deu', 'Đều ✶'], ['khong-deu', 'Không đều ↑']],
   gioi: [['luong', 'Lưỡng tính ⚥'], ['duc', 'Đực ♂'], ['cai', 'Cái ♀']],
@@ -110,7 +110,7 @@ export default function Page() {
     window.addEventListener('tizia-flower-lab', start);
     if (window.TiziaFlowerLab) start();
     else if (!document.getElementById('tizia-flower-lab')) {
-      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=4';
+      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=5';
       sc.onerror = () => setLoi('Không tải được phần dựng hình 3D. Kiểm tra mạng rồi tải lại trang.'); document.head.appendChild(sc);
     }
     return () => { huy = true; window.removeEventListener('tizia-flower-lab', start); lab.current?.dispose(); lab.current = null; setReady(false); };

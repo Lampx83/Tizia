@@ -325,13 +325,26 @@ function hoiTan() {
 }
 
 // ── 11. Sen — Nelumbonaceae ───────────────────────────────────────────────
-function sen() {
+/** Các tầng phiến bao hoa: [số phiến, dài, rộng, độ nghiêng theo chiều dài, loại]. Nụ → hé → nở. */
+const TANG_SEN = {
+  nu: [[4, 5, 3.3, [[0, 84], [0.25, 28], [1, -20]], 'ngoai'], [4, 7.6, 4.3, [[0, 76], [0.25, 17], [1, -35]], 'vo'], [5, 8.1, 4.1, [[0, 64], [0.25, 12], [1, -36]], 'dam']],
+  he: [[3, 4, 2.7, [[0, 104], [0.4, 74], [1, 40]], 'ngoai'], [4, 7.2, 5, [[0, 90], [0.25, 46], [1, 2]], 'vo'], [5, 8.4, 4.9, [[0, 78], [0.25, 32], [1, -12]], 'dam'], [6, 8.8, 4.7, [[0, 62], [0.25, 21], [1, -16]], 'dam'], [5, 8.6, 4.2, [[0, 48], [0.3, 12], [1, -14]], 'dam']],
+  no: [[4, 3.6, 2.3, [[0, 118], [0.4, 106], [1, 82]], 'ngoai'], [5, 8.4, 4.5, [[0, 94], [0.35, 82], [1, 36]], 'nhat'], [6, 9.2, 4.8, [[0, 80], [0.35, 62], [1, 18]], 'nhat'], [6, 9.1, 4.6, [[0, 64], [0.35, 45], [1, 4]], 'nhat'], [5, 7.8, 3.7, [[0, 52], [0.35, 32], [1, -4]], 'nhat']],
+};
+const MAU_SEN = { // [mặt trong, mặt ngoài]
+  nhat: [[[0, '#fbf3cf'], [0.16, '#fdeef0'], [0.5, '#f9d3e2'], [0.82, '#f0a0c4'], [1, '#df5f97']], [[0, '#f6ecc6'], [0.2, '#fde6ec'], [0.6, '#f8c4da'], [0.9, '#ee93bb'], [1, '#dc5a92']]],
+  dam: [[[0, '#f8e6c4'], [0.25, '#f7b9d0'], [0.7, '#ec6fa4'], [1, '#d43a80']], [[0, '#eddcae'], [0.18, '#f090b6'], [0.6, '#e2468c'], [1, '#bd1f66']]],
+  vo: [[[0, '#f0e2b4'], [0.4, '#eda3ba'], [1, '#d14c82']], [[0, '#b9b877'], [0.3, '#cf9d86'], [0.65, '#d0657f'], [1, '#a93a62']]],
+  ngoai: [[[0, '#b9c78a'], [0.6, '#d6b3a4'], [1, '#d88fa4']], [[0, '#8fae66'], [0.55, '#b1a878'], [1, '#c47f8a']]],
+};
+export function sen(kieu = 'no') {
   const b = new Bloom({ tilt: 42, stem: 5 }); pedicel(b, 0.42, 4.5, '#7a9a55', 0.3);
-  const tx = { stops: [[0, '#f4efc4'], [0.3, '#fbe3ea'], [0.75, '#f3a9c4'], [1, '#e2688f']], veins: 15, parallel: true, vein: 'rgba(200,60,110,0.20)' };
   const G = 137.508; let k = 0;
-  [[4, 3.6, 2.4, 118, 'ngoai'], [6, 9.4, 4.8, 74, 't'], [7, 9.8, 4.9, 55, 't'], [6, 8.6, 4.2, 38, 't']].forEach(([n, L, W, a, kind], q) => {
-    for (let i = 0; i < n; i++, k++) b.add({ part: kind === 'ngoai' ? 'bao-ngoai' : 'bao-hoa', w: 'P', th: (k * G) % 360, r: 0.62, y: 0.05 + q * 0.12, ang: a - 10 }, mesh(petal({ L, W, claw: 0.34, m: 0.52, e: 0.35, er: 0.3, ek: 1.5, ang: [[0, a + 14], [0.4, a], [1, a - 34]], cup: 0.42, nu: 28, nv: 18 }), kind === 'ngoai' ? tissue({ tex: { stops: [[0, '#8fae66'], [0.7, '#c9b7a0'], [1, '#d98fa6']], veins: 9, parallel: true, vein: 'rgba(80,110,50,0.3)' } }) : tissue({ tex: tx, glow: 0.2, sheen: 0.6, sheenColor: 0xffc6da })));
+  const mau = (l) => MAU_SEN[l].map((stops, i) => ({ tex: { stops, veins: 19, parallel: true, vw: 1.2, vein: l === 'ngoai' ? 'rgba(90,110,50,0.3)' : i ? 'rgba(180,24,92,0.3)' : 'rgba(206,60,122,0.34)', fade: 0.9 }, glow: l === 'ngoai' ? 0.08 : l === 'nhat' ? 0.5 : 0.24, trans: 0.8, sheen: 0.5, sheenColor: 0xffc6da }));
+  TANG_SEN[kieu].forEach(([n, L, W, ang, loai], q) => {
+    const [tr, ng] = mau(loai); for (let i = 0; i < n; i++, k++) { const z = 1 + 0.05 * Math.sin(k * 2.7), d = 5 * Math.sin(k * 1.9) * (kieu === 'no' ? 1 : 0.3); b.add({ part: loai === 'ngoai' ? 'bao-ngoai' : 'bao-hoa', w: 'P', th: (k * G) % 360, r: 0.62, y: 0.02 + q * 0.11, ang: ang[1][1] - 6 }, twoSided(petal({ L: L * z, W, claw: 0.36, m: 0.5, e: 0.3, er: 0.24, ek: 1.35, ang: ang.map(([t, a], e) => [t, a + (e ? d : 0)]), cup: kieu === 'no' ? 0.5 : 0.42, ruf: kieu === 'no' ? 0.035 : 0.012, rn: 2, wave: 0.02, ph: k, nu: 30, nv: 20 }), tr, ng)); }
   });
+  if (kieu !== 'no') return b; // nụ và hoa hé: nhị, gương còn khuất trong bao hoa
   const fil = [], an = [], ap = [], rnd = rng('sen');
   for (let i = 0; i < 210; i++) { const th = i * G, L = 1.5 + rnd() * 0.5, a = 52 + rnd() * 34 - (i % 3) * 8, s = stamen({ L, ang: [[0, a], [1, a - 28]], r: 0.022, aL: 1.0, aW: 0.1, pose: -8, dy: 0.5 }); const sp = spine(L, [[0, a], [1, a - 28]])(1), y = 0.35 + (i % 5) * 0.09;
     fil.push(placed(sweep([[0, 0, 0], [0, sp.y * 0.55, -sp.r * 0.5], [0, sp.y, -sp.r]], 0.022, 4, 4), th, 0.66, y)); an.push(placed(s.an, th, 0.66, y)); const aa = sp.a - 8 * RAD; ap.push(placed(blob(0.05, 0.17, 0.05, [0, sp.y + Math.cos(aa) * 1.12, -(sp.r + Math.sin(aa) * 1.12)], 6), th, 0.66, y)); }
@@ -418,7 +431,7 @@ function dao() {
 export const FLOWERS = {
   'dam-but': damBut, 'dua-can': duaCan, 'ca-doc-duoc': caDocDuoc, 'dau-van-trang': dauVan, 'cai-canh': caiCanh,
   'ich-mau': ichMau, 'bach-hop': bachHop, rieng, 'cuc-hoa-vang': cucOng, 'cuc-hoa-vang:luoi': cucLuoi, 'cuc-hoa-vang:cum': cucDau,
-  'tieu-hoi': tieuHoi, 'tieu-hoi:cum': hoiTan, sen, 'muop-dang': muopCai, 'muop-dang:duc': muopDuc, buoi, dao,
+  'tieu-hoi': tieuHoi, 'tieu-hoi:cum': hoiTan, sen: () => sen(), 'muop-dang': muopCai, 'muop-dang:duc': muopDuc, buoi, dao,
 };
 
 /** Dựng một mẫu; trả về Bloom đã tính sẵn tâm và cỡ (cm) để nơi dùng đặt máy quay. */
