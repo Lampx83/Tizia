@@ -137,15 +137,16 @@ function dauVan() {
   const bump = (d, c, w) => Math.exp(-(((((d - c + 540) % 360) - 180) / w) ** 2));
   const kal = tube({ prof: [[0.08, 0], [0.24, 0.07], [0.28, 0.3], [0.32, 0.62]], nv: 110, edge: (th) => { const d = (th / RAD + 360) % 360; return 0.56 + 0.3 * Math.min(1, bump(d, 0, 48) * 1.15) + 0.42 * (bump(d, 108, 15) + bump(d, 252, 15) + bump(d, 180, 15)); } });
   b.add({ part: 'dai', w: 'K', fused: true, n: 5, ang: 0 }, mesh(kal, green('#7fa858', '#a7c97c')), fuzz(kal, 220, -0.025, 0xf5f7dc, 'kd'));
-  const white = { stops: [[0, '#dfe8b4'], [0.2, '#f6f6e4'], [1, '#f1f1ea']], veins: 9, vein: 'rgba(160,170,120,0.25)' };
-  b.add({ part: 'canh-co', w: 'C', th: 0, r: 0.15, y: 0.16, ang: 60 }, mesh(petal({ L: 1.5, W: 1.75, claw: 0.2, m: 0.55, e: 0.8, er: 0.24, ek: 2.2, notch: 0.09, ang: [[0, 0], [0.26, 6], [0.46, 100], [1, 112]], cup: -0.05, fold: 0.12, nu: 34, nv: 26 }), tissue({ tex: white, glow: 0.2 })));
-  [72, 288].forEach((th, i) => b.add({ part: 'canh-ben', w: 'C', th, r: 0.15, y: 0.16, ang: 30 },
-    mesh(petal({ L: 1.25, W: 0.78, claw: 0.15, m: 0.62, e: 0.7, er: 0.34, ek: 2, skew: i ? -0.5 : 0.5, ang: [[0, 4], [0.35, 16], [1, 34]], cup: 0.22, nu: 24, nv: 16 }), tissue({ tex: white, glow: 0.2 }))));
+  const white = { stops: [[0, '#dbe6a6'], [0.16, '#f3f5dc'], [0.4, '#fdfdf8'], [1, '#fffffc']], veins: 9, vein: 'rgba(172,184,128,0.2)', fade: 0.2 }, W = (o = {}) => tissue({ tex: white, glow: 0.5, trans: 0.75, sheen: 0.3, ...o });
+  // cánh cờ: tròn rộng, lật ngược, gập nhẹ theo gân giữa thành hai thuỳ; gốc có 2 chai nhỏ
+  b.add({ part: 'canh-co', w: 'C', th: 0, r: 0.15, y: 0.16, ang: 60 }, mesh(petal({ L: 1.5, W: 1.72, claw: 0.2, m: 0.5, e: 0.86, er: 0.2, ek: 2.4, notch: 0.13, ang: [[0, 0], [0.22, 8], [0.4, 78], [0.7, 98], [1, 122]], cup: -0.16, fold: 0.26, ruf: 0.03, rn: 2, wave: 0.02, nu: 38, nv: 30 }), W()), mesh(merge([-1, 1].map((d) => blob(0.042, 0.075, 0.03, [d * 0.07, 0.43, -0.075], 10))), tissue({ color: 0xe6edb4, glow: 0.25 })));
+  // cánh bên: phiến trứng rộng, trũng lòng, rủ về phía trước và ôm lấy cánh thìa
+  [90, 270].forEach((th, i) => { const g = petal({ L: 1.32, W: 1.0, claw: 0.13, m: 0.6, e: 0.8, er: 0.3, ek: 2.2, ang: [[0, 4], [0.28, 24], [0.6, 30], [1, 2]], cup: 0.42, ruf: 0.02, rn: 2, ph: i, wave: 0.02, nu: 30, nv: 22 }), a = g.attributes.position; for (let k = 0; k < a.count; k++) { const y = Math.max(0, a.getY(k)); a.setX(k, a.getX(k) + (i ? -1 : 1) * 0.34 * y * y); } g.computeVertexNormals(); b.add({ part: 'canh-ben', w: 'C', th, r: 0.14, y: 0.16, ang: 30 }, mesh(g, W())); });
   // lòng thuyền: đường trục cong vuông góc về phía sau
-  const path = spine(1.75, [[0, 0], [0.42, 6], [0.62, 78], [1, 118]]);
+  const path = spine(1.42, [[0, -10], [0.42, -20], [0.6, 58], [1, 84]]);
   const along = (s, u, x) => { const p = path(s), c = Math.cos(p.a), n = Math.sin(p.a); return [x, p.y + 0.14 - n * u, -(p.r + c * u)]; };
   const keel = grid(44, 24, (s, q) => { const f = (q * 2 - 1) * (132 + 40 * smooth(0.35, 0.7, s)) * RAD, h = 0.19 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + s * 0.86)), 0.6), wd = h * 0.62; return along(s, -Math.cos(f) * h, Math.sin(f) * wd); });
-  b.add({ part: 'canh-thia', w: 'C', th: 0, n: 2, fused: true, free: true, ang: 30 }, mesh(keel, tissue({ tex: { ...white, stops: [[0, '#e4ecc0'], [1, '#fbfdf0']] }, glow: 0.2 })));
+  b.add({ part: 'canh-thia', w: 'C', th: 0, n: 2, fused: true, free: true, ang: 30 }, mesh(keel, tissue({ tex: { ...white, stops: [[0, '#e4ecc0'], [1, '#fbfdf0']] }, glow: 0.42 })));
   const sheath = grid(26, 26, (s, q) => { const f = (q * 2 - 1) * 158 * RAD, r = 0.085 - 0.02 * s; return along(s * 0.6 + 0.02, -Math.cos(f) * r, Math.sin(f) * r); });
   const tip = (k) => { const f = (k - 4) * 34 * RAD, len = k % 2 ? 0.86 : 0.91, pts = [0.6, 0.7, 0.79, len].map((s, i) => along(s, -Math.cos(f) * 0.055, Math.sin(f) * 0.04)); const e = along(len, -Math.cos(f) * 0.055, Math.sin(f) * 0.04); const a = antherGeo(0.085, 0.036); a.rotateX(-path(len).a); a.translate(...e); return [sweep(pts, 0.011, 10, 5), a]; };
   const t9 = Array.from({ length: 9 }, (_, i) => tip(i));

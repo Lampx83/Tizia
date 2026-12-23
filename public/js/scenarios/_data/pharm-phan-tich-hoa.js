@@ -86,7 +86,7 @@ export const FLOWER_SPECIMENS = [
     id: 'dau-van-trang', ten: 'Đậu ván trắng', la: 'Lablab purpureus (L.) Sweet', ho: 'Fabaceae', hoVi: 'họ Đậu (phân họ Đậu)', lop: 'Hai lá mầm', mua: 'Hoa trắng hình bướm, cỡ 1,5 cm',
     boPhanDung: 'Hạt (Bạch biển đậu)',
     mau: [{ id: 'dau-van-trang', ten: 'Hoa' }, { id: 'dau-van-trang:canh', ten: 'Trên cành' }],
-    canh: { id: 'dau-van-trang:canh', kieu: 'Chùm ở nách lá', so: 'chum-mau', mo: 'Trục chùm có các mấu phồng, mỗi mấu mang 2–5 hoa. Hoa nở từ gốc chùm lên ngọn.' },
+    canh: { id: 'dau-van-trang:canh', kieu: 'Chùm ở nách lá', so: 'chum-mau', mo: 'Trục chùm có các mấu phồng, mỗi mấu mang 2–5 hoa. Hoa nở từ gốc chùm lên ngọn, nên gốc chùm đã có quả dẹt cong hình liềm.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Dài khoảng 6 mm; 2 răng trên dính hẳn vào nhau, 3 răng dưới gần đều.' },
       'canh-co': { ten: 'Cánh cờ', mo: '1 cánh lớn nhất, nằm phía sau, khi nụ thì bọc ngoài cùng.' },
