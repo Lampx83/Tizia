@@ -509,8 +509,8 @@ export const ALL_DRUGS = [
     "pharmaGroup": "Thuốc thần kinh Rx"
   },
   {
-    "id": "rxk-000",
-    "sku": "RXK-000",
+    "id": "rxk-165",
+    "sku": "RXK-165",
     "name": "Medrol 16mg",
     "brand": "Medrol 16mg",
     "generic": "Methylprednisolone",
@@ -521,7 +521,7 @@ export const ALL_DRUGS = [
     "pack": "Hộp 3 vỉ x 10 viên",
     "retailUnit": "1 viên",
     "unitsPerBox": 30,
-    "barcode": "8930001000000",
+    "barcode": "8931652014915",
     "manufacturer": "Pharmacia Italia S.p.A. (Đăng ký: Pfizer (Thailand) Ltd.)",
     "country": "Ý",
     "sdk": "VN-13806-11",
@@ -5591,8 +5591,8 @@ export const ALL_DRUGS = [
     "pharmaGroup": "Thuốc tim mạch Rx"
   },
   {
-    "id": "rxk-000",
-    "sku": "RXK-000",
+    "id": "rxk-166",
+    "sku": "RXK-166",
     "name": "Glucophage 1000mg",
     "brand": "Glucophage 1000mg",
     "generic": "Metformin hydrochloride",
@@ -5603,7 +5603,7 @@ export const ALL_DRUGS = [
     "pack": "Hộp 2 vỉ x 15 viên",
     "retailUnit": "1 viên",
     "unitsPerBox": 30,
-    "barcode": "8930001000000",
+    "barcode": "8931662021066",
     "manufacturer": "Merck Santé s.a.s.",
     "country": "Pháp",
     "sdk": "VN-16517-13",
