@@ -197,8 +197,18 @@ window.LE_HOI_RIENG = function (L) {
     muc = k; n.classList.toggle("nep", k === HET); n.style.setProperty("--co", CO[Math.min(k, HET - 1)]);
   }, 900);
 
+  // Áo Giáng sinh: thanh đầu trang đỏ rượu, trời hoàng hôn đỏ mận, nền tối ngả mận. Nút vàng giữ nguyên ở nền tối;
+  // nền sáng nút chính thành đỏ thắm nên màu báo lỗi chuyển sang cam nâu cho khỏi lẫn.
+  var AO_DO = "body>header{--background:351 66% 19%;--foreground:24 60% 97%;--card:351 55% 23%;--card-foreground:24 60% 97%;--muted-foreground:14 50% 86%;--border:351 45% 33%;--primary:43 96% 56%;--primary-foreground:351 60% 13%;--ring:43 96% 56%;color:hsl(var(--foreground));background:linear-gradient(90deg,#54101d,#7a1626 55%,#5d1120)!important;border-color:#8a2434!important}" +
+    "[class*='index-module'][class*='__hero']{background:linear-gradient(180deg,#3a0f2b 0%,#6d1c3b 32%,#a93748 58%,#dd7257 82%,#f7ba86 100%)!important}" +
+    ".dark{--background:345 42% 10%;--card:347 34% 15%;--popover:347 34% 15%;--secondary:347 28% 21%;--muted:347 28% 21%;--muted-foreground:12 24% 74%;--border:347 26% 27%;--input:347 26% 29%;--destructive:24 90% 40%}" +
+    ":root:not(.dark){--primary:352 72% 37%;--accent:352 72% 37%;--ring:352 72% 37%;--destructive:28 100% 27%;--background:20 60% 98.500%}" +
+    ".trang-cu,main:has(> .trang-cu) ~ div{--bg:#1c0a13;--card:#33141f;--border:#5e2a39;--text-soft:#d3b3b4}.trang-cu .top{background:rgba(44,13,26,.88)!important}" +
+    "[class*='index-module'][class*='__nutPhu'],[class*='index-module'][class*='__hud']>*{background:rgba(58,8,28,.62)}";
+
   return {
     chung: {
+      logo: "body>header a[href='/']>span:first-child",
       garland: false, orn: false, fall: "none", nutMau: [VANG, "#1a2140"], nut: ["Gọi khinh khí cầu", "Call the balloon"],
       css: "\n.noi{animation:noi 7s ease-in-out infinite}@keyframes noi{0%,100%{transform:translateY(-3px)}50%{transform:translateY(5px)}}" +
         "button.l.dao{pointer-events:none}button.l.dao .cham{pointer-events:auto}.l.dao svg{filter:drop-shadow(0 5px 7px rgba(10,16,40,.28));transform-origin:0 100%;transform:scale(var(--co,1));transition:transform .5s cubic-bezier(.3,.9,.3,1)}.l.dao:hover svg{transform:scale(calc(var(--co,1)*1.06))}.l.dao.nep svg{transform:translateX(-40%) scale(var(--co,1))}.l.dao.nep:hover svg,.l.dao.nep:focus-visible svg{transform:scale(var(--co,1))}" +
@@ -206,7 +216,8 @@ window.LE_HOI_RIENG = function (L) {
         ".sau{animation:sau 14s step-end infinite}.truoc{animation:truoc 14s step-end infinite}@keyframes sau{0%{opacity:0}50%{opacity:1}}@keyframes truoc{0%{opacity:1}50%{opacity:0}}@media (prefers-reduced-motion:reduce){.noi{animation:none}.sau,.truoc{display:none}}"
     },
     noel: {
-      lop: lop(dNoel, 84, "#e5574f", "#4fc3dc", function (x, y) { return thong(x - 6, y, 20, "#2f8a63", 1) + khoi(x + 6, y - 6, 7, "#2f9c8c", "#ffe08a"); }), scene: canhNoel, card: [DEM, "#cdd7f2"],
+      trang: AO_DO, tuyet: { o: "dau", vao: "body>header", hat: 24 },
+      lop: lop(dNoel, 84, "#e5574f", "#4fc3dc", function (x, y) { return thong(x - 6, y, 20, "#2f8a63", 1) + khoi(x + 6, y - 6, 7, "#2f9c8c", "#ffe08a"); }), scene: canhNoel, card: ["#4f0f1f", "#f3d5cf"],
       vi: { h: "Giáng sinh trên đảo nổi", p: "Chúc bạn một mùa lễ ấm áp và nhiều chuyến khám phá mới." }, en: { h: "Christmas on the floating islands", p: "Wishing you a warm holiday full of new discoveries." }
     },
     tet: {
