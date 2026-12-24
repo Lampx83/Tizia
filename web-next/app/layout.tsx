@@ -69,6 +69,8 @@ export const viewport: Viewport = {
 // ⚠️ Danh sách regex dưới đây phải khớp LIGHT_THEME_ROUTES ở lib/theme-routes.ts.
 const themeInit = `(function(){try{var p=(location.pathname||'/').replace(/\\/+$/,'')||'/';var lightOK=/^\\/(index\\.html)?$/.test(p)||/^\\/(kham-pha|on-tap|pricing|league|leaderboard|login|register|complete-profile|dashboard|nang-luc|marketplace|school|space|mo-phong-duoc)(\\/|$)/.test(p);var t=localStorage.getItem('tizia-theme')||'system';var ud=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var d=lightOK?ud:true;document.documentElement.classList.toggle('dark',d);}catch(e){document.documentElement.classList.add('dark');}})();`;
 
+const TRANG_LE_HOI = '^/(index)?$|^/on-tap/?$|^/(kham-pha|pricing|league|leaderboard|login|register|dashboard|nang-luc|marketplace|tinh-nang|cua-hang|chinh-sach-bao-mat|teacher|parent|family)(/|$)';
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // Class `dark` do inline script bên dưới quyết định theo lựa chọn người dùng
@@ -95,6 +97,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}>
           <FeedbackSwitch />
         </Suspense>
+        {/* Trang trí ngày lễ (tệp dùng chung, chép nguyên, không sửa; tự bật và tự tắt theo ngày).
+            Chỉ hiện ở các trang giới thiệu và quản lý; cảnh 3D, phòng thí nghiệm, trò chơi, trang làm bài thì không. */}
+        <script src="/le-hoi.js" defer data-only={TRANG_LE_HOI} />
       </body>
     </html>
   );
