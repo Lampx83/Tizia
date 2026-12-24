@@ -32,12 +32,14 @@ export class Bloom {
     const th = d.th ?? 0, r = d.r ?? 0;
     h.position.set(r * Math.sin(th * RAD), d.y ?? 0, -r * Math.cos(th * RAD));
     h.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -th * RAD);
-    h.userData.organ = { part: d.part, w: d.w, th, ang: d.ang ?? 45, fused: !!d.fused, lay: d.lay ?? (d.w === 'C' && d.fused && !d.free ? 42 : d.ang ?? 45), n: d.n ?? 1, fixed: !!d.fixed, free: !!d.free, no: d.no, quay: d.quay, on: d.on };
+    h.userData.organ = { part: d.part, w: d.w, th, ang: d.ang ?? 45, fused: !!d.fused, lay: d.lay ?? (d.w === 'C' && d.fused && !d.free ? 42 : d.ang ?? 45), n: d.n ?? 1, fixed: !!d.fixed, free: !!d.free, no: d.no, quay: d.quay, on: d.on, o: d.o ?? 1 };
     if (d.open) { const o = new THREE.Group(); d.open.flat().filter(Boolean).forEach((m) => o.add(m)); o.visible = false; h.add(o); h.userData.open = o; h.userData.body = body; }
     this.root.add(h); this.organs.push(h); return h;
   }
-  /** Nhị đính trên ống tràng (on): vẫn là một phần riêng, gắp tràng thì nhị ở lại quanh vòi. */
+  /** Nhị dính nhau, đính trên ống tràng (on): gắp tràng thì cả bộ nhị ở lại quanh vòi. */
   nhiDinh(on, n, ...objs) { return this.add({ part: 'nhi', w: 'A', fused: true, n, ang: 0, on }, ...objs); }
+  /** Một nhị rời đính trên ống tràng: mỗi nhị gắp riêng được. */
+  nhiRoi(on, d, ...objs) { return this.add({ part: 'nhi', w: 'A', n: 1, ang: 0, on, ...d }, ...objs); }
   cut(...m) { m.flat().forEach((k) => this.section.add(k)); }
 }
 
@@ -98,7 +100,7 @@ function duaCan() {
   };
   b.add({ part: 'canh', w: 'C', fused: true, n: 5, ang: 0, open: parts(38, 322) }, parts(0, 360));
   const s = stamen({ L: 0.05, ang: 0, r: 0.012, aL: 0.26, aW: 0.075, dy: 0.55 });
-  b.nhiDinh('canh', 5, mesh(merge(ring(5, 0).map((t) => placed(merge([s.fil, s.an]), t, 0.135, 2.12))), tissue({ color: 0xf6e08a })));
+  ring(5, 0).forEach((th) => b.nhiRoi('canh', { th, r: 0.135, y: 2.12 }, mesh(merge([s.fil, s.an]), tissue({ color: 0xf6e08a }))));
   const ov = (s) => blob(0.05, 0.17, 0.045, [0, 0.19, s * 0.047], 14);
   const st = [sweep([[0, 0.33, 0], [0, 1.2, 0], [0, 2.02, 0]], 0.014, 16, 6)];
   b.add({ part: 'nhuy', w: 'G', n: 2, ang: 0, fused: true }, mesh(merge([ov(-1), ov(1)]), tissue({ color: 0xa9c96b, coat: 0.2 })), mesh(merge(st), tissue({ color: 0xf0f3cf })), mesh(merge([lathe([[0.012, 2.0], [0.05, 2.03], [0.055, 2.1], [0.03, 2.16], [0.012, 2.2]], 18)]), tissue({ color: 0xd9e8a0, coat: 0.4 })));
@@ -121,7 +123,7 @@ function caDocDuoc() {
   };
   b.add({ part: 'canh', w: 'C', fused: true, n: 5, ang: 0, open: parts(46, 314) }, parts(0, 360));
   const s = stamen({ L: 6.4, ang: [[0, 0], [1, 1]], r: 0.045, aL: 1.15, aW: 0.24, dy: 0.45 }), at = ring(5, 36), chan = sweep([[0, -4.3, 0.06], [0, -2, 0.03], [0, 0.05, 0]], (t) => 0.026 + 0.019 * t, 16, 7);
-  b.nhiDinh('canh', 5, mesh(merge(at.flatMap((t) => [placed(s.fil, t, 0.4, 5.6), placed(chan, t, 0.4, 5.6)])), tissue({ color: 0xf3f3da })), mesh(merge(at.map((t) => placed(s.an, t, 0.4, 5.6))), tissue({ color: 0xf0e6b0, rough: 0.85 })));
+  at.forEach((th) => b.nhiRoi('canh', { th, r: 0.4, y: 5.6 }, mesh(merge([s.fil, chan]), tissue({ color: 0xf3f3da })), mesh(s.an.clone(), tissue({ color: 0xf0e6b0, rough: 0.85 }))));
   const op = [[0.05, 0.05], [0.36, 0.18], [0.42, 0.55], [0.28, 1.05], [0.06, 1.35]], ov = lathe(op, 32), rnd = rng('dat'), bumps = [];
   for (let i = 0; i < 90; i++) { const y = 0.2 + rnd() * 0.95, r = lerp(0.42, 0.22, smooth(0.5, 1.2, y)); bumps.push(placed(blob(0.03, 0.03, 0.055, [0, 0, 0], 6), rnd() * 360, r, y)); }
   b.add({ part: 'nhuy', w: 'G', n: 2, ang: 0, fused: true }, mesh(merge([ov, ...bumps]), tissue({ color: 0x9fc06a })), mesh(sweep([[0, 1.25, 0], [0, 6, 0], [0, 12.4, 0]], (t) => 0.05 + 0.02 * t, 24, 8), tissue({ color: 0xeef0cc })), mesh(merge([blob(0.09, 0.3, 0.15, [0, 12.6, -0.09], 14), blob(0.09, 0.3, 0.15, [0, 12.6, 0.09], 14)]), tissue({ color: 0xc9d98a, rough: 0.9 })));
@@ -202,7 +204,7 @@ function ichMau() {
   };
   b.add({ part: 'canh', w: 'C', fused: true, n: 5, ang: 0, open: parts(215, 505) }, parts(0, 360));
   const st = [S(1.12, 0.17, 1), S(1.12, 0.17, -1), S(0.99, 0.15, 1.7), S(0.99, 0.15, -1.7)];
-  b.nhiDinh('canh', 4, mesh(merge(st.map((k) => k[0])), tissue({ color: 0xf6dcea })), mesh(merge(st.map((k) => k[1])), tissue({ color: 0x8d5a86, rough: 0.8 })));
+  st.forEach(([chi, bao]) => b.nhiRoi('canh', {}, mesh(chi, tissue({ color: 0xf6dcea })), mesh(bao, tissue({ color: 0x8d5a86, rough: 0.8 }))));
   const lobe = merge(ring(4, 45).map((th) => placed(blob(0.034, 0.05, 0.034, [0, 0.055, 0], 12), th, 0.036, 0)));
   b.add({ part: 'nhuy', w: 'G', n: 2, ang: 0, fused: true }, mesh(lobe, tissue({ color: 0x9cc25e, coat: 0.2 })), mesh(merge([sweep([[0, 0.02, 0], [0, 0.45, 0], [0, 0.8, -0.07], [0, 1.1, -0.19]], 0.008, 20, 6), sweep([[0, 1.095, -0.188], [0, 1.14, -0.185], [0, 1.18, -0.16]], 0.006, 6, 5), sweep([[0, 1.095, -0.188], [0, 1.13, -0.21], [0, 1.16, -0.23]], 0.006, 6, 5)]), tissue({ color: 0xf2d8e8 })));
   b.add({ part: 'dia', w: 'D', fixed: true }, mesh(lathe([[0.0, -0.005], [0.07, 0.0], [0.072, 0.014], [0.0, 0.022]], 24), tissue({ color: 0xd7dc7c, coat: 0.6 })));
@@ -363,12 +365,16 @@ export function sen(kieu = 'no') {
     const [tr, ng] = mau(loai); for (let i = 0; i < n; i++, k++) { const z = 1 + 0.05 * Math.sin(k * 2.7), d = 5 * Math.sin(k * 1.9) * (kieu === 'no' ? 1 : 0.3); b.add({ part: loai === 'ngoai' ? 'bao-ngoai' : 'bao-hoa', w: 'P', th: (k * G) % 360, r: 0.62, y: 0.02 + q * 0.11, ang: ang[1][1] - 6 }, twoSided(muiSen(L * z, ang.map(([t, a], e) => [t, a + (e ? d : 0)]), petal({ L: L * z, W, claw: 0.36, m: 0.5, e: 0.3, er: 0.24, ek: 1.35, ang: ang.map(([t, a], e) => [t, a + (e ? d : 0)]), cup: kieu === 'no' ? 0.5 : 0.42, ruf: kieu === 'no' ? 0.035 : 0.012, rn: 2, wave: 0.02, ph: k, nu: 30, nv: 20 })), tr, ng)); }
   });
   if (kieu !== 'no') return b; // nụ và hoa hé: nhị, gương còn khuất trong bao hoa
-  const fil = [], an = [], ap = [], rnd = rng('sen');
+  const nhi = [], rnd = rng('sen');
   // gạo sen: phần phụ trắng ở đầu nhị, thắt ở gốc, phình ở ngọn và gập như móc câu về phía gương
   const gao = [0.3, 0.42, 0.2].map((k) => sweep([[0, 0, 0], [0, 0.16, 0.015], [0, 0.31, k * 0.3], [0, 0.36, k * 0.3 + 0.14], [0, 0.33, k * 0.3 + 0.26]], (t) => 0.018 + 0.052 * smooth(0.25, 0.8, t) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 9))), 9, 6));
   for (let i = 0; i < 210; i++) { const th = i * G, L = 1.5 + rnd() * 0.5, a = 52 + rnd() * 34 - (i % 3) * 8, s = stamen({ L, ang: [[0, a], [1, a - 28]], r: 0.026, aL: 1.0, aW: 0.115, pose: -8, dy: 0.5 }); const sp = spine(L, [[0, a], [1, a - 28]])(1), y = 0.35 + (i % 5) * 0.09;
-    fil.push(placed(sweep([[0, 0, 0], [0, sp.y * 0.55, -sp.r * 0.5], [0, sp.y, -sp.r]], 0.022, 4, 4), th, 0.66, y)); an.push(placed(s.an, th, 0.66, y)); const aa = sp.a - 8 * RAD; const g = gao[i % 3].clone(); g.rotateX(-aa); g.translate(0, sp.y + Math.cos(aa) * 0.97, -(sp.r + Math.sin(aa) * 0.97)); ap.push(placed(g, th, 0.66, y)); }
-  b.add({ part: 'nhi', w: 'A', fused: true, free: true, n: 210, ang: 0 }, mesh(merge(fil), tissue({ color: 0xfbf3cf })), mesh(merge(an), tissue({ color: 0xf5c932, rough: 0.9, glow: 0.15 })), mesh(merge(ap), tissue({ color: 0xfffbea, glow: 0.2 })));
+    const aa = sp.a - 8 * RAD; const g = gao[i % 3].clone(); g.rotateX(-aa); g.translate(0, sp.y + Math.cos(aa) * 0.97, -(sp.r + Math.sin(aa) * 0.97)); nhi.push({ th: th % 360, y, xa: sp.r, a: a - 14, g: [sweep([[0, 0, 0], [0, sp.y * 0.55, -sp.r * 0.5], [0, sp.y, -sp.r]], 0.022, 4, 4), s.an, g] }); }
+  const mo = [{ color: 0xfbf3cf }, { color: 0xf5c932, rough: 0.9, glow: 0.15 }, { color: 0xfffbea, glow: 0.2 }];
+  // nhị sen rời từng cái: tám nhị ngả ra ngoài nhất quanh hoa gắp lẻ được, phần còn lại gắp cả lượt
+  const le = Array.from({ length: 8 }, (_, q) => nhi.filter((n) => Math.floor(n.th / 45) === q).sort((m, n) => n.xa - m.xa)[0]), con = nhi.filter((n) => !le.includes(n));
+  le.forEach((n) => b.add({ part: 'nhi', w: 'A', fused: true, th: n.th, r: 0.66, y: n.y, ang: 0, lay: n.a }, n.g.map((g, j) => mesh(g, tissue(mo[j])))));
+  b.add({ part: 'nhi-con-lai', w: 'A', fused: true, free: true, n: con.length, ang: 0, o: 5 }, mo.map((m, j) => mesh(merge(con.map((n) => placed(n.g[j], n.th, 0.66, n.y))), tissue(m))));
   const rp = [[0.5, 0], [0.6, 0.6], [0.9, 1.6], [1.5, 2.55], [1.62, 2.72], [1.45, 2.8], [0.8, 2.82], [0, 2.82]], rec = lathe(rp, 60);
   const spots = [[0, 0], ...ring(6, 0).map((t) => [0.62, t]), ...ring(11, 8).map((t) => [1.18, t])];
   b.add({ part: 'de', w: 'R', fixed: true }, mesh(rec, tissue({ tex: { stops: [[0, '#7f9a48'], [0.6, '#a9b04a'], [1, '#c2bd58']], veins: 11, parallel: true, vein: 'rgba(120,140,40,0.35)' } })), mesh(merge(spots.map(([r, t]) => placed(new THREE.TorusGeometry(0.17, 0.035, 8, 20).rotateX(Math.PI / 2), t, r, 2.83))), tissue({ color: 0x9fae3c })));
@@ -487,7 +493,7 @@ function layOn() { // dựng theo ảnh mẫu mổ thật: ống bao hoa cong, 6
   const phan = { stops: [[0, '#d9a3bb'], [0.5, '#c07a9e'], [1, '#8c3a72']], veins: 3, parallel: true, vein: 'rgba(90,20,70,0.35)' };
   b.add({ part: 'bao-hoa', w: 'P', fused: true, n: 6, ang: 0 }, mesh(C(ong), tissue({ tex: { stops: [[0, '#c4d59a'], [0.4, '#e3e9c6'], [1, '#f4eedb']], veins: 13, parallel: true, vein: 'rgba(140,160,90,0.3)' }, glow: 0.14 })), cac);
   // nhị là phần riêng: gắp bao hoa ra thì nhị còn lại quanh vòi
-  b.nhiDinh('bao-hoa', 3, mesh(merge(fil), tissue({ color: 0xf2eddb, glow: 0.18, rough: 0.5 })), mesh(merge(an), tissue({ tex: phan, glow: 0.12, rough: 0.7 })));
+  fil.forEach((g, i) => b.nhiRoi('bao-hoa', {}, mesh(g, tissue({ color: 0xf2eddb, glow: 0.18, rough: 0.5 })), mesh(an[i], tissue({ tex: phan, glow: 0.12, rough: 0.7 }))));
   // bầu dưới 3 góc tù, có rãnh; vòi mảnh vượt trên bao phấn, đầu chia 3 nhánh dẹt
   const op = [[0.1, 0], [0.25, 0.06], [0.32, 0.4], [0.31, 0.85], [0.22, 1.1], [0.1, 1.15]], ov = tube({ prof: op, nv: 72, nu: 34, mod: (t, th, r, y) => [r * (1 - 0.09 * Math.cos(3 * th) * Math.sin(Math.PI * t) - 0.035 * Math.cos(6 * th)), y] });
   const V = [0, 7.95, -1.18], nh = [[-0.46, 0.5, 0.12], [0.5, 0.42, 0.2], [0.06, 0.62, -0.3]].map(([x, y, z]) => { const g = sweep([[0, 0, 0], [x * 0.2, y * 0.5, z * 0.3], [x * 0.7, y * 0.98, z], [x * 1.25, y * 1.02, z * 1.25]], (t) => 0.026 + 0.055 * smooth(0.45, 0.95, t), 16, 9); return g.translate(...V); });

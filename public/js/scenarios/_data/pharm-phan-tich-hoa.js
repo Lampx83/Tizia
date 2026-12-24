@@ -53,7 +53,7 @@ export const FLOWER_SPECIMENS = [
     bo: {
       dai: { ten: 'Lá đài', mo: '5 lá đài hẹp, dài 2–6 mm, chia gần tới gốc.' },
       canh: { ten: 'Tràng hoa hình đinh', mo: '5 cánh dính thành ống dài 2,5–3 cm, họng thắt và có lông; thuỳ dài 1,2–2 cm, vặn. Nhị dính ở mặt trong ống tràng.' },
-      nhi: { ten: 'Nhị', mo: '5 nhị dính ở chỗ ống tràng phình ra, không thò ra ngoài, xếp xen kẽ thuỳ tràng.' },
+      nhi: { ten: 'Nhị', mo: '5 nhị rời nhau, mỗi nhị đính riêng ở chỗ ống tràng phình ra, không thò ra ngoài, xếp xen kẽ thuỳ tràng.' },
       nhuy: { ten: 'Bộ nhuỵ', mo: '2 lá noãn: hai bầu rời nhau, vòi chung một sợi, đầu nhuỵ phình to.' },
       dia: { ten: 'Đĩa mật', mo: '2 vảy hẹp, xếp xen kẽ với 2 bầu.' },
       cuong: { ten: 'Cuống hoa', mo: 'Rất ngắn, hoa mọc ở kẽ lá.' },
@@ -74,7 +74,7 @@ export const FLOWER_SPECIMENS = [
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình ống dài 4–9 cm, 5 lá đài dính nhau, miệng 5 răng.' },
       canh: { ten: 'Tràng hoa hình phễu', mo: 'Dài 14–20 cm, miệng rộng 6–10 cm, xếp nếp, 5 thuỳ có mũi nhọn.' },
-      nhi: { ten: 'Nhị', mo: '5 nhị dính trên ống tràng, không thò ra ngoài; bao phấn dài 1–1,2 cm.' },
+      nhi: { ten: 'Nhị', mo: '5 nhị rời nhau, đính trên ống tràng, không thò ra ngoài; bao phấn dài 1–1,2 cm.' },
       nhuy: { ten: 'Bộ nhuỵ', mo: '2 lá noãn dính nhau, bầu có gai mềm; vòi dài, núm hai mảnh.' },
       cuong: { ten: 'Cuống hoa', mo: 'Ngắn, thường ánh tím.' },
     },
@@ -140,7 +140,7 @@ export const FLOWER_SPECIMENS = [
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình ống chuông dài 6–8 mm, 5 răng nhọn như gai.' },
       canh: { ten: 'Tràng hoa hai môi', mo: 'Dài 1–1,2 cm. Môi trên (2 cánh) thẳng, lõm, có lông; môi dưới (3 cánh) có thuỳ giữa hình tim ngược.' },
-      nhi: { ten: 'Nhị', mo: '4 nhị dính trên ống tràng, hai dài hai ngắn; đôi phía trước dài hơn.' },
+      nhi: { ten: 'Nhị', mo: '4 nhị rời nhau, đính trên ống tràng, hai dài hai ngắn; đôi phía trước dài hơn.' },
       nhuy: { ten: 'Bộ nhuỵ', mo: '2 lá noãn, vách giả chia bầu thành 4 thuỳ. Vòi đính ở gốc bầu, núm chẻ hai.' },
       dia: { ten: 'Đĩa mật', mo: 'Vòng nhỏ dưới chân bầu.' },
     },
@@ -251,6 +251,7 @@ export const FLOWER_SPECIMENS = [
       'bao-ngoai': { ten: 'Phiến bao hoa ngoài cùng', mo: 'Vài phiến nhỏ, hơi lục, sớm rụng.' },
       'bao-hoa': { ten: 'Phiến bao hoa', mo: 'Nhiều phiến, dài 5–10 cm, rộng 3–5 cm, xếp xoắn.' },
       nhi: { ten: 'Nhị (tua sen)', mo: 'Khoảng 200–400 nhị rời, đầu có phần phụ màu trắng hình chuỳ, cong như móc, gọi là gạo sen.' },
+      'nhi-con-lai': { ten: 'Các nhị còn lại', mo: 'Cũng là nhị rời từng cái như các nhị vòng ngoài; ở đây gắp cả lượt cho nhanh.' },
       nhuy: { ten: 'Lá noãn', mo: 'Các lá noãn rời hình lọ, cổ thắt, đầu nhuỵ dẹt; mỗi cái nằm chìm trong một hốc của đế hoa, chứa 1 noãn.' },
       de: { ten: 'Đế hoa (gương sen)', mo: 'Hình nón ngược, xốp.' },
       cuong: { ten: 'Cuống hoa', mo: 'Dài, có gai nhỏ, vươn khỏi mặt nước.' },
@@ -335,7 +336,7 @@ export const FLOWER_SPECIMENS = [
     bo: {
       'la-bac': { ten: 'Lá bắc', mo: '2 lá bắc màu lục ôm lấy bầu và gốc ống bao hoa.' },
       'bao-hoa': { ten: 'Bao hoa', mo: '6 phiến màu như cánh hoa, xếp 2 vòng, gốc dính thành ống hẹp hơi cong. Phiến phía trên lớn nhất, che bộ nhị.' },
-      nhi: { ten: 'Bộ nhị', mo: '3 nhị đính trên ống bao hoa, cùng nghiêng về một phía dưới phiến trên. Bao phấn dài, tím hồng, gốc hình mũi tên.' },
+      nhi: { ten: 'Nhị', mo: '3 nhị rời nhau, đính trên ống bao hoa, cùng nghiêng về một phía dưới phiến trên. Bao phấn dài, tím hồng, gốc hình mũi tên.' },
       nhuy: { ten: 'Bộ nhuỵ', mo: '3 lá noãn dính nhau. Bầu dưới, 3 góc tù; vòi mảnh, dài hơn nhị, đầu chia 3 nhánh dẹt.' },
     },
     dap: { doiXung: 'khong-deu', gioi: 'luong', P: ['(3+3)'], A: ['3'], G: ['(3)'], bau: 'duoi', o: ['3'], dinhNoan: 'trung-tru' },
