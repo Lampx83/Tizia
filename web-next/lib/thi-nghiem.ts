@@ -52,4 +52,12 @@ export const THI_NGHIEM: Record<string, BaiThiNghiem> = {
   'nong-trai': { ten: 'Nông trại đếm số', nhom: 'Mầm non', mo: 'Đếm và bấm vào các con vật trong nông trại theo lời cô giáo.', ve: ['preschool', 'mam'], noiDung: true },
   'do-vat': { ten: 'Từ vựng trong căn phòng', nhom: 'Ngoại ngữ', mo: 'Bấm vào đồ vật trong phòng 3D để nghe tên, rồi tìm đúng đồ vật theo từ nghe được.', ve: ['language', 'main-hall'], noiDung: true },
   'lai-xe': { ten: 'Tập lái trong sa hình', nhom: 'Lái xe', mo: 'Lái ô tô qua các bài sa hình: xuất phát, dừng nhường đường, dừng ngang dốc, ghép xe vào nơi đỗ.', ve: ['driving', 'sim-room'] },
+  'qua-duong': { ten: 'Qua đường an toàn', nhom: 'An toàn giao thông', mo: 'Chọn chỗ qua đường, đợi đèn xanh, nhìn hai bên, giơ tay xin đường.', ve: ['primary', 'health'] },
+  'dong-ho': { ten: 'Xem đồng hồ', nhom: 'Toán', mo: 'Kéo kim đồng hồ, nhìn mặt trời lên rồi lặn theo từng giờ trong ngày.', ve: ['primary', 'g2'] },
+  'phan-so': { ten: 'Phân số bằng bánh', nhom: 'Toán', mo: 'Chia hai chiếc bánh, lấy từng miếng để so sánh và quy đồng phân số.', ve: ['primary', 'g4'] },
+  'xep-khoi': { ten: 'Xếp khối', nhom: 'Toán', mo: 'Xếp các khối cho khớp hình nhìn từ trước, từ bên và từ trên.', ve: ['primary', 'g1'] },
+  'bach-dang': { ten: 'Trận Bạch Đằng năm 938', nhom: 'Lịch sử', mo: 'Đóng cọc, chờ triều lên, nhử địch vào sông rồi phản công khi nước rút.', ve: ['secondary', 'tradition'] },
+  'dia-hinh': { ten: 'Địa hình và đường đồng mức', nhom: 'Địa lí', mo: 'Đắp núi, đào thung lũng bằng tay và nhìn đường đồng mức hiện ra trên bản đồ.', ve: ['secondary', 'grade6'] },
+  'may-phat-dien': { ten: 'Máy phát điện', nhom: 'Vật lí', mo: 'Đẩy nam châm qua cuộn dây, quay khung dây giữa hai cực từ để thắp sáng đèn.', ve: ['highschool', 'lab_phys'] },
+  'xac-suat': { ten: 'Xác suất', nhom: 'Toán', mo: 'Gieo xúc xắc, tung đồng xu hàng trăm lần và so với xác suất tính được.', ve: ['highschool', 'grade10'] },
 };

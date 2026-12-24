@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dungDao, dao, TRUONG } from '/campus-proto/dao.js?v=2';
 import { Kit, makeTree, mat, signBoard, rnd } from '/campus-proto/buildings-3d.js?v=2';
 import { Batch, robot, robotSong, walkPose } from '/js/3d/kit.js?v=2';
-import { VAT, THEO_SIM } from '/js/3d/do-vat.js?v=8';
+import { VAT, THEO_SIM } from '/js/3d/do-vat.js?v=9';
 
 const { PI, sin, cos, min, max, abs, hypot, atan2, round, floor, ceil } = Math, clamp = (v, a, b) => min(b, max(a, v)), lech = (a, b) => atan2(sin(a - b), cos(a - b));
 export const THU_TU = ['preschool', 'primary', 'secondary', 'highschool', 'language', 'it', 'pharmacy', 'medicine', 'safety', 'driving'];

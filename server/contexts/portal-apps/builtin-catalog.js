@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-24-v15-truong-an-toan';
+export const CATALOG_VERSION = '2026-12-24-v16-tam-phong-pho-thong';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -303,6 +303,30 @@ export const BUILTIN_APPS = [
   { alias: 'tn-mang-no-ron', name: 'Mạng nơ-ron học thế nào', icon: '🧠',
     description: 'Huấn luyện một mạng nơ-ron nhỏ ngay trên máy và nhìn ranh giới phân loại đổi dần.',
     target_url: '/thi-nghiem/mang-no-ron', category: 'lab', domain: 'it' },
+  { alias: 'tn-qua-duong', name: 'Qua đường an toàn', icon: '🚸',
+    description: 'Chọn chỗ qua đường, đợi đèn xanh, nhìn hai bên, giơ tay xin đường.',
+    target_url: '/thi-nghiem/qua-duong', category: 'lab', domain: 'primary' },
+  { alias: 'tn-dong-ho', name: 'Xem đồng hồ', icon: '🕰️',
+    description: 'Kéo kim đồng hồ, nhìn mặt trời lên rồi lặn theo từng giờ.',
+    target_url: '/thi-nghiem/dong-ho', category: 'lab', domain: 'primary' },
+  { alias: 'tn-phan-so', name: 'Phân số bằng bánh', icon: '🍰',
+    description: 'Chia bánh, lấy từng miếng để so sánh và quy đồng phân số.',
+    target_url: '/thi-nghiem/phan-so', category: 'lab', domain: 'primary' },
+  { alias: 'tn-xep-khoi', name: 'Xếp khối', icon: '🧊',
+    description: 'Xếp khối cho khớp hình nhìn từ trước, từ bên và từ trên.',
+    target_url: '/thi-nghiem/xep-khoi', category: 'lab', domain: 'primary' },
+  { alias: 'tn-bach-dang', name: 'Trận Bạch Đằng năm 938', icon: '⛵',
+    description: 'Đóng cọc, chờ triều lên, nhử địch rồi phản công khi nước rút.',
+    target_url: '/thi-nghiem/bach-dang', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-dia-hinh', name: 'Địa hình và đường đồng mức', icon: '⛰️',
+    description: 'Đắp núi bằng tay, nhìn đường đồng mức hiện ra trên bản đồ.',
+    target_url: '/thi-nghiem/dia-hinh', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-may-phat-dien', name: 'Máy phát điện', icon: '🧲',
+    description: 'Đẩy nam châm qua cuộn dây, quay máy phát để thắp sáng đèn.',
+    target_url: '/thi-nghiem/may-phat-dien', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-xac-suat', name: 'Xác suất', icon: '🎲',
+    description: 'Gieo xúc xắc, tung đồng xu hàng trăm lần và so với xác suất tính được.',
+    target_url: '/thi-nghiem/xac-suat', category: 'lab', domain: 'highschool' },
   { alias: 'tn-nong-trai', name: 'Nông trại đếm số', icon: '🐄',
     description: 'Đếm và bấm vào các con vật trong nông trại theo lời cô giáo.',
     target_url: '/thi-nghiem/nong-trai', category: 'lab', domain: 'preschool' },

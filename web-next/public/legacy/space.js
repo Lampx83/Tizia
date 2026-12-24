@@ -74,7 +74,7 @@ if(soTay.length) doVat.push({ name:'Sổ tay: bài đọc ngắn', short:'Sổ t
 if((S.quiz||[]).length || dom==='primary') doVat.push({ name:'Ôn tập: 5 câu hỏi', short:'Ôn tập', ic:'📝', quiz:true, open:moQm });
 // Máy không dựng được 3D: vẫn có danh sách để vào từng mục.
 const danhSach=()=>{ const h=document.getElementById('r3'); h.className='r3 r3-ds'; h.innerHTML=''; doVat.forEach(it=>{ const a=document.createElement(it.href?'a':'button'); if(it.href) a.href=it.href; a.className='r3-muc'; a.innerHTML=`<i>${it.ic}</i>`; a.append(it.name); if(!it.href) a.addEventListener('click',it.open); h.append(a); }); };
-import('/js/3d/room.js?v=9').then(m=>m.mountRoom({ host:document.getElementById('r3'), dom, id, accent:S.accent, items:doVat }))
+import('/js/3d/room.js?v=10').then(m=>m.mountRoom({ host:document.getElementById('r3'), dom, id, accent:S.accent, items:doVat }))
   .then(p=>{ phong=p; if(!p) danhSach(); }).catch(e=>{ console.warn('[phòng 3D]', e); danhSach(); });
 
 // ---- room detail modal ----

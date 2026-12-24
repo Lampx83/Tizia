@@ -2702,6 +2702,7 @@ const SPACES_SAFETY = {
 
 const SIMS = {
   safety: [
+    ['traffic', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'],
     ['fire', 'Chữa cháy', '/thi-nghiem/chua-chay', '🧯'], ['fire', 'Thoát khỏi nhà có khói', '/thi-nghiem/thoat-khoi', '🚪'],
     ['rescue', 'Cứu đuối, dòng xa bờ', '/thi-nghiem/cuu-duoi', '🛟'], ['rescue', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'],
     ['quake', 'Động đất', '/thi-nghiem/dong-dat', '🏚️'], ['quake', 'Trái Đất', '/thi-nghiem/trai-dat', '🌍'],
@@ -2742,6 +2743,7 @@ const SIMS = {
     ['sim', 'Thi OSCE', '/GC07-osce-championship', '🏆'],
   ],
   highschool: [
+    ['lab_phys', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['grade12', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['grade10', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['grade10', 'Địa hình và đường đồng mức', '/thi-nghiem/dia-hinh', '⛰️'], ['hall', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['grade11', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'],
     ['medical', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['medical', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
     ['gym', 'Ném bóng rổ', '/thi-nghiem/nem-ro', '🏀'], ['gym', 'Ném xiên', '/thi-nghiem/nem-xien', '🎯'],
     ['arts', 'Đàn piano', '/thi-nghiem/dan-piano', '🎹'], ['arts', 'Nặn gốm', '/thi-nghiem/nan-gom', '🏺'],
@@ -2760,6 +2762,7 @@ const SIMS = {
     ['bike', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
   ],
   secondary: [
+    ['tradition', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['grade6', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['grade6', 'Địa hình và đường đồng mức', '/thi-nghiem/dia-hinh', '⛰️'], ['grade6', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['grade7', 'Xếp khối', '/thi-nghiem/xep-khoi', '🧊'], ['grade8', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['grade9', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['lab', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['library', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['youthunion', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'],
     ['medical', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['medical', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
     ['tech', 'Lắp ráp máy tính', '/thi-nghiem/lap-may-tinh', '🖥️'], ['tech', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'], ['tech', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
     ['gym', 'Ném bóng rổ', '/thi-nghiem/nem-ro', '🏀'], ['gym', 'Ném xiên', '/thi-nghiem/nem-xien', '🎯'],
@@ -2779,6 +2782,7 @@ const SIMS = {
     ['english', 'Luyện phát âm', '/luyen-phat-am', '🎙️'],
   ],
   primary: [
+    ['g1', 'Xếp khối', '/thi-nghiem/xep-khoi', '🧊'], ['g1', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'], ['g2', 'Xem đồng hồ', '/thi-nghiem/dong-ho', '🕰️'], ['g3', 'Xem đồng hồ', '/thi-nghiem/dong-ho', '🕰️'], ['g3', 'Xếp khối', '/thi-nghiem/xep-khoi', '🧊'], ['g4', 'Phân số bằng bánh', '/thi-nghiem/phan-so', '🍰'], ['g5', 'Phân số bằng bánh', '/thi-nghiem/phan-so', '🍰'], ['g5', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['g4', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['doi', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'], ['health', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'],
     ['health', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['health', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
     ['gym', 'Ném bóng rổ', '/thi-nghiem/nem-ro', '🏀'],
     ['art', 'Nặn gốm', '/thi-nghiem/nan-gom', '🏺'],
@@ -2798,6 +2802,7 @@ const SIMS = {
     ['english', 'Luyện phát âm', '/luyen-phat-am', '🎙️'], ['science', 'Ngày đêm và bốn mùa', '/thi-nghiem/trai-dat', '🌍'],
   ],
   preschool: [
+    ['la', 'Xếp khối', '/thi-nghiem/xep-khoi', '🧊'], ['choi', 'Xếp khối', '/thi-nghiem/xep-khoi', '🧊'], ['la', 'Xem đồng hồ', '/thi-nghiem/dong-ho', '🕰️'], ['mam', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'], ['la', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'],
     ['choi', 'Đàn piano', '/thi-nghiem/dan-piano', '🎹'], ['choi', 'Nặn gốm', '/thi-nghiem/nan-gom', '🏺'],
     ['la', 'Đàn piano', '/thi-nghiem/dan-piano', '🎹'], ['la', 'Cây lớn lên', '/thi-nghiem/cay-lon', '🌱'],
     ['mam', 'Nông trại đếm số', '/thi-nghiem/nong-trai', '🐄'], ['la', 'Bão số học', '/bao-so-hoc', '🔢'],
