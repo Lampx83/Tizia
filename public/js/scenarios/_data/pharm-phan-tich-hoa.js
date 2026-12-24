@@ -348,7 +348,7 @@ export const FLOWER_SPECIMENS = [
   },
 ];
 
-for (const s of FLOWER_SPECIMENS) { s.qua = FLOWER_FRUITS[s.id]; s.mau.push({ id: `${s.id}:qua`, ten: 'Quả' }, { id: `${s.id}:hat`, ten: 'Hạt' }); }
+for (const s of FLOWER_SPECIMENS) { s.qua = FLOWER_FRUITS[s.id]; s.mau.push({ id: `${s.id}:qua`, ten: 'Quả' }, ...(s.qua.gia ? [{ id: `${s.id}:qua-gia`, ...s.qua.gia }] : []), { id: `${s.id}:hat`, ten: 'Hạt' }); }
 
 // Khoá lưỡng phân định họ — chỉ dùng cho 15 mẫu của phòng này.
 export const FLOWER_KEY = {

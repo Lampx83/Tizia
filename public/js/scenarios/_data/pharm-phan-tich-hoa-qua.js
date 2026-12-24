@@ -78,9 +78,9 @@ export const FLOWER_FRUITS = {
     luuY: ['Tách thành 2 phần quả nhưng từng phần không nứt nên hạt vẫn nằm kín bên trong.'], nguon: [`${FOC}, Apiaceae`, WD],
   },
   sen: {
-    ten: 'Nhiều quả bế', mo: 'Mỗi lá noãn rời cho một quả vỏ cứng, dài 1–2 cm, nằm trong một ổ của gương sen.', hat: 'Hai lá mầm dày màu trắng ôm tâm sen xanh.', dung: 'Hạt (Liên nhục), tâm sen (Liên tâm), gương sen (Liên phòng)',
+    ten: 'Nhiều quả bế', mo: 'Mỗi lá noãn rời cho một quả vỏ cứng, dài 1–2 cm, nằm trong một ổ của gương sen. Mẫu này là gương tươi, quả còn xanh.', gia: { ten: 'Gương già', mo: 'Miệng ổ mở rộng, quả tím xám nằm lỏng trong ổ. Có ổ quả bị lép, có ổ đã rụng quả.' }, hat: 'Hai lá mầm dày màu trắng ôm tâm sen xanh.', dung: 'Hạt (Liên nhục), tâm sen (Liên tâm), gương sen (Liên phòng)',
     dap: { loai: ['be'], vo: ['kho'], mo: ['khong'], soHat: ['1'], noiNhu: ['khong'], laMam: ['2'] },
-    bo: { de: b('Gương sen', 'Đế hoa lớn lên, xốp, mặt phẳng rộng 5–10 cm. Không phải là quả.'), 'qua-be': b('Quả bế', 'Vỏ dày, chín thì sẫm màu và rất cứng. Dân gian vẫn gọi là hạt sen.'), hat: b('Hạt', 'Mỗi quả 1 hạt.'), 'tam-sen': b('Tâm sen', 'Chồi mầm xanh với các lá non gập xuống, vị đắng.'), cuong: CUONG, 'vo-qua': b('Vỏ quả', 'Dày và cứng.'), 'vo-hat': b('Vỏ hạt', 'Màng mỏng màu nâu đỏ.'), 'la-mam': b('Lá mầm', 'Hai lá dày, nhiều tinh bột. Phần ăn được.') },
+    bo: { de: b('Gương sen', 'Đế hoa lớn lên, xốp, mặt trên phẳng rộng 5–10 cm, mép lượn sóng. Không phải là quả.'), 'qua-be': b('Quả bế', 'Lúc non xanh, đỉnh có chấm nâu là vết đầu nhuỵ. Chín thì vỏ sẫm màu và rất cứng. Dân gian vẫn gọi là hạt sen.'), hat: b('Hạt', 'Mỗi quả 1 hạt.'), 'qua-lep': b('Quả lép', 'Lá noãn không phát triển thành quả chắc, còn nhỏ, không có hạt.'), 'tam-sen': b('Tâm sen', 'Chồi mầm xanh với các lá non gập xuống, vị đắng.'), cuong: CUONG, 'vo-qua': b('Vỏ quả', 'Dày và cứng.'), 'vo-hat': b('Vỏ hạt', 'Màng mỏng màu nâu đỏ.'), 'la-mam': b('Lá mầm', 'Hai lá dày, nhiều tinh bột. Phần ăn được.') },
     luuY: ['Flora of China in cỡ quả là 1,0–2,0 × 7–15 cm, có vẻ nhầm đơn vị ở số sau; mô hình dựng dài 1,7 cm, rộng 1,2 cm.', 'Nội nhũ có rất ít lúc đầu; hạt chín dự trữ trong lá mầm.'], nguon: [`${FOC}, Nelumbonaceae`, WD],
   },
   'muop-dang': {

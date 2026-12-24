@@ -13,7 +13,7 @@ type Dap = { doiXung: string; gioi: string; K?: string[]; C?: string[]; P?: stri
 type Qua = { ten: string; mo: string; hat: string; dung?: string; dap: Record<string, string[]>; bo: Record<string, { ten: string; mo: string }>; luuY: string[]; nguon: string[] };
 type Mau = {
   id: string; ten: string; la: string; ho: string; hoVi: string; lop: string; mua: string; boPhanDung: string;
-  mau: { id: string; ten: string; bo?: Record<string, string> }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh: string; phu?: { E?: string };
+  mau: { id: string; ten: string; mo?: string; bo?: Record<string, string> }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh: string; phu?: { E?: string };
   so: SoDo; cat: Cat; dauHieu: string[]; luuY: string[]; nguon: string[]; qua?: Qua;
 };
 type Buoc = { id: number; a: [string, string | number]; b: [string, string | number] };
@@ -133,7 +133,7 @@ export default function Page() {
     window.addEventListener('tizia-flower-lab', start);
     if (window.TiziaFlowerLab) start();
     else if (!document.getElementById('tizia-flower-lab')) {
-      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=10';
+      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=11';
       sc.onerror = () => setLoi('Không tải được phần dựng hình 3D. Kiểm tra mạng rồi tải lại trang.'); document.head.appendChild(sc);
     }
     return () => { huy = true; window.removeEventListener('tizia-flower-lab', start); lab.current?.dispose(); lab.current = null; setReady(false); };
@@ -141,7 +141,7 @@ export default function Page() {
 
   React.useEffect(() => {
     if (!ready || !mauId || !lab.current) return;
-    const quaHat = /:(qua|hat)$/.test(mauId);
+    const quaHat = /:(qua|qua-gia|hat)$/.test(mauId);
     setPick(null); setCut(false); setNo(0); if (quaHat) setNgang(false); if (/:canh$|^tieu-hoi:cum$/.test(mauId)) { setTool('xem'); setNgang(false); }
     try { lab.current.load(mauId, an ? { E: 'Vòng 1', B: 'Vòng', K: 'Vòng', P: 'Vòng', C: 'Vòng', A: 'Vòng', D: 'Vòng', G: 'Vòng trong cùng' } : quaHat ? VONG_QUA : VONG); } catch { setLoi('Mẫu này chưa dựng được, hãy chọn mẫu khác.'); }
   }, [ready, mauId, an]);
@@ -166,7 +166,7 @@ export default function Page() {
     submitAttempt({ version: 'phan-tich-hoa', score, correct: ok, total: all, durationMs: Date.now() - t0.current, details: { mau: m.id, anDanh: an } });
     if (score >= 70) { markSpaceDone('phan-tich-hoa'); setXong((x) => (x.includes(m.id) ? x : [...x, m.id])); }
   };
-  const laQua = /:(qua|hat)$/.test(mauId), qh = laQua ? m?.qua || null : null, laHat = mauId.endsWith(':hat');
+  const laQua = /:(qua|qua-gia|hat)$/.test(mauId), qh = laQua ? m?.qua || null : null, laHat = mauId.endsWith(':hat');
   const cauQ = CAU_QUA.filter((c) => m?.qua?.dap[c.k]), daQ = cauQ.filter((c) => q[c.k]).length, okQ = cauQ.filter((c) => m?.qua?.dap[c.k].includes(q[c.k])).length;
   const chamQua = () => {
     if (!m) return; const score = Math.round((okQ / cauQ.length) * 100); setChamQ(true); setTool('xem'); setTheQ('kq');
@@ -218,7 +218,7 @@ export default function Page() {
 
           <div className={css.chu}>
             <div className={css.scale}><span ref={sTxt} /><i ref={sBar} /></div>
-            <div className={css.info} aria-live="polite">{pick ? <><b>{hien ? bo?.ten || VONG[pick.w] || VONG_QUA[pick.w] || 'Bộ phận' : 'Bộ phận chưa đặt tên'}</b> {hien ? bo?.mo : 'Hãy tự xác định đây là vòng nào.'}{pick.on && hien && !laQua ? <span className={css.muted}> Đính trên {m?.bo[pick.on]?.ten.toLowerCase()}.</span> : null}</> : cum ? <><b>{cum.kieu}</b> {cum.mo}</> : qh && hien ? (laHat ? <><b>Hạt</b> {qh.hat}</> : <><b>{chamQ ? qh.ten : 'Quả'}</b> {qh.mo}</>) : <span className={css.muted}>Chạm vào một bộ phận để xem tên.</span>}</div>
+            <div className={css.info} aria-live="polite">{pick ? <><b>{hien ? bo?.ten || VONG[pick.w] || VONG_QUA[pick.w] || 'Bộ phận' : 'Bộ phận chưa đặt tên'}</b> {hien ? bo?.mo : 'Hãy tự xác định đây là vòng nào.'}{pick.on && hien && !laQua ? <span className={css.muted}> Đính trên {m?.bo[pick.on]?.ten.toLowerCase()}.</span> : null}</> : cum ? <><b>{cum.kieu}</b> {cum.mo}</> : qh && hien ? (laHat ? <><b>Hạt</b> {qh.hat}</> : <><b>{chamQ ? qh.ten : 'Quả'}</b> {m?.mau.find((v) => v.id === mauId)?.mo || qh.mo}</>) : <span className={css.muted}>Chạm vào một bộ phận để xem tên.</span>}</div>
           </div>
 
           <div className={`${css.tools} ${cum ? css.toolsCanh : ''}`}>
