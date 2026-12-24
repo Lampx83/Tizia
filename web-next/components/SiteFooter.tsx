@@ -37,6 +37,7 @@ const SCHOOLS: Array<[string, string]> = [
   ['/school?domain=it', '💻 Trường Công nghệ thông tin'],
   ['/school?domain=language', '🗣️ Trường Ngoại ngữ'],
   ['/school?domain=driving', '🚗 Trường Lái xe'],
+  ['/school?domain=medicine', '⚕️ Trường Y – Điều dưỡng'],
 ];
 
 const LEARN: Array<[string, string]> = [

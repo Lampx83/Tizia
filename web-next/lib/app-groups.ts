@@ -14,6 +14,7 @@ export const DOMAIN_ORDER = [
   'pharmacy',
   'language',
   'driving',
+  'medicine',
   'general',
   'community',
 ] as const;
@@ -27,6 +28,7 @@ export const DOMAIN_LABEL: Record<string, string> = {
   pharmacy: '💊 Dược',
   language: '🌍 Ngoại ngữ',
   driving: '🚗 Lái xe',
+  medicine: '⚕️ Y – Điều dưỡng',
   general: '🛠️ Dùng chung',
   community: '🧩 Cộng đồng đóng góp',
 };

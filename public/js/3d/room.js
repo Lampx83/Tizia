@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Batch, canvasTex, glass, person, pick, reseed, rnd, rr, walkPose } from './kit.js?v=1';
-import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=5';
+import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=6';
 
 const V3 = THREE.Vector3, P = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const KIDS = ['preschool', 'primary'];
@@ -161,8 +161,8 @@ export async function mountRoom({ host, dom, id, accent, items, onReady }) {
   });
 
   /* ---------- người ---------- */
-  const uni = { preschool: ['#ffd36b', '#4f8fe0'], primary: ['#ffffff', '#2b4a8a'], secondary: ['#ffffff', '#26406e'], highschool: ['#ffffff', '#1f3558'], pharmacy: ['#ffffff', '#3a5a7a'] }[dom] || ['#ff9d6b', '#3b4a6b'];
-  const folk = [0, 1].map((i) => { const p = person({ coat: i && dom !== 'pharmacy' ? (kids ? '#ff9fb2' : '#8fd3c5') : uni[0], leg: uni[1], hair: i ? '#3a2418' : '#1e1512', long: !!i, doctor: dom === 'pharmacy' && !i, k: dom === 'preschool' ? .62 : dom === 'primary' ? .74 : .96 }); S.add(p); p.traverse((m) => { if (m.isMesh) m.castShadow = false; }); return p; });
+  const uni = { preschool: ['#ffd36b', '#4f8fe0'], primary: ['#ffffff', '#2b4a8a'], secondary: ['#ffffff', '#26406e'], highschool: ['#ffffff', '#1f3558'], pharmacy: ['#ffffff', '#3a5a7a'], medicine: ['#ffffff', '#4a8f9e'] }[dom] || ['#ff9d6b', '#3b4a6b'];
+  const folk = [0, 1].map((i) => { const p = person({ coat: i && dom !== 'pharmacy' && dom !== 'medicine' ? (kids ? '#ff9fb2' : '#8fd3c5') : uni[0], leg: uni[1], hair: i ? '#3a2418' : '#1e1512', long: !!i, doctor: (dom === 'pharmacy' || dom === 'medicine') && !i, k: dom === 'preschool' ? .62 : dom === 'primary' ? .74 : .96 }); S.add(p); p.traverse((m) => { if (m.isMesh) m.castShadow = false; }); return p; });
   const walkZ = nR > 1 ? .45 : -.95;
 
   /* ---------- ống kính: thấy trọn phòng trên màn ngang; màn dọc thì kéo ngang ---------- */

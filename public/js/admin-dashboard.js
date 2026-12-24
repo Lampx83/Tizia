@@ -2040,6 +2040,7 @@ async function loadAppsAgentsTab() {
         <option value="pharmacy">Dược</option>
         <option value="language">Ngoại ngữ</option>
         <option value="driving">Lái xe</option>
+        <option value="medicine">Y – Điều dưỡng</option>
         <option value="general">Chung</option>
       </select>
       <button class="btn primary" id="libAdd">➕ Thêm vào thư viện</button>

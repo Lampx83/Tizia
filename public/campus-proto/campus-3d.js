@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=4';
+import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=5';
 import { Kit, makeBuilding, makeTree, makePerson, signBoard, carInto, animal, hedge, mat, matHi, rnd, shade, mixc } from './buildings-3d.js?v=1';
 
 const { PI, sin, cos, max, min, abs, round, hypot } = Math, $ = (s) => document.querySelector(s);
@@ -16,6 +16,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = mat
 
 // ── phong cách từng trường ────────────────────────────────────────────────
 const STYLE = {
+  medicine: { wall: '#f3f7f8', trim: '#ffffff', roof: '#3f7f95', accent: '#d8433f', sign: ['#b3342f', '#ffffff'], trees: ['xanh', 'banglang'], grass: '#98cb77', people: [{ shirt: '#ffffff', pants: '#ffffff', long: 1 }, { shirt: '#ffffff', pants: '#2f4f6b' }, { shirt: '#6cc3b4', pants: '#6cc3b4' }, { shirt: '#8fbfe0', pants: '#8fbfe0', long: 1 }], cars: ['#ffffff', '#d8433f', '#cfd8dd'] },
   pharmacy: { wall: '#f4f3ea', trim: '#ffffff', roof: '#2f8f7b', accent: '#2f9e86', sign: ['#0f6b5c', '#ffffff'], trees: ['xanh', 'bang'], grass: '#8fbf62', people: [{ shirt: '#ffffff', pants: '#3a4b63' }, { shirt: '#ffffff', pants: '#2b2f3a', long: 1 }, { shirt: '#6fb7c4', pants: '#2f3b4f' }], cars: ['#ffffff', '#2d7f9d', '#c9ced2'] },
   secondary: { wall: '#f6dd9a', trim: '#fff8e6', roof: '#c2573a', accent: '#e39a3b', sign: ['#b23b2c', '#ffffff'], trees: ['phuong', 'bang'], grass: '#94c465', people: [{ shirt: '#ffffff', pants: '#263b63', scarf: 1 }, { shirt: '#ffffff', pants: '#263b63', scarf: 1, long: 1 }], cars: ['#d94f4f', '#f0f0f0'] },
   highschool: { wall: '#e9eef2', trim: '#ffffff', roof: '#2f5f95', accent: '#c4683f', flat: 1, sign: ['#1f3f6b', '#ffffff'], trees: ['cau', 'banglang'], grass: '#9ac56e', people: [{ shirt: '#ffffff', pants: '#1f2d49' }, { shirt: '#ffffff', pants: '#f4f4f4', long: 1 }, { shirt: '#ffffff', pants: '#1f2d49', bag: '#3b7fb5' }], cars: ['#3b6ea5', '#e9e9e9'] },
@@ -28,6 +29,7 @@ const STYLE = {
 const S = STYLE[dom];
 const RAIN = ['#e4574f', '#f0a030', '#45a85a', '#3292d6', '#8560c9'];
 const K = {
+  medicine: { ward: ['tower', { floors: 5, accent: '#3f7f95' }], exam: ['admin', { roof: '#3f7f95', wall: '#f3f7f8' }], emergency: ['clinic', { floors: 3 }], medlab: ['lab', { tag: 'bio', accent: '#3f8fb5', floors: 3 }], anatomy: ['museum', { wall: '#f4ebe4', roof: '#a3453f' }], physiology: ['studio', { floors: 3, accent: '#d8433f' }], nursing: ['class', { floors: 3, flat: 1, accent: '#2f9e86' }], pediatrics: ['cottage', { roof: '#f0953f', accent: '#79c4e8', wall: '#fff4dc' }] },
   pharmacy: { admin: 'admin', lecture: ['class', { floors: 4 }], library: 'library', hall: 'hall', clinic: 'clinic', lab_org: ['lab', { tag: 'chem', accent: '#d98a2b' }], lab_qc: ['lab', { tag: 'qc', accent: '#3b86c4' }], lab_micro: ['lab', { tag: 'bio', accent: '#6aa544' }], canteen: 'canteen', gpp: ['shop', { accent: '#1fa35c' }], sim: 'studio', clinpharm: ['lab', { tag: 'phys', accent: '#b0486c', floors: 3 }], garden: 'green', gmp: 'factory', dorm: ['dorm', { wall: '#f6ead2' }], museum: ['museum', { wall: '#f0e2c4', roof: '#3f7f74' }] },
   secondary: { grade6: 'class', grade7: 'class', grade8: 'class', grade9: 'class', admin: 'admin', library: 'library', lab: ['lab', { tag: 'bio', wall: '#fbeec8' }], computer: ['lab', { wall: '#fbeec8', accent: '#3b86c4' }], english: ['euro', { floors: 2 }], artmusic: ['theater', { wall: '#f3cfa4', accent: '#b8455b', roof: '#8a3a3a' }], tech: ['factory', { wall: '#efe3c6', accent: '#e39a3b' }], gym: ['gym', { roof: '#c2573a' }], youthunion: ['museum', { wall: '#f7d9a8', roof: '#c2573a' }], tradition: ['hall', { roof: '#c2573a' }], medical: ['clinic', { floors: 2, small: 1 }], canteen: 'canteen' },
   highschool: { admin: ['admin', { wall: '#f0e6d6' }], grade10: ['class', { floors: 4, accent: '#c4683f' }], grade11: ['class', { floors: 4, accent: '#3f8f7c' }], grade12: ['class', { floors: 4, accent: '#8a4f7d' }], lab_phys: ['lab', { tag: 'phys', accent: '#2f6fb5', floors: 3 }], lab_chem: ['lab', { tag: 'chem', accent: '#d08a2a', floors: 3 }], lab_bio: ['lab', { tag: 'bio', accent: '#5b9b45' }], computer: ['tower', { floors: 5, accent: '#2f6fb5' }], library: 'library', hall: ['hall', { roof: '#2f5f95' }], youth: ['museum', { wall: '#efe3d0', roof: '#b2433e' }], arts: ['theater', { wall: '#dcd3e4', accent: '#8a4f7d', roof: '#4b3c5c' }], canteen: ['canteen', { roof: '#c4683f' }], medical: ['clinic', { floors: 2, small: 1 }], gym: ['gym', { roof: '#2f5f95' }], bike: 'shed' },
@@ -79,8 +81,8 @@ const TARGET = {}, valid = new Set(SPACE_KEYS_BY_DOMAIN[dom] || []); for (const 
 const picks = [], blds = [], vr = C.vroads || [], horiz = dom === 'driving' || dom === 'language';
 const shadowT = tex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 26, 64, 64, 64); g.addColorStop(0, 'rgba(20,35,20,.42)'); g.addColorStop(1, 'rgba(20,35,20,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
 C.buildings.forEach((b, i) => {
-  const near = (f) => min(9, ...C.buildings.filter((o) => o !== b && f(o)).map((o) => horiz ? abs(o.gx - b.gx) : abs(o.gy - b.gy))), pitch = near((o) => horiz ? abs(o.gy - b.gy) < 1.4 : abs(o.gx - b.gx) < 1.6);
-  const W = min(horiz ? 3.5 : 2.95, pitch * 0.85), D = dom === 'driving' ? 2 : min(2.3, W * 0.84), road = vr.length ? vr.reduce((a, v) => abs(v - b.gx) < abs(a - b.gx) ? v : a, vr[0]) : CX, ry = horiz ? (dom === 'driving' && b.gy > 8 ? PI : 0) : road >= b.gx ? PI / 2 : -PI / 2;
+  const near = (f) => min(9, ...C.buildings.filter((o) => o !== b && f(o)).map((o) => horiz || b.huong === 0 ? abs(o.gx - b.gx) : abs(o.gy - b.gy))), pitch = near((o) => horiz || b.huong === 0 ? abs(o.gy - b.gy) < 1.4 : abs(o.gx - b.gx) < 1.6);
+  const W = min(horiz || b.huong === 0 ? 3.5 : 2.95, pitch * 0.85), D = dom === 'driving' ? 2 : min(2.3, W * 0.84), huong = b.huong, road = vr.length ? vr.reduce((a, v) => abs(v - b.gx) < abs(a - b.gx) ? v : a, vr[0]) : CX, ry = huong !== undefined ? huong * PI / 2 : horiz ? (dom === 'driving' && b.gy > 8 ? PI : 0) : road >= b.gx ? PI / 2 : -PI / 2;
   const def = K[b.id] || GUESS.find(([r]) => r.test(b.name || ''))?.[1] || 'lab', [kind, o] = Array.isArray(def) ? def : [def, {}], col = dom === 'primary' && /^g\d$/.test(b.id) ? { accent: RAIN[b.id[1] - 1], roof: mixc(RAIN[b.id[1] - 1], '#c2573a', 0.25), floors: 2 } : {};
   const g = makeBuilding(kind, { W, D, ...S, flat: S.flat, ...col, ...o, name: b.name.replace(/ \(.*\)/, ''), signBg: S.sign[0], signFg: S.sign[1] }), z = dom === 'driving' && b.gy > 8 ? b.gy + 0.35 : b.gy; g.position.set(b.gx, 0.005, z); g.rotation.y = ry; scene.add(g);
   const side = abs(sin(ry)) > 0.5, fx = side ? D : W, fz = side ? W : D, sh = flat(b.gx - fx * 0.78, z - fz * 0.78, fx * 1.56, fz * 1.56, 0.017, new THREE.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false })); sh.receiveShadow = false; sh.renderOrder = 1;

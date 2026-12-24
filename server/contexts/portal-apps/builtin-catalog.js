@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-24-v13-so-cuu-nghe-thuat';
+export const CATALOG_VERSION = '2026-12-24-v14-truong-y';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -237,6 +237,18 @@ export const BUILTIN_APPS = [
   { alias: 'tn-goi-tin', name: 'Gói tin đi trong mạng', icon: '🌐',
     description: 'Gửi gói tin qua các bộ định tuyến, làm đứt dây và xem mạng tìm đường khác.',
     target_url: '/thi-nghiem/goi-tin', category: 'lab', domain: 'it' },
+  { alias: 'tn-giai-phau', name: 'Cơ thể người', icon: '🫀',
+    description: 'Đặt 12 cơ quan vào đúng chỗ, tách ra xem và nhận biết theo chức năng.',
+    target_url: '/thi-nghiem/giai-phau', category: 'lab', domain: 'medicine' },
+  { alias: 'tn-tim-dap', name: 'Tim và điện tim', icon: '💓',
+    description: 'Xem buồng tim co bóp, van đóng mở khớp với từng sóng điện tim.',
+    target_url: '/thi-nghiem/tim-dap', category: 'lab', domain: 'medicine' },
+  { alias: 'tn-nghe-tim-phoi', name: 'Nghe tim, nghe phổi', icon: '🩺',
+    description: 'Đặt ống nghe đúng chỗ và nhận ra tiếng tim, tiếng phổi bất thường.',
+    target_url: '/thi-nghiem/nghe-tim-phoi', category: 'lab', domain: 'medicine' },
+  { alias: 'tn-rua-tay', name: 'Rửa tay sáu bước', icon: '🧼',
+    description: 'Làm đủ sáu động tác và soi xem vi khuẩn còn ở đâu.',
+    target_url: '/thi-nghiem/rua-tay', category: 'lab', domain: 'medicine' },
   { alias: 'tn-ep-tim', name: 'Ép tim và sốc điện', icon: '❤️',
     description: 'Ép tim đúng độ sâu, đúng nhịp, thổi ngạt rồi dùng máy sốc điện tự động.',
     target_url: '/thi-nghiem/ep-tim', category: 'lab', domain: 'secondary' },

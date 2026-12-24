@@ -21,8 +21,6 @@ export const DOMAIN_META: DomainMeta[] = [
   { id: 'economics', name: 'Trường Kinh tế', icon: '📉', status: 'locked', enabled: false },
   { id: 'business', name: 'Trường Kinh doanh', icon: '📈', status: 'locked' },
   { id: 'finance', name: 'Trường Tài chính – Ngân hàng', icon: '🏦', status: 'locked' },
-  { id: 'medicine', name: 'Trường Y', icon: '⚕️', status: 'locked' },
-  { id: 'nursing', name: 'Trường Điều dưỡng', icon: '🩺', status: 'locked' },
   { id: 'law', name: 'Trường Luật', icon: '⚖️', status: 'locked' },
   { id: 'education', name: 'Trường Sư phạm', icon: '🎓', status: 'locked' },
   { id: 'engineering', name: 'Trường Kỹ thuật – Công nghệ', icon: '⚙️', status: 'locked' },
@@ -37,6 +35,7 @@ export const DOMAIN_META: DomainMeta[] = [
   { id: 'logistics', name: 'Trường Logistics – Chuỗi cung ứng', icon: '🚚', status: 'locked' },
   { id: 'public-admin', name: 'Trường Quản trị Nhà nước', icon: '🏢', status: 'locked' },
   { id: 'driving', name: 'Trường Lái xe', icon: '🚗', status: 'preview' },
+  { id: 'medicine', name: 'Trường Y – Điều dưỡng', icon: '⚕️', status: 'preview' },
 ];
 
 const META_BY_ID = new Map(DOMAIN_META.map((d) => [d.id, d]));
@@ -54,7 +53,7 @@ type PlanId = 'guest' | 'free' | 'plus' | 'pro';
 const PLAN_RANK: Record<PlanId, number> = { guest: 0, free: 1, plus: 2, pro: 3 };
 
 const GUEST_DOMAINS = new Set([
-  'preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving',
+  'preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving', 'medicine',
 ]);
 // guest + free có cùng domains_allow trong plans.js.
 const FREE_DOMAINS = GUEST_DOMAINS;
@@ -94,7 +93,7 @@ export function canEnterDomain(id: string, me: SchoolUser | null): boolean {
   return meetsPlan(effectivePlanId(me), getRequiredPlan(id));
 }
 
-// public/school.html:104 — NAMES (tên + icon ngắn cho 8 trường đang mở).
+// public/school.html:104 — NAMES (tên + icon ngắn cho các trường đang mở).
 const NAMES: Record<string, { name: string; icon: string }> = {
   pharmacy: { name: 'Trường Dược', icon: '💊' },
   it: { name: 'Trường Công nghệ thông tin', icon: '💻' },
@@ -104,6 +103,7 @@ const NAMES: Record<string, { name: string; icon: string }> = {
   highschool: { name: 'Trường Trung học phổ thông', icon: '🏫' },
   language: { name: 'Trường Ngoại ngữ', icon: '🗣️' },
   driving: { name: 'Trường Lái xe', icon: '🚗' },
+  medicine: { name: 'Trường Y – Điều dưỡng', icon: '⚕️' },
 };
 
 export function domainMeta(id: string): { name: string; icon: string } {

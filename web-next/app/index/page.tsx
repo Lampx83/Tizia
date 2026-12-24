@@ -44,9 +44,9 @@ type Dashboard = {
   recommendation: { action: string; subject_name: string; emoji: string; reason: string; url: string } | null;
 };
 
-// Trường chưa mở: chỉ nêu tên. Tám trường đang mở là tám hòn đảo trong /khung/dao-truong.
+// Trường chưa mở: chỉ nêu tên. Các trường đang mở là những hòn đảo trong /khung/dao-truong.
 const SAP_MO = [
-  'Kinh tế', 'Kinh doanh', 'Tài chính – Ngân hàng', 'Y', 'Điều dưỡng', 'Luật', 'Sư phạm', 'Kỹ thuật – Công nghệ', 'Kiến trúc – Xây dựng', 'Nông nghiệp', 'Du lịch – Khách sạn', 'Mỹ thuật – Thiết kế', 'Báo chí – Truyền thông', 'Khoa học Xã hội & Nhân văn', 'Khoa học Tự nhiên', 'Logistics – Chuỗi cung ứng', 'Quản trị Nhà nước',
+  'Kinh tế', 'Kinh doanh', 'Tài chính – Ngân hàng', 'Luật', 'Sư phạm', 'Kỹ thuật – Công nghệ', 'Kiến trúc – Xây dựng', 'Nông nghiệp', 'Du lịch – Khách sạn', 'Mỹ thuật – Thiết kế', 'Báo chí – Truyền thông', 'Khoa học Xã hội & Nhân văn', 'Khoa học Tự nhiên', 'Logistics – Chuỗi cung ứng', 'Quản trị Nhà nước',
 ];
 
 // Phòng vào thử ngay: ảnh thật chụp từ chính phòng đó (/sim-thumb/<mã>.jpg).

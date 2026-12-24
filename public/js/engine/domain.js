@@ -29,6 +29,7 @@ const DOMAIN_REGISTRY = {
   highschool: () => import('../domains/highschool/index.js'),
   language:   () => import('../domains/language/index.js'),
   driving:    () => import('../domains/driving/index.js'),
+  medicine:   () => import('../domains/medicine/index.js'),
   economics:  () => import('../domains/economics/index.js'),
 };
 
@@ -77,12 +78,6 @@ export const DOMAIN_META = [
   { id: 'finance', name: 'Trường Tài chính – Ngân hàng',   shortName: 'Tài chính', icon: '🏦',
     tagline: 'Tài chính DN · Đầu tư · Ngân hàng · TTCK · FinTech',
     accent: '#16a34a', status: 'locked' },
-  { id: 'medicine', name: 'Trường Y',                      shortName: 'Y',       icon: '⚕️',
-    tagline: 'Y đa khoa · Giải phẫu · Nội/Ngoại/Sản/Nhi · lâm sàng · OSCE',
-    accent: '#ef4444', status: 'locked' },
-  { id: 'nursing', name: 'Trường Điều dưỡng',              shortName: 'Điều dưỡng', icon: '🩺',
-    tagline: 'Chăm sóc · kỹ thuật điều dưỡng · cấp cứu · quản lý ca bệnh',
-    accent: '#ec4899', status: 'locked' },
   { id: 'law', name: 'Trường Luật',                        shortName: 'Luật',    icon: '⚖️',
     tagline: 'Luật dân sự · hình sự · kinh tế · quốc tế · tranh tụng mô phỏng',
     accent: '#64748b', status: 'locked' },
@@ -125,6 +120,9 @@ export const DOMAIN_META = [
   { id: 'driving', name: 'Trường Lái xe',                  shortName: 'Lái xe', icon: '🚗',
     tagline: 'B1/B2/C/D · 600 câu lý thuyết · biển báo · sa hình · mô phỏng cabin',
     accent: '#dc2626', status: 'preview', moduleCount: 3 },
+  { id: 'medicine', name: 'Trường Y – Điều dưỡng',         shortName: 'Y',       icon: '⚕️',
+    tagline: 'Giải phẫu · tim phổi · điều dưỡng · cấp cứu · xét nghiệm',
+    accent: '#ef4444', status: 'preview', moduleCount: 4 },
 ];
 
 // Gán cụm cấp học: Mầm non + K-12 → 'school', còn lại → 'he' (Higher Education)
@@ -155,7 +153,7 @@ export function isGamifiedDomain(id) { return GAMIFIED_DOMAINS.has(id); }
  */
 export const GUEST_DOMAINS = new Set([
   'preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it',
-  'language', 'driving',
+  'language', 'driving', 'medicine',
 ]);
 export function isGuestDomain(id) { return GUEST_DOMAINS.has(id); }
 

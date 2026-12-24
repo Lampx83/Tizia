@@ -2574,7 +2574,84 @@ const SPACES_HIGHSCHOOL = {
 
 // Phòng mô phỏng của từng trường: hiện ngay trên trang trường, bấm một lần là vào.
 // [toà nhà, tên thẻ, đường dẫn, biểu tượng]. Ảnh thẻ: /sim-thumb/<mã>.jpg (mã = phần cuối đường dẫn).
+const SPACES_MEDICINE = {
+  anatomy:{emoji:'🫀',name:'Nhà Giải phẫu',accent:'#b5302e',intro:'',
+    rooms:[],
+    skills:['Nhận biết 12 cơ quan', 'Phân biệt bên phải và bên trái cơ thể'],
+    quiz:[
+      {q:'Cơ quan nào tạo ra mật?',o:['Gan', 'Lách', 'Dạ dày', 'Thận'],a:0},
+      {q:'Phổi phải của người có mấy thuỳ?',o:['1', '2', '3', '4'],a:2},
+      {q:'Mỏm tim lệch về bên nào của cơ thể?',o:['Bên phải', 'Bên trái', 'Nằm chính giữa', 'Hướng ra sau'],a:1},
+    ]},
+  physiology:{emoji:'💓',name:'Phòng Sinh lý',accent:'#d8433f',intro:'',
+    rooms:[],
+    skills:['Đọc sóng P, QRS, T', 'Giải thích van tim đóng mở'],
+    quiz:[
+      {q:'Phức bộ QRS ứng với hoạt động nào?',o:['Khử cực tâm nhĩ', 'Khử cực tâm thất', 'Tái cực tâm thất', 'Van tim mở'],a:1},
+      {q:'Buồng tim nào đẩy máu vào động mạch chủ?',o:['Nhĩ phải', 'Thất phải', 'Nhĩ trái', 'Thất trái'],a:3},
+      {q:'Tiếng tim thứ nhất chủ yếu do van nào đóng?',o:['Van hai lá và ba lá', 'Van động mạch chủ', 'Van động mạch phổi', 'Van tĩnh mạch'],a:0},
+    ]},
+  exam:{emoji:'🩺',name:'Khoa Khám bệnh',accent:'#3f7f95',intro:'',
+    rooms:[],
+    skills:['Nghe tim, nghe phổi', 'Đo huyết áp', 'Hỏi bệnh bằng tiếng Anh'],
+    quiz:[
+      {q:'Ổ nghe van hai lá nằm ở đâu?',o:['Liên sườn 2 bên phải xương ức', 'Liên sườn 2 bên trái xương ức', 'Liên sườn 5 trên đường giữa đòn trái', 'Hõm trên xương ức'],a:2},
+      {q:'Màng của ống nghe hợp nhất để nghe âm nào?',o:['Âm cao', 'Âm trầm', 'Chỉ tiếng nói', 'Không nghe được âm nào'],a:0},
+      {q:'Ran rít thường gặp khi nào?',o:['Đường thở bị hẹp', 'Dạ dày đầy hơi', 'Tim đập nhanh', 'Sốt nhẹ'],a:0},
+    ]},
+  nursing:{emoji:'💉',name:'Phòng Điều dưỡng',accent:'#2f9e86',intro:'',
+    rooms:[],
+    skills:['Rửa tay sáu bước', 'Pha thuốc tiêm', 'Tính tốc độ truyền'],
+    quiz:[
+      {q:'Quy trình rửa tay thường quy có mấy bước chà?',o:['4', '5', '6', '8'],a:2},
+      {q:'Mỗi động tác rửa tay lặp lại ít nhất mấy lần?',o:['1', '2', '3', '5'],a:3},
+      {q:'Khi nào phải vệ sinh tay?',o:['Chỉ trước khi ăn', 'Trước và sau khi chăm sóc người bệnh', 'Chỉ khi tay bẩn nhìn thấy được', 'Chỉ cuối ca trực'],a:1},
+    ]},
+  emergency:{emoji:'🚑',name:'Khoa Cấp cứu',accent:'#e23b3b',intro:'',
+    rooms:[],
+    skills:['Ép tim đúng nhịp', 'Dùng máy sốc điện tự động', 'Xử trí phản vệ'],
+    quiz:[
+      {q:'Số điện thoại cấp cứu y tế ở Việt Nam?',o:['113', '114', '115', '111'],a:2},
+      {q:'Tần số ép tim ở người lớn?',o:['60–80 lần/phút', '100–120 lần/phút', '140–160 lần/phút', 'Càng nhanh càng tốt'],a:1},
+      {q:'Thuốc đầu tay khi sốc phản vệ?',o:['Adrenalin', 'Paracetamol', 'Vitamin C', 'Kháng sinh'],a:0},
+    ]},
+  medlab:{emoji:'🔬',name:'Khoa Xét nghiệm',accent:'#3f8fb5',intro:'',
+    rooms:[],
+    skills:['Đọc kháng sinh đồ', 'Quan sát tế bào'],
+    quiz:[
+      {q:'Vòng vô khuẩn quanh khoanh kháng sinh cho biết gì?',o:['Vi khuẩn bị ức chế ở vùng đó', 'Vi khuẩn mọc nhanh hơn', 'Đĩa thạch bị hỏng', 'Kháng sinh hết hạn'],a:0},
+      {q:'Bào quan nào chứa vật chất di truyền?',o:['Ti thể duy nhất', 'Nhân tế bào', 'Màng tế bào', 'Không bào'],a:1},
+      {q:'Trong ADN, A bắt cặp với?',o:['G', 'C', 'T', 'U'],a:2},
+    ]},
+  ward:{emoji:'🛏️',name:'Khoa Nội',accent:'#6b7fc0',intro:'',
+    rooms:[],
+    skills:['Theo dõi đông máu', 'Chỉnh liều theo thận'],
+    quiz:[
+      {q:'INR dùng để theo dõi thuốc nào?',o:['Warfarin', 'Paracetamol', 'Amoxicillin', 'Insulin'],a:0},
+      {q:'Người suy thận thường phải làm gì với thuốc thải qua thận?',o:['Tăng liều', 'Giảm liều hoặc giãn khoảng cách dùng', 'Uống gấp đôi', 'Không cần quan tâm'],a:1},
+      {q:'Cơ quan nào lọc máu tạo nước tiểu?',o:['Gan', 'Lách', 'Thận', 'Tuỵ'],a:2},
+    ]},
+  pediatrics:{emoji:'👶',name:'Khoa Nhi',accent:'#f0953f',intro:'',
+    rooms:[],
+    skills:['Tính liều theo cân nặng', 'Tính tốc độ truyền'],
+    quiz:[
+      {q:'Liều thuốc cho trẻ em thường tính theo?',o:['Chiều cao của mẹ', 'Cân nặng của trẻ', 'Màu thuốc', 'Giờ uống'],a:1},
+      {q:'Dụng cụ nào đong siro chính xác nhất?',o:['Thìa ăn cơm', 'Nắp chai bất kỳ', 'Bơm hoặc cốc có chia vạch', 'Ước lượng bằng mắt'],a:2},
+      {q:'Trước khi cho trẻ uống thuốc cần làm gì?',o:['Rửa tay và đọc lại nhãn', 'Pha thuốc với sữa', 'Bóp mũi trẻ', 'Tự tăng liều'],a:0},
+    ]},
+};
+
 const SIMS = {
+  medicine: [
+    ['anatomy', 'Cơ thể người', '/thi-nghiem/giai-phau', '🫀'], ['anatomy', 'Tế bào', '/thi-nghiem/te-bao', '🔬'], ['anatomy', 'Phân tử ADN', '/thi-nghiem/adn', '🧬'],
+    ['physiology', 'Tim và điện tim', '/thi-nghiem/tim-dap', '💓'], ['physiology', 'Nghe tim, nghe phổi', '/thi-nghiem/nghe-tim-phoi', '🩺'],
+    ['exam', 'Nghe tim, nghe phổi', '/thi-nghiem/nghe-tim-phoi', '🩺'], ['exam', 'Đo huyết áp', '/bp-measure', '🩺'], ['exam', 'Khám bệnh bằng tiếng Anh', '/thi-nghiem/giao-tiep-kham-benh', '🩺'],
+    ['nursing', 'Rửa tay sáu bước', '/thi-nghiem/rua-tay', '🧼'], ['nursing', 'Pha thuốc tiêm', '/tuong-ky-tiem', '💉'], ['nursing', 'Truyền dịch', '/iv-infusion', '💧'], ['nursing', 'Đo huyết áp', '/bp-measure', '🩺'],
+    ['emergency', 'Phòng cấp cứu', '/PS01-er', '🚑'], ['emergency', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['emergency', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
+    ['medlab', 'Kháng sinh đồ', '/antibiogram-2d', '🦠'], ['medlab', 'Tế bào', '/thi-nghiem/te-bao', '🔬'], ['medlab', 'Phân tử ADN', '/thi-nghiem/adn', '🧬'],
+    ['ward', 'Khám chống đông', '/theo-doi-inr', '🩸'], ['ward', 'Chỉnh liều theo thận', '/chinh-lieu-than', '🩺'], ['ward', 'PK/PD kháng sinh', '/khang-sinh-pkpd', '🦠'], ['ward', 'Tim và điện tim', '/thi-nghiem/tim-dap', '💓'],
+    ['pediatrics', 'Liều trẻ em', '/pediatric-dose', '👶'], ['pediatrics', 'Truyền dịch', '/iv-infusion', '💧'], ['pediatrics', 'Rửa tay sáu bước', '/thi-nghiem/rua-tay', '🧼'],
+  ],
   pharmacy: [
     ['sim', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['sim', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
     ['clinic', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'],
@@ -2721,5 +2798,6 @@ export const SPACE_SETS_ITEMS = [
   ganPhong('preschool', SPACES_PRESCHOOL),
   ganPhong('language', SPACES_LANGUAGE),
   ganPhong('driving', SPACES_DRIVING),
+  ganPhong('medicine', SPACES_MEDICINE),
   ganPhong('highschool', SPACES_HIGHSCHOOL),
 ];

@@ -1,4 +1,4 @@
-// Tám trường trên tám hòn đảo nổi: cảnh 3D của trang chủ (nhúng qua iframe để không vướng importmap).
+// Mỗi trường đang mở là một hòn đảo nổi: cảnh 3D của trang chủ (nhúng qua iframe để không vướng importmap).
 // Nhà, cây, người lấy từ buildings-3d.js như khuôn viên; ở đây chỉ dựng đảo và vài món đặc trưng mỗi trường.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -76,6 +76,12 @@ const MON = {
     const q = new Kit().ball(0.32, 0, 0, 0, '#4b9be0', { seg: 26, seg2: 18 }), rr = rnd(5); for (let i = 0; i < 15; i++) { const u = rr() * 1.7 - 0.85, a = rr() * 6.28, s = Math.sqrt(1 - u * u), h = 0.07 + rr() * 0.07; q.ball(h, cos(a) * s * 0.275, u * 0.275, sin(a) * s * 0.275, i % 3 ? '#7cc46a' : '#e8cf8a', { seg: 12 }); } const G = new THREE.Group(), qq = q.build(); G.add(qq); G.position.set(1.3, 0.5, 1.4); G.rotation.z = 0.4; g.add(G);
     return (t) => { qq.rotation.y = t * 0.6; };
   },
+  medicine(k, g) { // tượng trái tim đập, xe cứu thương, bồn thuốc nam
+    tron(k, 0.5, -1.35, 1.35, '#f4d3d1'); k.cyl(0.24, 0.22, -1.35, 0, 1.35, '#ffffff', { top: 0.2, seg: 26 }); const s = new THREE.Shape(); s.moveTo(0, -0.3); s.bezierCurveTo(-0.5, 0.05, -0.3, 0.4, 0, 0.17); s.bezierCurveTo(0.3, 0.4, 0.5, 0.05, 0, -0.3);
+    const h = new Kit().add(new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 5, curveSegments: 20 }), '#e5484d', 0, 0, -0.06).build(); h.position.set(-1.35, 0.68, 1.35); g.add(h);
+    san(k, 2.3, 0.42, 0.65, 1.68, '#6f777d'); for (let i = 0; i < 5; i++) san(k, 0.2, 0.03, -0.25 + i * 0.45, 1.68, '#f3efe0', 0.02); const x = new Kit(); carInto(x, 0, 0, 0, '#ffffff', 'amb'); const A = x.build(); A.scale.setScalar(1.35); g.add(A); for (let i = 0; i < 5; i++) k.ball(0.07, 1.0 + i * 0.2, 0.06, 1.12, ['#5fae4e', '#ff8fa3', '#86bf4d'][i % 3]);
+    return (t) => { const p = t * 1.15 % 1; h.scale.setScalar(1 + 0.1 * Math.exp(-(((p - 0.12) / 0.06) ** 2)) + 0.07 * Math.exp(-(((p - 0.34) / 0.07) ** 2))); h.rotation.y = sin(t * 0.5) * 0.5; const u = t * 0.45, v = cos(u); A.position.set(0.65 + sin(u) * 0.72, 0.02, 1.68); A.rotation.y = (truc ? PI / 2 : 0) + (v > 0 ? 0 : PI); };
+  },
   driving(k, g) { // đường vòng, ô tô chạy, đèn tín hiệu
     const vo = (r, c, y) => { const s = new THREE.Shape(); s.absellipse(0, 0, 2.05 + r, 1.92 + r, 0, PI * 2); const h = new THREE.Path(); h.absellipse(0, 0, 2.05 - r, 1.92 - r, 0, PI * 2, true); s.holes.push(h); const G = new THREE.ShapeGeometry(s, 40); G.rotateX(-PI / 2); k.add(G, c, 0, y, 0); }; vo(0.27, '#f2f2ee', 0.008); vo(0.24, '#4d555c', 0.014);
     for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2; k.box(0.17, 0.004, 0.025, cos(a) * 2.05, 0.015, sin(a) * 1.92, '#ffffff', { ry: -a - PI / 2 }); }
@@ -89,6 +95,7 @@ let truc = 0; { const x = new Kit(); carInto(x, 0, 0, 0, '#fff'); const g = merg
 const huongXe = (a) => { const dx = 2.05 * sin(a), dz = -1.92 * cos(a); return truc ? Math.atan2(dx, dz) : Math.atan2(-dz, dx); };
 
 const TRUONG = {
+  medicine: { nha: ['clinic', { wall: '#f7f9f9', trim: '#ffffff', roof: '#3f7f95', accent: '#d8433f', small: 1, floors: 2 }], co: '#98cb77', cay: ['xanh', 'banglang', 'xanh', 'banglang'], nguoi: [{ shirt: '#ffffff', pants: '#ffffff', long: 1 }, { shirt: '#6cc3b4', pants: '#6cc3b4' }], ten: 'Y KHOA', bien: ['#b3342f', '#ffffff'] },
   preschool: { nha: ['cottage', { wall: '#fff1c9', trim: '#ffffff', roof: '#f2668b', accent: '#58b7a8' }], co: '#a6dc74', cay: ['keo', 'keo', 'xanh', 'keo'], nguoi: [{ shirt: '#f7c948', pants: '#58a7e0', bag: '#f2668b' }, { shirt: '#f2668b', pants: '#ffffff', long: 1, bag: '#5bbf8a' }], nho: 0.8, ten: 'MẦM NON', bien: ['#ffffff', '#d1446b'] },
   primary: { nha: ['class', { wall: '#fff2cf', trim: '#ffffff', roof: '#e2653f', accent: '#3b9ad9', floors: 2 }], co: '#9ed46a', cay: ['bang', 'phuong', 'xanh', 'phuong'], nguoi: [{ shirt: '#ffffff', pants: '#2f64b0', scarf: 1, bag: '#f2b33d' }, { shirt: '#ffffff', pants: '#c23b3b', scarf: 1, long: 1, bag: '#e87aa4' }], nho: 0.88, ten: 'TIỂU HỌC', bien: ['#2b7fc1', '#ffffff'] },
   secondary: { nha: ['class', { wall: '#f6dd9a', trim: '#fff8e6', roof: '#c2573a', accent: '#e39a3b', floors: 3 }], co: '#94c465', cay: ['phuong', 'bang', 'phuong', 'xanh'], nguoi: [{ shirt: '#ffffff', pants: '#263b63', scarf: 1 }, { shirt: '#ffffff', pants: '#263b63', scarf: 1, long: 1 }], ten: 'THCS', bien: ['#b23b2c', '#ffffff'] },
@@ -102,7 +109,7 @@ const cayG = {}, nhans = [...document.querySelectorAll('#nhan a')], my = qs.get(
 nhans.forEach((a, i) => {
   const id = a.dataset.d, T = TRUONG[id], g = new THREE.Group(), k = new Kit(), W = id === 'driving' ? 2.1 : id === 'preschool' ? 2.4 : 2.75;
   dao(k, i + 1, T.co, id === 'it' ? '#8c8792' : '#a9785a');
-  const nha = makeBuilding(T.nha[0], { W, D: id === 'driving' ? 1.5 : 1.9, name: T.ten, signBg: T.bien[0], signFg: T.bien[1], ...T.nha[1] }); if (id === 'it') nha.scale.y = 0.72; nha.position.set(0, 0.005, id === 'driving' ? -0.45 : -0.55); g.add(nha);
+  const nha = makeBuilding(T.nha[0], { W, D: id === 'driving' ? 1.5 : 1.9, name: T.ten, signBg: T.bien[0], signFg: T.bien[1], ...T.nha[1] }); nha.scale.y = { it: 0.58, language: 0.82 }[id] || 1; nha.position.set(0, 0.005, id === 'driving' ? -0.45 : -0.55); g.add(nha);
   if (id !== 'driving') { san(k, 0.5, 1.3, 0, id === 'secondary' ? 0.55 : 0.95, '#efe3c8', 0.01); }
   const chay = MON[id](k, g); g.add(k.build());
   const cho = id === 'driving' ? [[-1.3, -0.5], [1.32, -0.45], [-0.9, -1.3], [1.0, -1.25]] : [[-1.95, -0.1], [1.98, -0.05], [-1.7, -1.35], [1.72, -1.3]];
@@ -126,8 +133,8 @@ TL.traverse((o) => { o.castShadow = false; });
 let KG = { x0: -10, x1: 10, z0: -5, z1: 5 }; const v3 = new THREE.Vector3(), EL = 0.5;
 function xep() {
   const w = innerWidth, h = innerHeight, dt = w < 641; R.setPixelRatio(min(devicePixelRatio, dt ? 2 : 1.75)); R.setSize(w, h); cam.aspect = w / h;
-  const tren = dt ? 118 : min(150, h * 0.17), duoi = dt ? 86 : 34, le = dt ? 6 : 26, cot = w / h > 1.25 ? 4 : w / h > 0.85 ? 3 : 2, hang = Math.ceil(8 / cot), GX = 5.75; cam.fov = cot === 2 ? 9 : 24; cam.far = 900;
-  const dat = (GZ) => { dao8.forEach((d, i) => { const r = Math.floor(i / cot), c = i % cot, n = min(cot, 8 - r * cot), so = cot === 4 ? (r % 2 ? 0.25 : -0.25) : cot === 2 ? 0 : 0; d.x = (c - (n - 1) / 2 + so) * GX; d.z = (r - (hang - 1) / 2) * GZ + (cot === 4 ? (c % 2 ? 0.55 : -0.55) * (r ? -1 : 1) : cot === 2 ? (c ? 0.8 : -0.8) : 0); d.y = cot === 4 ? (c === 1 || c === 2 ? -0.1 : 0.25) : 0; }); };
+  const tren = dt ? 172 : min(150, h * 0.17), duoi = dt ? 86 : 34, le = dt ? 6 : 26, N = dao8.length, rong = w / h > 1.25, cot = rong ? (N > 8 ? 5 : 4) : w / h > 0.85 ? 3 : 2, hang = Math.ceil(N / cot), GX = 5.75; cam.fov = cot === 2 ? 9 : 24; cam.far = 900;
+  const dat = (GZ) => { dao8.forEach((d, i) => { const r = Math.floor(i / cot), c = i % cot, n = min(cot, N - r * cot), so = rong && N % cot === 0 ? (r % 2 ? 0.25 : -0.25) : 0; d.x = (c - (n - 1) / 2 + so) * GX; d.z = (r - (hang - 1) / 2) * GZ + (rong ? (c % 2 ? 0.55 : -0.55) * (r ? -1 : 1) : cot === 2 ? (c ? 0.8 : -0.8) : 0); d.y = rong ? (c > 0 && c < n - 1 ? -0.1 : 0.25) : 0; }); };
   const bien = () => { let a = 9, b = -9, c = 9, e = -9; for (const d of dao8) for (const [x, y, z] of [[-RAD, 0, 0], [RAD, 0, 0], [0, d.top + 0.25, -0.8], [0, -1.55, RAD * 0.7]]) { v3.set(d.x + x, d.y + y, d.z + z).project(cam); a = min(a, v3.x); b = max(b, v3.x); c = min(c, v3.y); e = max(e, v3.y); } return [(a + b) / 2, (c + e) / 2, (b - a) / 2, (e - c) / 2]; };
   let GZ = 6; cam.clearViewOffset(); let D = cot === 2 ? 160 : 60; const dir = new THREE.Vector3(0, sin(EL), cos(EL)), mucX = (w - 2 * le) / w, mucY = (h - tren - duoi) / h;
   for (let i = 0; i < 9; i++) { dat(GZ); cam.position.copy(dir).multiplyScalar(D); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const [, , bx, by] = bien(); D *= max(bx / mucX, by / mucY); GZ = min(cot === 2 ? 12 : 8.4, max(5.3, GZ * (bx / mucX) / (by / mucY) ** 1)); }

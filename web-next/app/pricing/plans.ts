@@ -12,8 +12,8 @@ export type UserPlan = {
 };
 
 export const USER_PLANS: Record<string, UserPlan> = {
-  guest: { id: 'guest', name: 'Khách',    rank: 0, price_month_vnd: 0,      price_year_vnd: 0,       ai_calls_day: 0,   domains_allow: ['preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving'] },
-  free:  { id: 'free',  name: 'Miễn phí', rank: 1, price_month_vnd: 0,      price_year_vnd: 0,       ai_calls_day: 20,  domains_allow: ['preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving'] },
+  guest: { id: 'guest', name: 'Khách',    rank: 0, price_month_vnd: 0,      price_year_vnd: 0,       ai_calls_day: 0,   domains_allow: ['preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving', 'medicine'] },
+  free:  { id: 'free',  name: 'Miễn phí', rank: 1, price_month_vnd: 0,      price_year_vnd: 0,       ai_calls_day: 20,  domains_allow: ['preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving', 'medicine'] },
   plus:  { id: 'plus',  name: 'Plus',     rank: 2, price_month_vnd: 79000,  price_year_vnd: 790000,  ai_calls_day: 50,  domains_allow: '*' },
   pro:   { id: 'pro',   name: 'Pro',      rank: 3, price_month_vnd: 149000, price_year_vnd: 1490000, ai_calls_day: 300, domains_allow: '*' },
 };

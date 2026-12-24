@@ -157,7 +157,7 @@ export function showEnrollmentModal({ mode = 'enroll', current = null } = {}) {
 
 // ── View-only mode (Phase 4) ───────────────────────────────────────────
 // Khi user vào trường KHÔNG phải của mình:
-//   - Banner đỏ ở giữa đầu trang nhắc "chỉ tham quan".
+//   - Thẻ nhỏ dưới thanh trên nhắc "chỉ tham quan".
 //   - CSS dim + chặn pointer-event mọi button/form/input KHÔNG có attr
 //     `data-tizia-view-allowed` (cho phép nav back, đăng xuất, link).
 //   - Override fetch(): mọi POST/PUT/DELETE/PATCH tới /api/* trả 403 view_only
@@ -192,15 +192,15 @@ export async function applyViewOnlyGate(domain) {
         opacity: 0.6 !important;
         pointer-events: none !important;
       }
+      .tizia-view-only header button { opacity: 1 !important; pointer-events: auto !important; cursor: pointer !important; }
       .tizia-view-banner {
-        position: fixed; left: 50%; transform: translateX(-50%); top: 12px;
-        z-index: 99998; background: linear-gradient(90deg,#dc2626,#ea580c);
-        color: #fff; padding: 11px 19px; border-radius: 24px;
-        font-size: 13px; font-weight: 800; line-height: 1.45;
-        box-shadow: 0 8px 28px rgba(220,38,38,.5); max-width: 92vw; text-align: center;
-        backdrop-filter: blur(6px);
+        position: fixed; right: 14px; top: 68px; z-index: 99998; display: flex; align-items: center; gap: 6px;
+        background: #ffffff; color: #334155; padding: 5px 6px 5px 14px; border-radius: 999px;
+        font-size: 13px; font-weight: 600; line-height: 1.3; box-shadow: 0 6px 20px rgba(15,23,42,.18); max-width: calc(100vw - 24px);
       }
-      .tizia-view-banner a { color: #fef9c3; text-decoration: underline; }
+      .tizia-view-banner a, .tizia-view-banner button { display: inline-flex; align-items: center; min-height: 32px; border: 0; border-radius: 999px; padding: 0 12px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; color: #0f766e; background: #e6f4f1; }
+      .tizia-view-banner button { color: #ffffff; background: #0f766e; }
+      @media (max-width: 640px) { .tizia-view-banner { right: 50%; transform: translateX(50%); top: 122px; } .tizia-view-banner span { display: none; } .tizia-view-banner { padding: 5px 6px; } }
     `;
     document.head.appendChild(st);
   }
@@ -213,12 +213,11 @@ export async function applyViewOnlyGate(domain) {
     const hasSchool = !!me.enrolled_domain;
     // Nút phải có data-tizia-view-allowed, nếu không CSS view-only sẽ làm mờ và chặn bấm.
     const actBtn = target
-      ? `<button type="button" data-tizia-view-allowed data-act="${hasSchool ? 'switch' : 'enroll'}"
-           style="margin-left:6px;background:#fef9c3;color:#92400e;border:0;border-radius:999px;padding:4px 12px;font:inherit;font-weight:800;cursor:pointer">${hasSchool ? `Chuyển sang ${targetName}` : `Vào ${targetName}`}</button>`
+      ? `<button type="button" data-tizia-view-allowed data-act="${hasSchool ? 'switch' : 'enroll'}">${hasSchool ? 'Chuyển sang trường này' : 'Chọn trường này'}</button>`
       : '';
     b.innerHTML = hasSchool
-      ? `👀 Bạn đang tham quan trường khác. <a href="/school?domain=${encodeURIComponent(me.enrolled_domain)}">Về trường của bạn ↩</a> ${actBtn}`
-      : `👋 Bạn chưa chọn trường. ${actBtn}`;
+      ? `<span>Đang xem trường khác</span><a href="/school?domain=${encodeURIComponent(me.enrolled_domain)}">Về trường của bạn</a>${actBtn}`
+      : `<span>Bạn chưa chọn trường</span>${actBtn}`;
     b.addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-act]');
       if (!btn || !target) return;

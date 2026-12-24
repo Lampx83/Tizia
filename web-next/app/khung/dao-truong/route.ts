@@ -33,9 +33,10 @@ const HTML = `<!DOCTYPE html>
   <a target="_top" data-d="it" style="--c:#6fdcf0" href="/school?domain=it">CNTT</a>
   <a target="_top" data-d="language" style="--c:#8cc7ff" href="/school?domain=language">Ngoại ngữ</a>
   <a target="_top" data-d="driving" style="--c:#ffa27d" href="/school?domain=driving">Lái xe</a>
+  <a target="_top" data-d="medicine" style="--c:#ff9c9c" href="/school?domain=medicine">Y – Điều dưỡng</a>
 </nav>
 <script type="module">
-  import('/campus-proto/dao-truong.js?v=1').catch((e) => { console.error(e); document.body.classList.add('phang'); parent.postMessage({ type: 'dao-loi' }, '*'); });
+  import('/campus-proto/dao-truong.js?v=2').catch((e) => { console.error(e); document.body.classList.add('phang'); parent.postMessage({ type: 'dao-loi' }, '*'); });
 </script>
 </body>
 </html>

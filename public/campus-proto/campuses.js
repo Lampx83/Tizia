@@ -583,6 +583,48 @@ export const CAMPUSES = {
     },
   },
 
+  // ─────────────────────── TRƯỜNG Y – ĐIỀU DƯỠNG (medicine) ───────────────────────
+  // Bố cục chữ U của một bệnh viện thực hành: dãy khoa phía bắc, hai dãy bên, vườn và hồ ở giữa.
+  // huong = hướng mặt nhà (0 nam, 1 đông, -1 tây).
+  medicine: {
+    title:'Trường Y – Điều dưỡng', credit:'',
+    grass:['#a7d38a','#93c676'],
+    roads:[
+      {along:'y', a:12.3, b:13.7, lo:15.6, hi:N+24, kind:'main'},
+      {along:'x', a:5.0,  b:6.1,  lo:1.4,  hi:24.6, kind:'internal'},
+      {along:'x', a:13.9, b:15.0, lo:5.4,  hi:20.6, kind:'internal'},
+      {along:'y', a:5.4,  b:6.5,  lo:5.0,  hi:15.0, kind:'internal'},
+      {along:'y', a:19.5, b:20.6, lo:5.0,  hi:15.0, kind:'internal'},
+    ],
+    walkways:[{along:'y',a:12.6,b:13.4,lo:6.1,hi:8.0},{along:'y',a:12.6,b:13.4,lo:11.9,hi:13.9},{along:'x',a:9.6,b:10.3,lo:6.5,hi:10.4},{along:'x',a:9.6,b:10.3,lo:15.6,hi:19.5}],
+    walls:[
+      {gx:0.5,  gy:0.7,  w:25.0, d:0.16},{gx:0.42, gy:0.78, w:0.16, d:14.9},{gx:25.42,gy:0.78, w:0.16, d:14.9},
+      {gx:0.5,  gy:15.6, w:11.5, d:0.16},{gx:14.0, gy:15.6, w:11.5, d:0.16},
+    ],
+    vroads:[], hroads:[{a:5,b:6.1},{a:13.9,b:15}],
+    buildings:[
+      B('ward','Khoa Nội','🛏️',5.4,3.1,'com:building-a',1.0,0,{huong:0}),
+      B('exam','Khoa Khám bệnh','🩺',10.5,3.1,'com:building-b',1.0,0,{huong:0,flag:true}),
+      B('emergency','Khoa Cấp cứu','🚑',15.6,3.1,'com:building-c',1.0,0,{huong:0,pin:'#e23b3b'}),
+      B('medlab','Khoa Xét nghiệm','🔬',20.6,3.1,'com:building-d',1.0,0,{huong:0}),
+      B('anatomy','Nhà Giải phẫu','🫀',3.3,8.3,'com:building-e',1.0,90,{huong:1,pin:'#b5302e'}),
+      B('physiology','Phòng Sinh lý','💓',3.3,12.5,'com:building-f',1.0,90,{huong:1}),
+      B('nursing','Phòng Điều dưỡng','💉',22.7,8.3,'com:building-g',1.0,270,{huong:-1,pin:'#2f9e86'}),
+      B('pediatrics','Khoa Nhi','👶',22.7,12.5,'com:building-h',1.0,270,{huong:-1}),
+    ],
+    facilities:[
+      {id:'gate', name:'Cổng chính', emoji:'🚪',gx:13,gy:15.6},
+      {id:'garden', name:'Vườn hồi phục', emoji:'🌿',gx:13,gy:10},
+    ],
+    fields:[
+      {type:'pond', cx:13,cy:9.95, rx:2.5,ry:1.75},
+      {type:'garden', gx:7.4,gy:7.0, w:2.4,d:1.9},{type:'garden', gx:16.2,gy:7.0, w:2.4,d:1.9},
+      {type:'garden', gx:7.4,gy:11.2, w:2.4,d:1.9},{type:'garden', gx:16.2,gy:11.2, w:2.4,d:1.9},
+      {type:'gate', gx:13,gy:15, label:'Y – ĐIỀU DƯỠNG'},
+    ],
+    trees:[[1.6,2],[8,1.6],[13,1.6],[18,1.6],[24.4,2],[1.6,14.8],[24.4,14.8],[10.4,7.4],[15.6,7.4],[10.4,12.6],[15.6,12.6]],
+  },
+
   // ─────────────────────── TRƯỜNG LÁI XE (driving) ───────────────────────
   // Phong cách: thực tế, có sân tập sa hình LỚN giữa khuôn viên (đặc trưng).
   // 4 bài tập trong sa hình: ghép xe, dừng xe ngang dốc, qua đường giao nhau,
@@ -645,6 +687,7 @@ export const CAMPUSES = {
 // Chỉ gồm toà có mô phỏng hay việc để làm. Toà chỉ có bài đọc là cảnh quan (đọc trong /space vẫn được,
 // cờ sp.canh ở scenarios/_data/space-sets.js), bấm vào không mở gì.
 export const SPACE_KEYS_BY_DOMAIN = {
+  medicine:   ['anatomy','physiology','exam','nursing','emergency','medlab','ward','pediatrics'],
   pharmacy:   ['library','lab_org','lab_qc','lab_micro','gmp','clinpharm','garden','clinic','gpp','sim'],
   language:   ['main-hall','library-lang','test-center','listening-lab','speaking-room','pronunciation','film-room','drama','intl-cafe'],
   driving:    ['theory-center','signs-room','exam-theory','sim-room','first-aid','admin-drive','canteen-drive'],
