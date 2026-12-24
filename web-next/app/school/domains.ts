@@ -36,6 +36,7 @@ export const DOMAIN_META: DomainMeta[] = [
   { id: 'public-admin', name: 'Trường Quản trị Nhà nước', icon: '🏢', status: 'locked' },
   { id: 'driving', name: 'Trường Lái xe', icon: '🚗', status: 'preview' },
   { id: 'medicine', name: 'Trường Y – Điều dưỡng', icon: '⚕️', status: 'preview' },
+  { id: 'safety', name: 'Trường An toàn – Cứu nạn', icon: '🧯', status: 'preview' },
 ];
 
 const META_BY_ID = new Map(DOMAIN_META.map((d) => [d.id, d]));
@@ -53,7 +54,7 @@ type PlanId = 'guest' | 'free' | 'plus' | 'pro';
 const PLAN_RANK: Record<PlanId, number> = { guest: 0, free: 1, plus: 2, pro: 3 };
 
 const GUEST_DOMAINS = new Set([
-  'preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving', 'medicine',
+  'preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving', 'medicine', 'safety',
 ]);
 // guest + free có cùng domains_allow trong plans.js.
 const FREE_DOMAINS = GUEST_DOMAINS;
@@ -104,6 +105,7 @@ const NAMES: Record<string, { name: string; icon: string }> = {
   language: { name: 'Trường Ngoại ngữ', icon: '🗣️' },
   driving: { name: 'Trường Lái xe', icon: '🚗' },
   medicine: { name: 'Trường Y – Điều dưỡng', icon: '⚕️' },
+  safety: { name: 'Trường An toàn – Cứu nạn', icon: '🧯' },
 };
 
 export function domainMeta(id: string): { name: string; icon: string } {

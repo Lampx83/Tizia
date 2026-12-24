@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-24-v14-truong-y';
+export const CATALOG_VERSION = '2026-12-24-v15-truong-an-toan';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -237,6 +237,21 @@ export const BUILTIN_APPS = [
   { alias: 'tn-goi-tin', name: 'Gói tin đi trong mạng', icon: '🌐',
     description: 'Gửi gói tin qua các bộ định tuyến, làm đứt dây và xem mạng tìm đường khác.',
     target_url: '/thi-nghiem/goi-tin', category: 'lab', domain: 'it' },
+  { alias: 'tn-cuu-duoi', name: 'Cứu đuối, dòng xa bờ', icon: '🛟',
+    description: 'Đưa sào, ném phao, kéo người vào bờ rồi tự bơi thoát dòng chảy xa bờ.',
+    target_url: '/thi-nghiem/cuu-duoi', category: 'lab', domain: 'safety' },
+  { alias: 'tn-dong-dat', name: 'Động đất', icon: '🏚️',
+    description: 'Cố định đồ đạc, chọn chỗ nấp khi nhà rung và chỗ đứng an toàn sau đó.',
+    target_url: '/thi-nghiem/dong-dat', category: 'lab', domain: 'safety' },
+  { alias: 'tn-thoat-khoi', name: 'Thoát khỏi nhà có khói', icon: '🚪',
+    description: 'Đi trong hành lang đầy khói bằng góc nhìn của chính mình.',
+    target_url: '/thi-nghiem/thoat-khoi', category: 'lab', domain: 'safety' },
+  { alias: 'tn-bao-ho', name: 'Bảo hộ lao động', icon: '🦺',
+    description: 'Chọn đồ bảo hộ cho bốn công việc rồi vào việc thử.',
+    target_url: '/thi-nghiem/bao-ho', category: 'lab', domain: 'safety' },
+  { alias: 'tn-hoc-di-vat', name: 'Cứu người hóc dị vật', icon: '🩹',
+    description: 'Vỗ lưng, ấn bụng đúng chỗ cho người lớn, người mang thai và em bé.',
+    target_url: '/thi-nghiem/hoc-di-vat', category: 'lab', domain: 'safety' },
   { alias: 'tn-giai-phau', name: 'Cơ thể người', icon: '🫀',
     description: 'Đặt 12 cơ quan vào đúng chỗ, tách ra xem và nhận biết theo chức năng.',
     target_url: '/thi-nghiem/giai-phau', category: 'lab', domain: 'medicine' },

@@ -30,6 +30,7 @@ const DOMAIN_REGISTRY = {
   language:   () => import('../domains/language/index.js'),
   driving:    () => import('../domains/driving/index.js'),
   medicine:   () => import('../domains/medicine/index.js'),
+  safety:     () => import('../domains/safety/index.js'),
   economics:  () => import('../domains/economics/index.js'),
 };
 
@@ -123,6 +124,9 @@ export const DOMAIN_META = [
   { id: 'medicine', name: 'Trường Y – Điều dưỡng',         shortName: 'Y',       icon: '⚕️',
     tagline: 'Giải phẫu · tim phổi · điều dưỡng · cấp cứu · xét nghiệm',
     accent: '#ef4444', status: 'preview', moduleCount: 4 },
+  { id: 'safety', name: 'Trường An toàn – Cứu nạn',        shortName: 'An toàn', icon: '🧯',
+    tagline: 'Cháy nổ · đuối nước · động đất · sơ cứu · an toàn lao động',
+    accent: '#f97316', status: 'preview', moduleCount: 5 },
 ];
 
 // Gán cụm cấp học: Mầm non + K-12 → 'school', còn lại → 'he' (Higher Education)
@@ -153,7 +157,7 @@ export function isGamifiedDomain(id) { return GAMIFIED_DOMAINS.has(id); }
  */
 export const GUEST_DOMAINS = new Set([
   'preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it',
-  'language', 'driving', 'medicine',
+  'language', 'driving', 'medicine', 'safety',
 ]);
 export function isGuestDomain(id) { return GUEST_DOMAINS.has(id); }
 

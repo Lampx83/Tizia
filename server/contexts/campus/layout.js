@@ -67,7 +67,7 @@ const stmtUpsert = db.prepare(`
 const stmtDelete = db.prepare(`DELETE FROM campus_layouts WHERE domain = ?`);
 
 // Whitelist domain để tránh injection qua :domain
-const ALLOWED_DOMAINS = new Set(['preschool', 'primary', 'secondary', 'it', 'pharmacy', 'language', 'driving', 'medicine']);
+const ALLOWED_DOMAINS = new Set(['preschool', 'primary', 'secondary', 'it', 'pharmacy', 'language', 'driving', 'medicine', 'safety']);
 
 // Whitelist key cấp 1 — body chỉ giữ đúng các field này.
 // Bám theo schema CAMPUSES trong web-next/public/khung/khuon-vien-sua.js.

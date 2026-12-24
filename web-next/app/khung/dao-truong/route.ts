@@ -1,4 +1,4 @@
-// Tám hòn đảo 3D ở trang chủ.
+// Các hòn đảo 3D ở trang chủ.
 // Trả nguyên một tài liệu nhẹ (không kèm khung React của Tizia) vì trang này chỉ sống trong iframe.
 import { khung } from '../khung';
 
@@ -8,7 +8,7 @@ const HTML = `<!DOCTYPE html>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="robots" content="noindex" />
-<title>Tám trường · Tizia</title>
+<title>Các trường · Tizia</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -34,9 +34,10 @@ const HTML = `<!DOCTYPE html>
   <a target="_top" data-d="language" style="--c:#8cc7ff" href="/school?domain=language">Ngoại ngữ</a>
   <a target="_top" data-d="driving" style="--c:#ffa27d" href="/school?domain=driving">Lái xe</a>
   <a target="_top" data-d="medicine" style="--c:#ff9c9c" href="/school?domain=medicine">Y – Điều dưỡng</a>
+  <a target="_top" data-d="safety" style="--c:#ffb46b" href="/school?domain=safety">An toàn</a>
 </nav>
 <script type="module">
-  import('/campus-proto/dao-truong.js?v=2').catch((e) => { console.error(e); document.body.classList.add('phang'); parent.postMessage({ type: 'dao-loi' }, '*'); });
+  import('/campus-proto/dao-truong.js?v=3').catch((e) => { console.error(e); document.body.classList.add('phang'); parent.postMessage({ type: 'dao-loi' }, '*'); });
 </script>
 </body>
 </html>

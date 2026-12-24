@@ -2641,7 +2641,75 @@ const SPACES_MEDICINE = {
     ]},
 };
 
+const SPACES_SAFETY = {
+  fire:{emoji:'🔥',name:'Trung tâm Phòng cháy',accent:'#d8362f',intro:'',
+    rooms:[],
+    skills:['Dùng bình chữa cháy', 'Thoát khỏi nhà có khói'],
+    quiz:[
+      {q:'Số điện thoại báo cháy ở Việt Nam?',o:['113', '114', '115', '111'],a:1},
+      {q:'Đi qua chỗ có khói thì nên?',o:['Chạy thẳng người cho nhanh', 'Cúi thấp, che mũi miệng', 'Nấp trong nhà tắm', 'Đi thang máy'],a:1},
+      {q:'Tay nắm cửa nóng thì làm gì?',o:['Mở nhanh để thoát', 'Không mở, tìm lối khác', 'Đạp cửa', 'Dội nước rồi mở'],a:1},
+    ]},
+  rescue:{emoji:'🛟',name:'Trạm Cứu hộ dưới nước',accent:'#1c8fc4',intro:'',
+    rooms:[],
+    skills:['Cứu người đuối nước từ trên bờ', 'Thoát dòng chảy xa bờ'],
+    quiz:[
+      {q:'Thấy người đuối nước, việc đầu tiên là?',o:['Nhảy xuống ngay', 'Hô cứu và tìm sào, phao', 'Quay phim lại', 'Đi tìm người nhà'],a:1},
+      {q:'Có nên dốc ngược nạn nhân đuối nước?',o:['Có, để nước chảy ra', 'Không, làm chậm việc cấp cứu', 'Chỉ với trẻ em', 'Chỉ khi nạn nhân tỉnh'],a:1},
+      {q:'Bị dòng chảy xa bờ cuốn thì bơi thế nào?',o:['Thẳng vào bờ thật nhanh', 'Song song với bờ để ra khỏi dòng', 'Lặn xuống đáy', 'Bơi ra xa hơn'],a:1},
+    ]},
+  quake:{emoji:'🏚️',name:'Nhà Động đất',accent:'#8a6a4a',intro:'',
+    rooms:[],
+    skills:['Cố định đồ đạc', 'Cúi, che, giữ'],
+    quiz:[
+      {q:'Đang ở trong nhà khi có động đất, nên?',o:['Chạy ra ngoài ngay', 'Nấp dưới bàn chắc, giữ chân bàn', 'Đứng cạnh cửa sổ', 'Vào thang máy'],a:1},
+      {q:'Ra ngoài rồi nên đứng ở đâu?',o:['Dưới mái hiên', 'Cạnh cột điện', 'Bãi trống', 'Sát tường nhà'],a:2},
+      {q:'Bị mắc kẹt thì báo hiệu bằng cách nào?',o:['La hét liên tục', 'Gõ vào ống hoặc thổi còi', 'Đốt lửa', 'Im lặng chờ'],a:1},
+    ]},
+  work:{emoji:'🦺',name:'Xưởng An toàn lao động',accent:'#f0a024',intro:'',
+    rooms:[],
+    skills:['Chọn đồ bảo hộ theo việc', 'An toàn điện'],
+    quiz:[
+      {q:'Làm việc trên giàn giáo cao bắt buộc có?',o:['Yếm chống axit', 'Dây an toàn', 'Nút tai', 'Mặt nạ hàn'],a:1},
+      {q:'Hàn điện cần gì để bảo vệ mắt?',o:['Kính râm', 'Mặt nạ hàn', 'Kính bơi', 'Không cần'],a:1},
+      {q:'Máy cưa rất ồn, cần đeo?',o:['Bịt tai chống ồn', 'Khăn quàng', 'Tai nghe nhạc', 'Không cần gì'],a:0},
+    ]},
+  firstaid:{emoji:'🩹',name:'Phòng Sơ cứu',accent:'#2f9e86',intro:'',
+    rooms:[],
+    skills:['Cứu người hóc dị vật', 'Ép tim đúng nhịp'],
+    quiz:[
+      {q:'Người bị sặc còn ho mạnh thì làm gì?',o:['Ấn bụng ngay', 'Khuyến khích ho tiếp', 'Cho uống nước', 'Móc họng'],a:1},
+      {q:'Vỗ lưng cứu hóc dị vật ở vị trí nào?',o:['Gáy', 'Giữa hai bả vai', 'Thắt lưng', 'Mạn sườn'],a:1},
+      {q:'Trẻ dưới 1 tuổi bị hóc, không được làm gì?',o:['Vỗ lưng', 'Ấn ngực bằng hai ngón', 'Ấn bụng', 'Gọi 115'],a:2},
+    ]},
+  traffic:{emoji:'🚦',name:'Góc An toàn giao thông',accent:'#3b7f55',intro:'',
+    rooms:[],
+    skills:['Đọc biển báo', 'Lái xe an toàn'],
+    quiz:[
+      {q:'Đi xe máy phải đội gì?',o:['Mũ lưỡi trai', 'Mũ bảo hiểm cài quai', 'Mũ len', 'Không cần'],a:1},
+      {q:'Đèn vàng bật sáng nghĩa là?',o:['Tăng tốc cho kịp', 'Dừng trước vạch dừng, trừ khi đã đi quá vạch', 'Bấm còi rồi đi', 'Rẽ trái được'],a:1},
+      {q:'Biển tròn viền đỏ nền trắng thường là biển?',o:['Cấm', 'Chỉ dẫn', 'Nguy hiểm', 'Hiệu lệnh'],a:0},
+    ]},
+  home:{emoji:'🏠',name:'Ngôi nhà an toàn',accent:'#c9502f',intro:'',
+    rooms:[],
+    skills:['Nhận ra nguy hiểm trong nhà', 'Xử lý khi có cháy, rung, hóc'],
+    quiz:[
+      {q:'Đồ nặng nên để ở đâu trên kệ?',o:['Tầng trên cùng', 'Tầng dưới cùng', 'Mép ngoài', 'Trên nóc kệ'],a:1},
+      {q:'Khói tràn vào khe cửa thì làm gì?',o:['Mở cửa xem', 'Bịt khe bằng khăn ướt', 'Bật quạt', 'Nấp dưới giường'],a:1},
+      {q:'Số điện thoại cấp cứu y tế?',o:['113', '114', '115', '1080'],a:2},
+    ]},
+};
+
 const SIMS = {
+  safety: [
+    ['fire', 'Chữa cháy', '/thi-nghiem/chua-chay', '🧯'], ['fire', 'Thoát khỏi nhà có khói', '/thi-nghiem/thoat-khoi', '🚪'],
+    ['rescue', 'Cứu đuối, dòng xa bờ', '/thi-nghiem/cuu-duoi', '🛟'], ['rescue', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'],
+    ['quake', 'Động đất', '/thi-nghiem/dong-dat', '🏚️'], ['quake', 'Trái Đất', '/thi-nghiem/trai-dat', '🌍'],
+    ['work', 'Bảo hộ lao động', '/thi-nghiem/bao-ho', '🦺'], ['work', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'],
+    ['firstaid', 'Cứu người hóc dị vật', '/thi-nghiem/hoc-di-vat', '🩹'], ['firstaid', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['firstaid', 'Rửa tay sáu bước', '/thi-nghiem/rua-tay', '🧼'], ['firstaid', 'Phòng cấp cứu', '/PS01-er', '🚑'],
+    ['traffic', 'Sát hạch lái xe', '/sat-hach-lai-xe', '🚗'], ['traffic', 'Lái xe', '/thi-nghiem/lai-xe', '🚙'], ['traffic', 'Biển báo giao thông', '/bien-bao-giao-thong', '🚸'],
+    ['home', 'Thoát khỏi nhà có khói', '/thi-nghiem/thoat-khoi', '🚪'], ['home', 'Động đất', '/thi-nghiem/dong-dat', '🏚️'], ['home', 'Cứu người hóc dị vật', '/thi-nghiem/hoc-di-vat', '🩹'],
+  ],
   medicine: [
     ['anatomy', 'Cơ thể người', '/thi-nghiem/giai-phau', '🫀'], ['anatomy', 'Tế bào', '/thi-nghiem/te-bao', '🔬'], ['anatomy', 'Phân tử ADN', '/thi-nghiem/adn', '🧬'],
     ['physiology', 'Tim và điện tim', '/thi-nghiem/tim-dap', '💓'], ['physiology', 'Nghe tim, nghe phổi', '/thi-nghiem/nghe-tim-phoi', '🩺'],
@@ -2799,5 +2867,6 @@ export const SPACE_SETS_ITEMS = [
   ganPhong('language', SPACES_LANGUAGE),
   ganPhong('driving', SPACES_DRIVING),
   ganPhong('medicine', SPACES_MEDICINE),
+  ganPhong('safety', SPACES_SAFETY),
   ganPhong('highschool', SPACES_HIGHSCHOOL),
 ];

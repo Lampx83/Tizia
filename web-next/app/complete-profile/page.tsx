@@ -14,7 +14,7 @@ const MAJORS: [string, string][] = [
   ['languages', '🗣️ Ngoại ngữ'], ['agriculture', '🌾 Nông nghiệp'], ['tourism', '🏖️ Du lịch – Khách sạn'],
   ['arts', '🎨 Mỹ thuật – Thiết kế'], ['media', '📰 Báo chí – Truyền thông'],
   ['social-sciences', '📚 KHXH & Nhân văn'], ['natural-sciences', '🔬 Khoa học tự nhiên'],
-  ['logistics', '🚚 Logistics'], ['public-admin', '🏢 Quản trị Nhà nước'], ['driving', '🚗 Lái xe'],
+  ['logistics', '🚚 Logistics'], ['public-admin', '🏢 Quản trị Nhà nước'], ['driving', '🚗 Lái xe'], ['safety', '🧯 An toàn – Cứu nạn'],
 ];
 const GRADES: [number, string][] = [[0, 'Mầm non (3–5 tuổi)'], ...Array.from({ length: 12 }, (_, i) => [i + 1, `Lớp ${i + 1}`] as [number, string])];
 const ROLE_LABEL: Record<string, string> = { pupil: '🎒 Học sinh', student: '🎓 Sinh viên', teacher: '👨‍🏫 Giảng viên' };

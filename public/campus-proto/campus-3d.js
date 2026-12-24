@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=5';
+import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=6';
 import { Kit, makeBuilding, makeTree, makePerson, signBoard, carInto, animal, hedge, mat, matHi, rnd, shade, mixc } from './buildings-3d.js?v=1';
 
 const { PI, sin, cos, max, min, abs, round, hypot } = Math, $ = (s) => document.querySelector(s);
@@ -16,6 +16,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = mat
 
 // ── phong cách từng trường ────────────────────────────────────────────────
 const STYLE = {
+  safety: { wall: '#fbf3e4', trim: '#ffffff', roof: '#c9502f', accent: '#f08a24', sign: ['#c9502f', '#ffffff'], trees: ['xanh', 'phuong'], grass: '#a5c878', people: [{ shirt: '#f08a24', pants: '#2b3a4d' }, { shirt: '#ffffff', pants: '#2b3a4d', long: 1 }, { shirt: '#d8433f', pants: '#2b2f3a' }], cars: ['#d8362f', '#ffffff', '#f2b33d'] },
   medicine: { wall: '#f3f7f8', trim: '#ffffff', roof: '#3f7f95', accent: '#d8433f', sign: ['#b3342f', '#ffffff'], trees: ['xanh', 'banglang'], grass: '#98cb77', people: [{ shirt: '#ffffff', pants: '#ffffff', long: 1 }, { shirt: '#ffffff', pants: '#2f4f6b' }, { shirt: '#6cc3b4', pants: '#6cc3b4' }, { shirt: '#8fbfe0', pants: '#8fbfe0', long: 1 }], cars: ['#ffffff', '#d8433f', '#cfd8dd'] },
   pharmacy: { wall: '#f4f3ea', trim: '#ffffff', roof: '#2f8f7b', accent: '#2f9e86', sign: ['#0f6b5c', '#ffffff'], trees: ['xanh', 'bang'], grass: '#8fbf62', people: [{ shirt: '#ffffff', pants: '#3a4b63' }, { shirt: '#ffffff', pants: '#2b2f3a', long: 1 }, { shirt: '#6fb7c4', pants: '#2f3b4f' }], cars: ['#ffffff', '#2d7f9d', '#c9ced2'] },
   secondary: { wall: '#f6dd9a', trim: '#fff8e6', roof: '#c2573a', accent: '#e39a3b', sign: ['#b23b2c', '#ffffff'], trees: ['phuong', 'bang'], grass: '#94c465', people: [{ shirt: '#ffffff', pants: '#263b63', scarf: 1 }, { shirt: '#ffffff', pants: '#263b63', scarf: 1, long: 1 }], cars: ['#d94f4f', '#f0f0f0'] },
@@ -29,6 +30,7 @@ const STYLE = {
 const S = STYLE[dom];
 const RAIN = ['#e4574f', '#f0a030', '#45a85a', '#3292d6', '#8560c9'];
 const K = {
+  safety: { fire: ['tower', { floors: 5, accent: '#d8362f', glass: '#8fb0b8' }], quake: ['lab', { tag: 'phys', accent: '#8a6a4a', floors: 3 }], work: ['factory', { accent: '#f0a024', wall: '#f1ece0' }], rescue: ['studio', { floors: 2, accent: '#1c8fc4' }], firstaid: ['clinic', { floors: 2, small: 1 }], traffic: ['canteen', { roof: '#3b7f55', accent: '#f2c14e' }], home: ['cottage', { roof: '#c9502f', accent: '#5bbf8a', wall: '#fff4dc' }] },
   medicine: { ward: ['tower', { floors: 5, accent: '#3f7f95' }], exam: ['admin', { roof: '#3f7f95', wall: '#f3f7f8' }], emergency: ['clinic', { floors: 3 }], medlab: ['lab', { tag: 'bio', accent: '#3f8fb5', floors: 3 }], anatomy: ['museum', { wall: '#f4ebe4', roof: '#a3453f' }], physiology: ['studio', { floors: 3, accent: '#d8433f' }], nursing: ['class', { floors: 3, flat: 1, accent: '#2f9e86' }], pediatrics: ['cottage', { roof: '#f0953f', accent: '#79c4e8', wall: '#fff4dc' }] },
   pharmacy: { admin: 'admin', lecture: ['class', { floors: 4 }], library: 'library', hall: 'hall', clinic: 'clinic', lab_org: ['lab', { tag: 'chem', accent: '#d98a2b' }], lab_qc: ['lab', { tag: 'qc', accent: '#3b86c4' }], lab_micro: ['lab', { tag: 'bio', accent: '#6aa544' }], canteen: 'canteen', gpp: ['shop', { accent: '#1fa35c' }], sim: 'studio', clinpharm: ['lab', { tag: 'phys', accent: '#b0486c', floors: 3 }], garden: 'green', gmp: 'factory', dorm: ['dorm', { wall: '#f6ead2' }], museum: ['museum', { wall: '#f0e2c4', roof: '#3f7f74' }] },
   secondary: { grade6: 'class', grade7: 'class', grade8: 'class', grade9: 'class', admin: 'admin', library: 'library', lab: ['lab', { tag: 'bio', wall: '#fbeec8' }], computer: ['lab', { wall: '#fbeec8', accent: '#3b86c4' }], english: ['euro', { floors: 2 }], artmusic: ['theater', { wall: '#f3cfa4', accent: '#b8455b', roof: '#8a3a3a' }], tech: ['factory', { wall: '#efe3c6', accent: '#e39a3b' }], gym: ['gym', { roof: '#c2573a' }], youthunion: ['museum', { wall: '#f7d9a8', roof: '#c2573a' }], tradition: ['hall', { roof: '#c2573a' }], medical: ['clinic', { floors: 2, small: 1 }], canteen: 'canteen' },

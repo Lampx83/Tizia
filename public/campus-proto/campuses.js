@@ -625,6 +625,44 @@ export const CAMPUSES = {
     trees:[[1.6,2],[8,1.6],[13,1.6],[18,1.6],[24.4,2],[1.6,14.8],[24.4,14.8],[10.4,7.4],[15.6,7.4],[10.4,12.6],[15.6,12.6]],
   },
 
+  // ─────────────────────── TRƯỜNG AN TOÀN – CỨU NẠN (safety) ───────────────────────
+  // Trục giữa từ cổng lên, thao trường bên trái, hồ cứu hộ lớn bên phải.
+  safety: {
+    title:'Trường An toàn – Cứu nạn', credit:'',
+    grass:['#b2cf86','#a0c273'],
+    roads:[
+      {along:'y', a:12.3, b:13.7, lo:15.6, hi:N+24, kind:'main'},
+      {along:'y', a:12.3, b:13.7, lo:5.0,  hi:15.4, kind:'internal'},
+      {along:'x', a:5.0,  b:6.1,  lo:1.4,  hi:24.6, kind:'internal'},
+      {along:'y', a:5.4,  b:6.5,  lo:5.0,  hi:14.6, kind:'internal'},
+    ],
+    walkways:[{along:'x',a:9.9,b:10.6,lo:13.7,hi:16.4}],
+    walls:[
+      {gx:0.5,  gy:0.7,  w:25.0, d:0.16},{gx:0.42, gy:0.78, w:0.16, d:14.9},{gx:25.42,gy:0.78, w:0.16, d:14.9},
+      {gx:0.5,  gy:15.6, w:11.5, d:0.16},{gx:14.0, gy:15.6, w:11.5, d:0.16},
+    ],
+    vroads:[13], hroads:[{a:5,b:6.1}],
+    buildings:[
+      B('fire','Trung tâm Phòng cháy','🔥',4.4,3.0,'com:building-a',1.0,0,{huong:0,pin:'#e23b3b'}),
+      B('quake','Nhà Động đất','🏚️',9.7,3.0,'com:building-b',1.0,0,{huong:0}),
+      B('work','Xưởng An toàn lao động','🦺',15.2,3.0,'com:building-c',1.0,0,{huong:0,pin:'#f59e0b'}),
+      B('rescue','Trạm Cứu hộ dưới nước','🛟',21.0,3.0,'com:building-d',1.0,0,{huong:0,pin:'#1c8fc4'}),
+      B('firstaid','Phòng Sơ cứu','🩹',3.3,8.4,'com:building-e',1.0,90,{huong:1}),
+      B('traffic','Góc An toàn giao thông','🚦',3.3,12.8,'com:building-f',1.0,90,{huong:1}),
+      B('home','Ngôi nhà an toàn','🏠',16.2,13.4,'com:building-g',0.9,270,{huong:-1}),
+    ],
+    facilities:[
+      {id:'gate', name:'Cổng chính', emoji:'🚪',gx:13,gy:15.6},
+      {id:'lake', name:'Hồ cứu hộ', emoji:'🛟',gx:20.3,gy:9.9},
+    ],
+    fields:[
+      {type:'pond', cx:20.4,cy:9.8, rx:3.9,ry:2.5},
+      {type:'plaza', gx:7.4,gy:7.1, w:4.2,d:6.6},
+      {type:'gate', gx:13,gy:15, label:'AN TOÀN – CỨU NẠN'},
+    ],
+    trees:[[1.6,2],[7,1.6],[12.4,1.6],[18.2,1.6],[24.4,2],[1.6,14.8],[24.4,14.6],[20.2,14.4],[22.4,13.6],[24.6,6.9],[16.1,7.3]],
+  },
+
   // ─────────────────────── TRƯỜNG LÁI XE (driving) ───────────────────────
   // Phong cách: thực tế, có sân tập sa hình LỚN giữa khuôn viên (đặc trưng).
   // 4 bài tập trong sa hình: ghép xe, dừng xe ngang dốc, qua đường giao nhau,
@@ -687,6 +725,7 @@ export const CAMPUSES = {
 // Chỉ gồm toà có mô phỏng hay việc để làm. Toà chỉ có bài đọc là cảnh quan (đọc trong /space vẫn được,
 // cờ sp.canh ở scenarios/_data/space-sets.js), bấm vào không mở gì.
 export const SPACE_KEYS_BY_DOMAIN = {
+  safety:     ['fire','quake','work','rescue','firstaid','traffic','home'],
   medicine:   ['anatomy','physiology','exam','nursing','emergency','medlab','ward','pediatrics'],
   pharmacy:   ['library','lab_org','lab_qc','lab_micro','gmp','clinpharm','garden','clinic','gpp','sim'],
   language:   ['main-hall','library-lang','test-center','listening-lab','speaking-room','pronunciation','film-room','drama','intl-cafe'],

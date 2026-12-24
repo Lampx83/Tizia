@@ -8,7 +8,7 @@ export const VALID_STUDENT_MAJORS = new Set([
   'pharmacy', 'it', 'economics', 'business', 'finance', 'medicine', 'nursing',
   'law', 'education', 'engineering', 'architecture', 'languages', 'agriculture',
   'tourism', 'arts', 'media', 'social-sciences', 'natural-sciences',
-  'logistics', 'public-admin', 'driving',
+  'logistics', 'public-admin', 'driving', 'safety',
 ]);
 
 /** Hồ sơ có bắt buộc khai bổ sung không? KHÔNG — thầy chốt 06/12/2026: không bắt người dùng kê khai thêm (vai trò, tuổi, lớp, ngành).

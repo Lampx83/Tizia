@@ -50,8 +50,8 @@ function publicUrls(origin) {
     ['/register', '0.4', 'yearly'],
     ['/login', '0.3', 'yearly'],
   ];
-  // Landing từng trường ảo — 9 trường khách vào thẳng được (GUEST_DOMAINS).
-  for (const d of ['preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving', 'medicine']) {
+  // Landing từng trường ảo — 10 trường khách vào thẳng được (GUEST_DOMAINS).
+  for (const d of ['preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving', 'medicine', 'safety']) {
     paths.push([`/school?domain=${d}`, '0.8', 'weekly']);
   }
   return paths.map(([p, priority, changefreq]) => ({

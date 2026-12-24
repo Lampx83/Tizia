@@ -127,4 +127,4 @@ export function chuaChay(L) {
     }, dispose() { S.tieng?.(); am.dong(); },
   };
 }
-export { so };
+export { so, E, chu, bang, amThanh };
