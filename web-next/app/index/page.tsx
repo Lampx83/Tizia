@@ -102,9 +102,8 @@ export default async function IndexPage() {
             )}
           </div>
           <div className={styles.nut}>
-            {goiY
-              ? <a className={styles.nutChinh} href={goiY.url}>{goiY.emoji} Học tiếp {goiY.subject_name}</a>
-              : <a className={styles.nutChinh} href="#vao-thu">Vào thử một phòng</a>}
+            <a className={styles.nutChinh} href="/the-gioi">Bước vào thế giới</a>
+            {goiY && <a className={styles.nutPhu} href={goiY.url}>Học tiếp {goiY.subject_name}</a>}
             <HeroTutorButton />
           </div>
         </div>

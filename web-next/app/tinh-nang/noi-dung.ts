@@ -62,7 +62,7 @@ export const HTML = `
   <div class="feat-grid">
     <a class="feat" href="/tran-dau"><div class="ic">⚔</div><div class="nm">Trận đấu kiến thức</div><div class="desc">Combat-by-quiz: hạ 8 boss bằng câu trả lời đúng.</div><div class="go">Mở →</div></a>
     <a class="feat" href="/lap-trinh-game"><div class="ic">💻</div><div class="nm">Lập trình game</div><div class="desc">5 level — viết JS để điều khiển 🤖 đi, quẹo, nhặt coin.</div><div class="go">Mở →</div></a>
-    <a class="feat" href="/campus-mp"><div class="ic">🌍</div><div class="nm">Campus đa người chơi</div><div class="desc">WebSocket presence + chat + 4 phòng. Avatar = pet sprite.</div><div class="go">Mở →</div></a>
+    <a class="feat" href="/the-gioi"><div class="ic">🌍</div><div class="nm">Thế giới Tizia</div><div class="desc">Mười đảo trường trong một thế giới 3D, đi dạo cùng bạn bè và vào thẳng từng phòng.</div><div class="go">Mở →</div></a>
     <a class="feat" href="/ugc"><div class="ic">🎨</div><div class="nm">Quest Marketplace</div><div class="desc">GV/HS tự tạo quest, người chơi xong trả 70% coin về creator.</div><div class="go">Mở →</div></a>
   </div>
 

@@ -22,7 +22,7 @@ import { attachFeedbackHub, attachFeedbackHubWebhook } from './contexts/feedback
 import * as scoreup from './integrations/scoreup.js';
 import * as codelab from './integrations/codelab.js';
 import { getContestProblemSlugs, getContestName, hasContestMapping } from './integrations/codelab-contests.js';
-import { countCodelabAcceptedProblems, DATA_DIR, setEnrolledDomain } from './db.js';
+import { countCodelabAcceptedProblems, DATA_DIR, setEnrolledDomain, getSession, getUserById } from './db.js';
 import { recordQuestionAttempt, getRecentQuestionAttempts, getSrsStateByPrefix, recordSrsReview, pruneScoreUpEventsSeen } from './db.js';
 import { attachAssets } from './assets.js';
 import { attachAdaptive } from './adaptive.js';
@@ -43,6 +43,7 @@ import { isValidVersion, parseAttempt } from './contexts/learning/attempt-input.
 import { attachCurriculum } from './contexts/curriculum/index.js';
 import { attachContent } from './contexts/content/index.js';
 import { attachPresence } from './contexts/multiplayer/presence.js';
+import { attachTheGioi, baoXong } from './contexts/multiplayer/the-gioi.js';
 import { attachUgc } from './contexts/ugc/index.js';
 import { attachEconomy, addBpXp, initEconomy } from './contexts/economy/index.js';
 import { attachParentReport } from './contexts/parent-report/index.js';
@@ -425,6 +426,7 @@ r.post('/api/attempts', requireAuth, requireEnrolled, async (req, res) => {
     duration_ms: durationMs, details, created_at: Date.now(),
     class_code: classCode, level_n: levelN,
   });
+  if (total > 0 && correct >= total) baoXong(req.user, version);
   const newBadges = await checkAndUnlockBadges(playerName, { version, score, correct, total, durationMs, details }, req.user.role);
   // GA4: bắn quiz_submit từ server (nguồn chân lý — client không can thiệp được
   // vào score). + 1 event badge_unlock cho mỗi huy hiệu mới mở.
@@ -1595,6 +1597,7 @@ for (const [name, fn] of Object.entries({ initEconomy, initEngagement, initLearn
 const httpServer = http.createServer(app);
 attachRoom(httpServer, BASE_PATH);
 attachPresence(httpServer);  // /ws-presence — multiplayer campus avatars
+attachTheGioi(httpServer, { getSession, getUserById });  // /ws-thegioi — thế giới 3D chung
 attachLiveQuizWs(httpServer, BASE_PATH);  // /ws-live
 // Prune scoreup_webhook_events_seen mỗi 6h, giữ 7 ngày. Bảng nhỏ nhưng dedup
 // theo event_id sẽ tích luỹ nếu ScoreUp gửi vài nghìn event/ngày — cleanup để

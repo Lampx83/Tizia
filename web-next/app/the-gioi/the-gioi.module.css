@@ -1,0 +1,80 @@
+/* Thế giới 3D tràn màn hình; nút nổi ở mép, giữa khung để trống cho hình. */
+.trang { position: fixed; inset: 57px 0 0; z-index: 30; overflow: hidden; background: linear-gradient(#6fb0f2, #ffeeda); color: #14303c; user-select: none; -webkit-user-select: none; }
+.canh { position: absolute; inset: 0; }
+.canh canvas { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+.trang button { font: inherit; cursor: pointer; touch-action: manipulation; }
+.trang :is(button, a, [role='button']):focus-visible { outline: 3px solid #f0a92e; outline-offset: 2px; }
+
+.cho { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; font-size: 17px; font-weight: 600; }
+.cho > div { width: min(280px, 60vw); height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .6); overflow: hidden; }
+.cho > div i { display: block; height: 100%; border-radius: 5px; background: #1f7a8c; transition: width .3s; }
+.cho p { margin: 0; }
+.cho a { color: #0d5c6c; text-decoration: underline; }
+
+.tren { position: absolute; top: 14px; right: 16px; display: flex; align-items: center; gap: 8px; }
+.tren button, .cuChi > button { height: 42px; padding: 0 17px; border: 0; border-radius: 21px; background: rgba(255, 255, 255, .93); color: #14303c; font-size: 15px; font-weight: 650; white-space: nowrap; }
+.tren button:hover, .cuChi > button:hover { background: #fff; }
+.tren button[aria-expanded='true'], .cuChi > button[aria-expanded='true'] { background: #14303c; color: #fff; }
+.tren b { margin-left: 5px; font-weight: 650; opacity: .7; font-variant-numeric: tabular-nums; }
+.so { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 21px; background: rgba(20, 48, 60, .72); color: #fff; font-size: 14.5px; font-weight: 600; }
+.so em { font-style: normal; }
+.so i { width: 9px; height: 9px; border-radius: 50%; background: #56e08c; }
+
+.vao { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 14px; padding: 9px 24px 9px 9px; border: 0; border-radius: 20px; background: #ffc545; color: #2a1a00; text-align: left; animation: len .22s ease-out; }
+.vao:hover { background: #ffd473; }
+.vao img { flex: none; width: 96px; height: 60px; border-radius: 13px; object-fit: cover; }
+.vao span { display: grid; gap: 2px; }
+.vao b { font-size: 18px; font-weight: 750; line-height: 1.2; }
+.vao em { font-style: normal; font-size: 14.5px; font-weight: 600; }
+@keyframes len { from { opacity: 0; transform: translate(-50%, 14px); } }
+
+.nhac, .tin { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; width: max-content; max-width: calc(100% - 28px); padding: 10px 18px; border-radius: 16px; font-size: 15.5px; text-align: center; pointer-events: none; }
+.nhac { bottom: 26px; background: rgba(20, 48, 60, .82); color: #fff; }
+.tin { top: 70px; background: rgba(255, 255, 255, .94); font-weight: 600; }
+
+.cuChi { position: absolute; right: 16px; bottom: 22px; display: flex; gap: 8px; }
+.cauNoi { position: absolute; right: 0; bottom: 52px; display: grid; gap: 4px; padding: 8px; border-radius: 18px; background: rgba(255, 255, 255, .96); }
+.cauNoi button { padding: 9px 14px; border: 0; border-radius: 11px; background: transparent; color: inherit; font-size: 15.5px; text-align: left; white-space: nowrap; }
+.cauNoi button:hover { background: #e6f0f3; }
+
+.can { position: absolute; left: 22px; bottom: 24px; width: 124px; height: 124px; border-radius: 50%; background: rgba(255, 255, 255, .34); border: 2px solid rgba(255, 255, 255, .7); touch-action: none; }
+.can i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: #fff; transform: translate(var(--x, 0), var(--y, 0)); }
+
+.nv { position: absolute; right: 16px; top: 66px; width: 380px; max-height: calc(100% - 76px); overflow-y: auto; display: grid; gap: 11px; padding: 16px 18px; border-radius: 20px; background: rgba(255, 255, 255, .95); }
+.nv span { display: block; margin-bottom: 7px; font-size: 14.5px; font-weight: 650; }
+.nv p { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; }
+.mau { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid rgba(20, 48, 60, .16); }
+.mau[aria-pressed='true'] { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #1f7a8c; }
+.kieu { height: 36px; padding: 0 12px; border-radius: 12px; border: 0; background: #e6eef1; color: inherit; font-size: 14px; }
+.kieu[aria-pressed='true'], .xong { background: #1f7a8c; color: #fff; font-weight: 650; }
+.xong { height: 44px; border: 0; border-radius: 14px; font-size: 15.5px; }
+
+.banDo { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 58px 12px 10px; background: rgba(24, 66, 118, .72); }
+.banDo svg { width: min(94vw, calc(100dvh - 180px), 700px); aspect-ratio: 1; display: block; overflow: visible; }
+.banDo text { text-anchor: middle; fill: #14303c; }
+.ten { font-size: 16.5px; font-weight: 750; }
+.nho { font-size: 15px; font-weight: 550; }
+.lon { font-size: 40px; font-weight: 800; }
+.banDo .nguoi { font-size: 16px; font-weight: 700; fill: #fff; }
+.nutDao { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform .16s; }
+.nutDao:hover, .nutDao:focus-visible { transform: scale(1.07); }
+.chuThich { display: flex; align-items: center; gap: 8px; margin: 0; color: #fff; font-size: 15px; }
+.chuThich i { width: 12px; height: 12px; border-radius: 50%; }
+.chuThich i:nth-of-type(2) { margin-left: 14px; }
+
+@media (max-width: 720px) {
+  .tren { top: 10px; right: 10px; left: 10px; justify-content: flex-end; gap: 6px; }
+  .tren button, .so { height: 40px; padding: 0 13px; font-size: 14.5px; }
+  .so { margin-right: auto; }
+  .so em { display: none; }
+  .cuChi { right: 12px; bottom: 22px; flex-direction: column; align-items: flex-end; }
+  .cauNoi { bottom: 146px; }
+  .vao { bottom: 172px; }
+  .nhac { bottom: 172px; }
+  .nv { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; gap: 10px; padding: 14px; }
+  .nv > div { display: grid; grid-template-columns: 52px 1fr; align-items: start; }
+  .nv span { margin: 8px 0 0; }
+  .mau { width: 32px; height: 32px; }
+  .ten { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .vao { animation: none; } .nutDao { transition: none; } }

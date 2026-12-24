@@ -56,6 +56,7 @@ const LEARNING: Entry[] = [
   { path: '/doc-pho', priority: 0.6, freq: 'monthly' },
   { path: '/kinh-hien-vi', priority: 0.6, freq: 'monthly' },
   { path: '/phan-tich-hoa', priority: 0.7, freq: 'monthly' },
+  { path: '/the-gioi', priority: 0.9, freq: 'weekly' },
   { path: '/sat-hach-lai-xe', priority: 0.8, freq: 'monthly' },
   { path: '/chinh-lieu-than', priority: 0.6, freq: 'monthly' },
   { path: '/khang-sinh-pkpd', priority: 0.6, freq: 'monthly' },

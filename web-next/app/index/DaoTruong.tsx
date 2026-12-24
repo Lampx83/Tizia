@@ -22,7 +22,7 @@ export default function DaoTruong({ my }: { my: string | null }) {
       ref={khung}
       className={`${styles.dao} ${hien ? styles.daoHien : ''}`}
       src={`/khung/dao-truong${my ? `?my=${encodeURIComponent(my)}` : ''}`}
-      title="Tám trường của Tizia"
+      title="Các trường của Tizia"
     />
   );
 }

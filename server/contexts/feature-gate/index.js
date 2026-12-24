@@ -65,7 +65,7 @@ const FEATURES = {
                      unlock_text: 'Mở khi đạt 10 kỹ năng' },
   'srs':           { tier: 4, name: 'Flashcards SRS 🃏', url: '/srs', scope: 'school',
                      unlock_text: 'Mở khi đạt 10 kỹ năng' },
-  'campus-mp':     { tier: 4, name: 'Campus đa người chơi 🌍', url: '/campus-mp', scope: 'global',
+  'campus-mp':     { tier: 4, name: 'Thế giới Tizia 🌍', url: '/the-gioi', scope: 'global',
                      unlock_text: 'Mở khi đạt 10 kỹ năng' },
 
   // ───── Tier 5: Học dài hạn ─────

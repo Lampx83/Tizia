@@ -92,6 +92,7 @@ export default function SiteHeader() {
 
         {/* Nav chính */}
         <nav className="ml-3 hidden items-center gap-4 text-sm text-muted-foreground md:flex">
+          <Link href="/the-gioi" className="transition-colors hover:text-foreground">Thế giới 3D</Link>
           <Link href="/kham-pha" className="transition-colors hover:text-foreground">Khám phá</Link>
           <Link href="/school" className="transition-colors hover:text-foreground">Trường học</Link>
           <Link href="/on-tap" className="transition-colors hover:text-foreground">Ôn tập</Link>
@@ -156,6 +157,7 @@ export default function SiteHeader() {
                       </div>
                     </div>
                     <nav className="p-1.5 text-sm">
+                      <Link href="/the-gioi" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🌍 Thế giới 3D</Link>
                       <Link href="/kham-pha" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🧭 Khám phá</Link>
                       <Link href="/on-tap" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>📚 Thư viện ôn tập</Link>
                       <Link href="/nang-luc" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🎯 Năng lực</Link>

@@ -38,13 +38,20 @@ export async function submitAttempt(payload: AttemptPayload): Promise<void> {
   }
 }
 
+/** Tiến độ các phòng: { mã phòng: điểm }. Bản cũ có lúc lưu thành mảng mã phòng, đọc được cả hai. */
+export function docTienDo(): Record<string, number> {
+  try {
+    const v = JSON.parse(localStorage.getItem('tizia:space:done') || '{}');
+    return Array.isArray(v) ? Object.fromEntries(v.map((x) => [String(x), 1])) : v && typeof v === 'object' ? v : {};
+  } catch { return {}; }
+}
+
 /** Đánh dấu đã hoàn thành một phòng, để bản đồ khuôn viên hiện dấu ✓. */
 export function markSpaceDone(id: string): void {
   try {
     const k = 'tizia:space:done';
-    const cur = JSON.parse(localStorage.getItem(k) || '[]');
-    const arr: string[] = Array.isArray(cur) ? cur : [];
-    if (!arr.includes(id)) localStorage.setItem(k, JSON.stringify([...arr, id]));
+    const cur = docTienDo();
+    if (!cur[id]) localStorage.setItem(k, JSON.stringify({ ...cur, [id]: 1 }));
   } catch {
     /* chế độ riêng tư chặn localStorage */
   }

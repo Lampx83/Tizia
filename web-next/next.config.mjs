@@ -29,6 +29,7 @@ const nextConfig = {
     // Chừa app người dùng tải lên (/portal-apps/u/…), tệp tải về và thư viện: ở đó .html là tệp thật.
     return [
       { source: '/index', destination: '/', permanent: true },
+      { source: '/campus-mp', destination: '/the-gioi', permanent: true },
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/ugc/index.html', destination: '/ugc', permanent: true },
       { source: '/it-english-reading', destination: '/doc-hieu-tieng-anh', permanent: true },
