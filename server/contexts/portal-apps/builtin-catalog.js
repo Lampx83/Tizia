@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-24-v11-cntt-3d';
+export const CATALOG_VERSION = '2026-12-24-v12-giao-tiep';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -264,6 +264,30 @@ export const BUILTIN_APPS = [
   { alias: 'tn-nong-trai', name: 'Nông trại đếm số', icon: '🐄',
     description: 'Đếm và bấm vào các con vật trong nông trại theo lời cô giáo.',
     target_url: '/thi-nghiem/nong-trai', category: 'lab', domain: 'preschool' },
+  { alias: 'tn-giao-tiep-san-bay', name: 'Giao tiếp ở sân bay', icon: '🧳',
+    description: 'Làm thủ tục bay bằng tiếng Anh với nhân viên quầy 3D.',
+    target_url: '/thi-nghiem/giao-tiep-san-bay', category: 'lab', domain: 'language' },
+  { alias: 'tn-giao-tiep-nha-hang', name: 'Giao tiếp ở nhà hàng', icon: '🍽️',
+    description: 'Gọi món, báo dị ứng và xin hoá đơn bằng tiếng Anh.',
+    target_url: '/thi-nghiem/giao-tiep-nha-hang', category: 'lab', domain: 'language' },
+  { alias: 'tn-giao-tiep-khach-san', name: 'Giao tiếp ở khách sạn', icon: '🛎️',
+    description: 'Nhận phòng, nghe số phòng và lấy đúng thẻ.',
+    target_url: '/thi-nghiem/giao-tiep-khach-san', category: 'lab', domain: 'language' },
+  { alias: 'tn-giao-tiep-hoi-duong', name: 'Hỏi đường bằng tiếng Anh', icon: '🪧',
+    description: 'Hỏi đường rồi chỉ đúng toà nhà vừa nghe tả.',
+    target_url: '/thi-nghiem/giao-tiep-hoi-duong', category: 'lab', domain: 'language' },
+  { alias: 'tn-giao-tiep-mua-sam', name: 'Mua quần áo bằng tiếng Anh', icon: '👕',
+    description: 'Tìm áo, thử cỡ và tính tiền giảm giá.',
+    target_url: '/thi-nghiem/giao-tiep-mua-sam', category: 'lab', domain: 'language' },
+  { alias: 'tn-giao-tiep-phong-van', name: 'Phỏng vấn xin việc', icon: '💼',
+    description: 'Trả lời nhà tuyển dụng bằng tiếng Anh.',
+    target_url: '/thi-nghiem/giao-tiep-phong-van', category: 'lab', domain: 'language' },
+  { alias: 'tn-giao-tiep-kham-benh', name: 'Khám bệnh bằng tiếng Anh', icon: '🩺',
+    description: 'Kể triệu chứng, báo dị ứng, nhắc lại cách uống thuốc.',
+    target_url: '/thi-nghiem/giao-tiep-kham-benh', category: 'lab', domain: 'language' },
+  { alias: 'tn-giao-tiep-lam-quen', name: 'Làm quen bạn mới', icon: '☕',
+    description: 'Giới thiệu bản thân và hẹn đi chơi bằng tiếng Anh.',
+    target_url: '/thi-nghiem/giao-tiep-lam-quen', category: 'lab', domain: 'language' },
   { alias: 'tn-do-vat', name: 'Từ vựng trong căn phòng', icon: '🛋️',
     description: 'Bấm vào đồ vật trong phòng 3D để nghe tên, rồi tìm đúng đồ vật theo từ nghe được.',
     target_url: '/thi-nghiem/do-vat', category: 'lab', domain: 'language' },

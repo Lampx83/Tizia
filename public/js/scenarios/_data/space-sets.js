@@ -2065,7 +2065,7 @@ const SPACES_LANGUAGE = {
     ]},
 
   'speaking-room':{emoji:'💬',name:'Phòng hội thoại',accent:'#ec4899',
-    intro:'Phòng thực hành giao tiếp 1-1 với AI. Đặt tình huống (du lịch, phỏng vấn, IELTS Speaking) rồi luyện.',
+    intro:'Đứng trước nhân vật 3D, nghe rồi trả lời bằng tiếng Anh: mua áo, khám bệnh, luyện phát âm.',
     rooms:[
       {ic:'🎤',name:'Luyện phát âm AI',rd:'Đọc câu mẫu — AI chấm phát âm bằng Speech Recognition, score 0-100% theo từng từ.',href:'/luyen-phat-am'},
       {ic:'📚',name:'Từ vựng giao tiếp',rd:'Chủ đề du lịch + kinh doanh — câu thông dụng có ví dụ tình huống.',href:'/tu-vung-tieng-anh'},
@@ -2096,7 +2096,7 @@ const SPACES_LANGUAGE = {
     quiz:[]},
 
   'drama':{emoji:'🎭',name:'Sân khấu kịch',accent:'#ec4899',
-    intro:'Đóng kịch tiếng Anh: học sinh đọc kịch bản, ghi âm vai diễn, cùng nhau diễn 1 cảnh.',
+    intro:'Nhập vai trong từng cảnh tiếng Anh: làm quen, phỏng vấn, khám bệnh.',
     rooms:[
       {ic:'🎤',name:'Luyện đọc kịch bản (phát âm AI)',rd:'Chọn câu kịch bản, đọc theo, AI chấm phát âm + biểu cảm.',href:'/luyen-phat-am?level=hard'},
       {ic:'📚',name:'Từ vựng học thuật + IELTS',rd:'Vốn từ phong phú cho monologue và dialogue dài.',href:'/tu-vung-tieng-anh'},
@@ -2105,9 +2105,8 @@ const SPACES_LANGUAGE = {
     quiz:[]},
 
   'intl-cafe':{emoji:'🌍',name:'Cafe Quốc tế',accent:'#10b981',
-    intro:'Quán cà phê ảo nơi học viên gặp gỡ AI native từ nhiều nước. Thử giọng Anh/Mỹ/Úc/Sing/Ấn.',
+    intro:'Gọi món, làm quen bạn mới và mua sắm bằng tiếng Anh với nhân vật 3D.',
     rooms:[
-      {ic:'🎓',name:'Học Ngoại ngữ thông minh',rd:'Vào cổng hoạt động — chat AI sẽ về sau (đang biên soạn).',href:'/hoc-thong-minh?subject=language'},
       {ic:'🃏',name:'Flashcards chủ đề "đi du lịch"',rd:'Tự nhập câu thoại du lịch, lưu bộ thẻ cá nhân để học nhanh.',href:'/portal-apps/u/4/flashcards/'},
     ],
     skills:['Giao tiếp tự nhiên','Quản lý cảm xúc khi nói sai','Mở rộng vốn từ qua trò chuyện'],
@@ -2653,10 +2652,16 @@ const SIMS = {
     ['cloudcenter', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'], ['cloudcenter', 'Lắp mạng máy tính', '/thi-nghiem/lap-mang', '🔌'], ['seclab', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'],
   ],
   language: [
+    ['main-hall', 'Giao tiếp ở sân bay', '/thi-nghiem/giao-tiep-san-bay', '🧳'], ['intl-cafe', 'Giao tiếp ở nhà hàng', '/thi-nghiem/giao-tiep-nha-hang', '🍽️'],
+    ['main-hall', 'Giao tiếp ở khách sạn', '/thi-nghiem/giao-tiep-khach-san', '🛎️'], ['listening-lab', 'Hỏi đường', '/thi-nghiem/giao-tiep-hoi-duong', '🪧'],
+    ['speaking-room', 'Mua quần áo', '/thi-nghiem/giao-tiep-mua-sam', '👕'], ['test-center', 'Phỏng vấn xin việc', '/thi-nghiem/giao-tiep-phong-van', '💼'],
+    ['speaking-room', 'Khám bệnh', '/thi-nghiem/giao-tiep-kham-benh', '🩺'], ['drama', 'Làm quen bạn mới', '/thi-nghiem/giao-tiep-lam-quen', '☕'],
     ['main-hall', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'], ['speaking-room', 'Luyện phát âm', '/luyen-phat-am', '🎙️'],
     ['library-lang', '2000 từ tiếng Anh', '/tu-vung-tieng-anh', '📖'],
     ['listening-lab', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'], ['test-center', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'],
-    ['film-room', 'Luyện phát âm', '/luyen-phat-am', '🎙️'], ['intl-cafe', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'],
+    ['film-room', 'Luyện phát âm', '/luyen-phat-am', '🎙️'],
+    ['film-room', 'Giao tiếp ở nhà hàng', '/thi-nghiem/giao-tiep-nha-hang', '🍽️'], ['drama', 'Phỏng vấn xin việc', '/thi-nghiem/giao-tiep-phong-van', '💼'], ['drama', 'Khám bệnh', '/thi-nghiem/giao-tiep-kham-benh', '🩺'],
+    ['intl-cafe', 'Làm quen bạn mới', '/thi-nghiem/giao-tiep-lam-quen', '☕'], ['intl-cafe', 'Mua quần áo', '/thi-nghiem/giao-tiep-mua-sam', '👕'], ['pronunciation', 'Hỏi đường', '/thi-nghiem/giao-tiep-hoi-duong', '🪧'],
   ],
   driving: [
     ['sim-room', 'Sát hạch lái xe', '/sat-hach-lai-xe', '🚗'], ['signs-room', 'Biển báo', '/bien-bao-giao-thong', '🚸'],

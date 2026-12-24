@@ -138,6 +138,12 @@ for (const r of REGISTRY) {
     : await seedCollection(r.collection, arr, keyFn);
   console.log(`[seed-content] ✓ ${r.collection}: ${n} item${FORCE ? ' (--force: ĐÈ cả bản admin)' : ''} (DB có ${await collectionCount(r.collection)})`);
   grand += n;
+  // Item từng sửa ở trang quản trị thì bản trong mã KHÔNG được ghi vào: phải báo ra, nếu không sẽ tưởng đã cập nhật.
+  if (!FORCE) {
+    const { db } = await import('../db.js');
+    const giu = await db.prepare(`SELECT item_key FROM content_datasets WHERE collection = ? AND source = 'admin'`).all(r.collection);
+    if (giu.length) console.log(`[seed-content] ⚠️ ${r.collection}: GIỮ bản sửa ở trang quản trị của ${giu.length} item (${giu.map((x) => x.item_key).join(', ')}); so nội dung rồi dùng --force nếu muốn thay.`);
+  }
 }
 console.log(`[seed-content] tổng ${grand} item.`);
 process.exit(0);
