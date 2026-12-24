@@ -65,16 +65,16 @@ function LoginForm() {
             <div className="space-y-1.5">
               <label htmlFor="username" className="text-sm font-medium">Tài khoản</label>
               <Input id="username" autoComplete="username" required minLength={3} maxLength={32}
-                     placeholder="ví dụ: lampx83" value={username} onChange={(e) => setUsername(e.target.value)} />
+                     placeholder="ví dụ: minhanh2010" value={username} onChange={(e) => setUsername(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="password" className="text-sm font-medium">Mật khẩu</label>
               <div className="relative">
                 <Input id="password" type={showPw ? 'text' : 'password'} autoComplete="current-password"
                        required minLength={6} placeholder="≥ 6 ký tự" value={password}
-                       onChange={(e) => setPassword(e.target.value)} className="pr-10" />
+                       onChange={(e) => setPassword(e.target.value)} className="pr-11" />
                 <button type="button" onClick={() => setShowPw((s) => !s)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        className="absolute right-0 top-1/2 flex h-10 w-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
                         aria-label={showPw ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}>
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>

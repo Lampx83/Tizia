@@ -85,7 +85,7 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-3 px-4 sm:px-6">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+        <Link href="/" className="flex min-h-11 items-center gap-2 font-semibold tracking-tight">
           <span className="text-xl leading-none">🌌</span>
           <span className="text-lg">Tizia</span>
         </Link>
@@ -132,7 +132,9 @@ export default function SiteHeader() {
                 <button
                   type="button"
                   onClick={() => setOpen((o) => !o)}
-                  className="flex items-center gap-2 rounded-full bg-foreground/5 py-1 pl-1 pr-2.5 transition-colors hover:bg-foreground/10"
+                  aria-label={`Tài khoản: ${me.display_name}`}
+                  aria-expanded={open}
+                  className="flex min-h-11 items-center gap-2 rounded-full bg-foreground/5 py-1 pl-2 pr-2.5 md:min-h-9 md:pl-1 transition-colors hover:bg-foreground/10"
                 >
                   <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-primary/25 text-sm font-semibold text-primary">
                     {me.avatar_url ? (
@@ -157,13 +159,13 @@ export default function SiteHeader() {
                       </div>
                     </div>
                     <nav className="p-1.5 text-sm">
-                      <Link href="/the-gioi" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🌍 Thế giới 3D</Link>
-                      <Link href="/kham-pha" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🧭 Khám phá</Link>
-                      <Link href="/on-tap" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>📚 Thư viện ôn tập</Link>
-                      <Link href="/nang-luc" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🎯 Năng lực</Link>
-                      <Link href="/complete-profile" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>👤 Hồ sơ</Link>
+                      <Link href="/the-gioi" className="block rounded-md px-3 py-2.5 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🌍 Thế giới 3D</Link>
+                      <Link href="/kham-pha" className="block rounded-md px-3 py-2.5 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🧭 Khám phá</Link>
+                      <Link href="/on-tap" className="block rounded-md px-3 py-2.5 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>📚 Thư viện ôn tập</Link>
+                      <Link href="/nang-luc" className="block rounded-md px-3 py-2.5 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>🎯 Năng lực</Link>
+                      <Link href="/complete-profile" className="block rounded-md px-3 py-2.5 transition-colors hover:bg-foreground/5" onClick={() => setOpen(false)}>👤 Hồ sơ</Link>
                       {me.role === 'admin' && (
-                        <a href="/admin" className="block rounded-md px-3 py-2 transition-colors hover:bg-foreground/5">🛠️ Quản trị</a>
+                        <a href="/admin" className="block rounded-md px-3 py-2.5 transition-colors hover:bg-foreground/5">🛠️ Quản trị</a>
                       )}
                       <FeedbackMenuItem onClick={() => setOpen(false)} />
                       <button
@@ -181,7 +183,7 @@ export default function SiteHeader() {
           ) : (
             <Link
               href="/login"
-              className="rounded-lg bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3.5 py-1.5 text-sm md:min-h-9 font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
               Đăng nhập
             </Link>

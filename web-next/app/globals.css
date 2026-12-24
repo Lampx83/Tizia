@@ -79,3 +79,31 @@
     navigation: auto;
   }
 }
+
+/* ── Điện thoại, máy tính bảng ──────────────────────────────────────────
+   iPhone tự phóng to trang khi chạm vào ô nhập có chữ dưới 16px. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='button'], [type='submit']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Đầu trang các trò chơi nhỏ: tên và điểm xuống hàng thay vì bóp chữ thành cột. */
+@media (max-width: 640px) {
+  :is(.dnt-top, .gcc-top, .dq-root .top, .l2mem .top, .lgv-root .top, .lop2-the-thao-root .top, #pl-rac-root .top, .am2-top, .dd2-top, .dcgv-root .topbar) {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 10px 12px;
+  }
+  :is(.dnt-top, .gcc-top, .dq-root .top, .l2mem .top, .lgv-root .top, .lop2-the-thao-root .top, #pl-rac-root .top, .am2-top, .dd2-top, .dcgv-root .topbar) :is(.back, .am2-back, .dd2-back, .dnt-back, .gcc-back, .stat, .am2-stat, .dd2-stat, .b, .dnt-b, .gcc-b, .pill) {
+    white-space: nowrap;
+  }
+  :is(.dnt-top, .gcc-top, .dq-root .top, .l2mem .top, .lgv-root .top, .lop2-the-thao-root .top, #pl-rac-root .top, .am2-top, .dd2-top, .dcgv-root .topbar) h1 {
+    font-size: 18px;
+  }
+  :is(.l2mem .top, .lgv-root .top, .lop2-the-thao-root .top, #pl-rac-root .top, .am2-top, .dd2-top) .sub {
+    display: none;
+  }
+}

@@ -578,13 +578,13 @@ export default function DoOnDinhPage() {
       <SimPanel title="Chế phẩm và bao bì">
         <div className={s.grid}>
           <div>
-            <select className={s.select} value={cp.id} onChange={(e) => setCpId(e.target.value)}>
+            <select className={s.select} aria-label="Chế phẩm" value={cp.id} onChange={(e) => setCpId(e.target.value)}>
               {dsCp.map((c) => <option key={c.id} value={c.id}>{c.maLo} — {c.ten}</option>)}
             </select>
             <div className={s.note}>{cp.hoatChat}. {cp.ghiChu}</div>
           </div>
           <div>
-            <select className={s.select} value={bb.id} onChange={(e) => setBbId(e.target.value)}>
+            <select className={s.select} aria-label="Bao bì" value={bb.id} onChange={(e) => setBbId(e.target.value)}>
               {dsBb.map((b) => <option key={b.id} value={b.id}>{b.ten}</option>)}
             </select>
             <div className={s.note}>Thấm hơi nước: {bb.thamHoiNuoc}. {bb.ghiChu}</div>
@@ -815,7 +815,7 @@ export default function DoOnDinhPage() {
 
       {bl && dapAnBl && (
         <SimPanel title="Luyện tập — kết luận hạn dùng và điều kiện bảo quản ghi nhãn">
-          <select className={s.select} value={bl.id} onChange={(e) => setBlId(e.target.value)}>
+          <select className={s.select} aria-label="Lô luyện tập" value={bl.id} onChange={(e) => setBlId(e.target.value)}>
             {dsBl.map((b) => <option key={b.id} value={b.id}>{b.de}</option>)}
           </select>
           <SimReadout
@@ -846,6 +846,7 @@ export default function DoOnDinhPage() {
                 type="number"
                 inputMode="decimal"
                 placeholder="tháng"
+                aria-label="Tuổi thọ đề xuất, tính bằng tháng"
                 value={traLoiThang}
                 disabled={daNop}
                 onChange={(e) => setTraLoiThang(e.target.value)}

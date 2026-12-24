@@ -234,7 +234,7 @@ export default function AiQuizGenClient() {
           <div className="grid grid-cols-3 gap-2.5">
             <div>
               <label className={labelCls}>Lớp</label>
-              <select className={selectCls} value={grade} onChange={(e) => setGrade(e.target.value)}>
+              <select aria-label="Lớp" className={selectCls} value={grade} onChange={(e) => setGrade(e.target.value)}>
                 <option value="">— Tất cả —</option>
                 {GRADES.map((g) => (
                   <option key={g} value={g}>
@@ -246,6 +246,7 @@ export default function AiQuizGenClient() {
             <div>
               <label className={labelCls}>Môn</label>
               <select
+                aria-label="Môn"
                 className={selectCls}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
@@ -262,6 +263,8 @@ export default function AiQuizGenClient() {
               <label className={labelCls}>Số câu (3-15)</label>
               <Input
                 type="number"
+                inputMode="numeric"
+                aria-label="Số câu"
                 min={3}
                 max={15}
                 value={count}
@@ -274,6 +277,7 @@ export default function AiQuizGenClient() {
             <div>
               <label className={labelCls}>Độ khó</label>
               <select
+                aria-label="Độ khó"
                 className={selectCls}
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
@@ -286,6 +290,7 @@ export default function AiQuizGenClient() {
             <div>
               <label className={labelCls}>Ngôn ngữ</label>
               <select
+                aria-label="Ngôn ngữ"
                 className={selectCls}
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}

@@ -560,6 +560,7 @@ export default function PetClient() {
           <input
             type="text"
             placeholder="Đặt tên cho pet…"
+            aria-label="Tên pet"
             maxLength={20}
             value={nameInput}
             onChange={(e) => setNameInput(e.target.value)}
@@ -764,14 +765,15 @@ const PTT_CSS = `
   z-index:0;
 }
 .ptt-root *, .ptt-root *::before, .ptt-root *::after { box-sizing:border-box; }
-.ptt-top { position:fixed; top:14px; left:14px; right:14px; z-index:20; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.ptt-top { position:fixed; top:69px; left:14px; right:14px; z-index:20; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .ptt-back { background:rgba(15,23,42,.75); color:#fff; text-decoration:none; padding:8px 14px; border-radius:20px; font-size:13px; font-weight:600; backdrop-filter:blur(6px); }
 .ptt-back:hover { background:rgba(15,23,42,.9); }
 .ptt-name-wrap { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .ptt-name-wrap input { background:rgba(255,255,255,.92); border:1px solid rgba(255,255,255,.6); padding:7px 13px; border-radius:18px; font-size:13px; font-weight:700; color:var(--ptt-ink); font-family:inherit; max-width:160px; }
 .ptt-name-wrap button { background:var(--ptt-accent); color:#fff; border:none; padding:7px 13px; border-radius:18px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
 .ptt-grade-pill { background:rgba(255,255,255,.92); border:1px solid rgba(255,255,255,.6); border-radius:18px; padding:6px 10px; font-size:12.5px; font-weight:800; color:var(--ptt-ink); font-family:inherit; cursor:pointer; }
-.ptt-main { padding:80px 14px 24px; max-width:980px; margin:0 auto; display:grid; gap:16px; grid-template-columns: 1fr; }
+.ptt-main { padding:134px 14px 24px; max-width:980px; margin:0 auto; display:grid; gap:16px; grid-template-columns: 1fr; }
+@media (max-width:520px) { .ptt-main { padding-top:166px; } }
 @media (min-width:840px) { .ptt-main { grid-template-columns: 320px 1fr; } }
 .ptt-card { background:rgba(255,255,255,.85); border:1px solid rgba(255,255,255,.6); border-radius:18px; padding:16px 18px; box-shadow:0 8px 24px rgba(31,41,55,.08); backdrop-filter:blur(8px); }
 .ptt-stats h3 { margin:0 0 12px; font-size:14px; color:var(--ptt-ink-soft); letter-spacing:.5px; text-transform:uppercase; font-weight:800; }
@@ -823,7 +825,7 @@ const PTT_CSS = `
 .ptt-count-game .ptt-emojis { font-size:34px; line-height:1.4; margin:12px 0; user-select:none; word-wrap:break-word; }
 .ptt-count-opts { grid-template-columns: repeat(4,1fr); }
 .ptt-count-opts .ptt-qopt { text-align:center; }
-.ptt-toast { position:fixed; left:50%; top:18px; transform:translateX(-50%) translateY(0); z-index:60; background:#16a34a; color:#fff; padding:10px 18px; border-radius:14px; font-weight:700; box-shadow:0 8px 24px rgba(22,163,74,.5); max-width:90vw; text-align:center; }
+.ptt-toast { position:fixed; left:50%; top:69px; width:max-content; transform:translateX(-50%) translateY(0); z-index:60; background:#16a34a; color:#fff; padding:10px 18px; border-radius:14px; font-weight:700; box-shadow:0 8px 24px rgba(22,163,74,.5); max-width:90vw; text-align:center; }
 .ptt-toast.bad { background:#dc2626; box-shadow:0 8px 24px rgba(220,38,38,.5); }
 .ptt-toast.info { background:#3b82f6; box-shadow:0 8px 24px rgba(59,130,246,.5); }
 .ptt-confetti { position:fixed; pointer-events:none; font-size:22px; z-index:55; animation: ptt-conf 1.6s ease-out forwards; }

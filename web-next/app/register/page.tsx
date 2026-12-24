@@ -64,23 +64,23 @@ function RegisterForm() {
             </div>
             <p className="-mt-2 text-xs text-muted-foreground">Giáo viên, giảng viên: tài khoản do quản trị Tizia cấp, không tự đăng ký.</p>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium">Tài khoản</label>
-              <Input required minLength={3} maxLength={32} placeholder="a-z, 0-9, _ . -"
+              <label htmlFor="username" className="text-sm font-medium">Tài khoản</label>
+              <Input id="username" autoComplete="username" autoCapitalize="none" required minLength={3} maxLength={32} placeholder="a-z, 0-9, _ . -"
                      value={f.username} onChange={(e) => set('username', e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <label className="text-sm font-medium">Tên hiển thị</label>
-              <Input placeholder="Tên bạn muốn hiện" value={f.displayName} onChange={(e) => set('displayName', e.target.value)} />
+              <label htmlFor="displayName" className="text-sm font-medium">Tên hiển thị</label>
+              <Input id="displayName" autoComplete="nickname" placeholder="Tên bạn muốn hiện" value={f.displayName} onChange={(e) => set('displayName', e.target.value)} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium">Mật khẩu</label>
-                <Input type="password" required minLength={6} placeholder="≥ 6 ký tự"
+                <label htmlFor="password" className="text-sm font-medium">Mật khẩu</label>
+                <Input id="password" autoComplete="new-password" type="password" required minLength={6} placeholder="≥ 6 ký tự"
                        value={f.password} onChange={(e) => set('password', e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <label className="text-sm font-medium">Tuổi</label>
-                <Input type="number" required min={3} max={100} placeholder="3–100"
+                <label htmlFor="age" className="text-sm font-medium">Tuổi</label>
+                <Input id="age" inputMode="numeric" type="number" required min={3} max={100} placeholder="3–100"
                        value={f.age} onChange={(e) => set('age', e.target.value)} />
               </div>
             </div>

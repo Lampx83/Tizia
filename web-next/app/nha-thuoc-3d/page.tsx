@@ -1221,7 +1221,7 @@ export default function NhaThuoc3DPage() {
         <div id="drug-tooltip" className="drug-tooltip" hidden></div>
         {/* Search box */}
         <div id="drug-search" className="drug-search">
-          <input id="drug-search-input" type="search" placeholder="🔎 Tìm thuốc theo tên hoặc SKU…" autoComplete="off" />
+          <input id="drug-search-input" aria-label="Tìm thuốc" type="search" placeholder="🔎 Tìm thuốc theo tên hoặc SKU…" autoComplete="off" />
           <div id="drug-search-results" className="drug-search-results"></div>
         </div>
         <div id="pending-label" className="pending-label" hidden>🏷️ <span id="pending-label-text"></span><button id="pending-label-cancel" type="button" title="Huỷ nhãn đang chờ dán">✕ Huỷ dán</button></div>
@@ -1232,7 +1232,7 @@ export default function NhaThuoc3DPage() {
         </div>
         <div className="light-bar" id="light-bar">
           <span className="light-bar-label">💡</span>
-          <input id="exposure-slider" type="range" min="0.2" max="1.5" step="0.05" />
+          <input id="exposure-slider" aria-label="Độ sáng" type="range" min="0.2" max="1.5" step="0.05" />
           <span id="exposure-value" className="light-bar-label">—</span>
         </div>
       </div>
@@ -1256,7 +1256,7 @@ export default function NhaThuoc3DPage() {
         </div>
         <div className="chat" id="chat"></div>
         <div className="chat-input">
-          <textarea id="ta" placeholder="Nhập câu trả lời… (Enter để gửi)" rows={2}></textarea>
+          <textarea id="ta" aria-label="Câu trả lời" placeholder="Nhập câu trả lời… (Enter để gửi)" rows={2}></textarea>
           <button className="btn primary" id="send">Gửi</button>
         </div>
 

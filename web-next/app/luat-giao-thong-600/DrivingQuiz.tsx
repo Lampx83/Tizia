@@ -413,6 +413,7 @@ export default function DrivingQuiz({ items }: { items: DrivingQuestion[] }) {
                   <input
                     className="lgt-search"
                     placeholder="Nhập nội dung câu hỏi…"
+                    aria-label="Tìm câu hỏi"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     autoComplete="off"

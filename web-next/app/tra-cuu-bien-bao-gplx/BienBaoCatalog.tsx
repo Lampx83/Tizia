@@ -379,6 +379,7 @@ export default function BienBaoCatalog({ items }: { items: BienBaoItem[] }) {
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          aria-label="Tìm biển báo"
           placeholder="Tìm theo tên hoặc mã biển, vd: cấm rẽ trái, P.123a…"
           className="mt-4"
         />
@@ -417,7 +418,7 @@ export default function BienBaoCatalog({ items }: { items: BienBaoItem[] }) {
               <CardContent className="flex flex-col items-center gap-2 p-3 text-center">
                 {it.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={it.image} alt={it.name} className="h-16 w-16 object-contain" />
+                  <img src={it.image} alt={it.name} loading="lazy" decoding="async" className="h-16 w-16 object-contain" />
                 ) : (
                   <div className="flex h-16 w-16 items-center justify-center rounded bg-muted text-xs text-muted-foreground">
                     {it.code}

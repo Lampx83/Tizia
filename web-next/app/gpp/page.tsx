@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMeta({
 
 const SCRIPTS = [
   {
-    src: '/js/gpp/app.js?v=gpp0906a',
+    src: '/js/gpp/app.js?v=gpp2412a',
     module: true
   }
 ];

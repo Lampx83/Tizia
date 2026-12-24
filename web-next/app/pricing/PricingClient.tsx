@@ -223,7 +223,9 @@ function RedeemForm() {
         <input
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="Nhập mã, vd NEU2026"
+          placeholder="Nhập mã"
+          aria-label="Mã trường hoặc mã khuyến mãi"
+          autoCapitalize="characters"
           required
           className="redeem-input"
         />

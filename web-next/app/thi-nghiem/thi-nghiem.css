@@ -128,3 +128,10 @@
 .tn-muc[hidden] { display: none; }
 .tn-muc i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--m, 0) * 100%); background: #1f8a70; border-radius: 9px; }
 .tn-muc.do i { background: #e5484d; }
+/* Bốn nút trở lên trên điện thoại: xếp lưới ở dưới cảnh, không đè lên bảng số. */
+@media (max-width: 820px) {
+  .tn-root[data-dock='nho'] .tn-dock:has(.tn-btn:nth-child(4)) { inset: auto 14px 84px 14px; }
+  .tn-dock:has(.tn-btn:nth-child(4)) > .tn-rows:only-child { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: 1fr; max-width: none; }
+  .tn-root[data-dock='nho'] .tn-dock:has(.tn-btn:nth-child(4)) .tn-btn { min-height: 46px; padding: 6px 2px; font-size: 14px; }
+  .tn-root[data-dock='nho']:has(.tn-btn:nth-child(4)) .tn-note { bottom: 196px; }
+}

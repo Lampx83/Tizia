@@ -682,17 +682,17 @@ export default function TuVungTiengAnhClient() {
       </div>
 
       <div className="toolbar">
-        <select value={topic} onChange={(e) => { setTopic(e.target.value); setFlipped(false); setReviewAhead(false); }}>
+        <select aria-label="Chủ đề" value={topic} onChange={(e) => { setTopic(e.target.value); setFlipped(false); setReviewAhead(false); }}>
           {topicKeys.map((k) => <option key={k} value={k}>{(labels[k] || k) + ' (' + (vocab[k]?.length || 0) + ')'}</option>)}
         </select>
-        <select value={mode} onChange={(e) => { setMode(e.target.value as Mode); setFlipped(false); }}>
+        <select aria-label="Chiều dịch" value={mode} onChange={(e) => { setMode(e.target.value as Mode); setFlipped(false); }}>
           <option value="en-vi">EN → VI (đoán nghĩa)</option>
           <option value="vi-en">VI → EN (đoán từ)</option>
         </select>
         <div className="streak" title="Số ngày học liên tiếp">🔥 <span>{streakDisp}</span> ngày</div>
       </div>
       <div className="toolbar">
-        <input value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
+        <input aria-label="Tìm từ" value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') doSearch(); }}
           placeholder="🔍 Tìm từ (Anh hoặc Việt)…" autoComplete="off" />
         <button onClick={doSearch}>Tìm</button>

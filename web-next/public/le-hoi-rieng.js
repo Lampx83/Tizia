@@ -172,7 +172,7 @@ window.LE_HOI_RIENG = function (L) {
     return [
       { kieu: "goc", vi: "duoi-trai", mo: true, lop: "dao", w: 128, h: Math.round(128 * h / 260), wNho: 66, dx: 8, dy: 6, svg: function () {
         return "<svg viewBox='60 " + tren + " 260 " + h + "'><g class='cham noi'><g transform='translate(190 262)'>" + quanh("sau") + "</g>" + ve() + "<g transform='translate(190 262)'>" + quanh("truoc") + "</g></g></svg>"; } },
-      { kieu: "bay", w: 74, h: 124, wNho: 52, y: 0.6, doc: -0.78, giay: 17, sau: 2, song: 1.5, nhun: 10, svg: function () {
+      { kieu: "bay", w: 74, h: 124, wNho: 52, y: 0.58, doc: -0.36, giay: 17, sau: 2, song: 1.5, nhun: 10, svg: function () {
         return "<svg viewBox='0 0 80 134'>" + hang(40, 96) + khinhKhiCau(40, 38, 32, c1, "#fff1d6") + "</svg>"; } }
     ];
   }

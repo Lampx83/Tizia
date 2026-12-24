@@ -598,6 +598,7 @@ export default function CanPhanTichPage() {
       <SimPanel title="Đề bài">
         <select
           className={s.select}
+          aria-label="Đề bài"
           value={bai.id}
           onChange={(e) => { setBaiId(e.target.value); lamLai(); }}
         >

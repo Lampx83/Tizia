@@ -50,6 +50,7 @@ const LEGACY_CSS = `
     border-radius: 999px; color: white; text-decoration: none; font-size: 13px;
     backdrop-filter: blur(10px);
   }
+  @media (max-width: 640px) { .home { justify-content: flex-start; padding-top: 76px; } }
   .home h1 {
     font-size: clamp(36px, 7vw, 64px); margin: 0 0 16px;
     text-align: center; font-weight: 900;

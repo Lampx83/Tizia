@@ -26,11 +26,11 @@ function viewEnroll() {
     h('p', { class: 'muted' }, 'Nhập thông tin để bắt đầu. Mã sinh viên dùng để lưu tiến trình và phục vụ nghiên cứu.'),
   );
   const f = h('div', { class: 'form' });
-  const code = h('input', { placeholder: 'Mã sinh viên *', autocomplete: 'off' });
-  const name = h('input', { placeholder: 'Họ và tên', autocomplete: 'off' });
-  const klass = h('input', { placeholder: 'Lớp (VD: 14A, 15A)', autocomplete: 'off' });
-  const year = h('select', {}, h('option', { value: '' }, '— Năm học —'), h('option', { value: '2' }, 'Năm 2 (Dược lý)'), h('option', { value: '3' }, 'Năm 3 (KNTH tại CSBL thuốc)'));
-  const grp = h('select', {}, h('option', { value: '' }, '— Nhóm nghiên cứu (nếu có) —'), h('option', { value: 'exp' }, 'Nhóm thực nghiệm'), h('option', { value: 'ctrl' }, 'Nhóm đối chứng'));
+  const code = h('input', { 'aria-label': 'Mã sinh viên', placeholder: 'Mã sinh viên *', autocomplete: 'off' });
+  const name = h('input', { 'aria-label': 'Họ và tên', placeholder: 'Họ và tên', autocomplete: 'off' });
+  const klass = h('input', { 'aria-label': 'Lớp', placeholder: 'Lớp (VD: 14A, 15A)', autocomplete: 'off' });
+  const year = h('select', { 'aria-label': 'Năm học' }, h('option', { value: '' }, '— Năm học —'), h('option', { value: '2' }, 'Năm 2 (Dược lý)'), h('option', { value: '3' }, 'Năm 3 (KNTH tại CSBL thuốc)'));
+  const grp = h('select', { 'aria-label': 'Nhóm nghiên cứu' }, h('option', { value: '' }, '— Nhóm nghiên cứu (nếu có) —'), h('option', { value: 'exp' }, 'Nhóm thực nghiệm'), h('option', { value: 'ctrl' }, 'Nhóm đối chứng'));
   const err = h('div', { class: 'err' });
   const btn = h('button', { class: 'btn primary', onclick: async () => {
     if (!code.value.trim()) { err.textContent = 'Vui lòng nhập mã sinh viên.'; return; }

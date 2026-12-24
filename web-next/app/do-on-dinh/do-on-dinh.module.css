@@ -19,7 +19,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.btnRow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.btnRow { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .btnRow > * { min-height: 42px; }
 
 /* ba thẻ điều kiện bảo quản */
