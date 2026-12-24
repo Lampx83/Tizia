@@ -214,11 +214,23 @@ function rieng() {
   for (let i = 0; i < 17; i++) { const y = -2.8 + i * 0.56, th = i * 137.5 + 150, open = i < 7, a = open ? 66 : lerp(62, 24, (i - 7) / 9), d = huong(th, a), R = open ? 0.62 : 0.34, p = [d[0] * R, y + d[1] * R, d[2] * R]; b.dat(open ? 'hoa' : 'nu', open ? F : bud, p, d, open ? 1 : lerp(1, 0.5, (i - 7) / 9)); c.push([[0, y, 0], p, d]); }
   return b.cuong(c, 0.09, T);
 }
+/** Lá bưởi: cuống có cánh hình tim như một lá con nhỏ, nối với phiến lá bằng một khớp; phiến phình về phía đầu, đầu tù, mép gần nguyên. */
+function laBuoi(k, { a = 40, cong = 30, lat = 0, ph = 0 } = {}) {
+  const Lc = 2.35 * k, notch = 0.13, wa = [[0, a - 8], [1, a + 4]], e = spine(Lc, wa)(1 - notch), pa = [[0, a + 4], [0.5, a + 4 + cong * 0.5], [1, a + 4 + cong]], g0 = { crisp: 0.002, wave: 0.02, pleat: 0.003, pn: 5, fold: 0.1, ph };
+  const gan = sweep([[0, 0, 0], [0, e.y * 0.5, -e.r * 0.5], [0, e.y, -e.r]], 0.075 * k, 8, 7), khop = blob(0.11 * k, 0.12 * k, 0.11 * k, [0, e.y, -e.r], 10);
+  const P = petal({ ...g0, L: 8.8 * k, W: 4.5 * k, claw: 0.24, m: 0.56, e: 0.46, er: 0.13, ek: 2.1, notch: 0.014, serr: 0.014, sn: 22, cup: 0.14, nu: 60, nv: 24, ang: pa }).translate(0, e.y, -e.r), C = petal({ ...g0, L: Lc, W: 1.65 * k, claw: 0.12, m: 0.76, e: 0.76, er: 0.12, ek: 2.4, notch, cup: 0.1, nu: 26, nv: 20, ang: wa });
+  const M = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(0, Math.cos(a * RAD), -Math.sin(a * RAD)), lat * RAD); // lật phiến quanh trục lá
+  return [merge([P, C]), merge([gan, khop])].map((g) => g.applyMatrix4(M));
+}
 function buoi() {
-  const b = new Canh({ tilt: 8, lean: -14, dir: [0, 0.06, 1] }), F = khuon('buoi', 0.6), T = xanh(0x6f9a3a), M = leafMat('#33591d', { n: 9, coat: 0.45, rough: 0.42, vein: 'rgba(176,200,104,0.28)' }), c = [];
-  b.truc([[0.8, -6.4, -0.8], [0.3, -3.6, -0.4], [0, 0, -0.2], [0.1, 1.8, 0]], (t) => 0.3 - 0.12 * t, T);
-  const lo = { canh: 1.5, claw: 0.5, m: 0.45, e: 0.3, er: 0.14, ek: 2, cup: 0.14 };
-  b.la(M, { ...lo, L: 7.4, W: 4.4, pet: 2, th: 286, y: -3.4, z: -0.4, a: 58, cong: 30 }).la(M, { ...lo, L: 7, W: 4.2, pet: 1.9, th: 62, y: -2.6, z: -0.4, a: 62, cong: 34 });
+  const b = new Canh({ tilt: 4, dir: [0, 0.2, 1] }), F = khuon('buoi', 0.6), T = xanh(0x6f9a3a), M = leafMat('#33631f', { n: 8, coat: 0.5, rough: 0.38, vein: 'rgba(186,214,112,0.42)' }), M2 = leafMat('#93bf22', { n: 8, coat: 0.45, rough: 0.4, vein: 'rgba(232,244,150,0.5)' }), c = [], gai = [];
+  b.truc([[0.9, -12, -1], [0.5, -7, -0.7], [0, 0, -0.2], [0.1, 1.8, 0]], (t) => 0.34 - 0.16 * t, T);
+  // lá mọc cách; mặt trên phiến quay ra phía người xem
+  [[-10.4, 78, 0.98, 64, 24, 58, M], [-8.6, 284, 1.06, 62, 26, -56, M], [-6.4, 66, 1, 58, 26, 54, M], [-4.6, 296, 1, 54, 28, -52, M], [-2.8, 46, 0.95, 48, 24, 28, M], [-2.2, 314, 0.86, 40, 24, -28, M2], [-1, 28, 0.86, 26, 22, 14, M2], [-0.4, 343, 0.7, 14, 20, -8, M2]].forEach(([y, th, k, a, cong, lat, mat], i) => {
+    const x = lerp(0.1, 0.85, -y / 12), z = lerp(-0.2, -0.95, -y / 12), [la, gan] = laBuoi(k, { a, cong, lat, ph: i * 1.3 }), h = b.add({ part: 'la', w: 'L', fixed: true, th, r: 0.2, y }, mesh(la, mat), mesh(gan, xanh(0x93b84e))); h.position.x += x; h.position.z += z;
+    if (i < 4) { const d = huong(th + 34, 58), q = [x + d[0] * 0.2, y + 0.12, z + d[2] * 0.2]; gai.push(sweep([q, [q[0] + d[0] * 0.55, q[1] + d[1] * 0.55, q[2] + d[2] * 0.55], [q[0] + d[0] * 1.15, q[1] + d[1] * 1.15, q[2] + d[2] * 1.15]], (t) => 0.075 * (1.04 - t), 8, 7)); }
+  });
+  b.add({ part: 'gai', w: 'U', fixed: true }, mesh(merge(gai), xanh(0x8fae4a)));
   const no = [[[-0.45, 0, 2.2], [-0.12, 0.2, 1]], [[0.7, 2.7, 0.5], [0.2, 1, 0.55]], [[2.7, 1.1, 0.4], [0.9, 0.5, 0.55]], [[-2.6, 0.7, 0.2], [-1, 0.22, 0.4]]];
   no.forEach(([p, d], i) => { b.dat('hoa', F, p, d, [1.1, 1, 0.98, 0.94][i]); c.push([[0, [-0.8, 1.5, 0.6, -0.2][i], -0.1], p, d]); });
   const bud = nuHoa({ r: 0.62, L: 1.75, m: 0.52, tu: 0.84, khia: 4, y0: 0.12, tex: vang([[0, '#9fbe34'], [0.28, '#c6d86c'], [0.52, '#f3f3d6'], [0.86, '#fbfaf0'], [1, '#c9d870']], 'rgba(170,185,90,0.25)'), dai: { prof: [[0.15, 0], [0.36, 0.06], [0.48, 0.3]], sau: 0.3, mat: green('#7da82f', '#a9c84c') } });

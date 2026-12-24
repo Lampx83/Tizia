@@ -289,7 +289,7 @@ export const FLOWER_SPECIMENS = [
     id: 'buoi', ten: 'Bưởi', la: 'Citrus maxima (Burm.) Merr.', ho: 'Rutaceae', hoVi: 'họ Cam', lop: 'Hai lá mầm', mua: 'Hoa trắng thơm, cánh dày, rộng khoảng 4 cm',
     boPhanDung: 'Vỏ quả, hoa, lá (tinh dầu)',
     mau: [{ id: 'buoi', ten: 'Hoa' }, { id: 'buoi:canh', ten: 'Trên cành' }],
-    canh: { id: 'buoi:canh', kieu: 'Chùm hoặc hoa đơn độc', so: 'chum-ngan', mo: 'Nhiều hoa và nụ chụm trên một trục ngắn. Cuống lá có cánh.' },
+    canh: { id: 'buoi:canh', kieu: 'Chùm hoặc hoa đơn độc', so: 'chum-ngan', mo: 'Nhiều hoa và nụ chụm trên một trục ngắn. Lá mọc cách; cuống lá có cánh hình tim, nối với phiến bằng một khớp; phiến dày, đầu tù. Lá non vàng lục.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình chén dày, 3–5 thuỳ tù. Mẫu này 4 thuỳ.' },
       canh: { ten: 'Cánh hoa', mo: '4–5 cánh rời, dày, dài khoảng 2 cm, cong úp xuống, có chấm túi tinh dầu. Mẫu này 4 cánh.' },
