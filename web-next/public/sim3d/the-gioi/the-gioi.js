@@ -105,7 +105,7 @@ export async function createWorld(root, { spaces, ho = {}, nv: nv0, luu = null, 
     if (q < 15.5) return !(abs(lx) < d.b.w && abs(lz - d.b.z) < d.b.d); return abs(lx) < CAU_RONG && lz > 0 && r > RQ - 1.6;
   }
   const doi = (p) => { for (const o of P) { const dx = p.x - o.x, dz = p.z - o.z, q = hypot(dx, dz); if (q < 1.15 && q > 0.001) { const nx = o.x + dx / q * 1.15, nz = o.z + dz / q * 1.15; if (dung(nx, nz)) { p.x = nx; p.z = nz; } } } };
-  const lechX = (Math.random() - 0.5) * 9, toi = { x: lechX, z: 9.4 + Math.random() * 1.6, r: PI, y: 0, v: 0, ph: 0, s: 0 }, G = { yaw: 0, pitch: 0.3, d: cham ? 9.5 : 8.6, tay: -9 };
+  const lechX = (Math.random() - 0.5) * 2.6, toi = { x: lechX, z: 9.4 + Math.random() * 1.6, r: PI, y: 0, v: 0, ph: 0, s: 0 }, G = { yaw: 0, pitch: 0.3, d: cham ? 9.5 : 8.6, tay: -9 };
   if (luu && dung(luu.x, luu.z)) { toi.x = luu.x; toi.z = luu.z; G.yaw = luu.yaw || 0; toi.r = G.yaw + PI; }
   let nv = nv0, hinh = nguoiTu(nv), dich = null, bay = null, gan = null, joy = null, dau = true; scene.add(hinh);
   const phim = new Set(), mp = new THREE.Vector2(), ray = new THREE.Raycaster(), vet = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 30).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false })); vet.visible = false; vet.position.y = 0.09; scene.add(vet);
