@@ -100,6 +100,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Trang trí ngày lễ (tệp dùng chung, chép nguyên, không sửa; tự bật và tự tắt theo ngày).
             Chỉ hiện ở các trang giới thiệu và quản lý; cảnh 3D, phòng thí nghiệm, trò chơi, trang làm bài thì không. */}
         <script src="/le-hoi.js" defer data-only={TRANG_LE_HOI} />
+        {/* Đảo nổi và khinh khí cầu riêng của Tizia cho từng dịp lễ. */}
+        <script src="/le-hoi-rieng.js" defer />
       </body>
     </html>
   );
