@@ -172,7 +172,7 @@ window.LE_HOI_RIENG = function (L) {
     return [
       { kieu: "goc", vi: "duoi-trai", mo: true, lop: "dao", w: 128, h: Math.round(128 * h / 260), wNho: 66, dx: 8, dy: 6, svg: function () {
         return "<svg viewBox='60 " + tren + " 260 " + h + "'><g class='cham noi'><g transform='translate(190 262)'>" + quanh("sau") + "</g>" + ve() + "<g transform='translate(190 262)'>" + quanh("truoc") + "</g></g></svg>"; } },
-      { kieu: "bay", w: 74, h: 124, wNho: 52, y: 0.58, doc: -0.36, giay: 17, sau: 2, song: 1.5, nhun: 10, svg: function () {
+      { kieu: "bay", w: 74, h: 124, wNho: 52, y: 0.26, doc: -0.04, giay: 17, sau: 2, song: 1.5, nhun: 10, svg: function () {
         return "<svg viewBox='0 0 80 134'>" + hang(40, 96) + khinhKhiCau(40, 38, 32, c1, "#fff1d6") + "</svg>"; } }
     ];
   }
@@ -216,7 +216,7 @@ window.LE_HOI_RIENG = function (L) {
         ".sau{animation:sau 14s step-end infinite}.truoc{animation:truoc 14s step-end infinite}@keyframes sau{0%{opacity:0}50%{opacity:1}}@keyframes truoc{0%{opacity:1}50%{opacity:0}}@media (prefers-reduced-motion:reduce){.noi{animation:none}.sau,.truoc{display:none}}"
     },
     noel: {
-      trang: AO_DO, tuyet: { o: "dau", vao: "body>header", hat: 24 },
+      trang: AO_DO, tuyet: { o: "dau", vao: "body>header", hat: 24, h: 11, hNho: 7 },
       lop: lop(dNoel, 84, "#e5574f", "#4fc3dc", function (x, y) { return thong(x - 6, y, 20, "#2f8a63", 1) + khoi(x + 6, y - 6, 7, "#2f9c8c", "#ffe08a"); }), scene: canhNoel, card: ["#4f0f1f", "#f3d5cf"],
       vi: { h: "Giáng sinh trên đảo nổi", p: "Chúc bạn một mùa lễ ấm áp và nhiều chuyến khám phá mới." }, en: { h: "Christmas on the floating islands", p: "Wishing you a warm holiday full of new discoveries." }
     },
