@@ -9,7 +9,7 @@ export const metadata: Metadata = pageMeta({
   keywords: ['vũ trụ học tập ảo', 'eduverse', 'metaverse giáo dục', 'thế giới 3D', 'học qua mô phỏng', 'VR giáo dục'],
 });
 
-const TRUONG: [string, string][] = [['preschool', 'Mầm non'], ['primary', 'Tiểu học'], ['secondary', 'THCS'], ['highschool', 'THPT'], ['language', 'Ngoại ngữ'], ['it', 'CNTT'], ['pharmacy', 'Dược'], ['medicine', 'Y – Điều dưỡng'], ['safety', 'An toàn – Cứu nạn'], ['driving', 'Lái xe']];
+const TRUONG: [string, string][] = [['preschool', 'Mầm non'], ['primary', 'Tiểu học'], ['secondary', 'THCS'], ['highschool', 'THPT'], ['language', 'Ngoại ngữ'], ['it', 'CNTT'], ['pharmacy', 'Dược'], ['medicine', 'Y – Điều dưỡng'], ['economics', 'Kinh tế'], ['safety', 'An toàn – Cứu nạn'], ['driving', 'Lái xe']];
 
 export default function Page() {
   return (

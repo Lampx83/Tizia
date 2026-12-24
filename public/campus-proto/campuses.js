@@ -625,6 +625,43 @@ export const CAMPUSES = {
     trees:[[1.6,2],[8,1.6],[13,1.6],[18,1.6],[24.4,2],[1.6,14.8],[24.4,14.8],[10.4,7.4],[15.6,7.4],[10.4,12.6],[15.6,12.6]],
   },
 
+  // ─────────────────────── TRƯỜNG KINH TẾ (economics) ───────────────────────
+  // Phố kinh doanh: dãy nhà cao phía bắc, quảng trường lớn ở giữa, chợ bên trái, xưởng và kho bên phải; cổng lệch phải.
+  economics: {
+    title:'Trường Kinh tế', credit:'',
+    grass:['#a9cf8a','#97c077'],
+    roads:[
+      {along:'y', a:17.9, b:19.3, lo:15.6, hi:N+24, kind:'main'},
+      {along:'y', a:17.9, b:19.3, lo:5.0,  hi:15.4, kind:'internal'},
+      {along:'x', a:5.0,  b:6.1,  lo:1.4,  hi:24.6, kind:'internal'},
+    ],
+    walkways:[{along:'x',a:9.6,b:10.4,lo:15.6,hi:17.9},{along:'y',a:10.6,b:11.4,lo:6.1,hi:7.4}],
+    walls:[
+      {gx:0.5,  gy:0.7,  w:25.0, d:0.16},{gx:0.42, gy:0.78, w:0.16, d:14.9},{gx:25.42,gy:0.78, w:0.16, d:14.9},
+      {gx:0.5,  gy:15.6, w:17.1, d:0.16},{gx:19.6, gy:15.6, w:5.9, d:0.16},
+    ],
+    vroads:[18.6], hroads:[{a:5,b:6.1}],
+    buildings:[
+      B('bank','Ngân hàng','🏦',4.4,3.0,'com:building-a',1.0,0,{huong:0,pin:'#c8941a'}),
+      B('accounting','Phòng Kế toán','🧾',9.7,3.0,'com:building-b',1.0,0,{huong:0}),
+      B('lecture','Giảng đường','🏫',15.0,3.0,'com:building-c',1.0,0,{huong:0,flag:true}),
+      B('startup','Vườn ươm khởi nghiệp','☕',21.0,3.0,'com:building-d',1.0,0,{huong:0,pin:'#e2703a'}),
+      B('market','Chợ','🍊',3.4,10.0,'com:building-e',1.0,90,{huong:1,pin:'#ff8f2e'}),
+      B('factory','Xưởng may','👕',22.7,8.4,'com:building-f',1.0,270,{huong:-1}),
+      B('warehouse','Kho vận','🚚',22.7,12.8,'com:building-g',1.0,270,{huong:-1,pin:'#2f6fd6'}),
+    ],
+    facilities:[
+      {id:'gate', name:'Cổng chính', emoji:'🚪',gx:18.6,gy:15.6},
+      {id:'plaza', name:'Quảng trường', emoji:'⛲',gx:11,gy:10},
+    ],
+    fields:[
+      {type:'plaza', gx:6.6,gy:7.4, w:9.0,d:5.2},
+      {type:'garden', gx:6.6,gy:13.2, w:3.6,d:1.7},{type:'garden', gx:12.0,gy:13.2, w:3.6,d:1.7},
+      {type:'gate', gx:18.6,gy:15, label:'KINH TẾ'},
+    ],
+    trees:[[1.6,2],[7,1.6],[12.4,1.6],[18.0,1.6],[24.4,2],[1.6,14.8],[24.4,14.9],[1.6,6.9],[16.6,7.2],[16.6,12.6],[11.0,14.0]],
+  },
+
   // ─────────────────────── TRƯỜNG AN TOÀN – CỨU NẠN (safety) ───────────────────────
   // Trục giữa từ cổng lên, thao trường bên trái, hồ cứu hộ lớn bên phải.
   safety: {
@@ -725,6 +762,7 @@ export const CAMPUSES = {
 // Chỉ gồm toà có mô phỏng hay việc để làm. Toà chỉ có bài đọc là cảnh quan (đọc trong /space vẫn được,
 // cờ sp.canh ở scenarios/_data/space-sets.js), bấm vào không mở gì.
 export const SPACE_KEYS_BY_DOMAIN = {
+  economics:  ['market','bank','accounting','startup','factory','warehouse','lecture'],
   safety:     ['fire','quake','work','rescue','firstaid','traffic','home'],
   medicine:   ['anatomy','physiology','exam','nursing','emergency','medlab','ward','pediatrics'],
   pharmacy:   ['library','lab_org','lab_qc','lab_micro','gmp','clinpharm','garden','clinic','gpp','sim'],

@@ -36,7 +36,7 @@ const HTML = `<!DOCTYPE html>
 <div id="card" hidden><b></b><button class="btn" type="button">Vào</button></div>
 <div id="list" hidden></div>
 <div id="bar"><button class="btn" id="b-list" type="button" aria-expanded="false">🧭 Các toà nhà</button><button class="btn" id="b-spin" type="button" aria-label="Xoay khuôn viên" title="Xoay khuôn viên">🔄</button></div>
-<script type="module" src="/campus-proto/campus-3d.js?v=9"></script>
+<script type="module" src="/campus-proto/campus-3d.js?v=10"></script>
 </body>
 </html>
 `;

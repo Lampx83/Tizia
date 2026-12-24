@@ -2641,6 +2641,89 @@ const SPACES_MEDICINE = {
     ]},
 };
 
+const SPACES_ECONOMICS = {
+  market:{emoji:'🍊',name:'Chợ',accent:'#ff8f2e',intro:'',
+    rooms:[],
+    skills:['Đọc đường cung, đường cầu', 'Tìm giá cân bằng'],
+    quiz:[
+      {q:'Giá cao hơn giá cân bằng thì hàng thường thế nào?',o:['Thiếu hàng', 'Ế hàng', 'Vừa đủ', 'Không bán'],a:1},
+      {q:'Mất mùa làm đường nào dịch chuyển?',o:['Đường cầu', 'Đường cung', 'Cả hai đứng yên', 'Chỉ có giá thay đổi'],a:1},
+      {q:'Ở giá cân bằng thì?',o:['Lượng cung bằng lượng cầu', 'Người bán lãi nhất', 'Giá thấp nhất', 'Không ai mua'],a:0},
+    ]},
+  bank:{emoji:'🏦',name:'Ngân hàng',accent:'#c8941a',intro:'',
+    rooms:[],
+    skills:['Phân biệt lãi đơn, lãi kép', 'Đọc lãi suất và lạm phát'],
+    quiz:[
+      {q:'Lãi kép là gì?',o:['Lãi chỉ tính trên tiền gốc', 'Lãi tính trên cả gốc và lãi đã cộng dồn', 'Lãi trả hai lần', 'Lãi không đổi'],a:1},
+      {q:'Lãi suất tiền gửi 4%, giá cả tăng 4% thì sức mua của tiền gửi?',o:['Tăng mạnh', 'Gần như không đổi', 'Mất hết', 'Tăng gấp đôi'],a:1},
+      {q:'Cùng lãi suất, gửi càng lâu thì chênh lệch giữa lãi kép và lãi đơn?',o:['Càng nhỏ', 'Không đổi', 'Càng lớn', 'Bằng không'],a:2},
+    ]},
+  accounting:{emoji:'🧾',name:'Phòng Kế toán',accent:'#2f8f83',intro:'',
+    rooms:[],
+    skills:['Phương trình kế toán', 'Ghi hai mặt của một việc'],
+    quiz:[
+      {q:'Tài sản bằng?',o:['Nợ phải trả cộng vốn chủ sở hữu', 'Doanh thu trừ chi phí', 'Tiền mặt cộng lợi nhuận', 'Vốn trừ nợ'],a:0},
+      {q:'Mua máy bằng tiền mặt thì tổng tài sản?',o:['Tăng', 'Giảm', 'Không đổi', 'Bằng không'],a:2},
+      {q:'Mua hàng chưa trả tiền làm tăng khoản nào bên nguồn vốn?',o:['Vốn góp', 'Nợ người bán', 'Lợi nhuận', 'Tiền mặt'],a:1},
+    ]},
+  startup:{emoji:'☕',name:'Vườn ươm khởi nghiệp',accent:'#e2703a',intro:'',
+    rooms:[],
+    skills:['Tính điểm hoà vốn', 'Đặt giá bán'],
+    quiz:[
+      {q:'Điểm hoà vốn là khi?',o:['Doanh thu bằng tổng chi phí', 'Bán hết hàng', 'Lãi cao nhất', 'Chi phí bằng không'],a:0},
+      {q:'Khoản nào là chi phí cố định của quán?',o:['Hạt cà phê', 'Cốc giấy', 'Tiền thuê nhà', 'Đường sữa'],a:2},
+      {q:'Chi phí cố định 900.000 đ, mỗi cốc lời 18.000 đ. Hoà vốn ở cốc thứ?',o:['30', '50', '70', '90'],a:1},
+    ]},
+  factory:{emoji:'👕',name:'Xưởng may',accent:'#3a6fb0',intro:'',
+    rooms:[],
+    skills:['Tìm điểm nghẽn', 'Cân bằng dây chuyền'],
+    quiz:[
+      {q:'Năng suất cả dây chuyền do đâu quyết định?',o:['Công đoạn nhanh nhất', 'Công đoạn chậm nhất', 'Công đoạn đầu tiên', 'Số người quản lý'],a:1},
+      {q:'Dấu hiệu của điểm nghẽn là?',o:['Hàng ùn trước công đoạn đó', 'Máy luôn rảnh', 'Không có hàng nào', 'Hàng ra nhanh'],a:0},
+      {q:'Thêm máy ở chỗ không nghẽn thì sản lượng?',o:['Tăng gấp đôi', 'Không tăng', 'Giảm một nửa', 'Tăng chút ít mỗi ngày'],a:1},
+    ]},
+  warehouse:{emoji:'🚚',name:'Kho vận',accent:'#2f6fd6',intro:'',
+    rooms:[],
+    skills:['Đặt hàng theo độ trễ', 'Giữ tồn kho vừa đủ'],
+    quiz:[
+      {q:'Hàng đi mất 2 tuần thì nên đặt khi nào?',o:['Khi kệ đã trống', 'Trước khi hết ít nhất 2 tuần', 'Mỗi năm một lần', 'Khi khách phàn nàn'],a:1},
+      {q:'Tồn kho quá nhiều gây ra?',o:['Tốn chỗ và đọng vốn', 'Khách bỏ đi', 'Thiếu hàng', 'Không ảnh hưởng gì'],a:0},
+      {q:'Đường tắc làm hàng về chậm hơn thì cần?',o:['Giảm tồn kho dự phòng', 'Tăng tồn kho dự phòng', 'Ngừng đặt hàng', 'Đóng cửa'],a:1},
+    ]},
+  lecture:{emoji:'🏫',name:'Giảng đường',accent:'#2d5f8a',intro:'',
+    rooms:[
+      {ic:'📉',name:'Kinh tế Vi mô 1',rd:'',href:'/module?domain=economics&module=E1.1'},
+      {ic:'🔢',name:'Toán cho kinh tế',rd:'',href:'/module?domain=economics&module=E1.2'},
+      {ic:'📒',name:'Nguyên lý kế toán',rd:'',href:'/module?domain=economics&module=E1.3'},
+      {ic:'⚖️',name:'Pháp luật kinh tế',rd:'',href:'/module?domain=economics&module=E1.4'},
+      {ic:'💻',name:'Tin học cho kinh tế',rd:'',href:'/module?domain=economics&module=E1.5'},
+      {ic:'📈',name:'Kinh tế Vĩ mô 1',rd:'',href:'/module?domain=economics&module=E2.1'},
+      {ic:'📊',name:'Thống kê cho kinh tế',rd:'',href:'/module?domain=economics&module=E2.2'},
+      {ic:'💰',name:'Tài chính – Tiền tệ',rd:'',href:'/module?domain=economics&module=E2.3'},
+      {ic:'🧑‍💼',name:'Quản trị học đại cương',rd:'',href:'/module?domain=economics&module=E2.4'},
+      {ic:'📣',name:'Marketing căn bản',rd:'',href:'/module?domain=economics&module=E2.5'},
+      {ic:'📈',name:'Kinh tế lượng',rd:'',href:'/module?domain=economics&module=E3.1'},
+      {ic:'🏢',name:'Tài chính doanh nghiệp',rd:'',href:'/module?domain=economics&module=E3.2'},
+      {ic:'🧮',name:'Kế toán quản trị',rd:'',href:'/module?domain=economics&module=E3.3'},
+      {ic:'📑',name:'Phân tích tài chính',rd:'',href:'/module?domain=economics&module=E3.4'},
+      {ic:'🛒',name:'Marketing số + E-commerce',rd:'',href:'/module?domain=economics&module=E3.5'},
+      {ic:'🚚',name:'Quản trị chuỗi cung ứng',rd:'',href:'/module?domain=economics&module=E3.6'},
+      {ic:'🌐',name:'Kinh doanh quốc tế',rd:'',href:'/module?domain=economics&module=E3.7'},
+      {ic:'♟️',name:'Quản trị chiến lược',rd:'',href:'/module?domain=economics&module=E4.1'},
+      {ic:'🚀',name:'Khởi nghiệp – Lean canvas',rd:'',href:'/module?domain=economics&module=E4.2'},
+      {ic:'🔍',name:'Kiểm toán',rd:'',href:'/module?domain=economics&module=E4.3'},
+      {ic:'🧾',name:'Thuế Việt Nam',rd:'',href:'/module?domain=economics&module=E4.4'},
+      {ic:'⚖️',name:'Đạo đức kinh doanh',rd:'',href:'/module?domain=economics&module=E4.5'},
+      {ic:'✏️',name:'Khoá luận kinh tế',rd:'',href:'/module?domain=economics&module=E4.6'},
+    ],
+    skills:['Kinh tế vi mô, vĩ mô', 'Quản trị, tài chính, kế toán'],
+    quiz:[
+      {q:'Kinh tế vi mô nghiên cứu chủ yếu?',o:['Từng người mua, người bán, từng thị trường', 'Cả nền kinh tế', 'Thời tiết', 'Lịch sử tiền giấy'],a:0},
+      {q:'GDP đo điều gì?',o:['Tổng giá trị hàng hoá, dịch vụ cuối cùng tạo ra trong nước', 'Tổng số tiền giấy', 'Số người đi làm', 'Giá vàng'],a:0},
+      {q:'CPI thường dùng để theo dõi?',o:['Thay đổi giá tiêu dùng', 'Số doanh nghiệp', 'Tỉ lệ sinh', 'Sản lượng thép'],a:0},
+    ]},
+};
+
 const SPACES_SAFETY = {
   fire:{emoji:'🔥',name:'Trung tâm Phòng cháy',accent:'#d8362f',intro:'',
     rooms:[],
@@ -2701,6 +2784,24 @@ const SPACES_SAFETY = {
 };
 
 const SIMS = {
+  economics: [
+    ['market', 'Chợ cung cầu', '/thi-nghiem/cung-cau', '🍊'],
+    ['market', 'Quán cà phê hoà vốn', '/thi-nghiem/hoa-von', '☕'],
+    ['bank', 'Lãi đơn, lãi kép', '/thi-nghiem/lai-kep', '🪙'],
+    ['bank', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'],
+    ['accounting', 'Cân kế toán', '/thi-nghiem/can-ke-toan', '⚖️'],
+    ['accounting', 'Quán cà phê hoà vốn', '/thi-nghiem/hoa-von', '☕'],
+    ['startup', 'Quán cà phê hoà vốn', '/thi-nghiem/hoa-von', '☕'],
+    ['startup', 'Chợ cung cầu', '/thi-nghiem/cung-cau', '🍊'],
+    ['startup', 'Cân kế toán', '/thi-nghiem/can-ke-toan', '⚖️'],
+    ['factory', 'Dây chuyền may', '/thi-nghiem/day-chuyen', '👕'],
+    ['factory', 'Bảo hộ lao động', '/thi-nghiem/bao-ho', '🦺'],
+    ['warehouse', 'Chuỗi cung ứng', '/thi-nghiem/chuoi-cung-ung', '🚚'],
+    ['warehouse', 'Lái xe', '/thi-nghiem/lai-xe', '🚙'],
+    ['lecture', 'Chợ cung cầu', '/thi-nghiem/cung-cau', '🍊'],
+    ['lecture', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'],
+    ['lecture', 'Phỏng vấn bằng tiếng Anh', '/thi-nghiem/giao-tiep-phong-van', '💼'],
+  ],
   safety: [
     ['traffic', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'],
     ['fire', 'Chữa cháy', '/thi-nghiem/chua-chay', '🧯'], ['fire', 'Thoát khỏi nhà có khói', '/thi-nghiem/thoat-khoi', '🚪'],
@@ -2743,6 +2844,7 @@ const SIMS = {
     ['sim', 'Thi OSCE', '/GC07-osce-championship', '🏆'],
   ],
   highschool: [
+    ['grade10', 'Chợ cung cầu', '/thi-nghiem/cung-cau', '🍊'], ['grade11', 'Lãi đơn, lãi kép', '/thi-nghiem/lai-kep', '🪙'],
     ['lab_phys', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['grade12', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['grade10', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['grade10', 'Địa hình và đường đồng mức', '/thi-nghiem/dia-hinh', '⛰️'], ['hall', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['grade11', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'],
     ['medical', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['medical', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
     ['gym', 'Ném bóng rổ', '/thi-nghiem/nem-ro', '🏀'], ['gym', 'Ném xiên', '/thi-nghiem/nem-xien', '🎯'],
@@ -2762,6 +2864,7 @@ const SIMS = {
     ['bike', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
   ],
   secondary: [
+    ['grade9', 'Lãi đơn, lãi kép', '/thi-nghiem/lai-kep', '🪙'],
     ['tradition', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['grade6', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['grade6', 'Địa hình và đường đồng mức', '/thi-nghiem/dia-hinh', '⛰️'], ['grade6', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['grade7', 'Xếp khối', '/thi-nghiem/xep-khoi', '🧊'], ['grade8', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['grade9', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['lab', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['library', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['youthunion', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'],
     ['medical', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['medical', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
     ['tech', 'Lắp ráp máy tính', '/thi-nghiem/lap-may-tinh', '🖥️'], ['tech', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'], ['tech', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
@@ -2873,5 +2976,6 @@ export const SPACE_SETS_ITEMS = [
   ganPhong('driving', SPACES_DRIVING),
   ganPhong('medicine', SPACES_MEDICINE),
   ganPhong('safety', SPACES_SAFETY),
+  ganPhong('economics', SPACES_ECONOMICS),
   ganPhong('highschool', SPACES_HIGHSCHOOL),
 ];

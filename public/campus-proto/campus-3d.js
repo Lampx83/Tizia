@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=6';
+import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=7';
 import { Kit, makeBuilding, makeTree, signBoard, carInto, animal, hedge, mat, matHi, rnd, shade, mixc } from './buildings-3d.js?v=2';
 
 const { PI, sin, cos, max, min, abs, round, hypot } = Math, $ = (s) => document.querySelector(s);
@@ -16,6 +16,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = mat
 
 // ── phong cách từng trường ────────────────────────────────────────────────
 const STYLE = {
+  economics: { wall: '#f2efe6', trim: '#ffffff', roof: '#2d5f8a', accent: '#c8941a', sign: ['#1f4468', '#ffe2a0'], trees: ['cau', 'banglang'], grass: '#93c273', cars: ['#ffffff', '#2f6fd6', '#f2b33d'] },
   safety: { wall: '#fbf3e4', trim: '#ffffff', roof: '#c9502f', accent: '#f08a24', sign: ['#c9502f', '#ffffff'], trees: ['xanh', 'phuong'], grass: '#a5c878', cars: ['#d8362f', '#ffffff', '#f2b33d'] },
   medicine: { wall: '#f3f7f8', trim: '#ffffff', roof: '#3f7f95', accent: '#d8433f', sign: ['#b3342f', '#ffffff'], trees: ['xanh', 'banglang'], grass: '#98cb77', cars: ['#ffffff', '#d8433f', '#cfd8dd'] },
   pharmacy: { wall: '#f4f3ea', trim: '#ffffff', roof: '#2f8f7b', accent: '#2f9e86', sign: ['#0f6b5c', '#ffffff'], trees: ['xanh', 'bang'], grass: '#8fbf62', cars: ['#ffffff', '#2d7f9d', '#c9ced2'] },
@@ -30,6 +31,7 @@ const STYLE = {
 const S = STYLE[dom];
 const RAIN = ['#e4574f', '#f0a030', '#45a85a', '#3292d6', '#8560c9'];
 const K = {
+  economics: { bank: ['museum', { wall: '#f6efdf', roof: '#c8941a' }], accounting: ['tower', { floors: 6, accent: '#2f8f83', glass: '#7fb3c4' }], lecture: ['class', { floors: 4, flat: 1, roof: '#2d5f8a' }], startup: ['studio', { floors: 3, accent: '#e2703a' }], market: ['canteen', { roof: '#e2703a', accent: '#f2b33d' }], factory: ['factory', { accent: '#3a6fb0', wall: '#eef0ea' }], warehouse: ['gym', { roof: '#6b8794', accent: '#2f6fd6' }] },
   safety: { fire: ['tower', { floors: 5, accent: '#d8362f', glass: '#8fb0b8' }], quake: ['lab', { tag: 'phys', accent: '#8a6a4a', floors: 3 }], work: ['factory', { accent: '#f0a024', wall: '#f1ece0' }], rescue: ['studio', { floors: 2, accent: '#1c8fc4' }], firstaid: ['clinic', { floors: 2, small: 1 }], traffic: ['canteen', { roof: '#3b7f55', accent: '#f2c14e' }], home: ['cottage', { roof: '#c9502f', accent: '#5bbf8a', wall: '#fff4dc' }] },
   medicine: { ward: ['tower', { floors: 5, accent: '#3f7f95' }], exam: ['admin', { roof: '#3f7f95', wall: '#f3f7f8' }], emergency: ['clinic', { floors: 3 }], medlab: ['lab', { tag: 'bio', accent: '#3f8fb5', floors: 3 }], anatomy: ['museum', { wall: '#f4ebe4', roof: '#a3453f' }], physiology: ['studio', { floors: 3, accent: '#d8433f' }], nursing: ['class', { floors: 3, flat: 1, accent: '#2f9e86' }], pediatrics: ['cottage', { roof: '#f0953f', accent: '#79c4e8', wall: '#fff4dc' }] },
   pharmacy: { admin: 'admin', lecture: ['class', { floors: 4 }], library: 'library', hall: 'hall', clinic: 'clinic', lab_org: ['lab', { tag: 'chem', accent: '#d98a2b' }], lab_qc: ['lab', { tag: 'qc', accent: '#3b86c4' }], lab_micro: ['lab', { tag: 'bio', accent: '#6aa544' }], canteen: 'canteen', gpp: ['shop', { accent: '#1fa35c' }], sim: 'studio', clinpharm: ['lab', { tag: 'phys', accent: '#b0486c', floors: 3 }], garden: 'green', gmp: 'factory', dorm: ['dorm', { wall: '#f6ead2' }], museum: ['museum', { wall: '#f0e2c4', roof: '#3f7f74' }] },

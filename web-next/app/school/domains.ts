@@ -18,7 +18,7 @@ export const DOMAIN_META: DomainMeta[] = [
   { id: 'primary', name: 'Trường Tiểu học', icon: '🎒', status: 'preview' },
   { id: 'secondary', name: 'Trường Trung học cơ sở', icon: '📐', status: 'preview' },
   { id: 'highschool', name: 'Trường Trung học phổ thông', icon: '🏫', status: 'preview' },
-  { id: 'economics', name: 'Trường Kinh tế', icon: '📉', status: 'locked', enabled: false },
+  { id: 'economics', name: 'Trường Kinh tế', icon: '📉', status: 'preview' },
   { id: 'business', name: 'Trường Kinh doanh', icon: '📈', status: 'locked' },
   { id: 'finance', name: 'Trường Tài chính – Ngân hàng', icon: '🏦', status: 'locked' },
   { id: 'law', name: 'Trường Luật', icon: '⚖️', status: 'locked' },
@@ -54,7 +54,7 @@ type PlanId = 'guest' | 'free' | 'plus' | 'pro';
 const PLAN_RANK: Record<PlanId, number> = { guest: 0, free: 1, plus: 2, pro: 3 };
 
 const GUEST_DOMAINS = new Set([
-  'preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving', 'medicine', 'safety',
+  'preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it', 'language', 'driving', 'medicine', 'safety', 'economics',
 ]);
 // guest + free có cùng domains_allow trong plans.js.
 const FREE_DOMAINS = GUEST_DOMAINS;
@@ -105,6 +105,7 @@ const NAMES: Record<string, { name: string; icon: string }> = {
   language: { name: 'Trường Ngoại ngữ', icon: '🗣️' },
   driving: { name: 'Trường Lái xe', icon: '🚗' },
   medicine: { name: 'Trường Y – Điều dưỡng', icon: '⚕️' },
+  economics: { name: 'Trường Kinh tế', icon: '📉' },
   safety: { name: 'Trường An toàn – Cứu nạn', icon: '🧯' },
 };
 

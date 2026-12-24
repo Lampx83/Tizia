@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Kit, rnd } from './buildings-3d.js?v=2';
-import { dungDao, RAD } from './dao.js?v=2';
+import { dungDao, RAD } from './dao.js?v=3';
 
 const { sin, cos, PI, min, max, abs, round, floor } = Math, qs = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -36,11 +36,11 @@ TL.traverse((o) => { o.castShadow = false; });
 let KG = { x0: -10, x1: 10, z0: -5, z1: 5 }; const v3 = new THREE.Vector3(), EL = 0.5;
 function xep() {
   const w = innerWidth, h = innerHeight, dt = w < 641; R.setPixelRatio(min(devicePixelRatio, dt ? 2 : 1.75)); R.setSize(w, h); cam.aspect = w / h;
-  const tren = dt ? 172 : min(150, h * 0.17), duoi = dt ? 86 : 34, le = dt ? 6 : 26, N = dao8.length, rong = w / h > 1.25, cot = rong ? (N > 8 ? 5 : 4) : w / h > 0.85 ? 3 : 2, hang = Math.ceil(N / cot), GX = 5.75; cam.fov = cot === 2 ? 9 : 24; cam.far = 900;
-  const dat = (GZ) => { dao8.forEach((d, i) => { const r = Math.floor(i / cot), c = i % cot, n = min(cot, N - r * cot), so = rong && N % cot === 0 ? (r % 2 ? 0.25 : -0.25) : 0; d.x = (c - (n - 1) / 2 + so) * GX; d.z = (r - (hang - 1) / 2) * GZ + (rong ? (c % 2 ? 0.55 : -0.55) * (r ? -1 : 1) : cot === 2 ? (c ? 0.8 : -0.8) : 0); d.y = rong ? (c > 0 && c < n - 1 ? -0.1 : 0.25) : 0; }); };
+  const tren = dt ? 172 : min(150, h * 0.17), duoi = dt ? 86 : 34, le = dt ? 6 : 26, N = dao8.length, rong = w / h > 1.25, doc = w / h <= 0.85, cot = rong ? (N > 10 ? 6 : N > 8 ? 5 : 4) : doc && N < 11 ? 2 : 3, hang = Math.ceil(N / cot), GX = 5.75; cam.fov = doc ? 9 : 24; cam.far = 900;
+  const dat = (GZ) => { dao8.forEach((d, i) => { const r = Math.floor(i / cot), c = i % cot, n = min(cot, N - r * cot), so = rong && N % cot === 0 ? (r % 2 ? 0.25 : -0.25) : 0; d.x = (c - (n - 1) / 2 + so) * GX; d.z = (r - (hang - 1) / 2) * GZ + (rong ? (c % 2 ? 0.55 : -0.55) * (r ? -1 : 1) : doc ? (c % 2 ? 0.8 : -0.8) : 0); d.y = rong ? (c > 0 && c < n - 1 ? -0.1 : 0.25) : 0; }); };
   const bien = () => { let a = 9, b = -9, c = 9, e = -9; for (const d of dao8) for (const [x, y, z] of [[-RAD, 0, 0], [RAD, 0, 0], [0, d.top + 0.25, -0.8], [0, -1.55, RAD * 0.7]]) { v3.set(d.x + x, d.y + y, d.z + z).project(cam); a = min(a, v3.x); b = max(b, v3.x); c = min(c, v3.y); e = max(e, v3.y); } return [(a + b) / 2, (c + e) / 2, (b - a) / 2, (e - c) / 2]; };
-  let GZ = 6; cam.clearViewOffset(); let D = cot === 2 ? 160 : 60; const dir = new THREE.Vector3(0, sin(EL), cos(EL)), mucX = (w - 2 * le) / w, mucY = (h - tren - duoi) / h;
-  for (let i = 0; i < 9; i++) { dat(GZ); cam.position.copy(dir).multiplyScalar(D); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const [, , bx, by] = bien(); D *= max(bx / mucX, by / mucY); GZ = min(cot === 2 ? 12 : 8.4, max(5.3, GZ * (bx / mucX) / (by / mucY) ** 1)); }
+  let GZ = 6; cam.clearViewOffset(); let D = doc ? 160 : 60; const dir = new THREE.Vector3(0, sin(EL), cos(EL)), mucX = (w - 2 * le) / w, mucY = (h - tren - duoi) / h;
+  for (let i = 0; i < 9; i++) { dat(GZ); cam.position.copy(dir).multiplyScalar(D); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const [, , bx, by] = bien(); D *= max(bx / mucX, by / mucY); GZ = min(doc ? 12 : 8.4, max(5.3, GZ * (bx / mucX) / (by / mucY) ** 1)); }
   cam.position.copy(dir).multiplyScalar(D); cam.updateMatrixWorld(); const [cx, cy] = bien(); cam.setViewOffset(w, h, cx * w / 2, (-cy * h / 2) - (tren - duoi) / 2, w, h); cam.updateProjectionMatrix();
   const xs = dao8.map((d) => d.x), zs = dao8.map((d) => d.z); KG = { x0: min(...xs), x1: max(...xs), z0: min(...zs), z1: max(...zs) }; const S = max(KG.x1 - KG.x0, KG.z1 - KG.z0) / 2 + 4; Object.assign(sun.shadow.camera, { left: -S, right: S, top: S, bottom: -S, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix();
   sun.position.set(-16, 26, 17).multiplyScalar(1.2);

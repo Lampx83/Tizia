@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Batch, canvasTex, glass, pick, reseed, rnd, rr } from './kit.js?v=2';
-import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=9';
+import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=10';
 
 const V3 = THREE.Vector3, P = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const KIDS = ['preschool', 'primary'];
@@ -162,7 +162,7 @@ export async function mountRoom({ host, dom, id, accent, items, onReady }) {
 
 
   /* ---------- ống kính: thấy trọn phòng trên màn ngang; màn dọc thì kéo ngang ---------- */
-  const cam = new THREE.PerspectiveCamera(30, 1, .1, 60), tilt = nR > 1 ? .37 : books.length ? .4 : .3; let vw = 0, vh = 0, dist = 10, panX = 0, maxPan = 0, dirty = 3, focus = null, z0 = 0, ly = 1.42;
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 60), tilt = nR > 1 ? .37 : books.length ? .4 : .3; let vw = 0, vh = 0, dist = 10, panX = 0, maxPan = 0, daNgam = false, dirty = 3, focus = null, z0 = 0, ly = 1.42;
   const look = new V3(), pos = new V3();
   function aim(x, zoom) {
     look.set(x, ly, -.6); pos.set(x * .86, look.y + Math.sin(tilt) * dist, look.z + Math.cos(tilt) * dist);
@@ -186,7 +186,7 @@ export async function mountRoom({ host, dom, id, accent, items, onReady }) {
     const level = () => { let q; for (let i = 0; i < 8; i++) { q = span(); ly += ((q[0] + q[1]) / 2 - (1 - bot) / 2) * t * dist; } return q; };
     for (let i = 0; i < 8; i++) { const [a, c] = level(); dist *= (a - c) / 2 / ((1 + bot) / 2); }
     const dH = dist, needW = Math.max(half / (t * cam.aspect) + zL + .6, (W / 2 - .3) / (t * cam.aspect) + zB + .6); dist = clamp(needW, dH, dH * 1.22); level();
-    const seen = t * cam.aspect * dist * 2; maxPan = Math.max(0, needW > dist + .05 ? (W - seen) / 2 + .9 : 0); panX = clamp(panX, -maxPan, maxPan); host.classList.toggle('r3-keo', maxPan > .3); aim(panX, 0); place(); dirty = 3;
+    const seen = t * cam.aspect * dist * 2; maxPan = Math.max(0, needW > dist + .05 ? (W - seen) / 2 + .9 : 0); if (maxPan > .3 && !daNgam) { daNgam = true; const xs = obs.filter((o) => o.label).map((o) => o.base.x).sort((a, b) => Math.abs(a) - Math.abs(b) || a - b); if (xs.length && Math.abs(xs[0]) > .4) panX = xs[0]; } panX = clamp(panX, -maxPan, maxPan); host.classList.toggle('r3-keo', maxPan > .3); aim(panX, 0); place(); dirty = 3;
   }
 
   /* ---------- nút bấm thật ---------- */

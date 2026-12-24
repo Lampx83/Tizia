@@ -288,8 +288,8 @@ class Onboarding {
         <optgroup label="🎓 Đại học / Cao đẳng">
           <option value="dh:pharmacy"  ${g === 'dh:pharmacy'  ? 'selected' : ''}>💊 Sinh viên Dược</option>
           <option value="dh:it"        ${g === 'dh:it'        ? 'selected' : ''}>💻 Sinh viên CNTT</option>
-          <option value="dh:economics" ${g === 'dh:economics' ? 'selected' : ''}>📉 Sinh viên Kinh tế (sắp mở)</option>
-          <option value="dh:medicine"  ${g === 'dh:medicine'  ? 'selected' : ''}>⚕️ Sinh viên Y (sắp mở)</option>
+          <option value="dh:economics" ${g === 'dh:economics' ? 'selected' : ''}>📉 Sinh viên Kinh tế</option>
+          <option value="dh:medicine"  ${g === 'dh:medicine'  ? 'selected' : ''}>⚕️ Sinh viên Y</option>
           <option value="dh:law"       ${g === 'dh:law'       ? 'selected' : ''}>⚖️ Sinh viên Luật (sắp mở)</option>
           <option value="dh:other"     ${g === 'dh:other'     ? 'selected' : ''}>🎓 Sinh viên ngành khác</option>
         </optgroup>

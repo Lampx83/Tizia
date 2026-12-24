@@ -7,15 +7,15 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { dungDao, dao, TRUONG } from '/campus-proto/dao.js?v=2';
+import { dungDao, dao, TRUONG } from '/campus-proto/dao.js?v=3';
 import { Kit, makeTree, mat, signBoard, rnd } from '/campus-proto/buildings-3d.js?v=2';
 import { Batch, robot, robotSong, walkPose } from '/js/3d/kit.js?v=2';
-import { VAT, THEO_SIM } from '/js/3d/do-vat.js?v=9';
+import { VAT, THEO_SIM } from '/js/3d/do-vat.js?v=10';
 
 const { PI, sin, cos, min, max, abs, hypot, atan2, round, floor, ceil } = Math, clamp = (v, a, b) => min(b, max(a, v)), lech = (a, b) => atan2(sin(a - b), cos(a - b));
-export const THU_TU = ['preschool', 'primary', 'secondary', 'highschool', 'language', 'it', 'pharmacy', 'medicine', 'safety', 'driving'];
-export const TEN = { preschool: 'Mầm non', primary: 'Tiểu học', secondary: 'THCS', highschool: 'THPT', language: 'Ngoại ngữ', it: 'CNTT', pharmacy: 'Dược', medicine: 'Y – Điều dưỡng', safety: 'An toàn', driving: 'Lái xe' };
-const MAU = { preschool: '#ff9ec1', primary: '#ffc24b', secondary: '#5fd6a4', highschool: '#a9b4ff', language: '#8cc7ff', it: '#6fdcf0', pharmacy: '#6fe0c8', medicine: '#ff9c9c', safety: '#ffb46b', driving: '#ffa27d' };
+export const THU_TU = ['preschool', 'primary', 'secondary', 'highschool', 'language', 'it', 'pharmacy', 'medicine', 'economics', 'safety', 'driving'];
+export const TEN = { preschool: 'Mầm non', primary: 'Tiểu học', secondary: 'THCS', highschool: 'THPT', language: 'Ngoại ngữ', it: 'CNTT', pharmacy: 'Dược', medicine: 'Y – Điều dưỡng', economics: 'Kinh tế', safety: 'An toàn', driving: 'Lái xe' };
+const MAU = { preschool: '#ff9ec1', primary: '#ffc24b', secondary: '#5fd6a4', highschool: '#a9b4ff', language: '#8cc7ff', it: '#6fdcf0', pharmacy: '#6fe0c8', medicine: '#ff9c9c', economics: '#ffd873', safety: '#ffb46b', driving: '#ffa27d' };
 // Bảng màu robot của người học: chỉ thêm vào cuối, tối đa 12 màu (máy chủ chỉ nhận số từ 0 tới 11).
 export const NV = {
   than: ['#ffffff', '#ff9a56', '#ffd25e', '#5fd08f', '#5ad0e2', '#6ba4ff', '#a98bff', '#ff9dbd', '#f26d70', '#6f8096'],
@@ -25,7 +25,7 @@ export const NV = {
   kieu: ['Ăng-ten', 'Tai nghe', 'Tai mèo', 'Mũ cử nhân'],
 };
 export const CAU = ['Xin chào!', 'Đi cùng mình nhé!', 'Chờ mình với!', 'Phòng này hay lắm!', 'Giỏi quá!', 'Cảm ơn bạn!', 'Tạm biệt!'];
-const S = 4.5, RAD = 3.9, R0 = 66, RQ = 18.4, RV = 13.8, CAU_RONG = 2.1, GAN = 2.3;
+const S = 4.5, RAD = 3.9, R0 = 72, RQ = 18.4, RV = 13.8, CAU_RONG = 2.1, GAN = 2.3;
 const nguoiTu = (n) => robot({ than: NV.than[n[0]] || NV.than[0], vien: NV.vien[n[1]] || NV.vien[0], mat: NV.mat[n[2]] || NV.mat[0], kinh: NV.kinh[n[3]] || NV.kinh[0], kieu: NV.kieu[n[4]] ? n[4] : 0 });
 
 /** Vị trí các đảo và các phòng trên đảo (không cần three.js, dùng cả cho bản đồ). */

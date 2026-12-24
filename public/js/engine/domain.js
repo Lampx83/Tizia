@@ -71,7 +71,7 @@ export const DOMAIN_META = [
     accent: '#6366f1', status: 'preview', moduleCount: 30 },
   // Cao đẳng / Đại học chuyên ngành
   { id: 'economics', name: 'Trường Kinh tế',               shortName: 'Kinh tế', icon: '📉',
-    tagline: '4 năm · 35 module · Kinh tế Vi/Vĩ mô · Kinh tế lượng · thực tập doanh nghiệp',
+    tagline: 'Chợ cung cầu · kế toán · hoà vốn · lãi kép · chuỗi cung ứng · dây chuyền',
     accent: '#0ea5e9', status: 'preview', moduleCount: 35 },
   { id: 'business', name: 'Trường Kinh doanh',             shortName: 'Kinh doanh', icon: '📈',
     tagline: 'Quản trị · Marketing · Khởi nghiệp · Chiến lược · vận hành doanh nghiệp',
@@ -157,7 +157,7 @@ export function isGamifiedDomain(id) { return GAMIFIED_DOMAINS.has(id); }
  */
 export const GUEST_DOMAINS = new Set([
   'preschool', 'primary', 'secondary', 'highschool', 'pharmacy', 'it',
-  'language', 'driving', 'medicine', 'safety',
+  'language', 'driving', 'medicine', 'safety', 'economics',
 ]);
 export function isGuestDomain(id) { return GUEST_DOMAINS.has(id); }
 

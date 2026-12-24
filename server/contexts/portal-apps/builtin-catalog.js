@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-24-v16-tam-phong-pho-thong';
+export const CATALOG_VERSION = '2026-12-24-v17-truong-kinh-te';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -327,6 +327,24 @@ export const BUILTIN_APPS = [
   { alias: 'tn-xac-suat', name: 'Xác suất', icon: '🎲',
     description: 'Gieo xúc xắc, tung đồng xu hàng trăm lần và so với xác suất tính được.',
     target_url: '/thi-nghiem/xac-suat', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-cung-cau', name: 'Chợ cung cầu', icon: '🍊',
+    description: 'Kéo giá cam lên xuống, xem lúc nào thiếu, lúc nào ế.',
+    target_url: '/thi-nghiem/cung-cau', category: 'lab', domain: 'economics' },
+  { alias: 'tn-can-ke-toan', name: 'Cân kế toán', icon: '⚖️',
+    description: 'Ghi từng việc của quán lên cân để tài sản bằng nợ cộng vốn.',
+    target_url: '/thi-nghiem/can-ke-toan', category: 'lab', domain: 'economics' },
+  { alias: 'tn-hoa-von', name: 'Quán cà phê hoà vốn', icon: '☕',
+    description: 'Đặt giá bán, xem bán tới cốc thứ mấy thì hoà vốn.',
+    target_url: '/thi-nghiem/hoa-von', category: 'lab', domain: 'economics' },
+  { alias: 'tn-lai-kep', name: 'Lãi đơn, lãi kép', icon: '🪙',
+    description: 'Kéo thời gian và lãi suất, xem tiền gửi lớn lên.',
+    target_url: '/thi-nghiem/lai-kep', category: 'lab', domain: 'economics' },
+  { alias: 'tn-chuoi-cung-ung', name: 'Chuỗi cung ứng', icon: '🚚',
+    description: 'Đặt hàng trước vài tuần để không thiếu, không ứ.',
+    target_url: '/thi-nghiem/chuoi-cung-ung', category: 'lab', domain: 'economics' },
+  { alias: 'tn-day-chuyen', name: 'Dây chuyền may', icon: '👕',
+    description: 'Tìm chỗ hàng ùn lại và thêm máy đúng chỗ.',
+    target_url: '/thi-nghiem/day-chuyen', category: 'lab', domain: 'economics' },
   { alias: 'tn-nong-trai', name: 'Nông trại đếm số', icon: '🐄',
     description: 'Đếm và bấm vào các con vật trong nông trại theo lời cô giáo.',
     target_url: '/thi-nghiem/nong-trai', category: 'lab', domain: 'preschool' },

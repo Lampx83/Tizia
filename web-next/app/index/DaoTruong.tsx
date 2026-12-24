@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import styles from './index.module.css';
 
-// Cảnh 3D tám hòn đảo, mỗi đảo một trường. Nhúng qua iframe để trang chủ không
+// Cảnh 3D các hòn đảo, mỗi đảo một trường. Nhúng qua iframe để trang chủ không
 // phải mang importmap của three.js (điều hướng nội bộ về "/" vẫn chạy).
 export default function DaoTruong({ my }: { my: string | null }) {
   const [hien, setHien] = useState(false);
