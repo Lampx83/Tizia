@@ -48,3 +48,8 @@ test('mỗi loài có quả và hạt, mọi bộ phận trong mô hình đều 
     }
   }
 });
+
+test('gắp bao hoa hay tràng không kéo theo nhị: nhị luôn là phần riêng', () => {
+  assert.ok(!/b\.sub\(|userData\.sub = /.test(src), 'còn mẫu ghép nhị vào bộ phận khác');
+  assert.equal([...src.matchAll(/b\.nhiDinh\('([\w-]+)', \d/g)].length, 5, 'dừa cạn, cà độc dược, ích mẫu, cúc, lay ơn');
+});

@@ -32,12 +32,12 @@ export class Bloom {
     const th = d.th ?? 0, r = d.r ?? 0;
     h.position.set(r * Math.sin(th * RAD), d.y ?? 0, -r * Math.cos(th * RAD));
     h.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -th * RAD);
-    h.userData.organ = { part: d.part, w: d.w, th, ang: d.ang ?? 45, fused: !!d.fused, lay: d.lay ?? (d.w === 'C' && d.fused && !d.free ? 42 : d.ang ?? 45), n: d.n ?? 1, fixed: !!d.fixed, free: !!d.free, no: d.no, quay: d.quay };
+    h.userData.organ = { part: d.part, w: d.w, th, ang: d.ang ?? 45, fused: !!d.fused, lay: d.lay ?? (d.w === 'C' && d.fused && !d.free ? 42 : d.ang ?? 45), n: d.n ?? 1, fixed: !!d.fixed, free: !!d.free, no: d.no, quay: d.quay, on: d.on };
     if (d.open) { const o = new THREE.Group(); d.open.flat().filter(Boolean).forEach((m) => o.add(m)); o.visible = false; h.add(o); h.userData.open = o; h.userData.body = body; }
     this.root.add(h); this.organs.push(h); return h;
   }
-  /** Phần của vòng khác đính trên bộ phận này (nhị đính trên ống tràng). */
-  sub(objs, part, w, n) { const g = new THREE.Group(); objs.forEach((o) => g.add(o)); g.userData.sub = { part, w, n }; return g; }
+  /** Nhị đính trên ống tràng (on): vẫn là một phần riêng, gắp tràng thì nhị ở lại quanh vòi. */
+  nhiDinh(on, n, ...objs) { return this.add({ part: 'nhi', w: 'A', fused: true, n, ang: 0, on }, ...objs); }
   cut(...m) { m.flat().forEach((k) => this.section.add(k)); }
 }
 
@@ -93,12 +93,12 @@ function duaCan() {
   const lobe = petal({ L: 1.8, W: 1.5, claw: 0.14, m: 0.8, e: 0.84, er: 0.2, ek: 2.6, notch: -0.04, ang: [[0, 40], [0.1, 86], [1, 95]], twist: 0.09, skew: 0.3, cup: 0.02, ruf: 0.05, nu: 26, nv: 20 });
   const parts = (from, to) => {
     const lobes = ring(5, 36).filter((t) => t > from - 1 && t < to + 1);
-    const s = stamen({ L: 0.05, ang: 0, r: 0.012, aL: 0.26, aW: 0.075, dy: 0.55 });
     return [mesh(tube({ prof, from, to, nu: 44, nv: 40 }), tissue({ tex: { stops: [[0, '#d9e2b0'], [0.4, '#e7a9c6'], [0.9, '#d4558f'], [1, '#a5164a']], veins: 5, vein: 'rgba(160,30,90,0.2)' } })),
-      mesh(merge(lobes.map((t) => placed(lobe, t, 0.095, 2.72))), tissue({ tex, glow: 0.16, sheen: 0.7, sheenColor: 0xffb0dd })),
-      b.sub([mesh(merge(ring(5, 0).map((t) => t + 0.01).filter((t) => t >= from && t <= to || to - from >= 360).map((t) => placed(merge([s.fil, s.an]), t, 0.135, 2.12))), tissue({ color: 0xf6e08a }))], 'nhi', 'A', 5)];
+      mesh(merge(lobes.map((t) => placed(lobe, t, 0.095, 2.72))), tissue({ tex, glow: 0.16, sheen: 0.7, sheenColor: 0xffb0dd }))];
   };
   b.add({ part: 'canh', w: 'C', fused: true, n: 5, ang: 0, open: parts(38, 322) }, parts(0, 360));
+  const s = stamen({ L: 0.05, ang: 0, r: 0.012, aL: 0.26, aW: 0.075, dy: 0.55 });
+  b.nhiDinh('canh', 5, mesh(merge(ring(5, 0).map((t) => placed(merge([s.fil, s.an]), t, 0.135, 2.12))), tissue({ color: 0xf6e08a })));
   const ov = (s) => blob(0.05, 0.17, 0.045, [0, 0.19, s * 0.047], 14);
   const st = [sweep([[0, 0.33, 0], [0, 1.2, 0], [0, 2.02, 0]], 0.014, 16, 6)];
   b.add({ part: 'nhuy', w: 'G', n: 2, ang: 0, fused: true }, mesh(merge([ov(-1), ov(1)]), tissue({ color: 0xa9c96b, coat: 0.2 })), mesh(merge(st), tissue({ color: 0xf0f3cf })), mesh(merge([lathe([[0.012, 2.0], [0.05, 2.03], [0.055, 2.1], [0.03, 2.16], [0.012, 2.2]], 18)]), tissue({ color: 0xd9e8a0, coat: 0.4 })));
@@ -117,12 +117,11 @@ function caDocDuoc() {
   const wave = (th) => { const x = (((th / RAD) / 72) % 1 + 1) % 1; return Math.abs(x < 0.5 ? x : 1 - x) * 2; };
   const parts = (from, to) => {
     const cor = tube({ prof, from, to, nu: 56, nv: 130, edge: (th) => 1 - 0.17 * Math.pow(wave(th), 0.4), mod: (t, th, r, y) => { const k = smooth(0.35, 0.95, t), c = Math.cos(10 * th); return [r * (1 + 0.06 * k * c), y + 0.16 * k * c + 0.5 * smooth(0.93, 1, t) * Math.pow(1 - wave(th), 6)]; } });
-    const s = stamen({ L: 6.4, ang: [[0, 0], [1, 1]], r: 0.045, aL: 1.15, aW: 0.24, dy: 0.45 });
-    const at = ring(5, 36).filter((t) => t >= from && t <= to);
-    return [mesh(cor, tissue({ tex: { stops: [[0, '#cfe0a4'], [0.35, '#eef2d9'], [0.7, '#fbfbf4'], [1, '#f1f1ea']], veins: 15, vein: 'rgba(150,170,110,0.22)' }, glow: 0.16, sheen: 0.5 })),
-      b.sub([mesh(merge(at.map((t) => placed(s.fil, t, 0.4, 5.6))), tissue({ color: 0xf3f3da })), mesh(merge(at.map((t) => placed(s.an, t, 0.4, 5.6))), tissue({ color: 0xf0e6b0, rough: 0.85 }))], 'nhi', 'A', 5)];
+    return [mesh(cor, tissue({ tex: { stops: [[0, '#cfe0a4'], [0.35, '#eef2d9'], [0.7, '#fbfbf4'], [1, '#f1f1ea']], veins: 15, vein: 'rgba(150,170,110,0.22)' }, glow: 0.16, sheen: 0.5 }))];
   };
   b.add({ part: 'canh', w: 'C', fused: true, n: 5, ang: 0, open: parts(46, 314) }, parts(0, 360));
+  const s = stamen({ L: 6.4, ang: [[0, 0], [1, 1]], r: 0.045, aL: 1.15, aW: 0.24, dy: 0.45 }), at = ring(5, 36), chan = sweep([[0, -4.3, 0.06], [0, -2, 0.03], [0, 0.05, 0]], (t) => 0.026 + 0.019 * t, 16, 7);
+  b.nhiDinh('canh', 5, mesh(merge(at.flatMap((t) => [placed(s.fil, t, 0.4, 5.6), placed(chan, t, 0.4, 5.6)])), tissue({ color: 0xf3f3da })), mesh(merge(at.map((t) => placed(s.an, t, 0.4, 5.6))), tissue({ color: 0xf0e6b0, rough: 0.85 })));
   const op = [[0.05, 0.05], [0.36, 0.18], [0.42, 0.55], [0.28, 1.05], [0.06, 1.35]], ov = lathe(op, 32), rnd = rng('dat'), bumps = [];
   for (let i = 0; i < 90; i++) { const y = 0.2 + rnd() * 0.95, r = lerp(0.42, 0.22, smooth(0.5, 1.2, y)); bumps.push(placed(blob(0.03, 0.03, 0.055, [0, 0, 0], 6), rnd() * 360, r, y)); }
   b.add({ part: 'nhuy', w: 'G', n: 2, ang: 0, fused: true }, mesh(merge([ov, ...bumps]), tissue({ color: 0x9fc06a })), mesh(sweep([[0, 1.25, 0], [0, 6, 0], [0, 12.4, 0]], (t) => 0.05 + 0.02 * t, 24, 8), tissue({ color: 0xeef0cc })), mesh(merge([blob(0.09, 0.3, 0.15, [0, 12.6, -0.09], 14), blob(0.09, 0.3, 0.15, [0, 12.6, 0.09], 14)]), tissue({ color: 0xc9d98a, rough: 0.9 })));
@@ -192,18 +191,18 @@ function ichMau() {
   const mid = petal({ L: 0.62, W: 0.44, claw: 0.42, m: 0.76, e: 0.9, er: 0.12, ek: 2.4, notch: 0.13, ruf: 0.02, ang: [[0, 30], [0.35, 72], [1, 118]], cup: -0.12, nu: 20, nv: 18 });
   const lat = petal({ L: 0.4, W: 0.24, claw: 0.55, m: 0.55, e: 0.7, er: 0.35, ek: 2, ang: [[0, 24], [1, 62]], nu: 14, nv: 10 });
   const S = (y1, reach, sx) => { // chỉ nhị đi từ ống tràng rồi ngả về phía môi trên
-    const pts = [[sx * 0.06, 0.42, 0.03], [sx * 0.06, 0.66, 0.0], [sx * 0.055, 0.86, -0.09], [sx * 0.05, y1, -reach]];
-    const a = antherGeo(0.07, 0.06); a.rotateZ(sx * 0.5); a.rotateX(-0.5); a.translate(...pts[3]); return [sweep(pts, 0.0095, 14, 6), a];
+    const pts = [[sx * 0.036, 0.06, 0.02], [sx * 0.042, 0.24, 0.022], [sx * 0.06, 0.42, 0.03], [sx * 0.06, 0.66, 0.0], [sx * 0.055, 0.86, -0.09], [sx * 0.05, y1, -reach]];
+    const a = antherGeo(0.07, 0.06); a.rotateZ(sx * 0.5); a.rotateX(-0.5); a.translate(...pts[5]); return [sweep(pts, 0.0095, 20, 6), a];
   };
   const parts = (from, to) => {
     const lp = [placed(lat, 112, 0.095, 0.6), placed(lat, 248, 0.095, 0.6)];
     const low = tissue({ tex: moi, glow: 0.16 });
-    const st = [S(1.12, 0.17, 1), S(1.12, 0.17, -1), S(0.99, 0.15, 1.7), S(0.99, 0.15, -1.7)];
     return [mesh(tube({ prof, from, to, nv: 40 }), tissue({ tex: { stops: [[0, '#fbf2f6'], [1, '#eaa9d0']], veins: 5, vein: 'rgba(130,20,95,0.15)' } })), mesh(placed(hood, 0, 0.09, 0.6), tissue({ tex: pk, glow: 0.34, trans: 0.7, sheen: 0.9 })), fuzz(placed(hood, 0, 0.09, 0.6), 1100, -0.075, 0xffffff, 'hd'),
-      mesh(placed(mid, 180, 0.09, 0.6), low), mesh(merge(lp), low),
-      b.sub([mesh(merge(st.map((k) => k[0])), tissue({ color: 0xf6dcea })), mesh(merge(st.map((k) => k[1])), tissue({ color: 0x8d5a86, rough: 0.8 }))], 'nhi', 'A', 4)];
+      mesh(placed(mid, 180, 0.09, 0.6), low), mesh(merge(lp), low)];
   };
   b.add({ part: 'canh', w: 'C', fused: true, n: 5, ang: 0, open: parts(215, 505) }, parts(0, 360));
+  const st = [S(1.12, 0.17, 1), S(1.12, 0.17, -1), S(0.99, 0.15, 1.7), S(0.99, 0.15, -1.7)];
+  b.nhiDinh('canh', 4, mesh(merge(st.map((k) => k[0])), tissue({ color: 0xf6dcea })), mesh(merge(st.map((k) => k[1])), tissue({ color: 0x8d5a86, rough: 0.8 })));
   const lobe = merge(ring(4, 45).map((th) => placed(blob(0.034, 0.05, 0.034, [0, 0.055, 0], 12), th, 0.036, 0)));
   b.add({ part: 'nhuy', w: 'G', n: 2, ang: 0, fused: true }, mesh(lobe, tissue({ color: 0x9cc25e, coat: 0.2 })), mesh(merge([sweep([[0, 0.02, 0], [0, 0.45, 0], [0, 0.8, -0.07], [0, 1.1, -0.19]], 0.008, 20, 6), sweep([[0, 1.095, -0.188], [0, 1.14, -0.185], [0, 1.18, -0.16]], 0.006, 6, 5), sweep([[0, 1.095, -0.188], [0, 1.13, -0.21], [0, 1.16, -0.23]], 0.006, 6, 5)]), tissue({ color: 0xf2d8e8 })));
   b.add({ part: 'dia', w: 'D', fixed: true }, mesh(lathe([[0.0, -0.005], [0.07, 0.0], [0.072, 0.014], [0.0, 0.022]], 24), tissue({ color: 0xd7dc7c, coat: 0.6 })));
@@ -270,10 +269,11 @@ function cucOng() {
   const b = new Bloom({ tilt: 20, stem: 0.1 }); b.stemY = 0;
   const op = [[0.012, 0], [0.028, 0.02], [0.036, 0.09], [0.03, 0.145], [0.02, 0.155]];
   const parts = (from, to) => {
-    const an = ring(5, 36).filter((t) => t >= from && t <= to), thin = petal({ L: 0.17, W: 0.036, claw: 1, m: 0.4, e: 0.7, er: 0.3, ek: 1, ang: 1, nu: 8, nv: 4 });
-    return [mesh(diskCorolla(from, to), tissue({ tex: YEL, glow: 0.2 })), b.sub([mesh(merge(an.map((t) => placed(sweep([[0, 0, 0], [0, 0.05, 0.004], [0, 0.1, 0.012]], 0.004, 8, 5), t, 0.02, 0.3))), tissue({ color: 0xf8eda0 })), mesh(merge(an.map((t) => placed(thin, t, 0.029, 0.39))), tissue({ color: 0xe0961a, rough: 0.8, glow: 0.14 }))], 'nhi', 'A', 5)];
+    return [mesh(diskCorolla(from, to), tissue({ tex: YEL, glow: 0.2 }))];
   };
   b.add({ part: 'canh', w: 'C', fused: true, n: 5, ang: 0, open: parts(40, 320) }, parts(0, 360));
+  const an = ring(5, 36), thin = petal({ L: 0.17, W: 0.036, claw: 1, m: 0.4, e: 0.7, er: 0.3, ek: 1, ang: 1, nu: 8, nv: 4 });
+  b.nhiDinh('canh', 5, mesh(merge(an.map((t) => placed(sweep([[0, -0.14, 0.008], [0, -0.06, 0.006], [0, 0, 0.002], [0, 0.05, 0.004], [0, 0.1, 0.012]], 0.004, 10, 5), t, 0.02, 0.3))), tissue({ color: 0xf8eda0 })), mesh(merge(an.map((t) => placed(thin, t, 0.029, 0.39))), tissue({ color: 0xe0961a, rough: 0.8, glow: 0.14 })));
   const arm = (s) => sweep([[0, 0.55, 0], [0, 0.6, -s * 0.02], [0, 0.625, -s * 0.06], [0, 0.6, -s * 0.085]], 0.0085, 12, 6);
   b.add({ part: 'nhuy', w: 'G', n: 2, ang: 0, fused: true }, mesh(tube({ prof: op, nv: 48, mod: (t, th, r, y) => [r * (1 + 0.06 * Math.cos(8 * th)), y] }), tissue({ color: 0xcfd99a })), mesh(merge([sweep([[0, 0.15, 0], [0, 0.35, 0], [0, 0.555, 0]], 0.0075, 14, 6), arm(1).rotateY(1), arm(-1).rotateY(1)]), tissue({ color: 0xf4c93a })));
   b.cut(cutFace(mirror(op), [oval(0, 0.082, 0.019, 0.055)], wall(), 0.002), mesh(blob(0.011, 0.036, 0.013, [0.001, 0.07, 0], 12), ovuleMat()));
@@ -384,7 +384,7 @@ export function sen(kieu = 'no') {
 // ── 12. Mướp đắng — Cucurbitaceae (hoa đực, hoa cái) ──────────────────────
 const mdTex = { stops: [[0, '#c9c132'], [0.25, '#f1d52c'], [1, '#fbe85e']], veins: 9, vw: 1.7, vein: 'rgba(196,150,10,0.42)', crepe: 0.8 };
 const mdPetals = (b, y = 0.1) => ring(5, 36).forEach((th, i) => b.add({ part: 'canh', w: 'C', th, r: 0.2, y, ang: 58 }, mesh(petal({ L: 1.85, W: 1.25, claw: 0.36, m: 0.58, e: 0.72, er: 0.24, ek: 2.3, notch: 0.03, ang: [[0, 34], [0.4, 66], [1, 82]], cup: 0.08, ruf: 0.13, rn: 3.4, ph: i, crisp: 0.016, pleat: 0.012, pn: 6, nu: 30, nv: 24 }), tissue({ tex: mdTex, glow: 0.2, bump: 3 }))));
-const mdCalyx = (b, y) => { const k = tube({ prof: [[0.07, y], [0.19, y + 0.03], [0.34, y + 0.1], [0.74, y + 0.24]], edge: teeth(5, 0.62, 0.85), nv: 90 }); b.add({ part: 'dai', w: 'K', fused: true, n: 5, ang: 0 }, mesh(k, green('#6f9a48', '#a9c67a')), fuzz(k, 200, -0.035, 0xf4f7de, 'km')); };
+const mdCalyx = (b, y) => { const k = tube({ prof: [[0.07, y], [0.19, y + 0.03], [0.34, y + 0.1], [0.74, y + 0.24]], edge: teeth(5, 0.62, 0.85), nv: 90 }); b.add({ part: 'dai', w: 'K', fused: true, n: 5, ang: 0, lay: 52 }, mesh(k, green('#6f9a48', '#a9c67a')), fuzz(k, 200, -0.035, 0xf4f7de, 'km')); };
 function muopDuc() {
   const b = new Bloom({ tilt: 42, stem: 2.4 }); pedicel(b, 0.055, 2.4, '#8aae5c', 0.2); mdCalyx(b, 0); mdPetals(b);
   b.add({ part: 'la-bac', w: 'B', th: 180, r: 0.05, y: -1.35, ang: 60 }, mesh(petal({ L: 0.75, W: 0.95, claw: 0.75, m: 0.35, e: 0.75, er: 0.3, ang: [[0, 80], [1, 44]], cup: 0.3 }), leafMat('#6d9c46')));
@@ -417,7 +417,7 @@ function buoi() { // dựng theo ảnh mẫu mổ thật: 4 cánh dày cong xu�
   const rnd = rng('buoi'), san = (th, y) => 0.035 * Math.sin(5 * th + 9 * y) + 0.028 * Math.sin(9 * th - 14 * y + 1) + 0.02 * Math.sin(17 * th + 21 * y);
   // đài hình chén nông, mặt sần vì túi tiết, miệng 4 thuỳ tù
   const k = tube({ prof: [[0.2, -0.08], [0.45, -0.03], [0.68, 0.1], [0.72, 0.3], [0.7, 0.44]], nu: 30, nv: 120, edge: (th) => 1 - 0.15 * (0.5 - 0.5 * Math.cos(4 * th)) - 0.02 * Math.sin(7 * th), mod: (t, th, r, y) => [r * (1 + san(th, y) + 0.05 * Math.cos(4 * th) * t), y] });
-  b.add({ part: 'dai', w: 'K', fused: true, n: 4, ang: 0 }, mesh(k, tissue({ tex: { stops: [[0, '#7fa63c'], [0.5, '#9fbe48'], [1, '#bccd62']], veins: 0, vein: 'rgba(0,0,0,0)', spots: { n: 260, from: 0, to: 1, color: 'rgba(92,128,36,0.55)', r: 3, bump: true } }, glow: 0.06, coat: 0.15, bump: 1.6 })), fuzz(k, 120, -0.02, 0xf2f5da, 'kb'));
+  b.add({ part: 'dai', w: 'K', fused: true, n: 4, ang: 0, lay: 52 }, mesh(k, tissue({ tex: { stops: [[0, '#7fa63c'], [0.5, '#9fbe48'], [1, '#bccd62']], veins: 0, vein: 'rgba(0,0,0,0)', spots: { n: 260, from: 0, to: 1, color: 'rgba(92,128,36,0.55)', r: 3, bump: true } }, glow: 0.06, coat: 0.15, bump: 1.6 })), fuzz(k, 120, -0.02, 0xf2f5da, 'kb'));
   const de = [[0.18, -0.06], [0.44, -0.01], [0.62, 0.1], [0.62, 0.2], [0.4, 0.22], [0, 0.22]]; b.add({ part: 'cuong', w: 'S', fixed: true }, mesh(lathe(de, 40), tissue({ color: 0xe9efc4 }))); b.cut(cutFace(mirror(de), [], pith(), 0.001));
   const tr = { stops: [[0, '#eef0cf'], [0.15, '#fbfaf0'], [0.9, '#fdfcf7'], [1, '#f1efd2']], veins: 9, parallel: true, vein: 'rgba(196,196,160,0.2)' };
   const ng = { stops: [[0, '#e4eab4'], [0.2, '#f7f6e6'], [0.9, '#faf8ee'], [1, '#e9e4bd']], veins: 5, parallel: true, vein: 'rgba(190,190,150,0.14)', spots: { n: 330, from: 0.03, to: 0.98, color: 'rgba(176,176,96,0.6)', r: 2.7, bump: true } };
@@ -487,7 +487,7 @@ function layOn() { // dựng theo ảnh mẫu mổ thật: ống bao hoa cong, 6
   const phan = { stops: [[0, '#d9a3bb'], [0.5, '#c07a9e'], [1, '#8c3a72']], veins: 3, parallel: true, vein: 'rgba(90,20,70,0.35)' };
   b.add({ part: 'bao-hoa', w: 'P', fused: true, n: 6, ang: 0 }, mesh(C(ong), tissue({ tex: { stops: [[0, '#c4d59a'], [0.4, '#e3e9c6'], [1, '#f4eedb']], veins: 13, parallel: true, vein: 'rgba(140,160,90,0.3)' }, glow: 0.14 })), cac);
   // nhị là phần riêng: gắp bao hoa ra thì nhị còn lại quanh vòi
-  b.add({ part: 'nhi', w: 'A', fused: true, n: 3, ang: 0 }, mesh(merge(fil), tissue({ color: 0xf2eddb, glow: 0.18, rough: 0.5 })), mesh(merge(an), tissue({ tex: phan, glow: 0.12, rough: 0.7 })));
+  b.nhiDinh('bao-hoa', 3, mesh(merge(fil), tissue({ color: 0xf2eddb, glow: 0.18, rough: 0.5 })), mesh(merge(an), tissue({ tex: phan, glow: 0.12, rough: 0.7 })));
   // bầu dưới 3 góc tù, có rãnh; vòi mảnh vượt trên bao phấn, đầu chia 3 nhánh dẹt
   const op = [[0.1, 0], [0.25, 0.06], [0.32, 0.4], [0.31, 0.85], [0.22, 1.1], [0.1, 1.15]], ov = tube({ prof: op, nv: 72, nu: 34, mod: (t, th, r, y) => [r * (1 - 0.09 * Math.cos(3 * th) * Math.sin(Math.PI * t) - 0.035 * Math.cos(6 * th)), y] });
   const V = [0, 7.95, -1.18], nh = [[-0.46, 0.5, 0.12], [0.5, 0.42, 0.2], [0.06, 0.62, -0.3]].map(([x, y, z]) => { const g = sweep([[0, 0, 0], [x * 0.2, y * 0.5, z * 0.3], [x * 0.7, y * 0.98, z], [x * 1.25, y * 1.02, z * 1.25]], (t) => 0.026 + 0.055 * smooth(0.45, 0.95, t), 16, 9); return g.translate(...V); });

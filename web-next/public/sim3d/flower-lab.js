@@ -128,7 +128,7 @@ class FlowerLab {
   tap(e) {
     const h = this.hit(e); if (!h) { this.sel = null; this.glow(null); this.cb.onPick?.(null); return; }
     const g = h.organ.userData.organ; this.sel = h.organ; this.glow(h.organ);
-    this.cb.onPick?.({ part: h.sub?.part ?? g.part, w: h.sub?.w ?? g.w, th: g.th, on: h.sub && !h.sub.kem ? g.part : null, out: h.organ.userData.out, fixed: g.fixed });
+    this.cb.onPick?.({ part: h.sub?.part ?? g.part, w: h.sub?.w ?? g.w, th: g.th, on: h.sub && !h.sub.kem ? g.part : g.on || null, out: h.organ.userData.out, fixed: g.fixed });
     if (this.tool === 'gap') h.organ.userData.out ? this.putBack(h.organ) : this.pluck(h.organ);
   }
   glow(o) {
@@ -142,9 +142,9 @@ class FlowerLab {
     const i = same.indexOf(o), n = same.length, row = this.rows.indexOf(g.w), H = BH / this.rows.length, lines = n > 14 ? 2 : 1, per = Math.ceil(n / lines);
     if (!this.fit) this.fit = {};
     const key = g.w; if (!this.fit[key]) { // cỡ chung cho cả vòng để còn so sánh dài ngắn
-      let mw = 0, mh = 0; const box = new THREE.Box3(), M = new THREE.Matrix4();
-      same.forEach((q) => { const b = new THREE.Box3(); M.makeRotationX(q.userData.organ.lay * Math.PI / 180); q.children.forEach((ch) => { if (q.userData.open ? ch !== q.userData.open : false) return; ch.traverse((m) => { if (!m.geometry) return; m.geometry.computeBoundingBox(); b.union(box.copy(m.geometry.boundingBox).applyMatrix4(M)); }); }); q.userData.lay = b.clone(); const s = b.getSize(new THREE.Vector3()); mw = Math.max(mw, s.x); mh = Math.max(mh, s.y); });
-      this.fit[key] = Math.min((BW - 0.3) / per / mw * 1.0, (H - 0.62) / lines / mh, this.k * 3);
+      let mw = 0, mh = 0, mz = 0; const box = new THREE.Box3(), M = new THREE.Matrix4();
+      same.forEach((q) => { const b = new THREE.Box3(); M.makeRotationX(q.userData.organ.lay * Math.PI / 180); q.children.forEach((ch) => { if (q.userData.open ? ch !== q.userData.open : false) return; ch.traverse((m) => { if (!m.geometry) return; m.geometry.computeBoundingBox(); b.union(box.copy(m.geometry.boundingBox).applyMatrix4(M)); }); }); q.userData.lay = b.clone(); const s = b.getSize(new THREE.Vector3()); mw = Math.max(mw, s.x); mh = Math.max(mh, s.y); mz = Math.max(mz, s.z); });
+      this.fit[key] = Math.min((BW - 0.3) / per / mw * 1.0, (H - 0.62) / lines / mh, H * 1.3 / mz, this.k * 3); // mz: vật sâu không được nhô ra trước bảng
     }
     const s = this.fit[key], c = o.userData.lay.getCenter(new THREE.Vector3()), li = Math.floor(i / per), inLine = Math.min(per, n - li * per);
     const x = ((i % per) - (inLine - 1) / 2) * (BW - 0.3) / Math.max(per, 1.0001), h = (H - 0.62) / lines, y = BH / 2 - row * H - 0.55 - (li + 0.5) * h;
