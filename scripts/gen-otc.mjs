@@ -2,6 +2,7 @@
 // Giữ nguyên Rx (rx_1/rx_2/side_herbal) + nhóm "không phải thuốc" (side_supp/side_cosmetic),
 // chỉ thay toàn bộ thuốc trong các tủ OTC: otc_1, otc_2, front_eye, front_nose, front_topical.
 // Chạy SAU gen-rx.mjs (hoặc bất kỳ thứ tự — hai generator phân vùng tủ bù trừ nhau).
+import { quyCach, heSoHop } from '../public/js/pharmacy/quy-cach.js';
 import fs from 'node:fs';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -82,7 +83,10 @@ for (const [grp, list] of byGroup) {
     slice.forEach((r) => {
       const id = `otck-${slugDigits(r.stt)}`;
       const [generic, strength] = parseHoatChat(r.hoatChat);
-      const unitsPerBox = parseUnits(r.quyCach);
+      // Đếm đơn vị bán (viên, gói, ống, lọ), KHÔNG nhân với số ml, gam hay số liều.
+      const hs = heSoHop({ pack: r.quyCach, form: r.dangBaoChe, retailUnit: `1 ${r.dvTinh || ''}` });
+      const q = quyCach({ pack: r.quyCach, form: r.dangBaoChe });
+      const unitsPerBox = q.loai === 'vi' ? q.soTam * q.moiTam : q.loai === 'lo' ? hs : q.soTam;
       const label = GROUP_LABEL[grp];
       const color = PALETTE[gi % PALETTE.length]; gi++;
       newDrugs.push({
@@ -96,7 +100,7 @@ for (const [grp, list] of byGroup) {
         isRx: false, isAntibiotic: false, isHazardPregnancy: false,
         groupId: seg.cab, groupLabel: label,
         groupAccent: color, bodyColor: '#fef9e7', textDark: true, boxesPerRow: 3,
-        unitPrice: Math.round((r.giaBan || 0) * unitsPerBox),   // giá/HỘP cho POS
+        unitPrice: Math.round((r.giaBan || 0) * hs),   // giá/HỘP cho POS
         activeIngredient: r.hoatChat, packaging: r.quyCach,
         stock: r.tonKho, stockUnit: r.dvKho,
         regNo: String(r.soDK || ''), lot: String(r.soLo || ''),

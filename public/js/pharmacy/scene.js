@@ -11,6 +11,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CABINETS, ALL_DRUGS, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { DRUG_PLACEMENT } from './drug-placement.js?v=ph1226';
 import { createCharacter } from './character.js?v=ph1226';
+import { mauHop, veMatTruoc, veMatSau, veMatBen, veNhanBao } from './nhan-hop.js?v=ph1227';
+import { dungBao, CO_BAO } from './mon-ra-le.js?v=ph1227';
+import { HOP_MO } from './ra-le.js?v=ph1227';
 
 const MODELS_BASE = './models/pharmacy/';
 
@@ -157,320 +160,6 @@ export function getBoxStyle(drug) {
   };
 }
 
-// 11 layout templates → mỗi SKU chọn 1 theo hash để vỏ hộp đa dạng.
-const LABEL_VARIANTS = ['band', 'sideStripe', 'frame', 'doubleBand', 'diagonal', 'ribbon', 'pillTop', 'plate', 'topBlock', 'verticalSplit', 'medallion'];
-// 10 trang trí nền (watermark) — mỗi SKU chọn 1, vẽ MỜ dưới các lớp text
-const DECOR_PATTERNS = ['cross', 'dots', 'capsule', 'corners', 'leaf', 'heart', 'star', 'wave', 'hex', 'rings'];
-// 4 badge góc trên-trái (đối với hộp đủ lớn). Pick theo hash khác.
-const CORNER_BADGES = ['none', 'newStar', 'fdaShield', 'crossDot'];
-// Tên nhà sản xuất Việt — mock ở chân hộp, pick theo hash.
-const MFG_NAMES = ['DHG Pharma', 'Imexpharm', 'Stada VN', 'Traphaco', 'Pymepharco', 'Hà Tây Pharma', 'Mediplantex', 'Domesco'];
-
-// Vẽ watermark + chấm góc + viền trên nền — gọi NGAY SAU khi tô body, TRƯỚC khi vẽ variant.
-function drawLabelDecoration(ctx, accent, decor, w, h) {
-  ctx.save();
-  ctx.globalAlpha = 0.08;
-  ctx.fillStyle = accent;
-  if (decor === 'cross') {
-    const cx = w / 2, cy = h * 0.58, t = 30, s = 90;
-    ctx.fillRect(cx - t/2, cy - s/2, t, s);
-    ctx.fillRect(cx - s/2, cy - t/2, s, t);
-  } else if (decor === 'dots') {
-    for (let y = 24; y < h - 30; y += 22) {
-      for (let x = 12; x < w; x += 22) {
-        ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-  } else if (decor === 'capsule') {
-    ctx.translate(w/2, h*0.55);
-    ctx.rotate(-Math.PI / 5);
-    const cw = 150, ch = 44;
-    ctx.beginPath();
-    ctx.moveTo(-cw/2 + ch/2, -ch/2);
-    ctx.lineTo(cw/2 - ch/2, -ch/2);
-    ctx.arc(cw/2 - ch/2, 0, ch/2, -Math.PI/2, Math.PI/2);
-    ctx.lineTo(-cw/2 + ch/2, ch/2);
-    ctx.arc(-cw/2 + ch/2, 0, ch/2, Math.PI/2, -Math.PI/2);
-    ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 0.05;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(-3, -ch/2, 6, ch);
-  } else if (decor === 'corners') {
-    const sz = 30;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sz, 0); ctx.lineTo(0, sz); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(w, 0); ctx.lineTo(w - sz, 0); ctx.lineTo(w, sz); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(sz, h); ctx.lineTo(0, h - sz); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(w, h); ctx.lineTo(w - sz, h); ctx.lineTo(w, h - sz); ctx.closePath(); ctx.fill();
-  } else if (decor === 'leaf') {
-    // 3 chiếc lá nghiêng (thuốc thảo dược)
-    ctx.translate(w/2, h*0.55);
-    for (let i = -1; i <= 1; i++) {
-      ctx.save();
-      ctx.rotate(i * Math.PI / 3.5);
-      ctx.beginPath();
-      ctx.ellipse(0, -40, 14, 40, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  } else if (decor === 'heart') {
-    // Trái tim ở giữa (thuốc tim mạch / chăm sóc)
-    ctx.translate(w/2, h*0.55);
-    ctx.scale(2, 2);
-    ctx.beginPath();
-    ctx.moveTo(0, 12);
-    ctx.bezierCurveTo(-22, -8, -28, 6, 0, 28);
-    ctx.bezierCurveTo(28, 6, 22, -8, 0, 12);
-    ctx.closePath(); ctx.fill();
-  } else if (decor === 'star') {
-    // 5 ngôi sao rải
-    const pts = [[w*0.18, h*0.32], [w*0.78, h*0.40], [w*0.42, h*0.68], [w*0.82, h*0.78], [w*0.22, h*0.82]];
-    pts.forEach(([cx, cy]) => {
-      ctx.beginPath();
-      for (let k = 0; k < 10; k++) {
-        const r = k % 2 === 0 ? 14 : 6;
-        const a = k * Math.PI / 5 - Math.PI / 2;
-        const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
-        k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.closePath(); ctx.fill();
-    });
-  } else if (decor === 'wave') {
-    // Sóng nước (siro/dung dịch)
-    ctx.strokeStyle = accent; ctx.lineWidth = 3;
-    for (let y = 80; y < h - 30; y += 24) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      for (let x = 0; x <= w; x += 16) {
-        ctx.lineTo(x, y + Math.sin(x / 16) * 6);
-      }
-      ctx.stroke();
-    }
-  } else if (decor === 'hex') {
-    // Lưới lục giác (phân tử / hoá học)
-    ctx.strokeStyle = accent; ctx.lineWidth = 2;
-    const r = 18;
-    for (let row = 0; row * r * 1.5 < h; row++) {
-      for (let col = 0; col * r * Math.sqrt(3) < w; col++) {
-        const cx = col * r * Math.sqrt(3) + (row % 2 ? r * Math.sqrt(3) / 2 : 0);
-        const cy = row * r * 1.5 + r;
-        if (cy > h - 30 || cy < 30) continue;
-        ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const a = k * Math.PI / 3;
-          const x = cx + r * 0.9 * Math.cos(a), y = cy + r * 0.9 * Math.sin(a);
-          k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
-        ctx.closePath(); ctx.stroke();
-      }
-    }
-  } else if (decor === 'rings') {
-    // 3 vòng tròn đồng tâm ở góc dưới-phải
-    ctx.strokeStyle = accent; ctx.lineWidth = 6;
-    for (let r = 30; r <= 100; r += 24) {
-      ctx.beginPath(); ctx.arc(w - 10, h - 20, r, Math.PI, Math.PI * 1.5); ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-
-// Dải hologram (gradient nhiều màu) — vẽ thay 1 dải đơn sắc khi hash chọn.
-function drawHoloGradient(ctx, x, y, w, h) {
-  const g = ctx.createLinearGradient(x, y, x + w, y);
-  g.addColorStop(0, '#a855f7');
-  g.addColorStop(0.25, '#3b82f6');
-  g.addColorStop(0.5, '#10b981');
-  g.addColorStop(0.75, '#f59e0b');
-  g.addColorStop(1, '#ef4444');
-  ctx.fillStyle = g;
-  ctx.fillRect(x, y, w, h);
-}
-
-// Badge ở góc trên-trái (NEW / FDA shield / dấu thập + chấm). Pick theo hash, có khi rỗng.
-function drawCornerBadge(ctx, badge, accent) {
-  if (badge === 'none') return;
-  ctx.save();
-  if (badge === 'newStar') {
-    ctx.fillStyle = '#ef4444';
-    ctx.beginPath();
-    const cx = 22, cy = 22;
-    for (let k = 0; k < 16; k++) {
-      const r = k % 2 === 0 ? 20 : 12;
-      const a = k * Math.PI / 8;
-      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
-      k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    }
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px Inter, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('MỚI', 22, 22);
-  } else if (badge === 'fdaShield') {
-    // Hình khiên
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.moveTo(8, 6); ctx.lineTo(36, 6);
-    ctx.lineTo(36, 26); ctx.quadraticCurveTo(36, 40, 22, 44);
-    ctx.quadraticCurveTo(8, 40, 8, 26); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px Inter, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('GMP', 22, 22);
-  } else if (badge === 'crossDot') {
-    ctx.fillStyle = accent;
-    ctx.fillRect(14, 6, 8, 32);
-    ctx.fillRect(6, 18, 32, 8);
-    ctx.beginPath(); ctx.arc(22, 22, 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff'; ctx.fill();
-  }
-  ctx.restore();
-}
-
-// QR code mock — lưới 7x7 chấm theo seed SKU, ở góc trái-đáy
-function drawQrMock(ctx, sku, x, y, cell = 4) {
-  ctx.save();
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x, y, cell * 7, cell * 7);
-  ctx.fillStyle = '#ffffff';
-  let seed = 0;
-  for (let i = 0; i < sku.length; i++) seed = (seed * 31 + sku.charCodeAt(i)) | 0;
-  for (let i = 0; i < 49; i++) {
-    if ((seed >> (i % 30)) & 1) {
-      ctx.fillRect(x + (i % 7) * cell, y + Math.floor(i / 7) * cell, cell, cell);
-    }
-  }
-  // 3 ô finder ở góc
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(x, y, cell * 2, cell * 2);
-  ctx.fillRect(x + cell * 5, y, cell * 2, cell * 2);
-  ctx.fillRect(x, y + cell * 5, cell * 2, cell * 2);
-  ctx.restore();
-}
-
-// Mini-barcode + REG tag dưới đáy hộp (đứng sau QR 7x7 ở góc trái)
-function drawLabelBottomStrip(ctx, accent, textDark, sku, w) {
-  const baseY = 268;
-  // Barcode giả — bắt đầu sau QR (x=42)
-  ctx.fillStyle = textDark ? '#0f172a' : '#f1f5f9';
-  const bx = 42;
-  const seed = (sku || '').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  let x = bx;
-  for (let i = 0; i < 22 && x < w - 60; i++) {
-    const bw = ((seed >> i) & 3) + 1;
-    if (i % 2 === 0) ctx.fillRect(x, baseY, bw, 21);
-    x += bw + 1;
-  }
-  // REG tag bên phải — sticker vuông
-  ctx.fillStyle = accent;
-  ctx.fillRect(w - 50, baseY, 42, 21);
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 10px "Courier New", monospace';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('VD-' + (sku || '').slice(-4).toUpperCase(), w - 29, baseY + 11);
-}
-
-// Nhãn mặt bên (+X / -X) — narrow + tall, brand xoay 90°. Chỉ áp cho hộp đủ dày.
-export function makeDrugSideLabelTex(drug) {
-  const c = document.createElement('canvas');
-  c.width = 96; c.height = 320;
-  const ctx = c.getContext('2d', { willReadFrequently: true });
-  const accent = drug.groupAccent || '#0d9488';
-  const body   = drug.bodyColor || '#f8fafc';
-  const textDark = drug.textDark !== false;
-  const darkText = textDark ? '#0f172a' : '#ffffff';
-  const subText  = textDark ? '#475569' : '#cbd5e1';
-  const brand    = (drug.brand || drug.name || '').slice(0, 20);
-  const strength = (drug.strength || '').slice(0, 18);
-  const generic  = (drug.generic || '').slice(0, 22);
-
-  ctx.fillStyle = body; ctx.fillRect(0, 0, 96, 320);
-  // Dải accent đầu + đuôi
-  ctx.fillStyle = accent;
-  ctx.fillRect(0, 0, 96, 18);
-  ctx.fillRect(0, 302, 96, 18);
-  ctx.fillRect(0, 158, 96, 4);
-  // Hatching trang trí chéo bên dưới chia 2
-  ctx.save();
-  ctx.globalAlpha = 0.08; ctx.strokeStyle = accent; ctx.lineWidth = 2;
-  for (let y = 170; y < 290; y += 12) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(96, y - 24); ctx.stroke();
-  }
-  ctx.restore();
-
-  // Brand xoay 90° (đọc từ dưới lên)
-  ctx.save();
-  ctx.translate(48, 90);
-  ctx.rotate(-Math.PI / 2);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = darkText;
-  ctx.font = 'bold 22px Inter, sans-serif';
-  ctx.fillText(brand, 0, -8);
-  ctx.fillStyle = subText;
-  ctx.font = 'italic 16px Inter, sans-serif';
-  ctx.fillText(generic, 0, 16);
-  ctx.restore();
-  // Strength dọc nửa dưới
-  ctx.save();
-  ctx.translate(48, 240);
-  ctx.rotate(-Math.PI / 2);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = accent;
-  ctx.font = 'bold 22px Inter, sans-serif';
-  ctx.fillText(strength, 0, 0);
-  ctx.restore();
-  // Mã SKU nhỏ ở đáy
-  ctx.fillStyle = textDark ? '#7c2d12' : '#fed7aa';
-  ctx.font = 'bold 11px "Courier New", monospace';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText((drug.sku || '').toUpperCase(), 48, 314);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 16;
-  return tex;
-}
-
-// Vẽ text căn giữa, TỰ THU NHỎ font khi quá rộng — tránh tràn ra ngoài mép
-// canvas khi brand/generic dài (vd "Cloramphenicol nhỏ mắt"). Đọc ctx.font
-// hiện tại để parse size, scale xuống nếu cần, restore font ban đầu sau khi vẽ.
-function fitText(ctx, text, cx, cy, maxW) {
-  if (!text) return;
-  const orig = ctx.font;
-  // ctx.font format: "[style] [weight] <size>px <family>"
-  const m = /(\d+(?:\.\d+)?)px/.exec(orig);
-  if (!m) { ctx.fillText(text, cx, cy); return; }
-  const basePx = parseFloat(m[1]);
-  let px = basePx;
-  let w = ctx.measureText(text).width;
-  while (w > maxW && px > 9) {
-    px -= 1;
-    ctx.font = orig.replace(/(\d+(?:\.\d+)?)px/, px + 'px');
-    w = ctx.measureText(text).width;
-  }
-  ctx.fillText(text, cx, cy);
-  ctx.font = orig;
-}
-
-// Các dòng cảnh báo/khuyến cáo BẮT BUỘC trên nhãn bao bì NGOÀI theo TT 01/VBHN-BYT.
-// Trả về mảng {t: text, c: màu, b: in đậm} theo dạng bào chế + đường dùng của thuốc.
-function drugRegulatoryLines(drug) {
-  const f = (drug.form || '').toLowerCase();
-  const pack = (drug.pack || drug.packaging || '').toLowerCase();
-  const fp = f + ' ' + pack;
-  const lines = [];
-  if (drug.isRx) lines.push({ t: '℞ Thuốc kê đơn', c: '#dc2626', b: true });
-  if (/truyền/.test(f)) lines.push({ t: 'Tiêm truyền tĩnh mạch (tttm)', c: '#1d4ed8', b: true });
-  else if (/tiêm/.test(f)) lines.push({ t: 'Tiêm bắp/tĩnh mạch (tb/ttm)', c: '#1d4ed8', b: true });
-  const drop = [];
-  if (/nhỏ mắt|tra mắt/.test(f)) drop.push('mắt');
-  if (/nhỏ mũi|xịt mũi/.test(f)) drop.push('mũi');
-  if (/nhỏ tai/.test(f)) drop.push('tai');
-  if (drop.length) lines.push({ t: 'Thuốc nhỏ ' + drop.join(', '), c: '#0f766e', b: true });
-  else if (/dùng ngoài|bôi|kem|gel|mỡ|cao xoa|dán|xức/.test(f)) lines.push({ t: 'Thuốc dùng ngoài', c: '#0f766e', b: true });
-  if (/ống/.test(fp) && /uống/.test(fp)) lines.push({ t: 'Không được tiêm', c: '#b45309', b: true });
-  if (/hỗn dịch|bột pha|cốm pha|sủi/.test(f)) lines.push({ t: 'Lắc kỹ trước khi dùng', c: '#7c2d12', b: false });
-  lines.push({ t: 'Để xa tầm tay trẻ em', c: '#334155', b: false });
-  lines.push({ t: 'Đọc kỹ hướng dẫn sử dụng trước khi dùng', c: '#334155', b: false });
-  return lines;
-}
-
 // Gộp tên thuốc + hàm lượng thành 1 chuỗi ("Aleucin" + "500mg" → "Aleucin 500mg"),
 // KHÔNG lặp khi tên thuốc đã chứa sẵn hàm lượng (vd brand "Tanganil 500mg").
 export function joinNameStrength(brand, strength) {
@@ -482,337 +171,17 @@ export function joinNameStrength(brand, strength) {
   return `${b} ${s}`;
 }
 
-export function makeDrugLabelTex(drug, SS = 3) {
-  const c = document.createElement('canvas');
-  const MAIN_H = 320, REG_H = 150;
-  // Render ở độ phân giải GẤP 3 (SS=3) rồi scale ctx → chữ SẮC NÉT, hết mờ
-  // (yêu cầu thầy #6: chữ trên nhãn rõ ràng, dễ đọc). Toạ độ vẽ giữ nguyên.
-  // Nhãn trên kệ dựng cho MỌI thuốc cùng lúc thì truyền SS nhỏ hơn trên điện thoại (xem SHELF_LABEL_SS).
-  c.width = 256 * SS; c.height = (MAIN_H + REG_H) * SS;
-  const ctx = c.getContext('2d', { willReadFrequently: true });   // bản vẽ nằm ở RAM, không chiếm bộ nhớ đồ hoạ
-  ctx.scale(SS, SS);
-  const accent = drug.groupAccent || '#0d9488';
-  const body   = drug.bodyColor || '#f8fafc';
-  const textDark = drug.textDark !== false;
-  const darkText = textDark ? '#0f172a' : '#ffffff';
-  const subText  = textDark ? '#475569' : '#cbd5e1';
-  const mutedText= textDark ? '#64748b' : '#e2e8f0';
-  const brand    = (drug.brand || drug.name || '').slice(0, 16);
-  // Quy tắc TT 01/VBHN-BYT (yêu cầu #6): <3 hoạt chất → ghi hoạt chất+hàm lượng
-  // ngay dưới tên thuốc; ≥3 hoạt chất → KHÔNG ghi dưới tên (đưa vào mục Thành
-  // phần ở mặt sau). Đếm hoạt chất tách theo ';' hoặc ' + '.
-  const _nAct = String(drug.activeIngredient || drug.generic || '')
-    .split(/;|\s\+\s/).map(s => s.trim()).filter(Boolean).length;
-  const underName = (_nAct > 0 && _nAct < 3) ? (drug.activeIngredient || drug.generic || '') : '';
-  const generic  = underName.slice(0, 30);
-  const strength = (drug.strength || '').slice(0, 20);
-  const form     = (drug.form || '').slice(0, 26);
-  // Padding 12px mỗi bên — text không được tràn quá vùng này
-  const MAX_TEXT_W = 256 - 24;
-  const meta = getDrugMeta(drug);
-  const h = hashSku(drug.sku || drug.id || drug.name || '');
-  const variant = LABEL_VARIANTS[h % LABEL_VARIANTS.length];
-  const brandFonts = ['Inter, sans-serif', 'Georgia, serif', '"Trebuchet MS", sans-serif', 'Verdana, sans-serif'];
-  const brandFont = brandFonts[(h >> 3) % brandFonts.length];
-  const decor = DECOR_PATTERNS[(h >> 5) % DECOR_PATTERNS.length];
-
-  ctx.fillStyle = body; ctx.fillRect(0, 0, 256, MAIN_H + REG_H);
-  drawLabelDecoration(ctx, accent, decor, 256, 320);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-
-  if (variant === 'band') {
-    ctx.fillStyle = accent;
-    ctx.fillRect(0, 0, 256, 36);
-    ctx.fillRect(0, 44, 256, 4);
-    ctx.fillStyle = darkText; ctx.font = `bold 46px ${brandFont}`;
-    fitText(ctx, brand, 128, 100, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = '22px Inter, sans-serif';
-    fitText(ctx, generic, 128, 160, MAX_TEXT_W);
-    ctx.fillStyle = accent; ctx.font = 'bold 32px Inter, sans-serif';
-    fitText(ctx, strength, 128, 215, MAX_TEXT_W);
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 128, 262, MAX_TEXT_W);
-  } else if (variant === 'sideStripe') {
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, 22, 320);
-    ctx.fillStyle = darkText; ctx.font = `bold 42px ${brandFont}`;
-    fitText(ctx, brand, 140, 80, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = 'italic 22px Inter, sans-serif';
-    fitText(ctx, generic, 140, 130, MAX_TEXT_W);
-    ctx.fillStyle = accent;
-    ctx.beginPath(); ctx.arc(140, 200, 40, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px Inter, sans-serif';
-    fitText(ctx, strength.replace(/\s+/g, ''), 140, 200, MAX_TEXT_W);
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 140, 262, MAX_TEXT_W);
-  } else if (variant === 'frame') {
-    ctx.strokeStyle = accent; ctx.lineWidth = 4;
-    ctx.strokeRect(18, 28, 220, 78);
-    ctx.fillStyle = darkText; ctx.font = `bold 40px ${brandFont}`;
-    fitText(ctx, brand, 128, 67, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = '22px Inter, sans-serif';
-    fitText(ctx, generic, 128, 142, MAX_TEXT_W);
-    ctx.fillStyle = accent; ctx.font = 'bold 34px Inter, sans-serif';
-    fitText(ctx, strength, 128, 200, MAX_TEXT_W);
-    ctx.fillStyle = accent; ctx.fillRect(78, 222, 100, 2);
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 128, 258, MAX_TEXT_W);
-  } else if (variant === 'doubleBand') {
-    ctx.fillStyle = accent;
-    ctx.fillRect(0, 0, 256, 10);
-    ctx.fillRect(0, 16, 256, 4);
-    ctx.fillStyle = darkText; ctx.font = `bold 48px ${brandFont}`;
-    fitText(ctx, brand, 128, 75, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = '22px Inter, sans-serif';
-    fitText(ctx, generic, 128, 125, MAX_TEXT_W);
-    ctx.fillStyle = accent; ctx.fillRect(50, 160, 156, 2);
-    ctx.fillStyle = accent; ctx.font = 'bold 36px Inter, sans-serif';
-    fitText(ctx, strength, 128, 210, MAX_TEXT_W);
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 128, 262, MAX_TEXT_W);
-  } else if (variant === 'diagonal') {
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(256, 0); ctx.lineTo(256, 32); ctx.lineTo(0, 72); ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = darkText; ctx.font = `bold 46px ${brandFont}`;
-    fitText(ctx, brand, 128, 115, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = '22px Inter, sans-serif';
-    fitText(ctx, generic, 128, 165, MAX_TEXT_W);
-    ctx.fillStyle = accent; ctx.font = 'bold 32px Inter, sans-serif';
-    fitText(ctx, strength, 128, 220, MAX_TEXT_W);
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 128, 263, MAX_TEXT_W);
-  } else if (variant === 'ribbon') {
-    ctx.fillStyle = darkText; ctx.font = `bold 42px ${brandFont}`;
-    fitText(ctx, brand, 128, 58, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = 'italic 20px Inter, sans-serif';
-    fitText(ctx, generic, 128, 102, MAX_TEXT_W);
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.moveTo(0, 140); ctx.lineTo(256, 130);
-    ctx.lineTo(256, 200); ctx.lineTo(0, 210);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px Inter, sans-serif';
-    fitText(ctx, strength, 128, 170, MAX_TEXT_W);
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 128, 260, MAX_TEXT_W);
-  } else if (variant === 'pillTop') {
-    ctx.fillStyle = accent;
-    const px = 128, py = 50, pw = 220, ph = 60;
-    ctx.beginPath();
-    ctx.moveTo(px - pw/2 + ph/2, py - ph/2);
-    ctx.lineTo(px + pw/2 - ph/2, py - ph/2);
-    ctx.arc(px + pw/2 - ph/2, py, ph/2, -Math.PI/2, Math.PI/2);
-    ctx.lineTo(px - pw/2 + ph/2, py + ph/2);
-    ctx.arc(px - pw/2 + ph/2, py, ph/2, Math.PI/2, -Math.PI/2);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = `bold 34px ${brandFont}`;
-    fitText(ctx, brand, 128, 50, MAX_TEXT_W);
-    ctx.fillStyle = darkText; ctx.font = '22px Inter, sans-serif';
-    fitText(ctx, generic, 128, 130, MAX_TEXT_W);
-    ctx.fillStyle = accent; ctx.font = 'bold 36px Inter, sans-serif';
-    fitText(ctx, strength, 128, 200, MAX_TEXT_W);
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 128, 260, MAX_TEXT_W);
-  } else if (variant === 'plate') {
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, 256, 4);
-    ctx.globalAlpha = 0.18; ctx.fillStyle = accent;
-    ctx.fillRect(16, 36, 224, 78);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = darkText; ctx.font = `bold 44px ${brandFont}`;
-    fitText(ctx, brand, 128, 75, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = '22px Inter, sans-serif';
-    fitText(ctx, generic, 128, 145, MAX_TEXT_W);
-    ctx.fillStyle = accent; ctx.font = 'bold 30px Inter, sans-serif';
-    fitText(ctx, strength, 128, 205, MAX_TEXT_W);
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 128, 260, MAX_TEXT_W);
-  } else if (variant === 'topBlock') {
-    // 40% trên đầy màu accent chứa brand trắng, có dải hologram phía dưới
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, 256, 110);
-    drawHoloGradient(ctx, 0, 110, 256, 8);
-    ctx.fillStyle = '#ffffff'; ctx.font = `bold 48px ${brandFont}`;
-    fitText(ctx, brand, 128, 60, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = '22px Inter, sans-serif';
-    fitText(ctx, generic, 128, 150, MAX_TEXT_W);
-    ctx.fillStyle = accent; ctx.font = 'bold 36px Inter, sans-serif';
-    fitText(ctx, strength, 128, 210, MAX_TEXT_W);
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 128, 262, MAX_TEXT_W);
-  } else if (variant === 'verticalSplit') {
-    // Chia dọc 2 màu — trái accent, phải body
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, 96, 320);
-    ctx.save();
-    ctx.translate(48, 160);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillStyle = '#ffffff'; ctx.font = `bold 40px ${brandFont}`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    fitText(ctx, brand, 0, 0, MAX_TEXT_W);
-    ctx.restore();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = darkText; ctx.font = `bold 32px ${brandFont}`;
-    fitText(ctx, (drug.brand || '').slice(0, 12), 176, 75, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, generic.slice(0, 16), 176, 135, MAX_TEXT_W);
-    ctx.fillStyle = accent; ctx.font = 'bold 28px Inter, sans-serif';
-    fitText(ctx, strength, 176, 195, MAX_TEXT_W);
-    ctx.fillStyle = mutedText; ctx.font = '18px Inter, sans-serif';
-    fitText(ctx, form.slice(0, 18), 176, 245, MAX_TEXT_W);
-  } else { // 'medallion'
-    // Huy chương tròn lớn chứa strength + brand quanh nó
-    ctx.fillStyle = darkText; ctx.font = `bold 44px ${brandFont}`;
-    fitText(ctx, brand, 128, 50, MAX_TEXT_W);
-    ctx.fillStyle = subText; ctx.font = 'italic 20px Inter, sans-serif';
-    fitText(ctx, generic, 128, 90, MAX_TEXT_W);
-    // Vòng ngoài
-    ctx.strokeStyle = accent; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(128, 175, 52, 0, Math.PI * 2); ctx.stroke();
-    // Vòng trong
-    ctx.fillStyle = accent;
-    ctx.beginPath(); ctx.arc(128, 175, 42, 0, Math.PI * 2); ctx.fill();
-    // Strength giữa
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 24px Inter, sans-serif';
-    fitText(ctx, strength.replace(/\s+/g, ''), 128, 175, MAX_TEXT_W);
-    // 2 ngôi sao 2 bên huy chương
-    [60, 196].forEach((cx) => {
-      ctx.fillStyle = accent;
-      ctx.beginPath();
-      for (let k = 0; k < 10; k++) {
-        const r = k % 2 === 0 ? 12 : 5;
-        const a = k * Math.PI / 5 - Math.PI / 2;
-        const x = cx + r * Math.cos(a), y = 175 + r * Math.sin(a);
-        k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.closePath(); ctx.fill();
-    });
-    ctx.fillStyle = mutedText; ctx.font = '20px Inter, sans-serif';
-    fitText(ctx, form, 128, 258, MAX_TEXT_W);
-  }
-
-  // Badge góc trên-trái (NEW / GMP / cross)
-  const badge = CORNER_BADGES[(h >> 7) % CORNER_BADGES.length];
-  drawCornerBadge(ctx, badge, accent);
-
-  if (drug.isRx) {
-    ctx.fillStyle = '#dc2626';
-    ctx.beginPath(); ctx.arc(232, 22, 15, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px Georgia, serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('Rx', 232, 23);
-  } else if (drug.isOtc || /OTC/i.test(drug.category || '')) {
-    ctx.fillStyle = '#16a34a';
-    ctx.fillRect(206, 6, 44, 22);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px Inter, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('OTC', 228, 17);
-  }
-  // Mini-barcode + REG tag (y=268-289)
-  drawLabelBottomStrip(ctx, accent, textDark, drug.sku, 256);
-  // QR-code mock ở góc trái-đáy (cùng hàng với barcode strip)
-  drawQrMock(ctx, drug.sku || '', 12, 268, 3);
-  // HD/LOT + cơ sở SX THẬT + footer mô phỏng CBS (TT: nhãn mô phỏng phải có dòng này)
-  ctx.fillStyle = textDark ? '#7c2d12' : '#fed7aa';
-  ctx.font = 'bold 11px "Courier New", monospace';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(`HD ${meta.expiry} · Lô ${meta.lot}`, 128, 296);
-  const mfg = (drug.manufacturer || '').trim()
-    || MFG_NAMES[((h >>> 9) % MFG_NAMES.length + MFG_NAMES.length) % MFG_NAMES.length] || MFG_NAMES[0];
-  ctx.fillStyle = subText; ctx.font = 'italic 10px Inter, sans-serif';
-  fitText(ctx, `SX: ${mfg}`, 128, 306, 244);
-
-  // ── Ký hiệu Rx góc TRÊN-TRÁI (TT 01: cạnh tên thuốc) ──
-  if (drug.isRx) {
-    ctx.fillStyle = '#dc2626'; ctx.font = 'bold 22px Georgia, serif';
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('℞', 8, 6);
-  }
-  // ── Vùng cảnh báo/khuyến cáo BẮT BUỘC (nhãn bao bì ngoài) ──
-  ctx.fillStyle = accent; ctx.fillRect(0, MAIN_H, 256, 3);
-  ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, MAIN_H + 3, 256, REG_H - 3);
-  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  let ry = MAIN_H + 16;
-  for (const ln of drugRegulatoryLines(drug)) {
-    ctx.fillStyle = ln.c;
-    ctx.font = `${ln.b ? 'bold ' : ''}15px Inter, sans-serif`;
-    fitText(ctx, ln.t, 12, ry, 232);
-    ry += 19;
-  }
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 16;
-  return tex;
+// Nhãn vỏ hộp vẽ ở nhan-hop.js. Ở đây chỉ đổi sang texture, đúng tỷ lệ mặt hộp của từng thuốc.
+function _tex(cv) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+export function loHan(drug) { const m = getDrugMeta(drug); return { lot: drug.lot || m.lot || '—', exp: drug.expDate || m.expiry || '—' }; }
+/** Tỷ lệ rộng/cao của mặt trước: hộp giấy theo kích thước hộp; chai theo cung nhãn quấn quanh thân. */
+function tyLeNhan(drug) {
+  const st = getBoxStyle(drug), k = packType(drug); if (k === 'carton') return st.w / st.h;
+  return (Math.min(st.w, st.d) * 0.505 * Math.PI * 0.68) / (st.h * (k === 'infusion' ? 0.76 : 0.70) * 0.82);
 }
-
-// Nhãn MẶT SAU hộp — in ĐỦ trường nhãn bao bì ngoài theo TT 01/VBHN-BYT (yêu cầu
-// thầy 28/6 #4: mọi thông tin nhãn mô phỏng phải in lên hộp). Mặt trước giữ nhận
-// diện thương hiệu; mặt sau là "nhãn chi tiết" để dược sĩ xoay hộp đọc trong 3D.
-export function makeDrugBackLabelTex(drug, SS = 3) {
-  const W = 280, H = 470;
-  const c = document.createElement('canvas'); c.width = W * SS; c.height = H * SS;
-  const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.scale(SS, SS);
-  const accent = drug.groupAccent || '#0d9488';
-  const meta = getDrugMeta(drug);
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-  // Header accent + tên thuốc.
-  ctx.fillStyle = accent; ctx.fillRect(0, 0, W, 42);
-  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.font = 'bold 20px Inter, sans-serif';
-  fitText(ctx, (drug.brand || drug.name || '').slice(0, 22), W / 2, 21, W - 60);
-  if (drug.isRx) {
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 15px Georgia, serif';
-    ctx.textAlign = 'right'; ctx.fillText('℞ Rx', W - 10, 21); ctx.textAlign = 'left';
-  }
-  ctx.textBaseline = 'top';
-  let iy = 52;
-  const field = (label, value, strong = false) => {
-    const val = String(value ?? '').trim();
-    if (!val) return;
-    ctx.fillStyle = '#64748b'; ctx.font = 'bold 11px Inter, sans-serif';
-    ctx.fillText(label, 12, iy);
-    const labW = ctx.measureText(label).width + 6;
-    ctx.fillStyle = strong ? accent : '#1f2937';
-    ctx.font = `${strong ? 'bold ' : ''}13px Inter, sans-serif`;
-    const maxW = W - 24, words = val.split(' ');
-    let line = '', first = true;
-    const flush = () => { ctx.fillText(line, first ? 12 + labW : 12, iy); iy += 16; first = false; line = ''; };
-    for (const wd of words) {
-      const t = line ? line + ' ' + wd : wd;
-      const avail = first ? maxW - labW : maxW;
-      if (ctx.measureText(t).width > avail && line) flush();
-      line = line ? line + ' ' + wd : wd;
-    }
-    if (line) flush();
-    iy += 4;
-  };
-  const lot = drug.lot || meta.lot || '—';
-  const reg = drug.regNo || drug.sdk || '—';
-  const mfgD = drug.mfgDate || '—';
-  const expD = drug.expDate || meta.expiry || '—';
-  field('Thành phần, hàm lượng:', drug.activeIngredient || drug.generic, true);
-  field('Dạng bào chế:', drug.form);
-  field('Quy cách đóng gói:', drug.packaging || drug.pack);
-  field('Chỉ định, cách dùng, CCĐ:', 'Xin đọc trong tờ hướng dẫn sử dụng thuốc.');
-  field('Số giấy ĐK lưu hành:', reg);
-  field('Số lô SX:', lot);
-  field('NSX – HSD:', `${mfgD} – ${expD}`);
-  field('Tiêu chuẩn chất lượng:', 'TCCS');
-  field('Bảo quản:', drug.storage || 'Nơi khô, dưới 30°C, tránh ánh sáng.');
-  field('Cơ sở sản xuất:', drug.manufacturer);
-  if (drug.country && !/việt\s*nam/i.test(drug.country)) field('Xuất xứ:', drug.country);
-  // Khuyến cáo bắt buộc.
-  ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 12px Inter, sans-serif';
-  iy += 2; ctx.fillText('Để xa tầm tay trẻ em.', 12, iy); iy += 16;
-  ctx.fillText('Đọc kỹ hướng dẫn sử dụng trước khi dùng.', 12, iy);
-  // Footer mô phỏng.
-  ctx.fillStyle = accent; ctx.fillRect(0, H - 22, W, 22);
-  ctx.fillStyle = '#ffffff'; ctx.font = 'italic 10px Inter, sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('Dữ liệu mô phỏng CBS – Chỉ dùng cho đào tạo dược', W / 2, H - 11);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
-  return tex;
-}
+export function makeDrugLabelTex(drug, SS = 3) { return _tex(veMatTruoc(drug, loHan(drug), tyLeNhan(drug), SS)); }
+export function makeDrugBackLabelTex(drug, SS = 3) { return _tex(veMatSau(drug, loHan(drug), tyLeNhan(drug), SS)); }
+export function makeDrugSideLabelTex(drug, SS = 2) { const st = getBoxStyle(drug); return _tex(veMatBen(drug, loHan(drug), st.d / st.h, SS)); }
 
 // Cache texture nhãn theo (loại|drug|màu) — MỌI bản sao cùng thuốc DÙNG CHUNG 1
 // texture thay vì mỗi hộp sinh canvas 256×320 riêng. Giảm mạnh RAM GPU + thời gian
@@ -856,45 +225,11 @@ function cachedDrugTex(kind, drug, bodyHex, accentHex) {
       t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.needsUpdate = true; t.userData = { props };
     } else {
       const props = { ...drug, bodyColor: bodyHex, groupAccent: accentHex, textDark: drug.textDark !== false };
-      t = kind === 'side' ? makeDrugSideLabelTex(props) : makeDrugLabelTex(props, SHELF_LABEL_SS); if (kind !== 'side') t.userData = { props };
+      t = kind === 'side' ? makeDrugSideLabelTex(props, SHELF_LABEL_SS) : makeDrugLabelTex(props, SHELF_LABEL_SS); if (kind !== 'side') t.userData = { props };
     }
     _drugTexCache.set(key, t);
   }
   return t;
-}
-
-// Nhãn IN trên phong bì BAO BÌ RA LẺ (trắng/vàng/hồng) — mẫu của thầy:
-// logo + tên nhà thuốc + "Số điện thoại" (KHÔNG có dòng "Dược sĩ") + tiêu đề đặc biệt
-// (vàng=DÙNG NGOÀI, hồng=KIỂM SOÁT ĐẶC BIỆT) + các dòng ô trống để dược sĩ điền tay.
-function makePkgLabelTex({ color = '#ffffff', special = '', textColor = '#1f2937' }) {
-  const c = document.createElement('canvas');
-  c.width = 300; c.height = 380;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = color; ctx.fillRect(0, 0, 300, 380);
-  ctx.strokeStyle = '#9ca3af'; ctx.lineWidth = 3; ctx.strokeRect(4, 4, 292, 372);
-  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-  // Header: logo tròn + nhà thuốc + SĐT
-  ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.arc(30, 34, 16, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 18px Inter'; ctx.textAlign = 'center';
-  ctx.fillText('⚕', 30, 24);
-  ctx.fillStyle = textColor; ctx.textAlign = 'left';
-  ctx.font = 'bold 13px Inter'; ctx.fillText('Nhà thuốc 35 Đoàn Thị Điểm', 56, 18);
-  ctx.font = '12px Inter'; ctx.fillText('Số điện thoại: 0972560XXX', 56, 36);
-  let y = 64;
-  if (special) {
-    ctx.fillStyle = textColor; ctx.font = 'bold 16px Inter'; ctx.textAlign = 'center';
-    ctx.fillText(special, 150, y); y += 26; ctx.textAlign = 'left';
-  }
-  ctx.fillStyle = textColor; ctx.font = 'bold 14px Inter'; ctx.textAlign = 'center';
-  ctx.fillText('Tên thuốc, Nồng độ/Hàm lượng:', 150, y); y += 30; ctx.textAlign = 'left';
-  const line = (yy) => { ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(20, yy); ctx.lineTo(280, yy); ctx.stroke(); };
-  line(y); y += 26;
-  ctx.font = 'bold 12px Inter'; ctx.fillText('- Cách dùng, liều dùng:', 18, y); y += 22; line(y); y += 22; line(y); y += 24;
-  ctx.fillText('- Hạn dùng:', 18, y); y += 22; line(y); y += 24;
-  ctx.font = 'italic bold 12px Inter'; ctx.fillText('*Lưu ý:', 18, y); y += 22; line(y);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
 }
 
 // Mỗi LOẠI thuốc = stack hộp xếp dọc Z. Hàm trả về MỘT hộp. detailed=false (các hộp
@@ -957,7 +292,8 @@ function buildSingleDrugBox(drug, style, detailed = true, backLabel = false, wit
   // và hộp zoom inspector ĐỒNG MÀU (trước đây stripe mesh dùng hash-based →
   // shelf khoe màu khác hẳn label inspector → user phản ánh nhầm lẫn).
   // Fallback hash-based khi placement không inject brandColor.
-  const bodyHex = drug.bodyColor || colors.body;
+  // Thân hộp cùng màu với nền nhãn (nhan-hop.js); chai và dụng cụ vẫn theo màu nhóm.
+  const bodyHex = packType(drug) === 'carton' ? mauHop(drug).nen : (drug.bodyColor || colors.body);
   const accentHex = drug.groupAccent || colors.accent;
   // Thiết bị/dụng cụ y tế đặc thù → TẢI model .glb (không vẽ tay cho giống thật).
   const dev = deviceModelFor(drug);
@@ -982,10 +318,6 @@ function buildSingleDrugBox(drug, style, detailed = true, backLabel = false, wit
   sub.add(box);
   if (!detailed) return sub; // hộp phía sau (bị che) chỉ cần thân — tối ưu hiệu năng
 
-  // Trang trí dải accent 3D đã BỎ — trước đây stripe/flag mesh nhô ra trước mặt
-  // body có thể đè LÊN vùng tên thuốc. Trang trí giờ nằm hoàn toàn TRONG texture
-  // nhãn (drawLabelDecoration + accent fills), luôn ở DƯỚI lớp chữ → tên thuốc
-  // (text) luôn hiển thị trên cùng.
   const variant = style.variant || 'banner';
 
   // Nhãn dán mặt NGOÀI (+z) — group + brand + strength để dược sĩ nhận diện từ xa.
@@ -996,11 +328,11 @@ function buildSingleDrugBox(drug, style, detailed = true, backLabel = false, wit
     polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6
   });
   const label = new THREE.Mesh(
-    new THREE.PlaneGeometry(style.w * 0.92, style.h * 0.88),
+    new THREE.PlaneGeometry(style.w, style.h),
     labelMat
   );
   // Đẩy label ra 5mm so với mặt body (trước chỉ 0.8mm → fight rõ).
-  label.position.set(0, 0, style.d / 2 + 0.005);
+  label.position.set(0, 0, style.d / 2 + 0.0008);
   sub.add(label);
   // Nhãn MẶT SAU (cho hộp trong tủ kính 2 mặt) — để nhìn từ phía sau quầy vẫn thấy thông tin.
   if (backLabel) {
@@ -1008,8 +340,8 @@ function buildSingleDrugBox(drug, style, detailed = true, backLabel = false, wit
       map: cachedDrugTex('labelBack', drug, bodyHex, accentHex), roughness: 0.7,
       polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6
     });
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(style.w * 0.92, style.h * 0.88), backMat);
-    back.position.set(0, 0, -style.d / 2 - 0.005);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(style.w, style.h), backMat);
+    back.position.set(0, 0, -style.d / 2 - 0.0008);
     back.rotation.y = Math.PI;
     sub.add(back);
   }
@@ -1025,10 +357,10 @@ function buildSingleDrugBox(drug, style, detailed = true, backLabel = false, wit
     });
     // Mặt +X (nhìn từ phải sang)
     const sideR = new THREE.Mesh(
-      new THREE.PlaneGeometry(style.d * 0.85, style.h * 0.88),
+      new THREE.PlaneGeometry(style.d, style.h),
       sideMat
     );
-    sideR.position.set(style.w / 2 + 0.005, 0, 0);
+    sideR.position.set(style.w / 2 + 0.0008, 0, 0);
     sideR.rotation.y = Math.PI / 2;
     sub.add(sideR);
     // Mặt -X (nhìn từ trái sang) — reuse texture nhưng flip để chữ không bị soi gương
@@ -1037,10 +369,10 @@ function buildSingleDrugBox(drug, style, detailed = true, backLabel = false, wit
       polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6
     });
     const sideL = new THREE.Mesh(
-      new THREE.PlaneGeometry(style.d * 0.85, style.h * 0.88),
+      new THREE.PlaneGeometry(style.d, style.h),
       sideMatL
     );
-    sideL.position.set(-style.w / 2 - 0.005, 0, 0);
+    sideL.position.set(-style.w / 2 - 0.0008, 0, 0);
     sideL.rotation.y = -Math.PI / 2;
     sub.add(sideL);
   }
@@ -2039,6 +1371,17 @@ export function buildScene(canvas, opts = {}) {
   dispense.traverse(o => { if (o.isMesh) o.userData = { labelClick: true }; });
   dispense.userData = { labelClick: true };
   scene.add(dispense);
+  // Các hộp đã mở (còn thuốc lẻ) nằm trong hộp ra lẻ; chạm vào để mở lại bàn ra lẻ.
+  const hopDangMo = new THREE.Group(); hopDangMo.position.y = 0.012; dispense.add(hopDangMo);
+  function capNhatHopRaLe() {
+    [...hopDangMo.children].forEach(c => { hopDangMo.remove(c); c.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); });
+    const ds = [...HOP_MO.keys()].map(id => ALL_DRUGS.find(d => d.id === id)).filter(Boolean).slice(-3);
+    ds.forEach((d, i) => {
+      const st = getBoxStyle(d), k = Math.min(1, 0.09 / st.w, 0.145 / st.h, 0.18 / st.d), b = buildSingleDrugBox(d, st, true, true, false);
+      b.scale.setScalar(k); b.position.set((i - (ds.length - 1) / 2) * 0.1, st.h * k / 2 + 0.002, 0); b.rotation.y = Math.PI;   // nhãn quay về phía dược sĩ
+      b.traverse(o => { o.userData.raLeDrug = d.id; }); hopDangMo.add(b);
+    });
+  }
   propLabel('HỘP RA LẺ', 0.26, '#16a34a', -1.5, propY + 0.205, COUNTER_Z - 0.02, 0);
 
   // BAO BÌ RA LẺ — 1 KHAY trên quầy chứa 4 loại RIÊNG BIỆT: phong bì trắng/vàng/hồng
@@ -2064,35 +1407,8 @@ export function buildScene(canvas, opts = {}) {
     const g = new THREE.Group();
     g.position.set(PKG_TRAY_X + (i - 1.5) * 0.13, propY + 0.012, PKG_TRAY_Z + 0.02);
     g.rotation.x = -0.42; // dựng nghiêng ra trước để thấy mặt nhãn
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(0.10, 0.13, p.airtight ? 0.008 : 0.004),
-      new THREE.MeshStandardMaterial({
-        color: p.color, roughness: p.airtight ? 0.2 : 0.85,
-        transparent: !!p.airtight, opacity: p.airtight ? 0.62 : 1, metalness: p.airtight ? 0.1 : 0
-      })
-    );
-    body.position.y = 0.065; body.castShadow = true;
-    g.add(body);
-    if (p.airtight) {
-      // Túi zip: thanh khoá zip trên miệng túi
-      const strip = new THREE.Mesh(
-        new THREE.BoxGeometry(0.092, 0.008, 0.01),
-        new THREE.MeshStandardMaterial({ color: p.outline })
-      );
-      strip.position.set(0, 0.125, 0.005);
-      g.add(strip);
-    } else {
-      // Nhãn in theo mẫu (mặt +Z)
-      const face = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.094, 0.122),
-        new THREE.MeshStandardMaterial({
-          map: makePkgLabelTex({ color: p.hex, special: p.special }), roughness: 0.7,
-          polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
-        })
-      );
-      face.position.set(0, 0.065, 0.0035);
-      g.add(face);
-    }
+    const bao = dungBao(p.type, veNhanBao(p.type, null, PHARMACY_INFO, CO_BAO.w / CO_BAO.h, 2), { ty: 0.95 });
+    bao.position.y = CO_BAO.h * 0.475; g.add(bao);
     g.traverse(o => { if (o.isMesh) o.userData = { packageClick: true, packageType: p.type }; });
     g.userData = { packageClick: true, packageType: p.type };
     scene.add(g);
@@ -2565,7 +1881,7 @@ export function buildScene(canvas, opts = {}) {
   const TRAY_IN_X1 = PICK_TRAY_CX + PICK_TRAY_W / 2 - WALL_T - 0.008;
   const TRAY_IN_Z0 = PICK_TRAY_CZ - PICK_TRAY_D / 2 + WALL_T + 0.008;   // mép sau (phía khách)
   const trayBadges = new Map();
-  const trayKey = (s) => `${s.userData.isRetailPackage ? 'pack' : s.userData.isUnit ? 'unit:' + (s.userData.unitKind || '') : 'box'}|${s.userData.drugId}`;
+  const trayKey = (s) => `${s.userData.isRetailPackage ? 'pack' : s.userData.isUnit ? 'unit:' + (s.userData.unitKind || '') + (s.userData.unitKind === 'vien' ? s.userData.soVien : '') : 'box'}|${s.userData.drugId}`;
   const _trayEuler = new THREE.Euler();
   function trayFootprint(s) {
     const st = s.userData?.style || {};
@@ -3678,6 +2994,7 @@ export function buildScene(canvas, opts = {}) {
       if (ud.posClick) return { kind: 'pos' };
       if (ud.packageClick) return { kind: 'package', packageType: ud.packageType };
       if (ud.retailBasketClick) return { kind: 'retail_basket' };
+      if (ud.raLeDrug) return { kind: 'raLe', drugId: ud.raLeDrug };
       if (ud.labelClick) return { kind: 'label' };
       if (ud.notepadClick) return { kind: 'notepad' };
       if (ud.salesTrayClick) return { kind: 'sales_tray' };
@@ -3828,6 +3145,7 @@ export function buildScene(canvas, opts = {}) {
         const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(mm => { mm.map?.dispose?.(); mm.dispose?.(); });
       });
       scene.remove(sub);
+      sub.userData.traLai?.();       // vỉ, gói trở lại hộp đang mở
       layoutTray();
       opts.onAction?.('unpick_unit', { drugId: sub.userData.drugId, unitKind: sub.userData.unitKind });
       return true;
@@ -3856,62 +3174,24 @@ export function buildScene(canvas, opts = {}) {
   // ── BAO BÌ RA LẺ đã hoàn thiện (yêu cầu CBS 12/07 #2) ───────────────────────
   // Đóng gói các ĐƠN VỊ rời của 1 thuốc đang nằm trong khay → 1 PHONG BÌ ra lẻ
   // (trắng/vàng/hồng) có nhãn + ĐÚNG số lượng; đơn vị rời biến mất khỏi khay.
-  const RETAIL_PACK_COLORS = {
-    white:  { body: 0xf8fafc, edge: 0xcbd5e1 },
-    yellow: { body: 0xfde68a, edge: 0xd97706 },
-    pink:   { body: 0xfbcfe8, edge: 0xbe185d },
-    zip:    { body: 0xcffafe, edge: 0x0891b2 }
-  };
-  const RETAIL_PACK_SPECIAL = { yellow: 'THUỐC DÙNG NGOÀI', pink: 'KIỂM SOÁT ĐẶC BIỆT' };
-  const RETAIL_FORM_VN = { vi: 'Vỉ', goi: 'Gói', vien: 'Viên', ong: 'Ống', lo: 'Lọ' };
   function reflowTray() { layoutTray(); }
+  // Vỉ (gói, ống) nguyên còn trong hộp đang mở của thuốc này, để nút "+" trong khay lấy thêm.
+  const conNguyen = (u) => (u.unitKind === 'vien' ? null : HOP_MO.get(u.drugId)?.con.find(o => o.length === (u.unitKind === 'vi' ? u.soVien : 1)));
   function findRetailPackage(o) {
     let cur = o;
     while (cur) { if (cur.userData && cur.userData.retailPackageRef) return cur.userData.retailPackageRef; cur = cur.parent; }
     return null;
   }
-  function makeRetailPackLabelTex(drug, formType, label, qty) {
-    const c = document.createElement('canvas'); c.width = 300; c.height = 220;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 300, 220);
-    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.strokeRect(5, 5, 290, 210);
-    const FONT = "'Courier New', monospace";
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#7c2d12'; ctx.font = `bold 15px ${FONT}`;
-    ctx.fillText(`${PHARMACY_INFO.name} · ĐT ${PHARMACY_INFO.phone}`, 150, 24);
-    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(16, 38); ctx.lineTo(284, 38); ctx.stroke();
-    let y = 56;
-    const special = RETAIL_PACK_SPECIAL[label?.packageType];
-    if (special) { ctx.fillStyle = '#b91c1c'; ctx.font = `bold 14px ${FONT}`; ctx.fillText(special, 150, y); y += 24; }
-    const nameLine = (label?.drugText || joinNameStrength(drug.brand || drug.name, drug.strength)).trim();
-    let fs = 22; ctx.fillStyle = '#0f172a'; ctx.font = `800 ${fs}px ${FONT}`;
-    while (ctx.measureText(nameLine).width > 268 && fs > 12) { fs -= 1; ctx.font = `800 ${fs}px ${FONT}`; }
-    ctx.fillText(nameLine || '—', 150, y); y += 26;
-    ctx.textAlign = 'left'; ctx.fillStyle = '#334155'; ctx.font = `14px ${FONT}`;
-    if (label?.dose) { ctx.fillText(('Cách dùng: ' + label.dose).slice(0, 34), 18, y); y += 20; }
-    if (label?.exp)  { ctx.fillText('HD: ' + String(label.exp).slice(0, 24), 18, y); y += 20; }
-    ctx.fillStyle = '#0d9488'; ctx.font = `bold 14px ${FONT}`;
-    ctx.fillText(`Ra lẻ: ${Math.max(1, qty)} ${RETAIL_FORM_VN[formType] || formType || ''}`, 18, 198);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
-    return tex;
-  }
-  function addRetailPackageMesh({ drug, packageType = 'white', formType = 'vi', label = null, qty = 1 }) {
+  // label = nội dung đã ghi (drugText, form, dose, lot, exp, note, sl). Bao quay mặt nhãn về phía dược sĩ.
+  function addRetailPackageMesh({ drug, packageType = 'white', formType = 'vi', label = null, qty = 1, soVien = qty, traLai = null }) {
     if (!drug || picked.length >= TRAY_MAX) return false;
-    const col = RETAIL_PACK_COLORS[packageType] || RETAIL_PACK_COLORS.white;
-    const pk = new THREE.Group();
-    const W = 0.095, H = 0.125, T = 0.028;               // phong bì dẹt đứng
-    const env = new THREE.Mesh(new THREE.BoxGeometry(W, H, T),
-      new THREE.MeshStandardMaterial({ color: col.body, roughness: 0.85, metalness: 0.0 }));
-    env.castShadow = env.receiveShadow = true; pk.add(env);
-    const flap = new THREE.Mesh(new THREE.BoxGeometry(W, H * 0.34, 0.002),
-      new THREE.MeshStandardMaterial({ color: col.edge, roughness: 0.7 }));
-    flap.position.set(0, H * 0.33, -T / 2 - 0.001); pk.add(flap);
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.86, H * 0.8),
-      new THREE.MeshStandardMaterial({ map: makeRetailPackLabelTex(drug, formType, label, qty), roughness: 0.6,
-        polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
-    lab.position.set(0, -H * 0.02, T / 2 + 0.001); pk.add(lab);
-    pk.userData = { drugId: drug.id, drug, isRetailPackage: true, packageType, formType, qty, style: { w: W, h: H, d: T } };
+    const l = label || {}, tu = { vi: 'vỉ', goi: 'gói', vien: 'viên', ong: 'ống', lo: 'lọ' }[formType] || '';
+    const nd = { ten: l.drugText || joinNameStrength(drug.brand || drug.name, drug.strength), dang: l.form || drug.form, sl: l.sl || `${qty} ${tu}`, lieu: l.dose, lo: l.lot || loHan(drug).lot, han: l.exp, luuY: l.note };
+    const bao = dungBao(packageType, veNhanBao(packageType, nd, PHARMACY_INFO, CO_BAO.w / CO_BAO.h, 3), { phong: 0.007, ty: 0.86 });
+    bao.rotation.y = Math.PI;
+    const pk = new THREE.Group(); pk.add(bao);
+    const W = CO_BAO.w * 0.86, H = CO_BAO.h * 0.86, T = 0.022;
+    pk.userData = { drugId: drug.id, drug, isRetailPackage: true, packageType, formType, qty, soVien, traLai, style: { w: W, h: H, d: T } };
     pk.traverse(o => { o.userData.retailPackageRef = pk; });
     pk.userData.retailPackageRef = pk;
     pk.position.copy(pickSlotPos(picked.length, H));
@@ -3924,24 +3204,25 @@ export function buildScene(canvas, opts = {}) {
     const map = new Map();
     picked.forEach(s => {
       if (!s.userData?.isUnit) return;
-      const k = s.userData.drugId;
-      if (!map.has(k)) map.set(k, { drugId: k, drug: s.userData.drug, unitKind: s.userData.unitKind, count: 0 });
-      map.get(k).count++;
+      const u = s.userData, k = `${u.drugId}|${u.unitKind}`;
+      if (!map.has(k)) map.set(k, { key: k, drugId: u.drugId, drug: u.drug, unitKind: u.unitKind, count: 0 });
+      map.get(k).count += u.unitKind === 'vien' ? u.soVien : 1;
     });
     return [...map.values()];
   }
   // Đóng gói đơn vị rời của 1 thuốc trong khay → phong bì (xoá đơn vị, thêm phong bì).
-  function packRetailUnitsInTray({ drugId, packageType = 'white', formType = 'vi', label = null }) {
-    const units = picked.filter(s => s.userData?.isUnit && s.userData.drugId === drugId);
+  function packRetailUnitsInTray({ drugId, unitKind = null, packageType = 'white', formType = 'vi', label = null }) {
+    const units = picked.filter(s => s.userData?.isUnit && s.userData.drugId === drugId && (!unitKind || s.userData.unitKind === unitKind));
     if (!units.length) return 0;
-    const qty = units.length;
+    const soVien = units.reduce((a, u) => a + (u.userData.soVien || 1), 0), qty = units[0].userData.unitKind === 'vien' ? soVien : units.length;
+    const tra = units.map(u => u.userData.traLai).filter(Boolean), traLai = () => tra.forEach(f => f());
     const drug = units[0].userData.drug;
     units.forEach(u => {
       const idx = picked.indexOf(u); if (idx >= 0) picked.splice(idx, 1);
       scene.remove(u);
       u.traverse(o => { if (o === u) return; o.geometry?.dispose?.(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(mm => { mm.map?.dispose?.(); mm.dispose?.(); }); });
     });
-    const ok = addRetailPackageMesh({ drug, packageType, formType: formType || units[0].userData.unitKind, label, qty });
+    const ok = addRetailPackageMesh({ drug, packageType, formType: formType || units[0].userData.unitKind, label, qty, soVien, traLai });
     reflowTray();
     triggerBarcodeScan();
     if (ok) opts.onAction?.('pack_retail_tray', { drugId, packageType, formType, qty });
@@ -3949,6 +3230,7 @@ export function buildScene(canvas, opts = {}) {
   }
   function removeRetailPackage(pk) {
     const idx = picked.indexOf(pk); if (idx >= 0) picked.splice(idx, 1);
+    pk.userData.traLai?.();          // thuốc trong bao trở lại hộp đang mở
     scene.remove(pk);
     pk.traverse(o => { o.material?.map?.dispose?.(); o.material?.dispose?.(); o.geometry?.dispose?.(); });
     reflowTray();
@@ -4148,7 +3430,7 @@ export function buildScene(canvas, opts = {}) {
     } else {
       // HỘP GIẤY: nhãn phẳng dán mặt trước +Z.
       // Nhãn NHỎ lại còn ½ so với trước (yêu cầu CBS 12/07 #1: 0.33→0.21, 0.48→0.31).
-      const faceW = style.w * 0.92, faceH = style.h * 0.88;
+      const faceW = style.w, faceH = style.h;
       const sw = Math.min(faceW * 0.21, faceH * 0.31 * (HDSD_W / HDSD_H));
       const sh = sw * (HDSD_H / HDSD_W);
       let cx = (u - 0.5) * faceW, cy = (0.5 - v) * faceH;
@@ -4230,6 +3512,7 @@ export function buildScene(canvas, opts = {}) {
     if (!hit) return;
     const act = () => {
       if (hit.kind === 'pos') opts.onPosOpen?.();
+      else if (hit.kind === 'raLe') opts.onHopRaLe?.(hit.drugId);
       else if (hit.kind === 'package') opts.onPackageOpen?.(hit.packageType);
       else if (hit.kind === 'retail_basket') opts.onRetailBasketOpen?.();
       else if (hit.kind === 'label') opts.onLabelOpen?.();
@@ -4403,6 +3686,8 @@ export function buildScene(canvas, opts = {}) {
       : [s.userData.drugId]),
     getRetailUnitsInTray,
     packRetailUnitsInTray,
+    capNhatHopRaLe,
+    addRetailPack: (x) => { const ok = addRetailPackageMesh(x); if (ok) { triggerBarcodeScan(); opts.onAction?.('pack_retail_tray', { drugId: x.drug.id, packageType: x.packageType, formType: x.formType, qty: x.qty }); } return ok; },
     // Danh sách khay GOM NHÓM (GV #264): mỗi nhóm = 1 thuốc + 1 dạng bán, kèm tổng số lượng.
     getTrayGroups: () => {
       const map = new Map();
@@ -4412,7 +3697,7 @@ export function buildScene(canvas, opts = {}) {
           key: k, drugId: s.userData.drugId,
           kind: s.userData.isRetailPackage ? 'pack' : s.userData.isUnit ? 'unit' : 'box',
           unitKind: s.userData.unitKind || null, count: 0, units: 0,
-          canAdd: !s.userData.isRetailPackage,
+          canAdd: s.userData.isUnit ? !!conNguyen(s.userData) : !s.userData.isRetailPackage, soVien: s.userData.soVien || 1,
         });
         const g = map.get(k); g.count++; g.units += s.userData.isRetailPackage ? Math.max(1, s.userData.qty || 1) : 1;
       }
@@ -4428,7 +3713,9 @@ export function buildScene(canvas, opts = {}) {
       if (delta < 0) return !!drop(items[items.length - 1]);
       if (picked.length >= TRAY_MAX || s0.userData.isRetailPackage) return false;
       if (s0.userData.isUnit) {
-        return api.pickUnitToTray({ drugId: s0.userData.drugId, drug: s0.userData.drug, unitKind: s0.userData.unitKind, qty: 1, build: s0.userData.unitBuild }) > 0;
+        const u = s0.userData, k = conNguyen(u); if (!k) return false;      // lấy thêm từ hộp đang mở, hết thì thôi
+        if (!(api.pickUnitToTray({ drugId: u.drugId, drug: u.drug, unitKind: u.unitKind, soVien: u.soVien, qty: 1, build: u.unitBuild, traLai: u.traLai }) > 0)) return false;
+        const con = HOP_MO.get(u.drugId).con; con.splice(con.indexOf(k), 1); capNhatHopRaLe(); return true;
       }
       return api.pickToTray(s0.userData.drugId);
     },
@@ -4436,8 +3723,10 @@ export function buildScene(canvas, opts = {}) {
     // (vỉ/gói/ống…) → POS tính tiền + đếm theo đúng đơn vị.
     getPickedItems: () => picked.map(s => ({
       drugId: s.userData.drugId,
-      mode: s.userData.isUnit ? 'unit' : 'box',
-      unit: s.userData.unitKind || null,
+      mode: s.userData.isUnit || s.userData.isRetailPackage ? 'unit' : 'box',
+      unit: s.userData.unitKind || s.userData.formType || null,
+      qty: s.userData.isRetailPackage ? s.userData.qty : s.userData.unitKind === 'vien' ? s.userData.soVien : 1,
+      soVien: s.userData.soVien || 1,
     })),
     getLabels: () => Object.fromEntries(labelsByDrug.entries()),
     setPendingLabel: (l) => { pendingLabel = l; if (!l) labelTargetSub = null; },
@@ -4456,14 +3745,14 @@ export function buildScene(canvas, opts = {}) {
     // ĐÚNG hình dạng (không phải hộp). Mỗi đơn vị = 1 vật, track trong `picked` như
     // hộp → bán ở POS, click mở inspector, trả kệ/xoá được. `build` là factory dựng
     // mesh (gọi từ simulation.js — makeUnit). Trả về SỐ đơn vị đã thêm.
-    pickUnitToTray: ({ drugId, drug, unitKind, qty = 1, build }) => {
+    pickUnitToTray: ({ drugId, drug, unitKind, qty = 1, soVien = 1, build, traLai = null }) => {
       if (typeof build !== 'function') return 0;
       triggerBarcodeScan();
       // Gói (sachet) DỰNG ĐỨNG, mặt nhãn quay về phía dược sĩ (GV #264). Mesh gói dựng nằm phẳng (XZ).
       // Dựng đứng (xoay X 90°) rồi quay mặt nhãn về phía dược sĩ (−Z), đầu gói hướng lên.
-      const makeMesh = () => { const m = build(); if (m && unitKind === 'goi') m.rotation.set(Math.PI / 2, Math.PI, 0, 'YXZ'); return m; };
+      const makeMesh = () => { let m = build(); if (m && unitKind === 'goi') { m.rotation.set(Math.PI / 2, Math.PI, 0, 'YXZ'); } else if (m && m.userData.dung) m.rotation.y = Math.PI; return m; };
       const cap = unitKind === 'goi' ? TRAY_SHOW_SACHET : TRAY_SHOW_OTHER;
-      const key = `unit:${unitKind || ''}|${drugId}`;
+      const key = `unit:${unitKind || ''}${unitKind === 'vien' ? soVien : ''}|${drugId}`;
       const same = picked.filter(s => trayKey(s) === key);
       let style = same[0]?.userData?.style || null;
       let added = 0;
@@ -4482,7 +3771,7 @@ export function buildScene(canvas, opts = {}) {
           }
         }
         sub.userData = {
-          drugId, drug, picked: true, isUnit: true, unitKind, lazyBuild: makeMesh, unitBuild: build,
+          drugId, drug, picked: true, isUnit: true, unitKind, soVien, traLai, lazyBuild: makeMesh, unitBuild: build,
           boxIndex: -1 - i, style, homePosition: new THREE.Vector3(),
         };
         sub.traverse(o => { if (o.isMesh) o.castShadow = true; });

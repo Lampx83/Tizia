@@ -883,18 +883,6 @@ const LEGACY_CSS = `
   .ins-return { background: var(--border-h); color: var(--text); }
   .ins-retail { background: linear-gradient(180deg, #f59e0b, #d97706); color: #fff; }
   .ins-confirm { background: linear-gradient(180deg, #10b981, #047857); color: #ecfdf5; }
-  /* Yêu cầu thầy #12: chọn số lượng đơn vị ra lẻ / cắt viên trong vỉ. */
-  .ins-qty { flex: 0 0 auto; padding: 10px 28px 0; display: flex; flex-direction: column; gap: 8px; }
-  .insq-modes { display: flex; gap: 8px; }
-  .insq-mode { flex: 1; padding: 7px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px;
-    border: 1px solid var(--border-h); background: rgba(255,255,255,0.04); color: var(--text); }
-  .insq-mode.insq-on { background: linear-gradient(180deg,#0ea5e9,#0284c7); color: #fff; border-color: #0284c7; }
-  .insq-row { display: flex; align-items: center; gap: 10px; }
-  .insq-lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
-  .insq-minus, .insq-plus { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-h);
-    background: rgba(255,255,255,0.06); color: var(--text); font-size: 20px; font-weight: 700; cursor: pointer; }
-  .insq-val { min-width: 34px; text-align: center; font-size: 18px; font-weight: 800; color: #fde68a; }
-  .insq-unit { font-size: 12px; color: var(--muted); }
 
   /* ── P③: Nhãn thuốc mô phỏng theo TT 01/VBHN-BYT ────────────────────── */
   .tt-section { width: 100%; }

@@ -1,9 +1,11 @@
 // SimulationClient — port từ Pharmacy-AI/src/components/SimulationClient.tsx.
 // Wire chat panel + actions → /api/pharmacy/* + scoring panel.
-import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor } from './scene.js?v=ph1226';
-import { loadDrugs } from './catalog.js?v=ph0804';
+import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor, loHan } from './scene.js?v=ph1227';
+import { loadDrugs, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { initMobileUI } from './mobile-ui.js?v=ph1224';
-import { hasSachetDesign, buildSachet } from './sachet.js?v=ph1223';
+import { quyCach } from './quy-cach.js?v=ph1227';
+import { mauHop } from './nhan-hop.js?v=ph1227';
+import { moBanRaLe, tomTatHop, traVeHop } from './ra-le.js?v=ph1227';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -31,50 +33,14 @@ function swapUnitToGlb(group, file, sizeRef) {
     group.add(m);
   }).catch(() => { /* giữ procedural làm fallback */ });
 }
-import { openPosTerminal } from './pos.js?v=ph0804';
-import { openHdsdEditor, openPackageEditor, PACKAGE_TYPES, RETAIL_FORMS } from './label-editor.js?v=ph0804';
+import { openPosTerminal } from './pos.js?v=ph1227';
+import { openHdsdEditor, openPackageEditor, PACKAGE_TYPES, RETAIL_FORMS } from './label-editor.js?v=ph1227';
 import { STAGE_LABEL } from './rubric.js';
 // #142 — lưu bền vững hội thoại + thao tác 3D vào DB (trước đây chỉ nằm trong
 // bộ nhớ máy chủ nên mất sạch mỗi lần khởi động lại).
 import { startPractice, logMessage, logAction, finishPractice, getPracticeId, getPracticeState } from './practice-client.js?v=ph0924';
 
 const $ = (id) => document.getElementById(id);
-
-// Số viên trên 1 vỉ — đọc từ quy cách đóng gói (vd "Hộp, 3 vỉ x 14 viên" → 14).
-// Mặc định 10 nếu không nhận diện được. Giới hạn 30 để vỉ không quá rộng.
-function pillsPerBlister(drug) {
-  const s = (drug.pack || drug.retailUnit || '').toLowerCase();
-  let m = s.match(/vỉ\s*[x×*]\s*(\d+)/);          // "n vỉ x m viên"
-  if (!m) m = s.match(/[x×*]\s*(\d+)\s*viên/);     // "... x m viên"
-  if (!m) m = s.match(/(\d+)\s*viên\s*\/\s*vỉ/);   // "m viên/vỉ"
-  return m ? Math.min(30, Math.max(1, +m[1])) : 10;
-}
-
-// Nhận dạng DẠNG BAO BÌ TRỰC TIẾP (đơn vị nhỏ nhất chứa thuốc): vỉ / gói / ống / lọ.
-// Yêu cầu thầy 28/6 #3: phải theo ĐÚNG quy cách đóng gói trong danh mục, KHÔNG
-// chỉ suy từ "form". Ví dụ Enterogermina form="Hỗn dịch uống" nhưng quy cách
-// "Hộp 02 vỉ x 10 ống x 05ml" → bao bì trực tiếp là ỐNG (không phải lọ).
-// Đọc token từ quy cách (pack/packaging) + retailUnit + stockUnit; tách theo
-// khoảng trắng/số để khớp ĐÚNG từ "ống" (tránh dính "uống" trong form).
-function detectUnitKind(drug) {
-  const blob = [drug.pack, drug.packaging, drug.retailUnit, drug.stockUnit]
-    .filter(Boolean).join(' ').toLowerCase();
-  const tokens = new Set(blob.split(/[\s\d×x*().,\/+\-]+/).filter(Boolean));
-  const has = (...ws) => ws.some(w => tokens.has(w));
-  // Thứ tự ưu tiên: gói → ống → vỉ → lọ/tuýp/chai → (viên rời) vỉ. Đặt "ống"/"vỉ"
-  // trước để quy cách "x vỉ x ống" (ống đựng) hoặc "x vỉ x viên" (vỉ ép) ra đúng.
-  if (has('gói', 'cốm', 'sachet')) return 'goi';
-  if (has('ống', 'ong', 'ampoule', 'ampul')) return 'ong';
-  if (has('vỉ', 'blister')) return 'vi';
-  if (has('lọ', 'chai', 'tuýp', 'tuyp', 'tube', 'bottle')) return 'lo';
-  if (has('viên', 'nén', 'nang', 'capsule', 'tablet')) return 'vi';
-  // Fallback: suy từ form khi danh mục thiếu quy cách.
-  const f = (drug.form || '').toLowerCase();
-  if (/gói|bột|cốm/.test(f)) return 'goi';
-  if (/tiêm|dung dịch tiêm/.test(f)) return 'ong';
-  if (/lọ|chai|dung dịch|hỗn dịch|huyền dịch|siro|sirô|nhỏ|xịt|gel|kem|cao|mỡ|dầu/.test(f)) return 'lo';
-  return 'vi';
-}
 
 // ── Overlay tải (#scene-loading trong markup trang) ─────────────────────────
 // Trước đây vào trang trên điện thoại là MẢNG TRẮNG vài giây không báo gì. Overlay
@@ -245,6 +211,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     onLabelOpen: () => openLabel(),
     onLabelPlaceStart: (drugId, label) => openStickerPlacement(drugId, label),
     onPackageOpen: (packageType) => openPackageFlow(packageType),
+    onHopRaLe: (id) => { const it = (sim.getCatalog?.() || []).find(x => x.drug.id === id); if (it) openRaLe(it.drug, it.meta); },
     onPendingLabelClear: () => { $('pending-label').hidden = true; },
     onBookOpen: (bookId) => openReferenceBook(bookId),
     onInspectDrug: (payload) => openInspector(payload),
@@ -587,7 +554,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
           <span>🏷️ Dán nhãn HDSD lên ${shapeWord} <b>${face.brand || ''}</b></span>
           <button class="sp-close" type="button" aria-label="Đóng">✕</button>
         </div>
-        <div class="sp-hint">Kéo nhãn tới <b>vùng trống</b> trên ${shapeWord}, không che tên/thông tin thuốc.${face.isBottle ? ' Nhãn sẽ <b>uốn cong ôm thân chai</b> khi dán.' : ''} Rồi bấm <b>Dán</b>.</div>
+        <div class="sp-hint">Kéo nhãn tới <b>vùng trống</b> trên ${shapeWord}, không che tên thuốc, số lô và hạn dùng.${face.isBottle ? ' Nhãn sẽ <b>uốn cong ôm thân chai</b> khi dán.' : ''} Rồi bấm <b>Dán</b>.</div>
         <div class="sp-stage">
           <div class="sp-box">
             <canvas class="sp-face"></canvas>
@@ -631,12 +598,15 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     const bounds = boxBoundsFromAlpha(cv);      // {x0,y0,x1,y1} theo tỉ lệ 0..1 của ảnh
     const PROT = 0.48;                          // 48% trên của hộp = vùng bảo vệ
     const protBottom = bounds.y0 + PROT * (bounds.y1 - bounds.y0);
+    // Chân hộp in số lô, hạn dùng: cũng không được che, trừ khi hộp quá dẹt không còn chỗ dán.
+    const chan = bounds.y0 + 0.83 * (bounds.y1 - bounds.y0);
+    const dayDan = !face.isBottle && chan - protBottom >= (SK_W * skRatio) / FACE_H ? chan : bounds.y1;
     const TOL = 0.02;
     const rectAt = (x, y, bw, bh, sw, sh) => [x / bw, y / bh, (x + sw) / bw, (y + sh) / bh];
     // Hợp lệ khi: nằm trong bề ngang hộp, MÉP TRÊN nhãn dưới vạch bảo vệ, đáy không tràn.
     const isValidRect = (fx0, fy0, fx1, fy1) =>
       fx0 >= bounds.x0 - TOL && fx1 <= bounds.x1 + TOL &&
-      fy0 >= protBottom - TOL && fy1 <= bounds.y1 + TOL;
+      fy0 >= protBottom - TOL && fy1 <= dayDan + TOL;
 
     let u = 0.5, v = 0.82;               // vị trí đầu: đáy hộp (chỗ hợp lệ)
     let lastValid = true;
@@ -671,7 +641,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       const curX = parseFloat(sticker.style.left) || 0;
       const curY = parseFloat(sticker.style.top) || 0;
       const tx = Math.max(bounds.x0 * bw, Math.min(bounds.x1 * bw - sw, curX));
-      const yMin = protBottom * bh, yMax = bounds.y1 * bh - sh;
+      const yMin = protBottom * bh, yMax = dayDan * bh - sh;
       let ty, ok;
       if (yMax >= yMin) { ty = Math.max(yMin, Math.min(yMax, curY)); ok = true; }
       else { ty = Math.max(0, yMax); ok = false; }
@@ -698,7 +668,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       sticker.classList.remove('sp-sticker-flash-ok');
       sticker.classList.add('sp-sticker-flash-bad');
       setTimeout(() => sticker.classList.remove('sp-sticker-flash-bad'), 600);
-      showToast?.('Không thể dán nhãn tại vị trí này — nhãn phải nằm ở vùng trống, không che tên/hàm lượng/logo/số ĐK.');
+      showToast?.('Không thể dán nhãn tại vị trí này — nhãn không được che tên thuốc, hàm lượng, số lô và hạn dùng.');
     }
     function flashOk() {
       sticker.classList.add('sp-sticker-flash-ok');
@@ -776,7 +746,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     const units = sim.getRetailUnitsInTray?.() || [];
     // [{ value=drugId, drug, unit=unitKind, qty, label }]
     const choices = units.map(u => ({
-      value: u.drugId, drug: u.drug, unit: u.unitKind, qty: u.count,
+      value: u.key, drug: u.drug, unit: u.unitKind, qty: u.count,
       label: `${u.drug.brand || u.drug.name}${u.drug.strength ? ' · ' + u.drug.strength : ''} (${u.count} ${RETAIL_FORM_VN[u.unitKind] || u.unitKind})`
     }));
     const overlay = document.createElement('div');
@@ -823,7 +793,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       close();
       if (pkg.airtight) {
         // Túi zip cũng là bao bì ra lẻ → thay đơn vị rời bằng phong bì trong khay.
-        const n = sim.packRetailUnitsInTray?.({ drugId: drug.id, packageType, formType, label: { packageType, drugText: `${drug?.brand || drug?.name || ''}${drug?.strength ? ' ' + drug.strength : ''}` } }) || 0;
+        const n = sim.packRetailUnitsInTray?.({ drugId: drug.id, unitKind: formType, packageType, formType, label: { packageType, drugText: `${drug?.brand || drug?.name || ''}${drug?.strength ? ' ' + drug.strength : ''}` } }) || 0;
         alert(`Đã đóng ${n} ${formVN} "${drug?.brand || ''}" vào túi zip kín khí.\n→ Bao bì đã vào KHAY BÁN HÀNG, mở POS để tính tiền.`);
         return;
       }
@@ -833,7 +803,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
           postAction('pack_label', { ...lbl, qty });
           // Đóng gói xong → thay N đơn vị rời trong khay bằng 1 BAO BÌ RA LẺ có nhãn
           // (đúng số lượng); đơn vị rời biến mất — yêu cầu CBS 12/07 #2.
-          const n = sim.packRetailUnitsInTray?.({ drugId: drug.id, packageType, formType, label: lbl }) || 0;
+          const n = sim.packRetailUnitsInTray?.({ drugId: drug.id, unitKind: formType, packageType, formType, label: lbl }) || 0;
           showToast?.(`Đã đóng gói ${n} ${formVN} "${drug.brand || ''}" vào ${pkg.label} → bao bì đã vào KHAY BÁN HÀNG.`);
         }
       });
@@ -921,13 +891,13 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       body.innerHTML = groups.map(g => {
         const it = catMap[g.drugId];
         const name = it ? (it.drug.brand || it.drug.name || g.drugId) : g.drugId;
-        const kind = g.kind === 'pack' ? `phong bì ra lẻ (${g.units} đơn vị)` : g.kind === 'unit' ? (UNIT_WORD[g.unitKind] || 'đơn vị lẻ') : 'hộp';
+        const kind = g.kind === 'pack' ? `phong bì ra lẻ (${g.units} đơn vị)` : g.kind === 'unit' ? (g.unitKind === 'vien' ? `${g.soVien} viên cắt lẻ` : UNIT_WORD[g.unitKind] || 'đơn vị lẻ') : 'hộp';
         return `<div class="salestray-g" data-key="${esc(g.key)}">
           <button class="salestray-item" type="button" data-id="${esc(g.drugId)}">💊 ${esc(name)}<span class="stg-kind">· ${esc(kind)}</span></button>
           <span class="stg-qty">
             <button type="button" data-d="-1" aria-label="Bớt 1">−</button>
             <span class="stg-n">${g.count}</span>
-            <button type="button" data-d="1" aria-label="Thêm 1" ${g.canAdd ? '' : 'disabled title="Phong bì ra lẻ: đóng gói lại để đổi số lượng"'}>+</button>
+            <button type="button" data-d="1" aria-label="Thêm 1" ${g.canAdd ? '' : 'disabled title="Mở hộp để lấy thêm"'}>+</button>
             <button type="button" class="stg-del" data-d="all" aria-label="Xoá khỏi khay">🗑</button>
           </span>
         </div>`;
@@ -1143,54 +1113,6 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
 
   // (Đã bỏ nút ▲▼ NGĂN — dùng kéo pan / hotkey góc nhìn thay thế.)
 
-  // Nhãn TIẾP XÚC TRỰC TIẾP (TT 3.2) IN THẲNG lên vỉ/lọ/ống — canvas để dán lên
-  // mô hình 3D đơn vị ra lẻ (thay vì chỉ hiện card HTML). Trắng, viền nhóm, Rx +
-  // tên + thành phần (≤3 hoạt chất) + Lô/HSD + nhà SX.
-  function makeContactLabelTex(drug, meta) {
-    const W = 360, H = 200, SS = 3;
-    const c = document.createElement('canvas'); c.width = W * SS; c.height = H * SS;
-    const ctx = c.getContext('2d'); ctx.scale(SS, SS);
-    const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
-    ctx.fillStyle = '#ffffff'; rr(3, 3, W - 6, H - 6, 12); ctx.fill();
-    ctx.strokeStyle = drug.groupAccent || '#0d9488'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    let x = 18, y = 30;
-    if (drug.isRx) {
-      ctx.fillStyle = '#b91c1c'; rr(x, y - 13, 36, 26, 7); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 15px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('Rx', x + 18, y); ctx.textAlign = 'left'; x += 46;
-    }
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 21px Inter, sans-serif';
-    ctx.fillText((drug.brand || drug.name || '').slice(0, 22), x, y);
-    y += 30;
-    const comp = String(drug.activeIngredient || drug.generic || '');
-    const nAct = comp.split(/;|\s\+\s/).map(s => s.trim()).filter(Boolean).length;
-    if (comp && nAct <= 3) {
-      ctx.fillStyle = '#334155'; ctx.font = '13px Inter, sans-serif';
-      const words = comp.split(' '); let line = '';
-      for (const w of words) {
-        const t = line ? line + ' ' + w : w;
-        if (ctx.measureText(t).width > W - 36 && line) { ctx.fillText(line, 18, y); y += 18; line = w; }
-        else line = t;
-      }
-      if (line) { ctx.fillText(line, 18, y); y += 18; }
-    }
-    // Dạng bào chế + số ĐK lưu hành (TT 01/VBHN-BYT, nhãn tiếp xúc trực tiếp).
-    y = Math.max(y, 104);
-    ctx.fillStyle = '#475569'; ctx.font = '12px Inter, sans-serif';
-    if (drug.form) { ctx.fillText(`Dạng: ${String(drug.form).slice(0, 40)}`, 18, y); y += 17; }
-    const reg = drug.regNo || drug.sdk;
-    if (reg) { ctx.fillText(`SĐK: ${reg}`, 18, y); y += 17; }
-    y = Math.max(y, 150);
-    const lot = drug.lot || meta?.lot || '—', exp = drug.expDate || meta?.expiry || '—';
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px Inter, sans-serif';
-    ctx.fillText(`Lô: ${lot}`, 18, y); ctx.fillText(`HSD: ${exp}`, 180, y);
-    ctx.fillStyle = '#64748b'; ctx.font = '12px Inter, sans-serif';
-    ctx.fillText((drug.manufacturer || '—').slice(0, 44), 18, 184);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  }
-
   // P3: Inspector modal — hộp thuốc zoom giữa màn hình, tự xoay, drag xoay,
   // info panel + 2 nút (Đưa vào khay / Trả về kệ). Dùng mini-scene Three.js riêng.
   // CSS cho 2 nút kiểm tra (#142) — TỰ CHÈN từ JS thay vì sửa CSS ở cả trang
@@ -1209,6 +1131,20 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       .ins-check.done { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.55); cursor: default; }
     `;
     document.head.appendChild(st);
+  }
+
+  // Bàn ra lẻ 3D: mở hộp, lấy vỉ/gói/ống, cắt viên, cho vào bao bì có nhãn.
+  function openRaLe(drug, meta) {
+    if (document.querySelector('.rl')) return;
+    const { canvas, renderer } = acquireInspectorRenderer();
+    const traLai = (ds) => () => { ds.forEach(o => traVeHop(drug, o)); sim.capNhatHopRaLe?.(); };
+    moBanRaLe({
+      drug, meta, lo: loHan(drug), style: getBoxStyle(drug), renderer, canvas, nhathuoc: PHARMACY_INFO,
+      vaoKhay: ({ unitKind, soVien, o, build }) => (sim.pickUnitToTray?.({ drugId: drug.id, drug, unitKind, soVien, qty: 1, build, traLai: traLai([o]) }) || 0) > 0,
+      vaoBao: ({ packageType, formType, label, qty, soVien, mon }) => !!sim.addRetailPack?.({ drug, packageType, formType, label, qty, soVien, traLai: traLai(mon) }),
+      log: postAction,
+      dong: () => sim.capNhatHopRaLe?.(),
+    });
   }
 
   function openInspector({ drug, meta, confirmToTray, returnToShelf, fromTray = false }) {
@@ -1259,7 +1195,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
             <button class="ins-check" type="button" data-check="info">🔍 Kiểm tra tên – hàm lượng – dạng bào chế</button>
             <button class="ins-check" type="button" data-check="expiry">📅 Kiểm tra hạn dùng</button>
             <button class="ins-return" type="button">↩ Trả về kệ</button>
-            ${pkgKind === 'carton' ? `<button class="ins-retail" type="button">🔓 Tách lẻ (${drug.unit || 'đơn vị'})</button>` : ''}
+            ${pkgKind === 'carton' && quyCach(drug).loai !== 'thietbi' ? `<button class="ins-retail" type="button">Mở hộp${tomTatHop(drug) ? ` (còn ${tomTatHop(drug).con} ${tomTatHop(drug).tu})` : ''}</button>` : ''}
             ${alreadyInTray ? '' : '<button class="ins-confirm" type="button">📥 Đưa vào khay (Quét barcode)</button>'}
           </div>
         </div>
@@ -1275,7 +1211,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       renderer.setSize(w, h, false);
     };
     const scene2 = new THREE.Scene();
-    scene2.background = new THREE.Color(0x0f172a);
+    scene2.background = new THREE.Color(0xe3e9ed);
     const camera2 = new THREE.PerspectiveCamera(35, 1, 0.01, 10);
     // Distance trước đây fixed 0.62m cho box 0.27m cao. Nay box đổi theo dạng,
     // distance tỷ lệ với chiều cao + chiều rộng để box luôn lọt khung.
@@ -1283,12 +1219,12 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     camera2.position.set(0.0, 0.05, 0.62);
     // Lighting sáng hơn (ambient 0.9 + 2 dir 1.1 / 0.5) để màu accent đỏ/cam
     // trên nhãn hộp hiển thị đúng tông, không bị tối thành xám.
-    const ambient = new THREE.AmbientLight(0xffffff, 0.9);
+    const ambient = new THREE.AmbientLight(0xffffff, 2.1);
     scene2.add(ambient);
-    const dir1 = new THREE.DirectionalLight(0xffffff, 1.1);
+    const dir1 = new THREE.DirectionalLight(0xffffff, 1.4);
     dir1.position.set(0.3, 0.5, 0.4);
     scene2.add(dir1);
-    const dir2 = new THREE.DirectionalLight(0xffffff, 0.5);
+    const dir2 = new THREE.DirectionalLight(0xffffff, 1.2);
     dir2.position.set(-0.3, -0.2, -0.4);
     scene2.add(dir2);
     // OrbitControls cho drag xoay manual
@@ -1304,7 +1240,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     // Build hộp thuốc 3D — DÙNG CHÍNH makeDrugLabelTex từ scene.js để
     // tem inspector KHỚP 100% với tem trên kệ (cùng variant + watermark +
     // badge theo hash SKU). Trước đây inspector vẽ riêng → 2 nơi khác nhau.
-    const body = drug.bodyColor || '#f8fafc';
+    const body = pkgKind === 'carton' ? mauHop(drug).nen : (drug.bodyColor || '#f8fafc');
     // Lấy ĐÚNG dim hộp như trên kệ (theo dạng bào chế + scale per-SKU).
     // Nhân lên ~1.7x để hộp inspector to gấp ~2 so với shelf (xem cho rõ),
     // nhưng GIỮ TỶ LỆ → spray cao thì inspector cũng cao, tablet hộp ngắn thì
@@ -1354,10 +1290,10 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
         map: sideTex, roughness: 0.7,
         polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
       });
-      const sideR = new THREE.Mesh(new THREE.PlaneGeometry(d * 0.88, h * 0.94), mkSideMat());
-      sideR.position.x = w / 2 + 0.004; sideR.rotation.y = Math.PI / 2; scene2.add(sideR);
-      const sideL = new THREE.Mesh(new THREE.PlaneGeometry(d * 0.88, h * 0.94), mkSideMat());
-      sideL.position.x = -w / 2 - 0.004; sideL.rotation.y = -Math.PI / 2; scene2.add(sideL);
+      const sideR = new THREE.Mesh(new THREE.PlaneGeometry(d, h), mkSideMat());
+      sideR.position.x = w / 2 + 0.0006; sideR.rotation.y = Math.PI / 2; scene2.add(sideR);
+      const sideL = new THREE.Mesh(new THREE.PlaneGeometry(d, h), mkSideMat());
+      sideL.position.x = -w / 2 - 0.0006; sideL.rotation.y = -Math.PI / 2; scene2.add(sideL);
     } else {
       // CHAI / DỊCH TRUYỀN: thân trụ + vai + cổ + nắp + nhãn IN TRỰC TIẾP cuốn
       // quanh ~120° mặt trước. Dịch truyền: thuỷ tinh trong mờ, nắp màu nhóm.
@@ -1427,281 +1363,9 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       }
     }
 
-    // Gom toàn bộ BAO BÌ (hộp/chai + nhãn) vào 1 group để THU NHỎ + lùi sang bên
-    // khi mở lấy đơn vị, để focus vào vật vừa lấy ra. (Đèn giữ nguyên ở scene2.)
-    const pkgGroup = new THREE.Group();
-    [...scene2.children].filter(c => !c.isLight).forEach(c => pkgGroup.add(c));
-    scene2.add(pkgGroup);
-
-    // ── "Mở hộp lấy vỉ/gói/lọ/ống" — đơn vị nhỏ nhất bên trong hộp, trượt ra khi tách lẻ ──
-    const formStr = (drug.form || '').toLowerCase();
-    const catStr = (drug.category || '').toLowerCase();
-    const nameStr = (drug.brand || drug.name || '').toLowerCase();
-    const hay = formStr + ' ' + catStr + ' ' + nameStr;
-    // Bao bì trực tiếp suy từ QUY CÁCH đóng gói (đúng dạng đóng gói thật).
-    let unitKind = detectUnitKind(drug);
-    // Thiết bị / dụng cụ y tế — KHÔNG phải vỉ thuốc; mở hộp ra phải là CHÍNH món đó.
-    let deviceKind = null;
-    if (/dụng cụ|thiết bị/.test(catStr)
-        || /nhiệt kế|khẩu trang|bơm tiêm|kim tiêm|xy lanh|que thử|test nhanh|băng|gạc|bông y tế|găng|máy đo/.test(hay)) {
-      unitKind = 'device';
-      if (/nhiệt kế/.test(hay)) deviceKind = 'thermometer';
-      else if (/khẩu trang/.test(hay)) deviceKind = 'mask';
-      else if (/bơm tiêm|kim tiêm|xy lanh|syringe/.test(hay)) deviceKind = 'syringe';
-      else if (/băng|gạc|bông|urgo/.test(hay)) deviceKind = 'gauze';
-      else deviceKind = 'generic';
-    }
-    const unitWordVN = { vi: 'vỉ', goi: 'gói', lo: 'lọ', ong: 'ống', device: 'thiết bị' }[unitKind];
-    // Dựng mesh 3D 1 ĐƠN VỊ ra lẻ (vỉ/gói/lọ/ống/thiết bị) theo dạng đóng gói thật.
-    // Tách thành hàm (w,h,d) để DÙNG LẠI: vừa hiện trong inspector (dims scale),
-    // vừa đưa vào KHAY BÁN HÀNG (dims thật của hộp) — yêu cầu 2 (khay đa dạng).
-    function makeUnit(w, h, d) {
-      const g = new THREE.Group();
-      const foil = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.6, roughness: 0.35 });
-      const acc = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.5 });
-      if (unitKind === 'vi') {
-        // Vỉ ép: màng nhôm MỎNG + BO GÓC (như thật) + viên trong bầu nhựa trong.
-        const per = pillsPerBlister(drug);
-        const rows = per <= 7 ? 1 : per <= 14 ? 2 : per <= 21 ? 3 : Math.ceil(per / 8);
-        const cols = Math.ceil(per / rows);
-        const sheetW = w * Math.min(0.86, 0.40 + cols * 0.058), sheetD = d * 0.72; // nhỏ gọn hơn
-        // Tấm nhôm BO GÓC: ExtrudeGeometry từ rounded-rect, RẤT MỎNG (0.0012), phẳng XZ.
-        const FT = 0.0012, rc = Math.min(sheetW, sheetD) * 0.16;
-        const rr = new THREE.Shape();
-        { const x = -sheetW / 2, y = -sheetD / 2, w0 = sheetW, d0 = sheetD, r = rc;
-          rr.moveTo(x + r, y);
-          rr.lineTo(x + w0 - r, y); rr.quadraticCurveTo(x + w0, y, x + w0, y + r);
-          rr.lineTo(x + w0, y + d0 - r); rr.quadraticCurveTo(x + w0, y + d0, x + w0 - r, y + d0);
-          rr.lineTo(x + r, y + d0); rr.quadraticCurveTo(x, y + d0, x, y + d0 - r);
-          rr.lineTo(x, y + r); rr.quadraticCurveTo(x, y, x + r, y); }
-        const foilGeo = new THREE.ExtrudeGeometry(rr, { depth: FT, bevelEnabled: false, curveSegments: 6 });
-        foilGeo.rotateX(-Math.PI / 2); foilGeo.translate(0, -FT / 2, 0); // mỏng quanh y=0, phẳng XZ
-        const sheet = new THREE.Mesh(foilGeo,
-          new THREE.MeshStandardMaterial({ color: 0xeef2f6, metalness: 0.5, roughness: 0.32, side: THREE.DoubleSide }));
-        g.add(sheet);
-        // Nhãn tiếp xúc IN nhỏ gọn lên màng nhôm mặt sau (child của tấm → dính chặt).
-        {
-          const cTex = makeContactLabelTex(drug, meta); cTex.anisotropy = 4;
-          const lh = sheetD * 0.74, lw = Math.min(sheetW * 0.82, lh * (360 / 200));
-          const lab = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh),
-            new THREE.MeshStandardMaterial({ map: cTex, roughness: 0.5, side: THREE.DoubleSide,
-              polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
-          lab.rotation.x = Math.PI / 2; lab.position.set(0, -FT / 2 - 0.0002, 0); // flush mặt sau
-          sheet.add(lab);
-        }
-        const clearMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.20, roughness: 0.08, metalness: 0 });
-        const px = sheetW / (cols + 0.4), pz = sheetD / (rows + 0.3);
-        const rad = Math.min(px, pz) * 0.40;
-        let placed = 0;
-        for (let r = 0; r < rows && placed < per; r++) for (let c = 0; c < cols && placed < per; c++) {
-          const cx = (c - (cols - 1) / 2) * px, cz = (r - (rows - 1) / 2) * pz;
-          const pill = new THREE.Mesh(new THREE.SphereGeometry(rad, 14, 10), acc);
-          pill.scale.set(1, 0.42, 1); pill.position.set(cx, FT / 2 + rad * 0.42, cz); g.add(pill); // SÁT mặt nhôm
-          const dome = new THREE.Mesh(new THREE.SphereGeometry(rad * 1.14, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), clearMat);
-          dome.position.set(cx, FT / 2, cz); g.add(dome); // bầu nhựa nằm TRÊN mặt nhôm
-          placed++;
-        }
-      } else if (unitKind === 'device') {
-        const metal = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: 0.85, roughness: 0.25 });
-        if (deviceKind === 'thermometer') {
-          // Nhiệt kế điện tử: thân bo tròn trắng + đầu cảm biến kim loại + màn LCD.
-          const white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
-          const L = Math.max(h, w) * 0.95, rad = w * 0.05;
-          const bodyc = new THREE.Mesh(new THREE.CapsuleGeometry(rad, L - rad * 2, 6, 16), white);
-          bodyc.rotation.z = Math.PI / 2; g.add(bodyc);
-          const tip = new THREE.Mesh(new THREE.SphereGeometry(rad * 1.15, 16, 12), metal);
-          tip.position.x = -L / 2 + rad * 0.4; g.add(tip);
-          const lcd = new THREE.Mesh(new THREE.BoxGeometry(rad * 2.6, rad * 1.8, rad * 0.5),
-            new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.4 }));
-          lcd.position.set(L * 0.22, 0, rad * 0.9); g.add(lcd);
-          const scr = new THREE.Mesh(new THREE.PlaneGeometry(rad * 2.0, rad * 1.2),
-            new THREE.MeshStandardMaterial({ color: 0x9bf6c0, emissive: 0x14532d, emissiveIntensity: 0.6 }));
-          scr.position.set(L * 0.22, 0, rad * 1.16); g.add(scr);
-        } else if (deviceKind === 'mask') {
-          // Khẩu trang y tế: tấm dẹt 3 nếp gấp + 2 dây đeo tai.
-          const mw = Math.max(w, h) * 0.85, mh = mw * 0.6;
-          const blue = new THREE.MeshStandardMaterial({ color: 0x7cc3e6, roughness: 0.75, side: THREE.DoubleSide });
-          g.add(new THREE.Mesh(new THREE.BoxGeometry(mw, mh, 0.006), blue));
-          for (let i = -1; i <= 1; i++) {
-            const pl = new THREE.Mesh(new THREE.BoxGeometry(mw, mh * 0.08, 0.010),
-              new THREE.MeshStandardMaterial({ color: 0x5fb0d6, roughness: 0.7 }));
-            pl.position.set(0, i * mh * 0.24, 0.004); g.add(pl);
-          }
-          const loopMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0 });
-          [-1, 1].forEach(s => {
-            const lp = new THREE.Mesh(new THREE.TorusGeometry(mh * 0.34, mw * 0.012, 8, 20), loopMat);
-            lp.position.set(s * mw * 0.5, 0, 0); lp.rotation.y = Math.PI / 2; g.add(lp);
-          });
-        } else if (deviceKind === 'syringe') {
-          // Bơm tiêm: ống bơm trong + pít-tông + kim.
-          const L = Math.max(h, w) * 0.85, r = w * 0.07;
-          const clear = new THREE.MeshStandardMaterial({ color: 0xeaf2fb, transparent: true, opacity: 0.5, roughness: 0.2 });
-          const wht = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
-          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L * 0.55, 18), clear); barrel.rotation.z = Math.PI / 2; g.add(barrel);
-          const plunger = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.7, r * 0.7, L * 0.5, 16), wht); plunger.rotation.z = Math.PI / 2; plunger.position.x = L * 0.34; g.add(plunger);
-          const thumb = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.5, r * 1.5, r * 0.4, 16), wht); thumb.rotation.z = Math.PI / 2; thumb.position.x = L * 0.56; g.add(thumb);
-          const needle = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.12, r * 0.12, L * 0.35, 8), metal); needle.rotation.z = Math.PI / 2; needle.position.x = -L * 0.45; g.add(needle);
-        } else if (deviceKind === 'gauze') {
-          // Băng/gạc: miếng đệm trắng mềm + viền.
-          const pw = Math.max(w, h) * 0.7;
-          g.add(new THREE.Mesh(new THREE.BoxGeometry(pw * 1.04, pw * 0.74, pw * 0.10),
-            new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.9 })));
-          g.add(new THREE.Mesh(new THREE.BoxGeometry(pw, pw * 0.68, pw * 0.16),
-            new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.95 })));
-        } else {
-          // Dụng cụ chung: khối bo nhẹ.
-          g.add(new THREE.Mesh(new THREE.BoxGeometry(w * 0.5, h * 0.42, d * 0.5),
-            new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.6 })));
-        }
-      } else if (unitKind === 'goi' && hasSachetDesign(drug)) {
-        // GV #264: gói đã có thiết kế theo ảnh nhãn mẫu (túi màng nhôm phồng nhẹ, nhãn chữ 2 mặt, lô/HSD từ DB).
-        g.add(buildSachet({ drug, meta, width: w * 0.80 }));
-      } else if (unitKind === 'goi') {
-        // Gói bột/cốm: túi giấy-nhôm DẸT bo góc + mép răng cưa (crimp) 2 đầu +
-        // dải accent đầu túi — giống mẫu gói Hapacol thầy gửi.
-        const gw = w * 0.80, gd = d * 0.94, gt = 0.009, rc = Math.min(gw, gd) * 0.14;
-        const foilMat = new THREE.MeshStandardMaterial({ color: 0xeef2f6, metalness: 0.4, roughness: 0.42, side: THREE.DoubleSide });
-        const sh = new THREE.Shape();
-        { const x = -gw / 2, y = -gd / 2, W0 = gw, D0 = gd, r = rc;
-          sh.moveTo(x + r, y); sh.lineTo(x + W0 - r, y); sh.quadraticCurveTo(x + W0, y, x + W0, y + r);
-          sh.lineTo(x + W0, y + D0 - r); sh.quadraticCurveTo(x + W0, y + D0, x + W0 - r, y + D0);
-          sh.lineTo(x + r, y + D0); sh.quadraticCurveTo(x, y + D0, x, y + D0 - r);
-          sh.lineTo(x, y + r); sh.quadraticCurveTo(x, y, x + r, y); }
-        const geo = new THREE.ExtrudeGeometry(sh, { depth: gt, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 8 });
-        geo.rotateX(-Math.PI / 2); geo.translate(0, -gt / 2, 0);
-        g.add(new THREE.Mesh(geo, foilMat));
-        // Mép răng cưa (gân nổi) ở 2 đầu sâu (±Z).
-        const ribMat = new THREE.MeshStandardMaterial({ color: 0xc2cad4, metalness: 0.45, roughness: 0.55 });
-        [-1, 1].forEach(s => {
-          for (let i = 0; i < 9; i++) {
-            const rib = new THREE.Mesh(new THREE.BoxGeometry(gw * 0.018, gt * 1.25, gd * 0.10), ribMat);
-            rib.position.set(-gw / 2 + gw * (i + 0.5) / 9, 0, s * (gd / 2 - gd * 0.05));
-            g.add(rib);
-          }
-        });
-        // Dải accent đầu túi.
-        const hdr = new THREE.Mesh(new THREE.BoxGeometry(gw, gt * 1.05, gd * 0.13), acc);
-        hdr.position.set(0, 0, -gd * 0.36); g.add(hdr);
-      } else if (unitKind === 'lo') {
-        // Lọ/chai: thân thuỷ tinh có vai + cổ + nắp vặn màu nhóm — giống mẫu chai
-        // siro HoAstex. Siro/hỗn dịch → thuỷ tinh nâu hổ phách; còn lại → trắng trong.
-        const r = w * 0.22, bodyH = h * 0.46;
-        const glassCol = /siro|sirô|hỗn dịch|huyền dịch|dung dịch|dầu/.test(formStr) ? '#7c3a12' : '#d9eef3';
-        const glass = new THREE.MeshStandardMaterial({ color: new THREE.Color(glassCol), roughness: 0.22, metalness: 0, transparent: true, opacity: 0.9 });
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.97, bodyH, 28), glass); body.position.y = bodyH / 2; g.add(body);
-        const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.44, r, h * 0.07, 28), glass); shoulder.position.y = bodyH + h * 0.035; g.add(shoulder);
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.44, r * 0.44, h * 0.05, 20), glass); neck.position.y = bodyH + h * 0.07 + h * 0.025; g.add(neck);
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.52, r * 0.52, h * 0.10, 24), acc); cap.position.y = bodyH + h * 0.095 + h * 0.05; g.add(cap);
-      } else {
-        // Ống: TIÊM → thuỷ tinh trong, cổ thắt + chỏm nhọn + vạch bẻ màu.
-        // UỐNG → ỐNG NHỰA TRONG (thành trắng trong mờ) có DUNG DỊCH màu bên trong,
-        // nắp vặn trắng. KHÔNG còn đế/vỉ nhựa cam phía sau (yêu cầu CBS 12/07 #3).
-        const isInject = /tiêm/.test(formStr);
-        const r = isInject ? w * 0.10 : Math.max(w, d) * 0.16, bodyH = h * (isInject ? 0.50 : 0.52);
-        if (isInject) {
-          const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#eaf2fb'), roughness: 0.15, metalness: 0, transparent: true, opacity: 0.55 });
-          const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, bodyH, 22), mat); body.position.y = bodyH / 2; g.add(body);
-          const neck = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.45, r, h * 0.06, 16), mat); neck.position.y = bodyH + h * 0.03; g.add(neck);
-          const tip = new THREE.Mesh(new THREE.ConeGeometry(r * 0.45, h * 0.10, 16), mat); tip.position.y = bodyH + h * 0.06 + h * 0.05; g.add(tip);
-          const ring = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.05, r * 1.05, h * 0.02, 16), acc); ring.position.y = bodyH * 0.66; g.add(ring);
-        } else {
-          // Nhựa trong: thành ống trắng mờ (opacity thấp) để thấy dung dịch bên trong.
-          const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.26 });
-          // Dung dịch màu (nâu hổ phách nhạt) — trụ nhỏ hơn thành, chừa khoảng trống miệng ống.
-          const liqMat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#c07f28'), roughness: 0.25, metalness: 0, transparent: true, opacity: 0.9 });
-          const fillH = bodyH * 0.8;
-          const liq = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.88, r * 0.88, fillH, 22), liqMat); liq.position.y = fillH / 2; g.add(liq);
-          const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, bodyH, 22), wallMat); body.position.y = bodyH / 2; g.add(body);
-          // Vai bo + nắp vặn TRẮNG (nhựa) thay cho nắp vàng kim cũ.
-          const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.52, r, h * 0.05, 22), wallMat); shoulder.position.y = bodyH + h * 0.025; g.add(shoulder);
-          const capMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4, metalness: 0.05 });
-          const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.56, r * 0.56, h * 0.10, 20), capMat); cap.position.y = bodyH + h * 0.05 + h * 0.05; g.add(cap);
-        }
-      }
-      // IN nhãn tiếp xúc trực tiếp LÊN đơn vị ra lẻ. VỈ đã in thẳng lên màng nhôm
-      // ở khối dựng vỉ phía trên (child của tấm nhôm) → ở đây chỉ xử lý gói/lọ/ống.
-      if ((unitKind === 'goi' && !hasSachetDesign(drug)) || unitKind === 'lo' || unitKind === 'ong') {
-        const cTex = makeContactLabelTex(drug, meta); cTex.anisotropy = 4;
-        const cMat = new THREE.MeshStandardMaterial({ map: cTex, roughness: 0.55, side: THREE.DoubleSide,
-          polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
-        if (unitKind === 'goi') {
-          // Gói (túi dẹt mỏng): nhãn in mặt TRÊN, ngay trên mặt túi.
-          const pw = w * 0.66, ph = pw * (200 / 360);
-          const lab = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), cMat);
-          lab.rotation.x = -Math.PI / 2; lab.position.set(0, 0.0075, 0);
-          g.add(lab);
-        } else {
-          // Lọ/ống đứng → nhãn UỐN quanh thân (khớp bán kính thân ở trên).
-          const isInjectU = /tiêm/.test(formStr);
-          const r = (unitKind === 'lo') ? w * 0.22 : (isInjectU ? w * 0.10 : Math.max(w, d) * 0.16);
-          const cy = (unitKind === 'lo') ? h * 0.28 : h * 0.22;
-          const ph = Math.min((unitKind === 'lo' ? h * 0.55 : h * 0.58) * 0.7, r * 2 * (200 / 360) * 1.6);
-          const arc = Math.PI * 0.95;
-          const lab = new THREE.Mesh(
-            new THREE.CylinderGeometry(r * 1.03, r * 1.03, ph, 24, 1, true, -arc / 2, arc), cMat);
-          lab.position.set(0, cy, 0); g.add(lab);
-        }
-      }
-      g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      // Căn giữa nội dung về gốc → khi trượt ra nằm NGANG TẦM hộp (không lệch cao/thấp).
-      const bb = new THREE.Box3().setFromObject(g);
-      const ctr = bb.getCenter(new THREE.Vector3());
-      g.children.forEach(ch => ch.position.sub(ctr));
-      // Ưu tiên MODEL .glb cho đơn vị có model thật (hạn chế vẽ tay). Vỉ/gói/ống
-      // chưa có glb phù hợp → giữ procedural.
-      const unitGlbFile =
-        (unitKind === 'device' && deviceKind === 'thermometer') ? 'thermometer.glb' :
-        (unitKind === 'device' && /bông/.test(hay)) ? 'cotton.glb' :
-        (unitKind === 'device' && deviceKind === 'gauze') ? 'gauze.glb' :
-        (unitKind === 'lo' && /kem|gel|mỡ|tuýp|tuyp|cao xoa|\bbôi\b/.test(formStr)) ? 'tube.glb' :
-        // Chỉ lọ ĐỰNG VIÊN dùng model nhựa pillbottle; lọ DỊCH (siro/hỗn dịch/dung
-        // dịch/nhỏ) giữ chai thuỷ tinh procedural (model pillbottle trông sai dạng).
-        (unitKind === 'lo' && !/siro|sirô|hỗn dịch|huyền dịch|dung dịch|dầu|nhỏ|xịt|nước/.test(formStr)) ? 'pillbottle.glb' : null;
-      if (unitGlbFile) swapUnitToGlb(g, unitGlbFile, Math.max(w, h) * 0.9);
-      return g;
-    }
-    const unit = makeUnit(w, h, d);
-    unit.visible = false;
-    scene2.add(unit);
-    // extractTarget: 0 = trong hộp, 1 = đã lấy ra. extractT lerp dần tới target →
-    // mở/CẤT đều có animation, có thể đảo chiều (cất vỉ trở lại hộp).
-    let extractTarget = 0, extractT = 0;
-    const extractFrom = new THREE.Vector3(0, 0, 0);
-    // Lấy ra: chỉ nhô ra trước 1 CHÚT (sát hộp) + lệch phải (hộp lùi trái).
-    const extractTo = new THREE.Vector3(Math.max(w, h) * 0.14, h * 0.10, d / 2 + Math.max(w, h) * 0.30);
-
     let stopped = false;
     function tick() {
       if (stopped) return;
-      const animating = Math.abs(extractT - extractTarget) > 0.0005;
-      if (animating) {
-        extractT += Math.sign(extractTarget - extractT) * 0.04;
-        extractT = Math.max(0, Math.min(1, extractT));
-      }
-      const t = extractT;
-      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // easeInOutCubic
-      unit.visible = t > 0.004;
-      if (unit.visible) {
-        unit.position.lerpVectors(extractFrom, extractTo, e);
-        unit.rotation.y = e * 0.5;
-        // KHÔNG lật — giữ MẶT CÓ THUỐC (bầu/vỉ) NGỬA LÊN; chỉ ngả nhẹ cho thấy 3D.
-        unit.rotation.x = -e * 0.30;
-        if (unitKind === 'goi') unit.rotation.z = -e * 0.3;
-      }
-      // Thu nhỏ + lùi hộp sang trái để nhường focus cho đơn vị.
-      pkgGroup.scale.setScalar(1 - e * 0.5);
-      pkgGroup.position.set(-e * Math.max(w, h) * 0.5, 0, 0);
-      // Camera FOCUS: chỉ chỉnh KHI đang animate (mở/cất) — target bám theo đơn vị
-      // (auto-rotate + drag → xoay quanh CHÍNH vật) + zoom gần dần. Animate xong thì
-      // BUÔNG cho user tự xoay/zoom (không giành lại).
-      if (animating) {
-        ctrl.target.lerp(extractTo.clone().multiplyScalar(e), 0.12);
-        const dir = camera2.position.clone().sub(ctrl.target);
-        let want = THREE.MathUtils.lerp(camDist, Math.max(w, h) * 1.2, e);
-        want = Math.max(ctrl.minDistance, Math.min(ctrl.maxDistance, want));
-        dir.setLength(THREE.MathUtils.lerp(dir.length(), want, 0.1));
-        camera2.position.copy(ctrl.target).add(dir);
-      }
       ctrl.update();
       renderer.render(scene2, camera2);
       requestAnimationFrame(tick);
@@ -1753,87 +1417,9 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     // Phím ESC đóng.
     const insEsc = (e) => { if (e.key === 'Escape') { returnToShelf?.(); close(); } };
     document.addEventListener('keydown', insEsc);
-    // Nút XANH (ins-confirm): chưa lấy đơn vị ra → đưa NGUYÊN HỘP vào khay; đang
-    // lấy ra rồi → "Cho … vào GIỎ RA LẺ".
-    const greenBtn = overlay.querySelector('.ins-confirm');
-    // Yêu cầu thầy #12: chọn SỐ LƯỢNG đơn vị lấy ra (nhiều gói/vỉ/ống) và với VỈ
-    // có thể "Cắt viên" (lấy vài viên trong vỉ). Stepper hiện khi đã mở hộp.
-    let retailMode = unitKind;                    // 'vi'|'goi'|'ong'|'lo'; vỉ đổi được sang 'vien'
-    let retailQty = 1;
-    const perBlister = pillsPerBlister(drug);
-    const curUnitWord = () => retailMode === 'vien' ? 'viên' : unitWordVN;
-    const curMax = () => retailMode === 'vien' ? perBlister : 30;
-    let qtyWrap = null, valEl = null;
-    if (pkgKind === 'carton' && unitKind !== 'device') {
-      qtyWrap = document.createElement('div');
-      qtyWrap.className = 'ins-qty'; qtyWrap.style.display = 'none';
-      qtyWrap.innerHTML = `
-        ${unitKind === 'vi' ? `<div class="insq-modes"><button type="button" class="insq-mode insq-on" data-m="vi">Nguyên vỉ</button><button type="button" class="insq-mode" data-m="vien">Cắt viên</button></div>` : ''}
-        <div class="insq-row"><span class="insq-lbl">Số lượng</span>
-          <button class="insq-minus" type="button">−</button>
-          <span class="insq-val">1</span>
-          <button class="insq-plus" type="button">+</button>
-          <span class="insq-unit"></span>
-        </div>`;
-      const actions = overlay.querySelector('.ins-actions');
-      actions.parentNode.insertBefore(qtyWrap, actions);
-      valEl = qtyWrap.querySelector('.insq-val');
-      const unitEl = qtyWrap.querySelector('.insq-unit');
-      const refreshQty = () => {
-        retailQty = Math.max(1, Math.min(curMax(), retailQty));
-        valEl.textContent = retailQty;
-        unitEl.textContent = curUnitWord() + (retailMode === 'vien' ? ` (1 vỉ ${perBlister} viên)` : '');
-        if (greenBtn) greenBtn.textContent = `📥 Cho ${retailQty} ${curUnitWord()} vào khay`;
-      };
-      qtyWrap.querySelector('.insq-minus').addEventListener('click', () => { retailQty--; refreshQty(); });
-      qtyWrap.querySelector('.insq-plus').addEventListener('click', () => { retailQty++; refreshQty(); });
-      qtyWrap.querySelectorAll('.insq-mode').forEach(b => b.addEventListener('click', () => {
-        qtyWrap.querySelectorAll('.insq-mode').forEach(x => x.classList.toggle('insq-on', x === b));
-        retailMode = b.dataset.m; retailQty = 1; refreshQty();
-      }));
-      qtyWrap._refresh = refreshQty;
-    }
-    greenBtn?.addEventListener('click', () => {
-      if (extractTarget === 1) {
-        const word = curUnitWord();
-        // Đưa ĐƠN VỊ ra lẻ THẲNG vào KHAY BÁN HÀNG dưới dạng mesh 3D đúng hình
-        // (vỉ/gói/ống/lọ… — KHÔNG phải hộp) — mỗi đơn vị 1 vật trong khay, bán ở
-        // POS + trả kệ/xoá được như hộp. (yêu cầu 2 phần khay bán hàng)
-        const n = sim.pickUnitToTray?.({
-          drugId: drug.id, drug, unitKind, qty: retailQty,
-          build: () => makeUnit(style.w, style.h, style.d),
-        }) || 0;
-        postAction('retail_split', { drugId: drug.id, unit: word, qty: n });
-        close();
-        showToast(n
-          ? `Đã cho ${n} ${word} "${drug.brand}" vào khay bán hàng.`
-          : 'Khay bán hàng đã đầy — thanh toán bớt rồi thêm tiếp.');
-      } else {
-        confirmToTray?.();
-        close();
-      }
-    });
-    // Nút "Mở hộp lấy đơn vị" CHỈ có với HỘP GIẤY (carton). Bấm = TOGGLE mở ↔ CẤT
-    // vỉ trở lại hộp (đảo được). Khi đã lấy ra: nút xanh đổi thành "Cho … vào giỏ".
-    const retailBtn = overlay.querySelector('.ins-retail');
-    if (retailBtn) {
-      retailBtn.textContent = `🔓 Mở hộp lấy ${unitWordVN}`;
-      retailBtn.addEventListener('click', () => {
-        if (extractTarget === 0) {
-          extractTarget = 1; unit.visible = true;
-          retailBtn.textContent = `📦 Cất ${unitWordVN} vào hộp`;
-          if (qtyWrap) { qtyWrap.style.display = ''; qtyWrap._refresh?.(); }
-          else if (greenBtn) greenBtn.textContent = `📥 Cho ${unitWordVN} vào khay`;
-          postAction('open_box_unit', { drugId: drug.id, unit: unitWordVN });
-        } else {
-          extractTarget = 0;
-          retailBtn.textContent = `🔓 Mở hộp lấy ${unitWordVN}`;
-          if (qtyWrap) qtyWrap.style.display = 'none';
-          if (greenBtn && !alreadyInTray) greenBtn.textContent = `📥 Đưa vào khay (Quét barcode)`;
-          postAction('close_box_unit', { drugId: drug.id, unit: unitWordVN });
-        }
-      });
-    }
+    overlay.querySelector('.ins-confirm')?.addEventListener('click', () => { confirmToTray?.(); close(); });
+    // Mở hộp: chuyển sang bàn ra lẻ 3D (ra-le.js). Bàn dùng chung renderer nên phải đóng cửa sổ này trước.
+    overlay.querySelector('.ins-retail')?.addEventListener('click', () => { close(); openRaLe(drug, meta); });
     postAction('inspect_drug', { drugId: drug.id });
   }
 

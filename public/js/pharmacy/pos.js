@@ -1,5 +1,6 @@
 // PosTerminal — port từ Pharmacy-AI/src/components/pos/PosTerminal.tsx (Phase 1).
 // MVP fidelity: cart, customer, payment, totals, invoice no, Rx warning, action log.
+import { quyCach, giaLe } from './quy-cach.js?v=ph1227';
 import { ALL_DRUGS, getDrug, PHARMACY_INFO, VAT_RATE } from './catalog.js?v=ph0804';
 
 const VND = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n)) + ' đ';
@@ -56,31 +57,25 @@ export function openPosTerminal({ pickedIds = [], pickedItems = null, hasValidPr
   // State — mỗi món trong khay = 1 dòng. Đơn vị ra lẻ (vỉ/gói/ống…) bán mode
   // 'unit' (giá + đếm theo đơn vị), nguyên hộp bán mode 'box'. Ưu tiên pickedItems
   // (kèm dạng bán) nếu có; fallback pickedIds (mọi món = nguyên hộp).
+  // Vỉ, gói, ống tính theo từng món; viên cắt lẻ tính theo số viên. Món giống nhau gộp một dòng.
   const UNIT_WORD = { vi: 'vỉ', goi: 'gói', ong: 'ống', lo: 'lọ', vien: 'viên' };
-  const src = (pickedItems && pickedItems.length)
-    ? pickedItems.map(it => ({ id: it.drugId, mode: it.mode || 'box', unitWord: UNIT_WORD[it.unit] || null }))
-    : pickedIds.map(id => ({ id, mode: 'box', unitWord: null }));
-  const lines = src.map(({ id, mode, unitWord }) => {
-    const d = getDrug(id);
-    return d ? { id, qty: 1, discountPct: 0, mode, unitWord } : null;
-  }).filter(Boolean);
+  const src = (pickedItems && pickedItems.length) ? pickedItems : pickedIds.map(id => ({ drugId: id, mode: 'box' }));
+  const lines = [];
+  for (const it of src) {
+    const d = getDrug(it.drugId); if (!d) continue;
+    const mode = it.mode || 'box', unit = mode === 'unit' ? it.unit || donViLe(d) : null, cu = lines.find(l => l.id === it.drugId && l.mode === mode && l.unit === unit);
+    if (cu) cu.qty += it.qty || 1; else lines.push({ id: it.drugId, qty: it.qty || 1, discountPct: 0, mode, unit });
+  }
   const meta = { customerName: '', customerPhone: '', cashier: 'DS A', payment: 'cash', rx: hasValidPrescription };
 
   const $ = (sel) => overlay.querySelector(sel);
   const $$ = (sel) => Array.from(overlay.querySelectorAll(sel));
 
-  // Giá theo đơn vị bán: 'box' = nguyên hộp; 'unit' = bán lẻ theo ĐƠN VỊ NHỎ NHẤT
-  // (viên/vỉ/ống) = giá bán/đơn vị, hoặc giá hộp ÷ số đơn vị/hộp nếu thiếu.
-  function unitPriceFor(l) {
-    const d = getDrug(l.id);
-    if (l.mode === 'unit')
-      return d.retailUnitPrice || (d.unitsPerBox ? Math.round((d.unitPrice || 0) / d.unitsPerBox) : d.unitPrice);
-    return d.unitPrice;
-  }
-  function unitLabelFor(l) {
-    const d = getDrug(l.id);
-    return l.mode === 'unit' ? (l.unitWord || d.unit || 'đơn vị') : 'hộp';
-  }
+  // Đơn vị lẻ nhỏ nhất của thuốc và số viên trong một đơn vị đang bán (quy-cach.js).
+  function donViLe(d) { const q = quyCach(d); return q.loai === 'vi' ? 'vien' : q.loai; }
+  const vienMoi = (l) => (l.unit === 'vi' ? quyCach(getDrug(l.id)).moiTam : 1);
+  function unitPriceFor(l) { const d = getDrug(l.id); return l.mode === 'unit' ? giaLe(d, vienMoi(l)) : d.unitPrice; }
+  function unitLabelFor(l) { return l.mode === 'unit' ? (UNIT_WORD[l.unit] || 'đơn vị') : 'hộp'; }
   function lineTotal(l) { return unitPriceFor(l) * l.qty * (1 - l.discountPct / 100); }
 
   // ── Tồn kho & hạn dùng ──────────────────────────────────────────────
@@ -93,7 +88,7 @@ export function openPosTerminal({ pickedIds = [], pickedItems = null, hasValidPr
   }
   function boxesNeeded(l) {
     const d = getDrug(l.id);
-    return l.mode === 'unit' ? Math.ceil(l.qty / (d.unitsPerBox || 1)) : l.qty;
+    const q = quyCach(d); return l.mode === 'unit' ? Math.ceil((l.qty * vienMoi(l)) / (q.soTam * q.moiTam)) : l.qty;
   }
   function expiryState(d) {
     const exp = parseVNDate(d?.expDate);
@@ -160,7 +155,7 @@ export function openPosTerminal({ pickedIds = [], pickedItems = null, hasValidPr
     }).join('') || '<tr><td colspan="7" class="empty">Chưa có thuốc nào. Lấy thuốc từ kệ hoặc tìm trong catalog.</td></tr>';
     tbody.querySelectorAll('.qty').forEach((el, i) => el.addEventListener('input', e => { lines[i].qty = Math.max(1, +e.target.value || 1); recompute(); }));
     tbody.querySelectorAll('.disc').forEach((el, i) => el.addEventListener('input', e => { lines[i].discountPct = Math.max(0, Math.min(100, +e.target.value || 0)); recompute(); }));
-    tbody.querySelectorAll('.mode-tg').forEach((el, i) => el.addEventListener('click', () => { lines[i].mode = lines[i].mode === 'unit' ? 'box' : 'unit'; renderCart(); }));
+    tbody.querySelectorAll('.mode-tg').forEach((el, i) => el.addEventListener('click', () => { const l = lines[i]; l.mode = l.mode === 'unit' ? 'box' : 'unit'; l.unit = l.mode === 'unit' ? donViLe(getDrug(l.id)) : null; renderCart(); }));
     tbody.querySelectorAll('.del').forEach((el, i) => el.addEventListener('click', () => { lines.splice(i, 1); renderCart(); }));
     recompute();
   }
