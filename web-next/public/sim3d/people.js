@@ -4,6 +4,7 @@
 // hình trụ ghép lại. Đơn vị: mét. Tư thế gốc: đứng, mặt nhìn về +Z, cao 1,68.
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from 'three';
+import { nguoi, songNguoi, net } from './nguoi/nguoi.js?v=1';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sweep } from './botany.js';
 
@@ -114,25 +115,26 @@ function headGeo({ skin = '#e3b594', flush = 0, swell = 0, eyes = 'mo', step = 0
 }
 const wrinkle = (k) => (x, y, z) => k * (noise(x * 14 + 3, y * 9, z * 14) + 0.55 * noise(x * 31, y * 17 + 2, z * 29));
 
-/** Người bệnh nằm ngửa trên cáng: đầu về −X, bụng lên +Y, gốc ở giữa người.
- *  → { g, breathe(0…1), lips: Material, mouth: Vector3, thigh: Vector3 } */
+/** Người bệnh phản vệ nằm ngửa trên cáng: đầu về −X, bụng lên +Y, gốc ở giữa người. Mày đay và đỏ da vẽ thẳng lên da của mẫu người thật.
+ *  → { g, breathe(0…1), lips: { color }, mouth: Vector3, thigh: Vector3, elbow: Vector3 } */
 export function patient() {
-  const J = { ...REST, lie: true, elL: [0.262, 1.115, -0.03], elR: [-0.262, 1.115, -0.03], wrL: [0.268, 0.875, 0.0], wrR: [-0.268, 0.875, 0.0], palmL: [0, 0, -1], palmR: [0, 0, -1], handL: [0.02, -1, -0.05], handR: [-0.02, -1, -0.05], kneeL: [0.1, 0.49, 0.075], kneeR: [-0.1, 0.49, 0.075], ankleL: [0.115, 0.095, 0.07], ankleR: [-0.115, 0.095, 0.07], toeL: [0.25, -0.25, 1], toeR: [-0.25, -0.25, 1] };
-  const inner = new THREE.Group(), S = lin('#ece4d8'), hive = lin('#d9695b'), welt = lin('#f3cfc4'); // hình nộm bệnh nhân: da nhựa, không tóc, không vẽ mặt
-  // mày đay: mảng đỏ ranh giới rõ, giữa nhạt hơn
-  const hives = (x, y, z) => { let c = S; for (const [k, o] of [[26, 0], [43, 5]]) { const n = noise(x * k + o, y * k, z * k - o); if (n > 0.34) c = mixv(c, n > 0.62 ? welt : hive, min(0.75, (n - 0.34) * 9)); } return c; };
-  const skin = mat({ roughness: 0.46 });
-  const body = add3(inner, merge([sculpt([...trunk(J), cap([0, 1.36, -0.02], [0, 1.46, -0.018], 0.053, 0.047, 0.03), ...arm(J, 'L'), ...arm(J, 'R')], 0.0095, hives, { lo: [-1, 0.86, -1] }), sculpt([...leg(J, 'L'), ...foot(J, 'L')], 0.0095, hives), sculpt([...leg(J, 'R'), ...foot(J, 'R')], 0.0095, hives), sculpt(hand(J, 'L', 0, 0.45), 0.0042, S), sculpt(hand(J, 'R', 0, 0.45), 0.0042, S)]), skin);
-  add3(inner, sculpt(headPrims(0.4), 0.0042, S, { lo: [-1, 1.37, -1] }), skin);
-  const lips = new THREE.MeshPhysicalMaterial({ color: 0xc9685f, roughness: 0.4, clearcoat: 0.35, envMapIntensity: 0.7 }); // môi phù
-  const red = [1, 1, 1]; add3(inner, merge([sculpt([cap([-0.021, 1.5075, 0.0765], [-0.005, 1.5125, 0.0852], 0.0034, 0.0056, 0.006), cap([0.021, 1.5075, 0.0765], [0.005, 1.5125, 0.0852], 0.0034, 0.0056, 0.006)], 0.0018, red), sculpt([cap([-0.02, 1.5045, 0.0765], [0, 1.4985, 0.0828], 0.0036, 0.0072, 0.006), cap([0.02, 1.5045, 0.0765], [0, 1.4985, 0.0828], 0.0036, 0.0072, 0.006)], 0.0018, red)]), lips);
-  // áo bệnh nhân: tay lửng, vạt tới giữa đùi (để hở mặt trước–ngoài đùi, chỗ tiêm bắp)
-  const G = lin('#a9d5cb'), G2 = lin('#7db5aa'), e = 0.012, gown = add3(inner, sculpt([...trunk(J, e), cap(J.shL, mixv(J.shL, J.elL, 0.72), 0.055, 0.06, 0.04), cap(J.shR, mixv(J.shR, J.elR, 0.72), 0.055, 0.06, 0.04), cap(J.hipL, mixv(J.hipL, J.kneeL, 0.4), 0.1, 0.1, 0.09), cap(J.hipR, mixv(J.hipR, J.kneeR, 0.4), 0.1, 0.1, 0.09), ell([0, 1.435, 0.05], [0.062, 0.085, 0.09], 0.02, { cut: 1 })], 0.0095, (x, y, z) => (y > 1.29 && abs(hypot(x / 0.075, (y - 1.435) / 0.1) - 1) < 0.1 && z > 0 ? G2 : (abs(((x * 42 + 100) % 1) - 0.5) < 0.16 && abs((((y + (Math.floor(x * 42) % 2) * 0.012) * 42 + 100) % 1) - 0.5) < 0.16) ? G2 : G), { warp: wrinkle(0.0045) }), mat({ roughness: 0.92, side: THREE.DoubleSide }));
-  // nhịp thở: lồng ngực và bụng nhô về phía trước
-  for (const m of [body, gown]) { const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i), w = abs(p.getX(i)) < 0.175 && z > -0.02 ? Math.exp(-(((y - 1.2) / 0.15) ** 2)) * min(1, (z + 0.02) * 14) : 0; a[i * 3 + 2] = w * 0.02; a[i * 3 + 1] = w * 0.004 * n.getY(i); } m.geometry.morphAttributes.position = [new THREE.BufferAttribute(a, 3)]; m.geometry.morphTargetsRelative = true; m.updateMorphTargets(); }
-  inner.position.y = -0.85; const g = new THREE.Group(), lay = new THREE.Group(); lay.add(inner); lay.matrixAutoUpdate = false; lay.matrix.makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0)); g.add(lay);
-  const W = (p) => new THREE.Vector3(-(p[1] - 0.85), p[2], -p[0]);
-  return { g, lips, mouth: W([0, 1.512, 0.085]), thigh: W([-0.135, 0.63, 0.115]), elbow: W([0.262, 1.1, 0.01]), breathe: (k) => { body.morphTargetInfluences[0] = gown.morphTargetInfluences[0] = k; } };
+  const k = 0.96, p = nguoi('me-bau', { k }), u = p.userData, lips = { color: new THREE.Color(0xc9685f) }, U = { uMoi: { value: lips.color } };
+  u.nam = true; u.haChan = false;
+  u.arms.forEach(([a, f], i) => { a.rotation.set(0.04, 0, i ? -0.2 : 0.2); f.rotation.x = -0.12; }); u.legs.forEach(([a, f], i) => { a.rotation.set(-0.16, 0, i ? -0.07 : 0.07); f.rotation.x = 0.16; });
+  // mày đay: mảng đỏ ranh giới rõ, giữa nhạt hơn; chỉ hiện ở chỗ có màu da
+  const veDa = (m) => { m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDa = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vDa; uniform vec3 uMoi;
+float bam3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float gon3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(bam3(i), bam3(i + vec3(1,0,0)), f.x), mix(bam3(i + vec3(0,1,0)), bam3(i + vec3(1,1,0)), f.x), f.y), mix(mix(bam3(i + vec3(0,0,1)), bam3(i + vec3(1,0,1)), f.x), mix(bam3(i + vec3(0,1,1)), bam3(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+{ vec3 c = diffuseColor.rgb; float da = smoothstep(.02, .09, c.r - c.b) * smoothstep(.08, .2, c.r); float n = max(gon3(vDa * 24.), gon3(vDa * 41. + 5.) * .97), m = smoothstep(.66, .7, n), giua = smoothstep(.76, .84, n);
+float mat_ = smoothstep(1.43, 1.49, vDa.y); vec3 d = mix(c * vec3(1.04, .9, .86), c * vec3(1.12, .55, .48), m * (1. - .45 * mat_)); d = mix(d, c * vec3(1.16, .86, .8), giua * .8); c = mix(c, d, da);
+float moi = (1. - smoothstep(.55, 1., length(vec2(vDa.x / .031, (vDa.y - 1.533) / .0125)))) * step(.01, vDa.z); diffuseColor.rgb = mix(c, uMoi * .8, moi * .55); }`); }; m.needsUpdate = true; };
+  u.xong.then(() => p.traverse((m) => { if (m.isMesh && m.material.name !== 'op') veDa(m.material); }));
+  p.position.y = -0.85; const g = new THREE.Group(), lay = new THREE.Group(); lay.add(p); lay.matrixAutoUpdate = false; lay.matrix.makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0)); g.add(lay);
+  const W = (q) => new THREE.Vector3(-(q[1] * k - 0.85), q[2] * k, -q[0] * k); let T = 0;
+  return { g, lips, mouth: W([0, 1.533, 0.05]), thigh: W([-0.15, 0.7, 0.13]), elbow: W([0.23, 1.14, -0.02]), breathe: (h) => { T += 1 / 60; songNguoi(p, T, { vui: 0, kho: 0.9, nhip: 0 }); u.tho = h * 0.8; net(p, 'phong', max(0, h) * 0.5); } };
 }
 
 /** Người làm việc trong nhà máy, mặc đúng cấp sạch D / C / B / A. pose: ghi đè khớp. */

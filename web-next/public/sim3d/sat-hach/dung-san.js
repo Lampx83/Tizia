@@ -2,7 +2,8 @@
 // Toạ độ sân (x, y) thành (x, cao, −y) trong cảnh; hướng a ngược chiều kim đồng hồ thành rotation.y = a.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Batch, canvasTex, person, walkPose, reseed, rnd } from '/js/3d/kit.js?v=2';
+import { Batch, canvasTex, walkPose, reseed, rnd } from '/js/3d/kit.js?v=2';
+import { nguoi } from '../nguoi/nguoi.js?v=1';
 import { vien, dienTich } from './hinh.js';
 const { PI, sin, cos, abs, min, max, hypot } = Math;
 const TRANG = '#f3f5f2', VANG = '#f0bd2c';
@@ -91,7 +92,7 @@ export function dungSan(san, { nhe = false } = {}) {
     for (const y of [-san.R - 7.4, -san.R + 7.4, san.R + 7.4, san.R - 7.4]) for (let x = -san.A + 6; x < san.A; x += 16) if (D(x, y) > 1 && xaBien(x, y, 4)) cho.push([x, y, 0.75 + rnd(0.35)]); for (let i = 0; i < (nhe ? 60 : 130); i++) { const x = rnd(bb[0] - 60, bb[2] + 60), y = rnd(bb[1] - 60, bb[3] + 60); if (D(x, y) > 32) cho.push([x, y, 1 + rnd(1)]); } for (const s of [-1, 1]) for (let i = 0; i < 14; i++) { const a = (i / 13 - 0.5) * PI, r = san.R + 9; cho.push([s * (san.A + r * cos(a)), r * sin(a), 0.9 + rnd(0.4)]); }
     const b = new Batch(); for (const y of [-san.R - 6.5, san.R + 6.5]) for (let x = -san.A; x < san.A; x += 40) if (D(x, y) > 0.5) { const s = y > 0 ? 1 : -1; b.cyl(0.07, 0.1, 7, '#9aa4a9', x, 0.12, -y, { n: 8, m: 'metal' }).box(0.12, 0.1, 2.4, '#9aa4a9', x, 7.05, -y + s * 1.1).box(0.3, 0.1, 0.7, '#f3f1df', x, 6.97, -y + s * 2.2); } b.into(g, false);
     const c = ['#c8372f', '#e9edf0', '#2b5c9e', '#30363b', '#d8a72c', '#8a949b', '#f4f4f2', '#3c7d5a']; for (let i = 0; i < (nhe ? 7 : 12); i++) { const o = xePhu(c[i % 8], i % 5 === 3); g.add(o); ra.xeKhac.push({ o, s: i * 2017 / 12 + 90, v: 9.2 + (i % 3) * 0.1, nguoc: true }); }
-    ra.nguoi = person({ coat: '#d8553f', leg: '#2d3a52', long: true }); ra.nguoi.visible = false; g.add(ra.nguoi);
+    ra.nguoi = nguoi('ban-hang'); ra.nguoi.visible = false; g.add(ra.nguoi);
   } else {
     const n = nhe ? 70 : san.loai === 'oto' ? 190 : 90, F2 = san.via ? 26 : 22; for (let i = 0; i < n * 5 && cho.length < n; i++) { const x = rnd(bb[0] - F2, bb[2] + F2), y = rnd(bb[1] - F2, bb[3] + F2); if (D(x, y) < (san.loai === 'oto' ? 5.5 : 5) || !xaBien(x, y, 4)) continue; if (san.loai === 'oto' && abs(x) < 24 && y > -san.Y + 6 && y < -12 && x > 2) continue; if (abs(x - cx) < 16 && y > bb[3] + 3 && y < bb[3] + 21) continue; if (cho.every(([u, v]) => hypot(u - x, v - y) > 3.6)) cho.push([x, y, 0.75 + rnd(0.6)]); }
     nhaDieuHanh(g, cx, bb[3] + 11, 0);

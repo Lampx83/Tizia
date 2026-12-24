@@ -1,7 +1,8 @@
 // Trường Dược: đo huyết áp, truyền dịch, hút thuốc cho trẻ, pha loãng, cấp phát thuốc.
 // Công thức và mức sai lệch cho phép giữ như các bài 2D trước đây.
 import { THREE, PI, sin, cos, abs, min, max, round, floor, V3, clamp, lerp, so } from './core.js?v=2';
-import { rbox, person } from '/js/3d/kit.js?v=2';
+import { rbox } from '/js/3d/kit.js?v=2';
+import { nguoi, songNguoi } from '../nguoi/nguoi.js?v=1';
 
 const boc = (a) => a[floor(Math.random() * a.length)], F = '"Be Vietnam Pro",Inter,TiziaIcon,system-ui,sans-serif';
 const hop = (L, w, h, d, r, m, x, y, z, p) => L.mesh(rbox(w, h, d, r), m, x, y, z, p);
@@ -90,7 +91,7 @@ export function hutThuoc(L) {
   const dich = L.mesh(new THREE.CylinderGeometry(Rr - 0.02, Rr - 0.02, 1, 32), L.mat('#e4572e', { transparent: true, opacity: 0.82, roughness: 0.1 }), 0, 0, 0, o), pit = new THREE.Group(); o.add(pit); L.cyl(Rr - 0.012, 0.1, '#2b343b', 0, 0.05, 0, pit); L.box(0.1, H + 0.05, 0.1, '#f2f6f8', 0, H / 2 + 0.1, 0, pit); L.cyl(0.24, 0.06, '#f2f6f8', 0, H + 0.14, 0, pit); hop(L, 0.8, 0.07, 0.6, 0.03, '#b9c8cf', 1.15, 0.035, 0.1); L.cyl(0.04, 1.7, '#b9c8cf', 1.15, 0.85, -0.32); L.box(0.12, 0.08, 0.35, '#b9c8cf', 1.15, 1.35, -0.2);
   const moi = () => { for (;;) { const k = boc(Object.keys(THUOC)), w = 8 + floor(Math.random() * 18), t = THUOC[k], lieu = min(t[1] * w, t[2]), ml = lieu / t[3]; if (ml <= 10 && (!q || q.k !== k)) { q = { k, w, t, lieu, ml, qua: t[1] * w > t[2] }; break; } }
     dung = false; mau = q.t[5]; dich.material.color.set(mau); so1.viet(`${q.w} kg`); nh.material.map?.dispose(); nh.material.map = L.tex(768, 420, (c) => { c.fillStyle = '#fff'; c.fillRect(0, 0, 768, 420); c.fillStyle = mau; c.fillRect(0, 0, 768, 84); c.fillStyle = '#13263a'; c.textAlign = 'center'; c.font = `800 92px ${F}`; c.fillText(q.t[0], 384, 212); c.font = `700 66px ${F}`; c.fillText(q.t[4], 384, 320); }); nh.material.needsUpdate = true;
-    if (be) can.remove(be); be = person({ coat: boc(['#ff9d6b', '#7cc5ff', '#ffd36b', '#9ad48a']), leg: '#3b5a8a', long: Math.random() < 0.5, k: 0.52 + q.w / 25 * 0.36 }); be.position.y = 0.12; can.add(be); if (L.v.ml) L.put('ml', 0); L.showGoal?.(); };
+    if (be) can.remove(be); be = nguoi('be-trai', { k: (0.52 + q.w / 25 * 0.36) * 1.2 }); be.position.y = 0.12; can.add(be); if (L.v.ml) L.put('ml', 0); L.showGoal?.(); };
   setTimeout(moi); q = { w: 0, t: THUOC.paracetamol, ml: 1 };
   const viec = (i) => ({ text: () => `Hút đủ một lần uống cho bé ${q.w} kg`, start: () => { if (i) moi(); }, ok: () => dung });
   return {
@@ -99,7 +100,7 @@ export function hutThuoc(L) {
     set(k) { if (k !== 'k' || dung) return; const d = abs(L.v.ml - q.ml); if (d <= max(0.2, q.ml * 0.05)) { dung = true; L.say(`Đúng. ${so(q.lieu, 0)} mg : ${q.t[3]} mg/mL = ${so(q.ml)} mL.`, 4500); } else L.say(q.qua && abs(L.v.ml - q.t[1] * q.w / q.t[3]) < 0.4 || q.qua ? `Chưa đúng. Nhớ liều tối đa một lần là ${q.t[2]} mg.` : 'Chưa đúng. Lấy số mg cần uống chia cho số mg trong 1 mL.', 6000); },
     read: () => [['Cân nặng', `${q.w} kg`], ['Liều một lần', `${q.t[1]} mg/kg`], ['Tối đa một lần', `${q.t[2]} mg`], ['Trong 1 mL', `${q.t[3]} mg`]],
     goals: [viec(0), viec(1), viec(2)],
-    tick(dt, T) { tV += ((L.v.ml || 0) - tV) * min(1, dt * 12); const h = tV / 10 * H * 0.94 + 0.01; dich.scale.y = max(0.002, h); dich.position.y = h / 2; dich.visible = tV > 0.03; pit.position.y = h; if (be && !L.calm) be.rotation.y = sin(T * 0.9) * 0.18; },
+    tick(dt, T) { tV += ((L.v.ml || 0) - tV) * min(1, dt * 12); const h = tV / 10 * H * 0.94 + 0.01; dich.scale.y = max(0.002, h); dich.position.y = h / 2; dich.visible = tV > 0.03; pit.position.y = h; if (be) songNguoi(be, T, { vui: 0.6 }); if (be && !L.calm) be.rotation.y = sin(T * 0.9) * 0.18; },
   };
 }
 
