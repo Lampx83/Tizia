@@ -1,4 +1,4 @@
-// DATA seed source — 14 mẫu hoa cây thuốc cho phòng "Phân tích hoa" (/phan-tich-hoa).
+// DATA seed source — 15 mẫu hoa cho phòng "Phân tích hoa" (/phan-tich-hoa).
 // Collection DB: pharm-phan-tich-hoa
 //
 // ⚠️ NGUỒN. Số lượng, kiểu dính, kích thước, vị trí bầu lấy từ mô tả loài/chi trong
@@ -10,6 +10,7 @@
 //
 // Quy ước:
 //   mau      mã mô hình 3D trong web-next/public/sim3d/flowers.js; mẫu đầu là mẫu phân tích
+//            (`bo` riêng trong một mẫu ghi đè mô tả bộ phận khi mẫu đó khác loài chính)
 //   bo       mã bộ phận (khớp `part` trong mô hình) → { ten, mo }
 //   dap      đáp án phiếu phân tích; mảng: phần tử ĐẦU là đáp án chính, sau là cách ghi chấp nhận
 //   so       hoa đồ: góc theo độ, 0 = phía trục (trên), chạy theo chiều kim đồng hồ
@@ -154,7 +155,10 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'bach-hop', ten: 'Bách hợp', la: 'Lilium brownii F.E.Br. ex Miellez', ho: 'Liliaceae', hoVi: 'họ Loa kèn', lop: 'Một lá mầm', mua: 'Hoa trắng hình phễu, dài 13–18 cm',
     boPhanDung: 'Vảy thân hành',
-    mau: [{ id: 'bach-hop', ten: 'Hoa' }, { id: 'bach-hop:canh', ten: 'Trên cành' }],
+    mau: [{ id: 'bach-hop', ten: 'Hoa' }, { id: 'bach-hop:hong', ten: 'Ly hồng', bo: {
+      'bao-ngoai': 'Ly hồng: 3 phiến hẹp, hồng đậm, mép nhạt, gốc trắng lục.', 'bao-trong': 'Ly hồng: 3 phiến rộng hơn, mép lượn sóng, gân giữa lõm thành rãnh.',
+      'nhi-ngoai': 'Ly hồng: chỉ nhị vàng lục, cong; bao phấn đỏ gạch, đính lưng, phủ kín hạt phấn.', 'nhi-trong': 'Ly hồng: 3 nhị giống vòng ngoài, đối diện 3 phiến trong.',
+      nhuy: 'Ly hồng: bầu hình trụ có 6 khía, vòi dài, núm to 3 thuỳ hay dính hạt phấn.', cuong: '' } }, { id: 'bach-hop:canh', ten: 'Trên cành' }],
     canh: { id: 'bach-hop:canh', kieu: 'Đơn độc hoặc vài hoa gần như tán', so: 'tan', mo: 'Các cuống hoa toả ra gần cùng một chỗ ở ngọn thân. Lá mọc rải rác quanh thân.' },
     bo: {
       'bao-ngoai': { ten: 'Phiến bao hoa vòng ngoài', mo: '3 phiến dài 13–18 cm, rộng 2–4,3 cm, mặt ngoài phớt tía, đầu cong ra.' },
@@ -169,7 +173,7 @@ export const FLOWER_SPECIMENS = [
     so: { bract: true, P: [{ n: 3, start: 60 }, { n: 3, start: 0 }], A: { at: [[60, 1], [180, 1], [300, 1], [0, 0], [120, 0], [240, 0]] }, G: { start: 60 } },
     cat: { n: 3, kieu: 'trung-tru', noan: 2, start: 60 },
     dauHieu: ['Hoa mẫu 3, đài và tràng giống nhau nên gọi chung là bao hoa', '6 nhị xếp hai vòng', 'Bầu trên 3 ô'],
-    luuY: ['Hoa mẫu 3 có 5 vòng: 2 vòng bao hoa, 2 vòng nhị, 1 vòng nhuỵ.'],
+    luuY: ['Hoa mẫu 3 có 5 vòng: 2 vòng bao hoa, 2 vòng nhị, 1 vòng nhuỵ.', 'Ly hồng là giống lai trồng làm cảnh cùng chi Lilium, dựng theo mẫu mổ thật, có cùng hoa thức với bách hợp.'],
     nguon: [`${FOC}, Liliaceae`, WD],
   },
   {
@@ -246,8 +250,8 @@ export const FLOWER_SPECIMENS = [
     bo: {
       'bao-ngoai': { ten: 'Phiến bao hoa ngoài cùng', mo: 'Vài phiến nhỏ, hơi lục, sớm rụng.' },
       'bao-hoa': { ten: 'Phiến bao hoa', mo: 'Nhiều phiến, dài 5–10 cm, rộng 3–5 cm, xếp xoắn.' },
-      nhi: { ten: 'Nhị (tua sen)', mo: 'Khoảng 200–400 nhị rời, đầu có phần phụ màu trắng hình chuỳ gọi là gạo sen.' },
-      nhuy: { ten: 'Lá noãn', mo: 'Các lá noãn rời, nằm chìm trong từng hốc của đế hoa; mỗi lá noãn 1 noãn.' },
+      nhi: { ten: 'Nhị (tua sen)', mo: 'Khoảng 200–400 nhị rời, đầu có phần phụ màu trắng hình chuỳ, cong như móc, gọi là gạo sen.' },
+      nhuy: { ten: 'Lá noãn', mo: 'Các lá noãn rời hình lọ, cổ thắt, đầu nhuỵ dẹt; mỗi cái nằm chìm trong một hốc của đế hoa, chứa 1 noãn.' },
       de: { ten: 'Đế hoa (gương sen)', mo: 'Hình nón ngược, xốp.' },
       cuong: { ten: 'Cuống hoa', mo: 'Dài, có gai nhỏ, vươn khỏi mặt nước.' },
     },
@@ -287,19 +291,19 @@ export const FLOWER_SPECIMENS = [
     mau: [{ id: 'buoi', ten: 'Hoa' }, { id: 'buoi:canh', ten: 'Trên cành' }],
     canh: { id: 'buoi:canh', kieu: 'Chùm hoặc hoa đơn độc', so: 'chum-ngan', mo: 'Nhiều hoa và nụ chụm trên một trục ngắn. Cuống lá có cánh.' },
     bo: {
-      dai: { ten: 'Đài hoa', mo: 'Hình chén, 3–5 thuỳ. Mẫu này 5 thuỳ.' },
-      canh: { ten: 'Cánh hoa', mo: '4–5 cánh rời, dày, dài 1,5–2 cm, có chấm túi tinh dầu.' },
-      nhi: { ten: 'Bó nhị', mo: '25–35 nhị, chỉ nhị dính nhau ở gốc thành nhiều bó.' },
+      dai: { ten: 'Đài hoa', mo: 'Hình chén dày, 3–5 thuỳ tù. Mẫu này 4 thuỳ.' },
+      canh: { ten: 'Cánh hoa', mo: '4–5 cánh rời, dày, dài khoảng 2 cm, cong úp xuống, có chấm túi tinh dầu. Mẫu này 4 cánh.' },
+      nhi: { ten: 'Bó nhị', mo: '25–35 nhị. Chỉ nhị trắng, dẹt, dính nhau thành nhiều bó, đứng thành ống quanh bầu.' },
       dia: { ten: 'Đĩa mật', mo: 'Vòng dày nằm giữa nhị và bầu.' },
-      nhuy: { ten: 'Bộ nhuỵ', mo: '10–15 lá noãn dính nhau, mỗi lá noãn một ô (sau là một múi); vòi dày, núm to.' },
+      nhuy: { ten: 'Bộ nhuỵ', mo: '10–15 lá noãn dính nhau, mỗi lá noãn một ô (sau là một múi); vòi trắng, to; núm dẹt, rộng hơn vòi.' },
       cuong: { ten: 'Cuống hoa', mo: '' },
     },
-    dap: { doiXung: 'deu', gioi: 'luong', K: ['(5)'], C: ['5', '4'], A: ['(∞)', '∞'], G: ['(∞)', '(11)'], bau: 'tren', o: ['10–15'], dinhNoan: 'trung-tru' },
+    dap: { doiXung: 'deu', gioi: 'luong', K: ['(4)', '(5)'], C: ['4', '5'], A: ['(∞)', '∞'], G: ['(∞)', '(12)'], bau: 'tren', o: ['10–15'], dinhNoan: 'trung-tru' },
     tkh: 'lop', phuG: '10–15',
-    so: { bract: true, K: { n: 5, start: 0, dinh: true, kieu: 'lop' }, C: { n: 5, start: 36, kieu: 'lop' }, A: { boNhieu: 5, moi: 6 }, D: 'vong', G: { start: 0 } },
-    cat: { n: 11, kieu: 'trung-tru', noan: 1 },
+    so: { bract: true, K: { n: 4, start: 0, dinh: true, kieu: 'lop' }, C: { n: 4, start: 45, kieu: 'lop' }, A: { boNhieu: 5, moi: 5 }, D: 'vong', G: { start: 0 } },
+    cat: { n: 12, kieu: 'trung-tru', noan: 1 },
     dauHieu: ['Lá và cánh có túi tiết tinh dầu', 'Đĩa mật nằm trong vòng nhị', 'Bầu nhiều ô, đính noãn trung trụ'],
-    luuY: ['Số nhị: FOC ghi 25–35, nguồn khác ghi 16–30. Mô hình có 30 nhị chia 5 bó.', 'Số ô: 10–15, có khi tới 19. Mô hình 11 ô.'],
+    luuY: ['Số nhị: FOC ghi 25–35, nguồn khác ghi 16–30. Mô hình có 25 nhị chia 5 bó.', 'Số ô: 10–15, có khi tới 19. Mô hình 12 ô.', 'Mô hình dựng theo một hoa mổ thật có 4 cánh. Hoa 5 cánh, đài 5 thuỳ cũng thường gặp, ghi K(5) C5 vẫn được tính đúng.'],
     nguon: [`${FOC}, Rutaceae`, WD],
   },
   {
@@ -323,17 +327,36 @@ export const FLOWER_SPECIMENS = [
     luuY: ['Bầu không dính vào đế hoa nên vẫn là bầu trên, dù nằm thấp trong chén.', 'Đính noãn mép suy ra từ bầu 1 lá noãn có 2 noãn, chưa đối chiếu mô tả riêng của loài.'],
     nguon: [`${FOC}, Rosaceae`, WD],
   },
+  {
+    id: 'lay-on', ten: 'Lay ơn', la: 'Gladiolus × gandavensis Van Houtte', ho: 'Iridaceae', hoVi: 'họ La dơn', lop: 'Một lá mầm', mua: 'Hoa hình phễu, nhiều màu; mẫu này màu san hô, rộng khoảng 10 cm',
+    boPhanDung: 'chưa xác minh, cây trồng làm cảnh',
+    mau: [{ id: 'lay-on', ten: 'Hoa' }, { id: 'lay-on:canh', ten: 'Trên cành' }],
+    canh: { id: 'lay-on:canh', kieu: 'Bông ở ngọn', so: 'bong', mo: 'Hoa không cuống, mỗi hoa có hai lá bắc xanh ở gốc, cùng quay về một phía và nở từ dưới lên. Lá hình gươm xếp hai dãy.' },
+    bo: {
+      'la-bac': { ten: 'Lá bắc', mo: '2 lá bắc màu lục ôm lấy bầu và gốc ống bao hoa.' },
+      'bao-hoa': { ten: 'Bao hoa', mo: '6 phiến màu như cánh hoa, xếp 2 vòng, gốc dính thành ống hẹp hơi cong. Phiến phía trên lớn nhất, che bộ nhị.' },
+      nhi: { ten: 'Bộ nhị', mo: '3 nhị đính trên ống bao hoa, cùng nghiêng về một phía dưới phiến trên. Bao phấn dài, tím hồng, gốc hình mũi tên.' },
+      nhuy: { ten: 'Bộ nhuỵ', mo: '3 lá noãn dính nhau. Bầu dưới, 3 góc tù; vòi mảnh, dài hơn nhị, đầu chia 3 nhánh dẹt.' },
+    },
+    dap: { doiXung: 'khong-deu', gioi: 'luong', P: ['(3+3)'], A: ['3'], G: ['(3)'], bau: 'duoi', o: ['3'], dinhNoan: 'trung-tru' },
+    tkh: 'lop',
+    so: { bract: true, P: [{ n: 3, start: 60, dinh: true }, { n: 3, start: 0, dinh: true }], A: { at: [[60, 1], [180, 1], [300, 1]], tren: true }, G: { start: 60 } },
+    cat: { n: 3, kieu: 'trung-tru', noan: 2, start: 60 },
+    dauHieu: ['Hoa mẫu 3, bao hoa dính thành ống ở gốc', 'Chỉ có 3 nhị', 'Bầu dưới 3 ô, vòi chia 3 nhánh', 'Lá hình gươm xếp hai dãy'],
+    luuY: ['Mô hình dựng theo một hoa mổ thật; số đo là ước lượng từ ảnh.', '3 nhị ứng với vòng nhị ngoài của hoa mẫu 3, vòng trong không còn.', 'Các giống lay ơn trồng là cây lai, hình dạng và màu hoa rất khác nhau.', 'Nguồn đã tra chỉ ghi công dụng làm cảnh. Chưa xác minh công dụng làm thuốc.'],
+    nguon: ['Flora of North America, chi Gladiolus và họ Iridaceae', 'iPlant 植物智, Gladiolus × gandavensis', WD],
+  },
 ];
 
 for (const s of FLOWER_SPECIMENS) { s.qua = FLOWER_FRUITS[s.id]; s.mau.push({ id: `${s.id}:qua`, ten: 'Quả' }, { id: `${s.id}:hat`, ten: 'Hạt' }); }
 
-// Khoá lưỡng phân định họ — chỉ dùng cho 14 mẫu của phòng này.
+// Khoá lưỡng phân định họ — chỉ dùng cho 15 mẫu của phòng này.
 export const FLOWER_KEY = {
   id: '_khoa', loai: 'khoa',
   buoc: [
     { id: 1, a: ['Hoa tụ thành cụm hoa đầu, bao phấn dính thành ống quanh vòi', 'Asteraceae'], b: ['Không như vậy', 2] },
     { id: 2, a: ['Hoa mẫu 3', 3], b: ['Hoa mẫu 4, mẫu 5 hoặc nhiều', 4] },
-    { id: 3, a: ['6 nhị, hoa đều, bầu trên', 'Liliaceae'], b: ['1 nhị hữu thụ, có cánh môi, bầu dưới', 'Zingiberaceae'] },
+    { id: 3, a: ['6 nhị, hoa đều, bầu trên', 'Liliaceae'], b: ['1 hoặc 3 nhị, bầu dưới', 14] },
     { id: 4, a: ['Bầu dưới', 5], b: ['Bầu trên', 6] },
     { id: 5, a: ['Hoa đơn tính, 3 lá noãn, dây leo có tua cuốn', 'Cucurbitaceae'], b: ['Hoa lưỡng tính, 2 lá noãn, cụm hoa tán', 'Apiaceae'] },
     { id: 6, a: ['Nhiều lá noãn rời, chìm trong đế hoa hình nón ngược', 'Nelumbonaceae'], b: ['Không như vậy', 7] },
@@ -341,8 +364,9 @@ export const FLOWER_KEY = {
     { id: 8, a: ['Các cánh hoa dính nhau thành ống', 9], b: ['Các cánh rời, hoặc chỉ dính 2 cánh', 11] },
     { id: 9, a: ['Tràng hai môi, 4 nhị, bầu 4 thuỳ', 'Lamiaceae'], b: ['Tràng đều, 5 nhị', 10] },
     { id: 10, a: ['Hai bầu rời, chung một vòi', 'Apocynaceae'], b: ['Một bầu do 2 lá noãn dính nhau', 'Solanaceae'] },
-    { id: 11, a: ['4 cánh xếp chữ thập, 6 nhị: 4 dài 2 ngắn', 'Brassicaceae'], b: ['Hoa mẫu 5', 12] },
+    { id: 11, a: ['4 cánh xếp chữ thập, 6 nhị: 4 dài 2 ngắn', 'Brassicaceae'], b: ['Không như vậy', 12] },
     { id: 12, a: ['Tràng hình bướm, nhị (9)+1', 'Fabaceae'], b: ['Hoa đều, nhị nhiều', 13] },
+    { id: 14, a: ['3 nhị, không có cánh môi', 'Iridaceae'], b: ['1 nhị hữu thụ, có cánh môi', 'Zingiberaceae'] },
     { id: 13, a: ['Có đĩa mật, bầu nhiều ô, cánh có túi tinh dầu', 'Rutaceae'], b: ['Đế hoa hình chén, 1 lá noãn', 'Rosaceae'] },
   ],
 };

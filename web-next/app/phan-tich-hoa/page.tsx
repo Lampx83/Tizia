@@ -13,7 +13,7 @@ type Dap = { doiXung: string; gioi: string; K?: string[]; C?: string[]; P?: stri
 type Qua = { ten: string; mo: string; hat: string; dung?: string; dap: Record<string, string[]>; bo: Record<string, { ten: string; mo: string }>; luuY: string[]; nguon: string[] };
 type Mau = {
   id: string; ten: string; la: string; ho: string; hoVi: string; lop: string; mua: string; boPhanDung: string;
-  mau: { id: string; ten: string }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh: string; phu?: { E?: string };
+  mau: { id: string; ten: string; bo?: Record<string, string> }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh: string; phu?: { E?: string };
   so: SoDo; cat: Cat; dauHieu: string[]; luuY: string[]; nguon: string[]; qua?: Qua;
 };
 type Buoc = { id: number; a: [string, string | number]; b: [string, string | number] };
@@ -133,7 +133,7 @@ export default function Page() {
     window.addEventListener('tizia-flower-lab', start);
     if (window.TiziaFlowerLab) start();
     else if (!document.getElementById('tizia-flower-lab')) {
-      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=7';
+      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=8';
       sc.onerror = () => setLoi('Không tải được phần dựng hình 3D. Kiểm tra mạng rồi tải lại trang.'); document.head.appendChild(sc);
     }
     return () => { huy = true; window.removeEventListener('tizia-flower-lab', start); lab.current?.dispose(); lab.current = null; setReady(false); };
@@ -174,7 +174,8 @@ export default function Page() {
     submitAttempt({ version: 'phan-tich-hoa', score, correct: okQ, total: cauQ.length, durationMs: Date.now() - t0.current, details: { mau: m.id, phan: 'qua-hat' } });
     if (score >= 70) markSpaceDone('phan-tich-hoa');
   };
-  const boCua = (x: string) => (laQua ? m?.qua?.bo[x] : m?.bo[x]);
+  const boRieng = m?.mau.find((v) => v.id === mauId)?.bo;
+  const boCua = (x: string) => { const g = laQua ? m?.qua?.bo[x] : m?.bo[x]; return g && !laQua && boRieng?.[x] !== undefined ? { ...g, mo: boRieng[x] } : g; };
   const catNgang = () => { if (!laQua) { setNgang(!ngang); return; } lab.current?.cut(ngang ? false : 'ngang'); setNgang(!ngang); setCut(false); };
   const catDoc = () => { lab.current?.cut(!cut); setCut(!cut); if (laQua) setNgang(false); };
   const cum = m?.canh?.id === mauId ? m.canh : null, canh = !!cum;

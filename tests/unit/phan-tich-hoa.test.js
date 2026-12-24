@@ -24,7 +24,7 @@ test('mỗi mẫu có mô hình 3D và đủ mục phiếu', () => {
   }
 });
 
-test('khoá định họ dẫn tới đúng 14 họ, mỗi họ một lần', () => {
+test('khoá định họ dẫn tới đúng 15 họ, mỗi họ một lần', () => {
   const by = new Map(FLOWER_KEY.buoc.map((b) => [b.id, b]));
   const walk = (id) => [by.get(id).a[1], by.get(id).b[1]].flatMap((d) => (typeof d === 'number' ? walk(d) : [d]));
   assert.deepEqual(walk(1).sort(), FLOWER_SPECIMENS.map((s) => s.ho).sort());

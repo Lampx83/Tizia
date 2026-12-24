@@ -162,6 +162,7 @@ export function CumHoa({ so }: { so: string }) {
   else if (so === 'xim') { truc(116, 34); doi(92); doi(64, 0.8); o.push([60, 26, 9]); nhanh(60, 64, 42, 40, 6); nhanh(60, 64, 78, 42, 4.5); }
   else if (so === 'chac') { truc(116, 74); L.push('M60 74Q34 56 26 24', 'M60 74Q86 56 94 24'); nhanh(60, 74, 60, 46, 9); o.push([26, 20, 5], [94, 20, 5]); la.push('M38 50Q24 48 12 54', 'M82 50Q96 48 108 54'); }
   else if (so === 'chum') { truc(116, 8); [92, 78, 64, 50, 37, 25, 15].forEach((y, i) => nhanh(60, y, 60 + (i % 2 ? -1 : 1) * (24 - i * 2.4), y - 5, 8 - i)); o.push([60, 7, 1.8]); }
+  else if (so === 'bong') { truc(116, 8); [92, 76, 60, 45, 32, 21, 12].forEach((y, i) => { const s = i % 2 ? -1 : 1, r = 8.5 - i; o.push([60 + s * (r + 1), y - 3, r]); la.push(`M60 ${y + 2}Q${60 + s * r} ${y + 7} ${60 + s * (2 * r + 1)} ${y + 1}`); }); }
   else if (so === 'chum-mau') { truc(116, 8); mot(108, -1); [88, 68, 49, 32, 18].forEach((y, i) => [-1, 1].forEach((s) => { const k = 1 - i * 0.15; nhanh(60, y, 60 + 24 * k * s, y - 8, 6.5 * k); nhanh(60, y, 60 + 19 * k * s, y + 5, 5.5 * k); })); }
   else if (so === 'chum-ngan') { truc(116, 34); [[84, 26, 44], [84, 94, 44], [70, 36, 26], [70, 84, 26], [54, 49, 16], [54, 71, 16]].forEach(([y, x, yy], i) => nhanh(60, y, x, yy, 8.5 - i)); o.push([60, 20, 2.6]); }
   else if (so === 'vong') { truc(116, 6); [92, 62, 34, 13].forEach((y, i) => { doi(y, 1.1 - i * 0.2); [-17, -10, 10, 17].forEach((x) => o.push([60 + x * (1 - i * 0.16), y - Math.abs(x) / 5, 5 - i])); }); }

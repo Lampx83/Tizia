@@ -203,6 +203,14 @@ export function antherGeo(L, w) {
   return mergeGeometries([one(-1), one(1), blob(w * 0.16, L * 0.4, w * 0.2, [0, 0, w * 0.08], 8)]);
 }
 
+/** Bao phấn dài, cong queo, đã mở và dính hạt phấn; gốc ở (0,0,0), mọc theo +Y rồi cong về −Z. */
+export function phanCong(L, w, { k = 0.5, lech = 0, hat = 14, seed = 'phan' } = {}) {
+  const rnd = rng(seed), at = (t) => [lech * t * t * L, L * (t - k * 0.32 * t * t), -k * L * t * t * 0.8];
+  const o = (s) => sweep([0, 0.25, 0.5, 0.75, 1].map((t) => { const p = at(t); return [p[0] + s * w * 0.25, p[1], p[2]]; }), (t) => w * 0.3 * Math.pow(Math.max(0.02, Math.sin(Math.PI * clamp(0.06 + t * 0.9, 0, 1))), 0.4), 12, 7), out = [o(-1), o(1)];
+  for (let i = 0; i < hat; i++) { const p = at(rnd()), a = rnd() * 6.283, r = w * (0.13 + 0.09 * rnd()); out.push(blob(r, r, r, [p[0] + Math.cos(a) * w * 0.42, p[1], p[2] + Math.sin(a) * w * 0.26], 5)); }
+  return mergeGeometries(out);
+}
+
 /** Gộp nhiều hình (bỏ thuộc tính lệch nhau) để vẽ một lần. */
 export function merge(list) {
   return mergeGeometries(list.map((g) => {
@@ -369,7 +377,7 @@ export function stamen(o) {
   const { L, ang = 10, r = 0.03, aL = 0.3, aW = 0.12, pose = 0, dy = 0.4, flat = 1 } = o;
   const sp = spine(L, ang), pts = Array.from({ length: 7 }, (_, i) => { const p = sp(i / 6); return [0, p.y, -p.r]; });
   const fil = sweep(pts, (t) => r * (1.25 - 0.5 * t), 16, 8); if (flat !== 1) fil.scale(flat, 1, 1);
-  const an = antherGeo(aL, aW), end = sp(1), a = end.a + pose * RAD;
+  const an = o.geo ? o.geo.clone() : antherGeo(aL, aW), end = sp(1), a = end.a + pose * RAD;
   an.translate(0, aL * dy, 0); an.rotateX(-a); an.translate(0, end.y, -end.r);
   return { fil, an, end };
 }

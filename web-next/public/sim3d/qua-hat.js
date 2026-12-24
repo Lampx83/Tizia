@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────
-// Quả và hạt của 14 loài trong phòng Phân tích hoa (mã "<loài>:qua", "<loài>:hat").
+// Quả và hạt của 15 loài trong phòng Phân tích hoa (mã "<loài>:qua", "<loài>:hat").
 // Mọi phần là KHỐI ĐẶC KÍN để dao cắt được cả dọc lẫn ngang (flower-lab.js tự tô mặt cắt).
 // Đơn vị cm thật; +Y dọc trục quả; dao dọc đi qua x = 0. Kích thước theo Flora of China.
 // ─────────────────────────────────────────────────────────────────────────
@@ -312,10 +312,25 @@ function daoHat() {
   return hat({ S, tv: 0.022, voMat: van([[0, '#8f4f27'], [0.5, '#a9632f'], [1, '#95552a']], { veins: 17, vein: 'rgba(70,30,12,0.55)', vw: 1.4, rough: 0.8 }), voCat: 0x8a4f28, la: { t: 0.026, cat: 0xfffaf0 }, truc: que([[0, 0.8, 0], [0, 0.7, 0], [0, 0.55, 0]], 0.045, 14, 10) });
 }
 
+// ── 15. Lay ơn: quả nang 3 mảnh, hạt dẹt có cánh rộng ───────────────────────
+function layQua() {
+  const b = new Qua({ ngangY: 1.5, xoay: 30 }), S = tron([[0, 0], [0.32, 0.04], [0.62, 0.55], [0.86, 1.5], [0.84, 2.2], [0.56, 2.72], [0.18, 2.86], [0, 2.82]], (r, y, u, th) => [r * (1 + 0.09 * cos(3 * th) + 0.035 * cos(6 * th)), y + 0.05 * sin(PI * u) * cos(3 * th)]), V = van([[0, '#9aa25e'], [0.5, '#b9a56a'], [1, '#a5874f']], { veins: 25, vein: 'rgba(90,70,30,0.32)' });
+  [0, 120, 240].forEach((a) => b.khoi('manh-vo', 'Q1', [[vo(S, 0.06, a, 59.7, 60, 60), V, 0xd9cf9a]], { a, quay: -34 }));
+  b.khoi('vach', 'Q4', [[vach(S, 0.075, 3, 0, 0.022, 0.09, 50), mau(0xe3dcae), 0xf0ebcb]]);
+  const dia = merge([dac(than(0.035, 0.5, 0.44, { p: 0.35 }), 0, 8, 22), dac(than(0.09, 0.24, 0.2, { p: 0.7 }), 0, 8, 14)]);
+  [60, 180, 300].forEach((a) => { const ds = []; for (let i = 0; i < 17; i++) for (const d of [-1, 1]) { const y = 0.5 + i * 0.122, k = min(1, 0.5 + 0.55 * sin(PI * min(1, y / 2.9))), c = cuc(a, 0.42 * k, y), e = cuc(a + 90, d * 0.235 * k, 0); ds.push(dat(dia, [c[0] + e[0], y, c[2] + e[2]], [8 * d, a, 6 * d], k * 0.94)); } b.khoi('hat', 'X2', [[merge(ds), mau(0x9c6a32, { rough: 0.8 }), 0xefe3bd]], { a, n: 34, no: cuc(a, 0.16, 0) }); });
+  return b.cuong([[0, 0.03, 0], [0, -0.4, 0], [0.06, -0.9, 0]], 0.13);
+}
+function layHat() {
+  const S = than(0.36, 0.32, 0.17, { p: 0.75 }), canh = vong(than(0.98, 0.72, 0.026, { p: 0.86, mod: (u, th) => 1 + 0.035 * sin(5 * th + u * 6) }), than(0.32, 0.28, 0.02, { p: 0.6 }), 40, 60);
+  return hat({ S, tv: 0.012, voMat: mau(0x8a5526, { rough: 0.8 }), voCat: 0x6f431f, nhu: true, phoi: [[que([[0, -0.11, 0], [0, 0, 0.01], [0, 0.08, 0]], 0.02, 20, 10), PHOI]],
+    ngoai: (b) => b.khoi('canh-hat', 'X1', [[canh, tissue({ color: 0xc08a48, rough: 0.7, glow: 0.2, trans: 0.7 }), 0xc08a48]], { no: [-0.32, 0, 0] }) });
+}
+
 Object.assign(FLOWERS, {
   'dam-but:qua': damButQua, 'dam-but:hat': damButHat, 'dua-can:qua': duaCanQua, 'dua-can:hat': duaCanHat, 'ca-doc-duoc:qua': caQua, 'ca-doc-duoc:hat': caHat,
   'dau-van-trang:qua': dauQua, 'dau-van-trang:hat': dauHat, 'cai-canh:qua': caiQua, 'cai-canh:hat': caiHat, 'ich-mau:qua': ichQua, 'ich-mau:hat': ichHat,
   'bach-hop:qua': bachQua, 'bach-hop:hat': bachHat, 'rieng:qua': riengQua, 'rieng:hat': riengHat, 'cuc-hoa-vang:qua': cucQua, 'cuc-hoa-vang:hat': cucHat,
   'tieu-hoi:qua': hoiQua, 'tieu-hoi:hat': hoiHat, 'sen:qua': senQua, 'sen:hat': senHat, 'muop-dang:qua': muopQua, 'muop-dang:hat': muopHat,
-  'buoi:qua': buoiQua, 'buoi:hat': buoiHat, 'dao:qua': daoQua, 'dao:hat': daoHat,
+  'buoi:qua': buoiQua, 'buoi:hat': buoiHat, 'dao:qua': daoQua, 'dao:hat': daoHat, 'lay-on:qua': layQua, 'lay-on:hat': layHat,
 });

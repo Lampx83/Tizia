@@ -1,4 +1,4 @@
-// Phần QUẢ và HẠT của 14 loài trong phòng "Phân tích hoa"; pharm-phan-tich-hoa.js gộp vào từng mẫu (trường `qua`).
+// Phần QUẢ và HẠT của 15 loài trong phòng "Phân tích hoa"; pharm-phan-tich-hoa.js gộp vào từng mẫu (trường `qua`).
 //
 // ⚠️ NGUỒN. Loại quả, kích thước, số hạt: mô tả loài hoặc chi trong Flora of China (FOC). Nội nhũ, số lá mầm:
 // Watson & Dallwitz (WD) ở cấp họ. Nguồn khác ghi ở `nguon`. Mục nào nguồn không nói rõ thì KHÔNG hỏi trong phiếu
@@ -100,5 +100,11 @@ export const FLOWER_FRUITS = {
     dap: { loai: ['hach'], vo: ['nac'], mo: ['khong'], soHat: ['1'], phu: ['khong'], noiNhu: ['khong'], laMam: ['2'] },
     bo: { 'vo-ngoai': b('Vỏ quả ngoài', 'Mỏng, phủ lông tơ.'), thit: b('Vỏ quả giữa (thịt)', 'Mọng nước, trắng, vàng hoặc đỏ. Phần ăn được.'), hach: b('Hạch (vỏ quả trong)', 'Hoá đá, mặt có rãnh và hố. Đây là vỏ quả, không phải vỏ hạt.'), hat: b('Hạt (Đào nhân)', 'Nằm trong hạch.'), cuong: b('Cuống quả', 'Rất ngắn, nằm trong hõm.'), 'vo-hat': b('Vỏ hạt', 'Mỏng, nâu đỏ, có vân dọc.'), 'la-mam': b('Lá mầm', 'Hai lá dày, nhiều dầu.'), 'choi-re': CHOI_RE },
     luuY: ['Bầu có 2 noãn nhưng thường chỉ 1 thành hạt.', 'Nhân hạt có amygdalin, ăn sống nhiều có thể ngộ độc.'], nguon: [`${FOC}, Rosaceae`, WD],
+  },
+  'lay-on': {
+    ten: 'Quả nang', mo: 'Hình bầu dục hoặc trứng ngược, 3 ô, chín thì nứt thành 3 mảnh.', hat: 'Dẹt, có cánh mỏng bao quanh.',
+    dap: { loai: ['nang'], vo: ['kho'], mo: ['co'], soHat: ['nhieu'], phu: ['canh'], noiNhu: ['co'], laMam: ['1'] },
+    bo: { 'manh-vo': b('Mảnh vỏ quả', '3 mảnh, mỗi mảnh mang một vách ở giữa.'), vach: b('Vách và trục giữa', 'Chia quả thành 3 ô.'), hat: b('Hạt', 'Nhiều hạt dẹt xếp chồng trong mỗi ô.'), cuong: b('Trục bông', 'Đoạn trục mang quả; hoa và quả không có cuống riêng.'), 'canh-hat': b('Cánh hạt', 'Màng mỏng quanh hạt, giúp hạt bay theo gió.'), 'vo-hat': VO_HAT, 'noi-nhu': NOI_NHU, phoi: b('Phôi', 'Hình que nhỏ, 1 lá mầm.') },
+    luuY: ['Kích thước quả, hạt và số hạt trong mô hình là minh hoạ, chưa có số đo từ nguồn.', 'Lay ơn cắt cành thường không kịp kết quả.'], nguon: ['iPlant 植物智, Gladiolus × gandavensis (quả, hạt)', WD],
   },
 };

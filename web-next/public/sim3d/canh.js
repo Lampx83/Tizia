@@ -221,8 +221,8 @@ function buoi() {
   b.la(M, { ...lo, L: 7.4, W: 4.4, pet: 2, th: 286, y: -3.4, z: -0.4, a: 58, cong: 30 }).la(M, { ...lo, L: 7, W: 4.2, pet: 1.9, th: 62, y: -2.6, z: -0.4, a: 62, cong: 34 });
   const no = [[[-0.45, 0, 2.2], [-0.12, 0.2, 1]], [[0.7, 2.7, 0.5], [0.2, 1, 0.55]], [[2.7, 1.1, 0.4], [0.9, 0.5, 0.55]], [[-2.6, 0.7, 0.2], [-1, 0.22, 0.4]]];
   no.forEach(([p, d], i) => { b.dat('hoa', F, p, d, [1.1, 1, 0.98, 0.94][i]); c.push([[0, [-0.8, 1.5, 0.6, -0.2][i], -0.1], p, d]); });
-  const bud = nuHoa({ r: 0.62, L: 1.75, m: 0.52, tu: 0.84, khia: 5, y0: 0.12, tex: vang([[0, '#9fbe34'], [0.28, '#c6d86c'], [0.52, '#f3f3d6'], [0.86, '#fbfaf0'], [1, '#c9d870']], 'rgba(170,185,90,0.25)'), dai: { prof: [[0.15, 0], [0.36, 0.06], [0.48, 0.3]], sau: 0.3, mat: green('#7da82f', '#a9c84c') } });
-  const non = nuHoa({ r: 0.62, L: 1.4, m: 0.5, tu: 0.84, khia: 5, y0: 0.12, tex: vang([[0, '#8fb32c'], [0.6, '#b9d150'], [1, '#d3e07c']], 'rgba(120,150,40,0.3)'), dai: { prof: [[0.15, 0], [0.38, 0.06], [0.5, 0.32]], sau: 0.3, mat: green('#7da82f', '#a9c84c') } });
+  const bud = nuHoa({ r: 0.62, L: 1.75, m: 0.52, tu: 0.84, khia: 4, y0: 0.12, tex: vang([[0, '#9fbe34'], [0.28, '#c6d86c'], [0.52, '#f3f3d6'], [0.86, '#fbfaf0'], [1, '#c9d870']], 'rgba(170,185,90,0.25)'), dai: { prof: [[0.15, 0], [0.36, 0.06], [0.48, 0.3]], sau: 0.3, mat: green('#7da82f', '#a9c84c') } });
+  const non = nuHoa({ r: 0.62, L: 1.4, m: 0.5, tu: 0.84, khia: 4, y0: 0.12, tex: vang([[0, '#8fb32c'], [0.6, '#b9d150'], [1, '#d3e07c']], 'rgba(120,150,40,0.3)'), dai: { prof: [[0.15, 0], [0.38, 0.06], [0.5, 0.32]], sau: 0.3, mat: green('#7da82f', '#a9c84c') } });
   [[-1.7, 2.1, 0.7, 1], [-0.75, 2.5, 0.9, 1.05], [1.75, 1.7, 1, 0.85], [1.9, 0.75, 1.3, 0.8], [-2.1, -0.5, 1.5, 1.05], [-1.9, -1.5, 0.9, 0.95], [-1.1, -2.3, 1.2, 0.95], [0.05, -2.5, 1.5, 1.05], [1.9, -0.7, 1.7, 1.08], [2.9, -0.7, 0.8, 0.8], [2.6, -1.7, 1, 1], [1.5, -1.8, 1.2, 0.75], [3.3, -0.1, 0.2, 0.9], [-2.4, 1.6, -0.6, 0.8]].forEach(([x, y, z, k], i) => {
     const l = Math.hypot(x, y, z), d = [x / l, y / l + 0.12, z / l], q = 0.8; b.dat('nu', [2, 3, 5, 9, 11, 13].includes(i) ? non : bud, [x * q, y * q, z * q], d, k); c.push([[0.1, y * 0.4 - 0.3, -0.1], [x * q, y * q, z * q], d]);
   });
@@ -291,8 +291,21 @@ function tieuHoi() {
     b.add({ part: 'la', w: 'L', fixed: true, th, r: 0.1, y }, mesh(g, M), mesh(petal({ L: 1.7, W: 0.75, claw: 0.9, m: 0.3, e: 0.3, er: 0.2, cup: 1.1, ang: [[0, 4], [1, 26]], nu: 14, nv: 12 }).translate(0, -1.2, 0.08), T)); }); // bẹ lá ôm thân
   return b;
 }
+// Lay ơn: bông ở ngọn, hoa không cuống, mỗi hoa hai lá bắc, nở từ dưới lên; lá hình gươm xếp hai dãy
+function layOn() {
+  const b = new Canh({ tilt: 0, dir: [-0.22, 0.05, 1] }), F = khuon('lay-on', 0.36), T = xanh(0x7f9f56), M = leafMat('#4f7d35', { n: 1, coat: 0.2, rough: 0.5, vein: 'rgba(205,224,150,0.3)' });
+  b.truc([[0.2, -24, 0], [0, -8, 0], [0.1, 8, 0], [-0.2, 21, 0.2]], (t) => 0.46 - 0.3 * t, T);
+  // lá gươm: phiến nằm trong cùng một mặt phẳng, gốc ôm thân
+  [[-26, 26, 2.5, 16], [-25.4, 28, 2.7, -13], [-24.4, 25, 2.5, 9], [-23, 21, 2.2, -8], [-20, 13, 1.6, 6]].forEach(([y, L, W, a], i) => { const g = petal({ L, W, claw: 0.72, m: 0.4, e: 0.06, er: 0.03, ek: 1, fold: 0.16, cup: 0, crisp: 0.002, wave: 0.02, pleat: 0.01, pn: 7, ang: [[0, 0], [1, 5]], nu: 40, nv: 14, ph: i }); g.rotateZ(-a * RAD); g.translate(Math.sign(a) * 0.12, y, -0.5 + i * 0.18); b.add({ part: 'la', w: 'L', fixed: true }, mesh(g, M)); });
+  const xb = tissue({ tex: { stops: [[0, '#7d9f50'], [0.7, '#8fae60'], [1, '#a98f68']], veins: 13, parallel: true, vein: 'rgba(225,238,180,0.28)' }, glow: 0.06 }), bac = (L, W) => merge([[180, L, W], [0, L * 0.86, W * 0.9]].map(([th, l, w]) => petal({ L: l, W: w, claw: 0.7, m: 0.32, e: 0.1, er: 0.05, ek: 1, cup: 0.75, ang: [[0, 14], [0.4, 0], [1, -5]], nu: 18, nv: 10 }).translate(0, 0, -0.3).rotateY(-th * RAD)));
+  const mau = tissue({ tex: vang([[0, '#dfe6bd'], [0.3, '#f4c3a6'], [0.7, '#ee8468'], [1, '#d84c48']], 'rgba(180,50,45,0.3)'), glow: 0.22, trans: 0.5, bump: 1 });
+  const hoaNu = (L, r) => tube({ prof: [[0.2, 0.6], [r * 0.5, L * 0.35], [r, L * 0.68], [r * 0.72, L * 0.88], [0.02, L]], nu: 26, nv: 50, mod: (t, th, q, y) => { const z = ((th / (2 * Math.PI)) * 3 + t * 0.8) % 1; return [q * (1 + 0.16 * z - 0.12 * Math.exp(-((Math.min(z, 1 - z) / 0.06) ** 2))), y]; } });
+  const sap = manh([hoaNu(8, 1.15), mau], [bac(4.8, 2.3), xb]), nho = manh([hoaNu(6, 0.72), mau], [bac(4.6, 2.1), xb]), kin = manh([bac(4.2, 1.9), xb], [blob(0.42, 1.5, 0.42, [0, 1.7, 0], 12), xb]);
+  [[-8.4, 150, F, 1], [-4, 212, F, 1], [0.4, 148, F, 0.94], [4.6, 210, F, 0.84], [8.4, 152, sap, 0.9], [11.4, 208, nho, 0.95], [13.8, 156, nho, 0.8], [15.8, 204, kin, 0.86], [17.4, 158, kin, 0.74], [18.8, 200, kin, 0.62], [20, 170, kin, 0.5]].forEach(([y, th, K, k]) => { const d = huong(th, K === F ? 26 : 17), r = lerp(0.36, 0.12, (y + 10) / 32); b.dat(K === F ? 'hoa' : 'nu', K, [Math.sin(th * RAD) * r, y, -Math.cos(th * RAD) * r], d, k); });
+  return b;
+}
 Object.assign(FLOWERS, {
   'tieu-hoi:cum': tieuHoi,
   'dam-but:canh': damBut, 'dua-can:canh': duaCan, 'ca-doc-duoc:canh': caDocDuoc, 'dau-van-trang:canh': dauVan, 'cai-canh:canh': caiCanh, 'ich-mau:canh': ichMau, 'bach-hop:canh': bachHop,
-  'rieng:canh': rieng, 'cuc-hoa-vang:canh': cucHoaVang, 'sen:canh': sen, 'muop-dang:canh': muopDang, 'buoi:canh': buoi, 'dao:canh': dao,
+  'rieng:canh': rieng, 'cuc-hoa-vang:canh': cucHoaVang, 'sen:canh': sen, 'muop-dang:canh': muopDang, 'buoi:canh': buoi, 'dao:canh': dao, 'lay-on:canh': layOn,
 });
