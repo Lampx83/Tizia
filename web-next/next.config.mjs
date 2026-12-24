@@ -22,6 +22,10 @@ const nextConfig = {
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
       ],
+    }, {
+      // tệp trang trí ngày lễ: lưu đệm một giờ để mỗi lần đổi trang không phải hỏi lại máy chủ
+      source: '/:tep(le-hoi|le-hoi-rieng).js',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }],
     }];
   },
   async redirects() {
