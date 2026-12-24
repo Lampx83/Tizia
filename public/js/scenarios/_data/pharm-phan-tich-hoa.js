@@ -52,7 +52,7 @@ export const FLOWER_SPECIMENS = [
     canh: { id: 'dua-can:canh', kieu: 'Hoa đơn độc hoặc xim 2–3 hoa', so: 'xim', mo: 'Hoa ở ngọn và ở nách lá. Lá mọc đối chéo chữ thập.' },
     bo: {
       dai: { ten: 'Lá đài', mo: '5 lá đài hẹp, dài 2–6 mm, chia gần tới gốc.' },
-      canh: { ten: 'Tràng hoa hình đinh', mo: '5 cánh dính thành ống dài 2,5–3 cm, họng thắt và có lông; thuỳ dài 1,2–2 cm, vặn. Tách ra thì nhị đi theo vì nhị dính trên ống tràng.' },
+      canh: { ten: 'Tràng hoa hình đinh', mo: '5 cánh dính thành ống dài 2,5–3 cm, họng thắt và có lông; thuỳ dài 1,2–2 cm, vặn. Nhị dính ở mặt trong ống tràng.' },
       nhi: { ten: 'Nhị', mo: '5 nhị dính ở chỗ ống tràng phình ra, không thò ra ngoài, xếp xen kẽ thuỳ tràng.' },
       nhuy: { ten: 'Bộ nhuỵ', mo: '2 lá noãn: hai bầu rời nhau, vòi chung một sợi, đầu nhuỵ phình to.' },
       dia: { ten: 'Đĩa mật', mo: '2 vảy hẹp, xếp xen kẽ với 2 bầu.' },
