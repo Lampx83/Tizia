@@ -481,11 +481,13 @@ function layOn() { // dựng theo ảnh mẫu mổ thật: ống bao hoa cong, 6
   const fil = [], an = [];
   [[60, 0.36], [180, 0], [300, -0.36]].forEach(([th, x], i) => {
     const s = Math.sin(th * RAD) * 0.36, c = -Math.cos(th * RAD) * 0.36, E = [x, 6.55 + (i === 1 ? 0.35 : 0), -0.86 + (i === 1 ? 0.12 : 0)];
-    fil.push(C(sweep([[s, 2.9, c], [s * 0.9 + x * 0.1, 3.8, c * 0.75 - 0.05], [x * 0.95, 5, -0.42], [x, 5.9, -0.72], E], (t) => 0.075 - 0.032 * t, 30, 9)));
+    fil.push(C(sweep([[s * 0.42, 1.12, c * 0.42], [s * 0.55, 2, c * 0.55], [s, 2.9, c], [s * 0.9 + x * 0.1, 3.8, c * 0.75 - 0.05], [x * 0.95, 5, -0.42], [x, 5.9, -0.72], E], (t) => 0.03 + 0.045 * smooth(0.1, 0.4, t) - 0.032 * t, 40, 9)));
     const n = (k) => sweep([[k * 0.075, -0.24, 0.02], [k * 0.05, 0.05, 0], [k * 0.05, 0.6, 0], [k * 0.03, 1.12, -0.02], [0, 1.26, -0.03]], (t) => 0.068 * Math.pow(Math.max(0.03, Math.sin(Math.PI * (0.08 + 0.9 * t))), 0.45), 20, 9), a = merge([n(1), n(-1)]);
     a.rotateX(-0.1); a.rotateZ(-x * 0.25); a.translate(E[0], E[1] + 0.04, E[2] + 0.07); an.push(C(a)); });
   const phan = { stops: [[0, '#d9a3bb'], [0.5, '#c07a9e'], [1, '#8c3a72']], veins: 3, parallel: true, vein: 'rgba(90,20,70,0.35)' };
-  b.add({ part: 'bao-hoa', w: 'P', fused: true, n: 6, ang: 0 }, mesh(C(ong), tissue({ tex: { stops: [[0, '#c4d59a'], [0.4, '#e3e9c6'], [1, '#f4eedb']], veins: 13, parallel: true, vein: 'rgba(140,160,90,0.3)' }, glow: 0.14 })), cac, b.sub([mesh(merge(fil), tissue({ color: 0xf2eddb, glow: 0.18, rough: 0.5 })), mesh(merge(an), tissue({ tex: phan, glow: 0.12, rough: 0.7 }))], 'nhi', 'A', 3));
+  b.add({ part: 'bao-hoa', w: 'P', fused: true, n: 6, ang: 0 }, mesh(C(ong), tissue({ tex: { stops: [[0, '#c4d59a'], [0.4, '#e3e9c6'], [1, '#f4eedb']], veins: 13, parallel: true, vein: 'rgba(140,160,90,0.3)' }, glow: 0.14 })), cac);
+  // nhị là phần riêng: gắp bao hoa ra thì nhị còn lại quanh vòi
+  b.add({ part: 'nhi', w: 'A', fused: true, n: 3, ang: 0 }, mesh(merge(fil), tissue({ color: 0xf2eddb, glow: 0.18, rough: 0.5 })), mesh(merge(an), tissue({ tex: phan, glow: 0.12, rough: 0.7 })));
   // bầu dưới 3 góc tù, có rãnh; vòi mảnh vượt trên bao phấn, đầu chia 3 nhánh dẹt
   const op = [[0.1, 0], [0.25, 0.06], [0.32, 0.4], [0.31, 0.85], [0.22, 1.1], [0.1, 1.15]], ov = tube({ prof: op, nv: 72, nu: 34, mod: (t, th, r, y) => [r * (1 - 0.09 * Math.cos(3 * th) * Math.sin(Math.PI * t) - 0.035 * Math.cos(6 * th)), y] });
   const V = [0, 7.95, -1.18], nh = [[-0.46, 0.5, 0.12], [0.5, 0.42, 0.2], [0.06, 0.62, -0.3]].map(([x, y, z]) => { const g = sweep([[0, 0, 0], [x * 0.2, y * 0.5, z * 0.3], [x * 0.7, y * 0.98, z], [x * 1.25, y * 1.02, z * 1.25]], (t) => 0.026 + 0.055 * smooth(0.45, 0.95, t), 16, 9); return g.translate(...V); });
