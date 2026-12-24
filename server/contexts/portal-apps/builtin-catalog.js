@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-24-v10-sat-hach-lai-xe';
+export const CATALOG_VERSION = '2026-12-24-v11-cntt-3d';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -237,6 +237,27 @@ export const BUILTIN_APPS = [
   { alias: 'tn-goi-tin', name: 'Gói tin đi trong mạng', icon: '🌐',
     description: 'Gửi gói tin qua các bộ định tuyến, làm đứt dây và xem mạng tìm đường khác.',
     target_url: '/thi-nghiem/goi-tin', category: 'lab', domain: 'it' },
+  { alias: 'tn-lap-may-tinh', name: 'Lắp ráp máy tính', icon: '🖥️',
+    description: 'Lắp một bộ máy tính từ linh kiện rời, cắm đủ dây rồi bật máy.',
+    target_url: '/thi-nghiem/lap-may-tinh', category: 'lab', domain: 'it' },
+  { alias: 'tn-sua-may-tinh', name: 'Sửa máy tính', icon: '🛠️',
+    description: 'Sáu máy hỏng, xem triệu chứng và tìm đúng chỗ hỏng.',
+    target_url: '/thi-nghiem/sua-may-tinh', category: 'lab', domain: 'it' },
+  { alias: 'tn-san-xuat-chip', name: 'Sản xuất chip bán dẫn', icon: '💎',
+    description: 'Đi hết 11 công đoạn từ phôi silic tới con chip đóng gói.',
+    target_url: '/thi-nghiem/san-xuat-chip', category: 'lab', domain: 'it' },
+  { alias: 'tn-lap-mang', name: 'Lắp mạng máy tính', icon: '🔌',
+    description: 'Nối dây, đặt địa chỉ IP rồi theo gói tin tới máy chủ web.',
+    target_url: '/thi-nghiem/lap-mang', category: 'lab', domain: 'it' },
+  { alias: 'tn-sap-xep', name: 'Thuật toán sắp xếp', icon: '📊',
+    description: 'Tự xếp cột bằng tay rồi cho hai thuật toán đua nhau.',
+    target_url: '/thi-nghiem/sap-xep', category: 'lab', domain: 'it' },
+  { alias: 'tn-tim-duong', name: 'Thuật toán tìm đường', icon: '🤖',
+    description: 'Xây tường, đổ bùn rồi xem robot tìm đường theo bốn cách.',
+    target_url: '/thi-nghiem/tim-duong', category: 'lab', domain: 'it' },
+  { alias: 'tn-thap-ha-noi', name: 'Tháp Hà Nội', icon: '🗼',
+    description: 'Chuyển chồng đĩa với ít bước nhất, xem máy giải bằng đệ quy.',
+    target_url: '/thi-nghiem/thap-ha-noi', category: 'lab', domain: 'it' },
   { alias: 'tn-mang-no-ron', name: 'Mạng nơ-ron học thế nào', icon: '🧠',
     description: 'Huấn luyện một mạng nơ-ron nhỏ ngay trên máy và nhìn ranh giới phân loại đổi dần.',
     target_url: '/thi-nghiem/mang-no-ron', category: 'lab', domain: 'it' },

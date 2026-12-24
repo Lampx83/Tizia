@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-import { N, KAY, PACK, CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from '/campus-proto/campuses.js?v=3';
+import { N, KAY, PACK, CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from '/campus-proto/campuses.js?v=4';
 
 const TW=56, TH=28;
 const canvas=document.getElementById('c'), ctx=canvas.getContext('2d');

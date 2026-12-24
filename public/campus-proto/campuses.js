@@ -419,9 +419,9 @@ export const CAMPUSES = {
       B('webstudio','Studio Web & Mobile','🎨',18.5,13.0,'com:building-g',1.0,0),
       B('cloudcenter','TT Dữ liệu & Cloud','☁️',23.5,13.0,'com:building-skyscraper-a',0.85,270,{pin:'#0ea5e9'}),
       // Dãy sinh hoạt (gy 17.0)
-      B('startuphub','Vườn ươm Khởi nghiệp','🚀',6.5,17.0,'com:building-i',1.0,90,{pin:'#16a34a'}),
+      B('chipfab','Nhà máy Chip','💎',6.5,17.0,'com:building-i',1.0,90,{pin:'#16a34a'}),
       B('canteen','Căng tin','🍜',11.5,17.0,'com:low-detail-building-wide-b',1.0,0),
-      B('dorm','Ký túc xá','🛏️',18.5,17.0,'com:building-j',1.0,0),
+      B('hardware','Xưởng Phần cứng','🛠️',18.5,17.0,'com:building-j',1.0,0,{pin:'#f97316'}),
       B('museum','Bảo tàng Công nghệ','🖥️',23.5,17.0,'com:building-k',1.0,270),
       // Toà riêng cho Từ vựng Tiếng Anh chuyên ngành (req #134, SV Duc anh — đã
       // xin thêm từ vựng 4 lần, lần này xin hẳn một toà). Đặt ở lề tây (gx2.9),
@@ -452,7 +452,7 @@ export const CAMPUSES = {
     trees:[[14.6,3.6],[16.6,3.6],[14.2,7.6],[16.8,7.6],[15,10.2],[15.4,16.4],
       [26,3.5],[26,9],[26,13],[26,17],[26,20.5],[1.3,4.6],[3,17.6],[4.4,20],[7.9,3.4],[15,18.6]],
     cars:[[9,11],[21,11],[9,15],[21,15],[12,6.0],[18,6.0],[11,20.6],[13,20.6],[11,22],[13,22]],
-    tints:{ library:0x93c5fd, ailab:0xc4b5fd, cloudcenter:0x7dd3fc, seclab:0xfca5a5, startuphub:0xa7f3d0, career:0xfcd34d },
+    tints:{ library:0x93c5fd, ailab:0xc4b5fd, cloudcenter:0x7dd3fc, seclab:0xfca5a5, chipfab:0xa7f3d0, career:0xfcd34d },
   },
 
   // ─────────────────────── TRƯỜNG MẦM NON (3–5 tuổi) ───────────────────────
@@ -652,7 +652,7 @@ export const SPACE_KEYS_BY_DOMAIN = {
   // 🪤 03/08: 'cloudcenter' có 4 phòng nội dung trong SPACES_IT nhưng thiếu ở đây
   // nên toà "TT Dữ liệu & Cloud" hiện trên bản đồ mà bấm vào không có gì xảy ra
   // (không lọt vào TARGETS/legend) — phát hiện khi rà lại cả danh sách cho #134.
-  it:         ['lecture','library','codelab','algolab','dblab','netlab','seclab','ailab','webstudio','cloudcenter'],
+  it:         ['lecture','library','codelab','algolab','dblab','netlab','seclab','ailab','webstudio','cloudcenter','hardware','chipfab'],
   primary:    ['g1','g2','g3','g4','g5','english','computer','admin','doi','health','art','music','science','gym'],
   preschool:  ['mam','choi','la','canteen'],
   highschool: ['grade10','grade11','grade12','lab_phys','lab_chem','lab_bio','computer','library','arts','bike'],

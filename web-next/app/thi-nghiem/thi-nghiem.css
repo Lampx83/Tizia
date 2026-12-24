@@ -40,6 +40,7 @@
 .tn-goal b { font-size: 16px; font-weight: 600; line-height: 1.35; }
 .tn-goal.ok, .tn-goal.done { background: #2f8f5b; color: #fff; }
 .tn-dots { display: flex; gap: 5px; flex: none; }
+.tn-dem { flex: none; font-size: 14px; font-weight: 600; opacity: .65; font-variant-numeric: tabular-nums; }
 .tn-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .55; }
 .tn-dots i.on { background: currentColor; opacity: 1; }
 .tn-note { position: absolute; z-index: 5; bottom: 82px; left: calc((100% - 316px) / 2); transform: translateX(-50%); max-width: min(520px, calc(100% - 350px)); padding: 9px 16px; border-radius: 12px; background: #14303c; color: #fff; font-size: 15.5px; }

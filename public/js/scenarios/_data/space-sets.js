@@ -1206,6 +1206,18 @@ const SPACES_IT = {
       {q:'Khoá chính (primary key) có đặc điểm?',o:['Định danh duy nhất mỗi bản ghi','Có thể trùng lặp','Luôn là kiểu chuỗi','Không bắt buộc duy nhất'],a:0},
       {q:'Phòng SQL injection tốt nhất bằng?',o:['Truy vấn tham số hoá (prepared statement)','Nối chuỗi input','Tắt log','Dùng tài khoản admin'],a:0}]},
 
+  hardware:{emoji:'🛠️',name:'Xưởng Phần cứng',accent:'#fb923c',intro:'Lắp một bộ máy tính từ linh kiện rời và tìm chỗ hỏng của máy.',
+    rooms:[],skills:['Nhận biết linh kiện','Lắp ráp máy tính','Chẩn đoán lỗi phần cứng'],
+    quiz:[{q:'Màn hình không có gì, quạt vẫn quay và bo mạch kêu bíp dài. Kiểm tra gì trước?',o:['Thanh RAM','Bàn phím','Loa','Dây mạng'],a:0},
+      {q:'Vì sao phải bôi keo tản nhiệt giữa CPU và bộ tản nhiệt?',o:['Lấp khe hở để truyền nhiệt tốt hơn','Để CPU dính chặt vào đế','Để cách điện cho CPU','Để CPU chạy nhanh hơn'],a:0},
+      {q:'Việc cần làm trước khi chạm vào linh kiện bên trong máy?',o:['Tắt máy và rút nguồn','Mở hết các quạt','Tháo pin CMOS','Rút màn hình'],a:0}]},
+
+  chipfab:{emoji:'💎',name:'Nhà máy Chip',accent:'#2dd4bf',intro:'Đi qua các công đoạn biến silic thành con chip.',
+    rooms:[],skills:['Quy trình chế tạo chip','Nguyên lý bóng bán dẫn','Tỉ lệ chip tốt'],
+    quiz:[{q:'Quang khắc dùng gì để vẽ hình mạch lên tấm silic?',o:['Ánh sáng chiếu qua mặt nạ','Mũi khoan','Mực in','Dòng nước'],a:0},
+      {q:'Cấy phốt pho vào silic tạo ra vùng loại gì?',o:['Loại n','Loại p','Kim loại','Chất cách điện'],a:0},
+      {q:'Cùng một tấm silic, vì sao chip to thì tỉ lệ hỏng cao hơn?',o:['Diện tích lớn dễ dính khuyết tật hơn','Chip to nóng hơn','Chip to cần nhiều dây hơn','Vì cắt chậm hơn'],a:0}]},
+
   netlab:{emoji:'🌐',name:'Lab Mạng máy tính',accent:'#22d3ee',intro:'Mạng máy tính: mô hình OSI/TCP-IP, giao thức, địa chỉ IP và nền tảng bảo mật mạng.',
     // Nội dung chi tiết 3 phòng Lab Mạng do cô Chu Thi Hue soạn (req #130 · 02/08).
     rooms:[{ic:'🧅',name:'Mô hình OSI',rd:'7 tầng, vai trò từng tầng và so sánh với TCP/IP.',panel:[
@@ -2628,13 +2640,17 @@ const SIMS = {
     ['choi', 'Vẽ điểm ảnh', '/pixel-art-studio', '🎨'], ['canteen', 'Nuôi Tiziamon', '/pet-tri-thuc?grade=mam-non', '🐾'],
   ],
   it: [
+    ['hardware', 'Lắp ráp máy tính', '/thi-nghiem/lap-may-tinh', '🖥️'], ['hardware', 'Sửa máy tính', '/thi-nghiem/sua-may-tinh', '🛠️'],
+    ['chipfab', 'Sản xuất chip bán dẫn', '/thi-nghiem/san-xuat-chip', '💎'], ['netlab', 'Lắp mạng máy tính', '/thi-nghiem/lap-mang', '🔌'],
+    ['algolab', 'Thuật toán sắp xếp', '/thi-nghiem/sap-xep', '📊'], ['algolab', 'Thuật toán tìm đường', '/thi-nghiem/tim-duong', '🤖'],
+    ['algolab', 'Tháp Hà Nội', '/thi-nghiem/thap-ha-noi', '🗼'], ['library', 'Tháp Hà Nội', '/thi-nghiem/thap-ha-noi', '🗼'],
     ['netlab', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'], ['ailab', 'Mạng nơ-ron', '/thi-nghiem/mang-no-ron', '🧠'],
     ['algolab', 'Trực quan giải thuật', '/it-algo-viz?domain=it', '📊'], ['dblab', 'Chạy thử SQL', '/it-sql-playground?domain=it', '🗃️'],
     ['seclab', 'Mật mã và CTF', '/it-cipher-ctf?domain=it', '🔐'], ['webstudio', 'Viết web xem ngay', '/it-web-playground?domain=it', '🖥️'],
     ['codelab', 'Lập trình Python', '/it-code-lab?domain=it&contest=325049', '🐍'], ['algolab', 'Lập trình kéo thả', '/code-quest', '🤖'],
     ['museum', 'Bảo tàng công nghệ', '/bao-tang-cong-nghe?domain=it', '🏛️'],
-    ['lecture', 'Mạng nơ-ron', '/thi-nghiem/mang-no-ron', '🧠'], ['lecture', 'Trực quan giải thuật', '/it-algo-viz?domain=it', '📊'],
-    ['cloudcenter', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'], ['seclab', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'],
+    ['lecture', 'Mạng nơ-ron', '/thi-nghiem/mang-no-ron', '🧠'], ['lecture', 'Thuật toán sắp xếp', '/thi-nghiem/sap-xep', '📊'], ['lecture', 'Sản xuất chip bán dẫn', '/thi-nghiem/san-xuat-chip', '💎'], ['lecture', 'Trực quan giải thuật', '/it-algo-viz?domain=it', '📊'],
+    ['cloudcenter', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'], ['cloudcenter', 'Lắp mạng máy tính', '/thi-nghiem/lap-mang', '🔌'], ['seclab', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'],
   ],
   language: [
     ['main-hall', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'], ['speaking-room', 'Luyện phát âm', '/luyen-phat-am', '🎙️'],

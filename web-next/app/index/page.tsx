@@ -60,7 +60,7 @@ const PHONG: { href: string; ten: string; anh: string; to?: boolean }[] = [
   { href: '/thi-nghiem/do-vat', ten: 'Từ vựng trong căn phòng', anh: 'do-vat' },
   { href: '/thi-nghiem/adn', ten: 'Phân tử ADN', anh: 'adn' },
   { href: '/thi-nghiem/he-mat-troi', ten: 'Hệ Mặt Trời', anh: 'he-mat-troi' },
-  { href: '/thi-nghiem/goi-tin', ten: 'Gói tin trong mạng', anh: 'goi-tin' },
+  { href: '/thi-nghiem/lap-may-tinh', ten: 'Lắp ráp máy tính', anh: 'lap-may-tinh' },
 ];
 
 // Công cụ khác: để gọn trong một mục mở ra, không chiếm chỗ của hình.
