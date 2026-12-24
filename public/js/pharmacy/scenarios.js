@@ -1,5 +1,6 @@
 const GPP = {
   id: "gpp",
+  avatarUrl: "me-bau",
   npcKind: "patient",   // khách hàng ≈ bệnh nhân → áp bộ quy tắc bệnh nhân
   chiefComplaintLines: [
     "Dạ em bị ho với sổ mũi hai hôm nay rồi, em muốn mua ít kháng sinh cho nhanh khỏi ạ.",
@@ -26,6 +27,7 @@ const GPP = {
 
 const HOSPITAL = {
   id: "hospital",
+  avatarUrl: "bac-si",
   npcKind: "professional",   // BÁC SĨ có chuyên môn → KHÔNG áp guard "bệnh nhân không rành thuốc"
   title: "Khoa Dược Bệnh viện",
   setting:
@@ -48,6 +50,7 @@ const HOSPITAL = {
 
 const MEDREP = {
   id: "medrep",
+  avatarUrl: "phong-van",
   npcKind: "professional",   // TRƯỞNG KHOA có chuyên môn → dùng bộ luật chuyên môn
   title: "Trình dược viên",
   setting:
@@ -85,8 +88,8 @@ const OTC01 = {
   // Cảm xúc gốc cho nét mặt avatar (GV #264): normal | anxious | hurried_grumpy | shy_embarrassed.
   // Máy chủ chuyển về normal khi dược sĩ trấn an (server/pharmacy.js patientEmotion).
   emotion: "anxious",
-  // Nhân vật 3D do kịch bản cast: Chị H là NỮ — ép model nữ, không theo avatar đã lưu.
-  avatarUrl: "/models/pharmacy/avatar/Feminine_TPose.glb",
+  // Nhân vật 3D do kịch bản cast: Chị H là NỮ — tên mẫu người trong character.js, không theo người đã lưu.
+  avatarUrl: "ban-hang",
   npcOpening: "",
   // BỔ SUNG 25/07: câu hỏi CHUNG CHUNG ("bé bị sao?", "cần tư vấn gì?", "đi ngoài
   // thế nào?") → server trả TẤT ĐỊNH 1 câu triệu chứng chính (xoay biến thể),
@@ -241,7 +244,7 @@ const OTC02 = {
   npcRole: "Người sử dụng thuốc (anh T)",
   initialExpression: "annoyed",
   emotion: "hurried_grumpy",   // dịu (normal) khi dược sĩ vừa đồng cảm vừa giải thích lý do
-  avatarUrl: "/models/pharmacy/avatar/Masculine_TPose.glb",
+  avatarUrl: "tho",
   npcOpening: "",
   greetingReply: "Chào dược sĩ.",
   // Hỏi chung ("anh cần gì ạ") → nêu ĐÚNG mục đích theo ma trận A2, không kể triệu chứng.

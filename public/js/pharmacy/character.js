@@ -1,337 +1,97 @@
-// ── Nhân vật người thật điều khiển được (Ready Player Me + skeletal anim) ──────
-// Avatar RPM (cùng bộ xương với thư viện animation RPM → clip áp thẳng, KHÔNG
-// cần retarget). Hỗ trợ: click-để-đi trên sàn + WASD, xoay mặt theo hướng đi,
-// idle ⇄ walk ⇄ jog cross-fade, camera bám lưng (giữ orbit/zoom của người dùng),
-// va chạm AABB với quầy/tủ/tủ lạnh, prompt tương tác khi lại gần, "cầm nắm" hộp
-// thuốc gắn vào xương bàn tay phải. Tải asset từ ./models/pharmacy/avatar/.
+// ── Khách hàng trong nhà thuốc 3D ─────────────────────────────────────────────
+// Mẫu người Microsoft Rocketbox (MIT) ở /sim3d/nguoi, có khẩu hình và nét mặt.
+// Hỗ trợ: click-để-đi trên sàn + WASD, xoay mặt theo hướng đi, camera bám lưng,
+// va chạm AABB với quầy/tủ, nhắc tương tác khi lại gần, cầm hộp thuốc, ngồi ghế,
+// tư thế và nét mặt theo cảm xúc, đổi màu da, tóc, áo, bệnh lý ngoài da.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { nguoi, songNguoi, voi, net } from '/sim3d/nguoi/nguoi.js?v=1';
+import { walkPose } from '../3d/kit.js?v=2';
 
-const AVATAR_BASE = './models/pharmacy/avatar/';
-const _loader = new GLTFLoader();
-function loadGLB(url) {
-  return new Promise((res, rej) => _loader.load(url, res, undefined, rej));
-}
-
-const CLIP_FILES = {
-  idle:    'anim/idle.glb',
-  walk:    'anim/walk.glb',
-  jog:     'anim/jog.glb',
-  gesture: 'anim/gesture.glb'
+// Mỗi người: giới, và chỗ da hở trên thân (tay: |x| từ đâu ra bàn tay ở tư thế dang tay của mẫu; chan: da chân dưới y này; co: [cổ từ y, nửa bề ngang]; ao: gấu áo)
+export const KHACH = {
+  'ban-hang': { ten: 'Chị nội trợ', nu: 1, tay: 0.53, co: [1.41, 0.05] }, 'me-bau': { ten: 'Chị áo tím', nu: 1, tay: 0, ao: 0.8 }, 'sinh-vien': { ten: 'Nữ sinh viên', nu: 1, tay: 0.53, chan: 0.62 }, 'bac-si': { ten: 'Bác sĩ', nu: 1, tay: 0.53, ao: 0.4 },
+  tho: { ten: 'Anh công nhân', tay: 0.42, ao: 0.86 }, 'thanh-nien': { ten: 'Thanh niên', tay: 0.6, ao: 0.89 }, 'phong-van': { ten: 'Anh văn phòng', tay: 0.6, ao: 0.86, co: [1.5, 0.05] }
 };
+/** Tên người từ lựa chọn đã lưu; đường dẫn mẫu cũ (Masculine/Feminine) quy về nam/nữ. */
+export const tenKhach = (x) => (KHACH[x] ? x : /feminine/i.test(x || '') ? 'ban-hang' : 'tho');
+// m = nhân, l = kéo về trắng. 6 (mặc định) là màu da gốc của mẫu.
+const SKIN_TONES = [{ m: [0.9, 0.87, 0.84], l: 0 }, { m: [1.04, 1.03, 1.02], l: 0.06 }, { m: [1.08, 1.06, 1.05], l: 0.14 }, { m: [0.72, 0.62, 0.54], l: 0 }, { m: [0.46, 0.35, 0.28], l: 0 }, { m: [0.26, 0.18, 0.14], l: 0 }, { m: [1, 1, 1], l: 0 }];
+const HAIR_COLORS = { gray: '#c8c5c1', brown: '#6b4026', blonde: '#c9a460', black: '#14110f' };
+const BENH = { none: 0, jaundice: 1, pallor: 2, flush: 3, cyanosis: 4, rash: 5, hives: 6, bruise: 7 };
 
-// RPM TPose quay mặt về +Z ở rotation.y = 0. Nếu sau kiểm tra trực quan thấy
-// nhân vật đi lùi, đổi hằng số này thành Math.PI.
-const MODEL_YAW_OFFSET = 0;
+// Toạ độ trong tệp GLB nén về −1…1; vDa đổi lại ra mét ở tư thế dang tay của mẫu.
+const DAU = `varying vec3 vDa; uniform vec3 uNhan, uToc, uAo; uniform vec2 uCoDa; uniform float uSang, uBenh, uTay, uChan, uGau, uCoToc, uCoAo, uCo;
+float bam3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float gon3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(bam3(i), bam3(i + vec3(1,0,0)), f.x), mix(bam3(i + vec3(0,1,0)), bam3(i + vec3(1,1,0)), f.x), f.y), mix(mix(bam3(i + vec3(0,0,1)), bam3(i + vec3(1,0,1)), f.x), mix(bam3(i + vec3(0,1,1)), bam3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+`;
+const MAU = (loai) => `{ vec3 c = diffuseColor.rgb; float sg = dot(c, vec3(.3, .59, .11)), da = smoothstep(.015, .07, c.r - c.b) * smoothstep(.05, .14, c.r);
+${loai === 'body' ? 'da *= max(max(step(uTay, abs(vDa.x)), step(vDa.y, uChan)), step(uCoDa.x, vDa.y) * step(abs(vDa.x), uCoDa.y)); da *= smoothstep(0., .02, c.g - c.b);' : ''}
+${loai === 'op' ? 'da = 0.;' : ''}
+vec3 d = c * uNhan; d += (1. - d) * uSang;
+if (uBenh > .5) { float dom = uBenh > 6.5 ? smoothstep(.7, .78, gon3(vDa * 17. + 3.)) : uBenh > 5.5 ? smoothstep(.62, .67, max(gon3(vDa * 30.), gon3(vDa * 52. + 5.) * .96)) : smoothstep(.66, .74, gon3(vDa * 120.));
+  if (uBenh < 1.5) d *= vec3(1.06, .94, .42); else if (uBenh < 2.5) d = mix(d, vec3(dot(d, vec3(.34))) * vec3(1.12, 1.12, 1.08), .55) * 1.12; else if (uBenh < 3.5) d *= vec3(1.12, .7, .62);
+  else if (uBenh < 4.5) d *= vec3(.62, .68, .92); else if (uBenh < 5.5) d = mix(d, d * vec3(1.1, .5, .44), dom); else if (uBenh < 6.5) d = mix(d * vec3(1.03, .93, .9), d * vec3(1.14, .52, .46), dom); else d = mix(d, d * vec3(.55, .4, .62), dom); }
+c = mix(c, d, da);
+${loai === 'body' ? 'if (uCoAo > .5) c = mix(c, uAo * (.3 + 1.05 * smoothstep(0., .5, sg)), (1. - da) * smoothstep(uGau - .015, uGau + .015, vDa.y));' : 'if (uCoToc > .5) { float t = (1. - smoothstep(.05, .12, sg)) * (1. - da) * step(uCo + .1, vDa.y); ' + (loai === 'op' ? 't = step(uCo - .1, vDa.y);' : 't *= max(step(vDa.z, uCo > 1.45 ? .055 : .0), max(step(uCo + (uCo > 1.45 ? .24 : .22), vDa.y), step(.052, abs(vDa.x))));') + ' c = mix(c, uToc * (.35 + 5. * min(sg, .16)), t); }'}
+diffuseColor.rgb = c; }`;
 
 export async function createCharacter(ctx) {
   const {
     scene, camera, controls, canvas,
     colliders = [], bounds = null,
     spawn = { x: 0, z: 3.0, heading: Math.PI },
-    avatarUrl = null,
     interactables = [],
     onPrompt = null
   } = ctx;
 
-  // 1. Nạp avatar: ưu tiên URL RPM tuỳ biến (đẹp) → fallback TPose local (offline).
-  let gltf = null;
-  if (avatarUrl) {
-    try { gltf = await loadGLB(avatarUrl); }
-    catch (e) { console.warn('[character] avatar tuỳ biến lỗi, dùng local:', e); }
-  }
-  if (!gltf) gltf = await loadGLB(AVATAR_BASE + 'Masculine_TPose.glb');
+  const ten = tenKhach(ctx.avatarUrl), loai = KHACH[ten], p = nguoi(ten), u = p.userData; u.haChan = false;
+  await u.xong; if (!u.X) throw new Error('không tải được mẫu người');
 
-  const model = gltf.scene;
-  model.traverse(o => {
-    if (!o.isMesh) return;
-    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
-    // File GLB gắn cờ KHR_materials_unlit → GLTFLoader trả MeshBasicMaterial, KHÔNG nhận ánh sáng: người phẳng như hình
-    // cắt giấy. Đổi sang vật liệu có đổ bóng, giữ nguyên ảnh bề mặt.
-    if (o.material?.isMeshBasicMaterial) {
-      const cu = o.material;
-      o.material = new THREE.MeshStandardMaterial({ map: cu.map, roughness: 0.7, metalness: 0, side: cu.side });
-      cu.dispose();
-    }
+  // ── Diện mạo: tô ngay lúc vẽ nên đổi màu là thấy liền, ảnh gốc giữ nguyên ──
+  const U = { uNhan: { value: new THREE.Vector3(1, 1, 1) }, uSang: { value: 0 }, uBenh: { value: 0 }, uToc: { value: new THREE.Color() }, uCoToc: { value: 0 }, uAo: { value: new THREE.Color() }, uCoAo: { value: 0 }, uTay: { value: loai.tay }, uChan: { value: loai.chan ?? -1 }, uCo: { value: loai.nu ? 1.385 : 1.455 }, uCoDa: { value: new THREE.Vector2(...(loai.co || [loai.nu ? 1.385 : 1.455, 0.085])) }, uGau: { value: loai.ao ?? 0.945 }, uCaoM: { value: u.K.cao } };
+  p.traverse((o) => {
+    const m = o.isMesh && o.material; if (!m || m.name === 'phu') return;
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDa; uniform float uCaoM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDa = position * uCaoM / 1.957 + vec3(0., uCaoM * .5, 0.);'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + DAU).replace('#include <map_fragment>', '#include <map_fragment>\n' + MAU(m.name)); };
+    m.customProgramCacheKey = () => 'khach-' + m.name; m.needsUpdate = true;
   });
+  let _skinTone = 0, _shirtHex = null, _condition = 'none', _hairColor = null;
+  const setSkinTone = (t) => { _skinTone = Math.max(0, Math.min(SKIN_TONES.length - 1, t | 0)); const s = SKIN_TONES[_skinTone]; U.uNhan.value.set(...s.m); U.uSang.value = s.l; };
+  const setShirtColor = (hex) => { _shirtHex = hex || null; U.uCoAo.value = hex ? 1 : 0; if (hex) U.uAo.value.set(hex); };
+  const setSkinCondition = (c) => { _condition = c in BENH ? c : 'none'; U.uBenh.value = BENH[_condition]; };
+  const setHairColor = (h) => { _hairColor = HAIR_COLORS[h] ? h : null; U.uCoToc.value = _hairColor ? 1 : 0; if (_hairColor) U.uToc.value.set(HAIR_COLORS[_hairColor]); };
+  setSkinTone(ctx.skinTone || 0); setShirtColor(ctx.shirtColor); setSkinCondition(ctx.condition); setHairColor(ctx.hairColor);
 
-  // ── Diện mạo: tô lại texture atlas để đổi TÔNG DA + MÀU ÁO (tạo nhiều loại
-  // bệnh nhân). Da nhận diện theo tông màu ấm (robust cả nam/nữ); áo ở vùng
-  // dưới-trái atlas. Giữ ảnh gốc để tô lại không bị chồng màu.
-  let _skinMat = null, _baseImg = null;
-  model.traverse(o => { if (o.isMesh && o.material && o.material.map && !_skinMat) _skinMat = o.material; });
-  // m = nhân (làm tối), l = kéo về trắng (làm sáng). Index 0 = mặc định.
-  const SKIN_TONES = [
-    { m: [1, 1, 1], l: 0 },                 // 0 mặc định
-    { m: [1.0, 0.99, 0.97], l: 0.18 },      // 1 sáng
-    { m: [1.0, 0.97, 0.94], l: 0.34 },      // 2 rất sáng (hồng nhạt)
-    { m: [0.85, 0.70, 0.58], l: 0 },        // 3 ngăm
-    { m: [0.66, 0.48, 0.38], l: 0 },        // 4 nâu
-    { m: [0.48, 0.34, 0.26], l: 0 },        // 5 đậm
-    { m: [1.0, 0.93, 0.80], l: 0.24 }       // 6 vàng sáng tự nhiên — da người Việt (GV #264, mặc định cho khách)
-  ];
-  let _skinTone = Math.max(0, Math.min(SKIN_TONES.length - 1, ctx.skinTone || 0));
-  let _shirtHex = ctx.shirtColor || null;            // null = giữ áo gốc
-  let _condition = ctx.condition || 'none';          // bệnh lý ngoài da: none|rash|hives|jaundice|pallor|flush|bruise|cyanosis
-  let _hairColor = ctx.hairColor || null;            // null=giữ gốc; 'gray'|'brown'|'blonde'|'black'
-  const HAIR_COLORS = { gray: [200, 197, 193], brown: [92, 56, 34], blonde: [201, 164, 96], black: [28, 24, 22] };
-  const SHIRT_RECT = { x0: 0.0, x1: 0.50, y0: 0.50, y1: 1.0 };
-  function _hexToHsl(hex) {
-    const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return null;
-    const n = parseInt(m[1], 16); const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let hh = 0, s = 0; const l = (mx + mn) / 2;
-    if (mx !== mn) { const dd = mx - mn; s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
-      hh = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4; hh /= 6; }
-    return { h: hh, s, l };
-  }
-  function _hslToRgb(h, s, l) {
-    if (s === 0) { const v = l * 255; return [v, v, v]; }
-    const q = l < 0.5 ? l * (1 + s) : l + s - l * s; const p = 2 * l - q;
-    const f = (t) => { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1 / 6) return p + (q - p) * 6 * t; if (t < 1 / 2) return q; if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6; return p; };
-    return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
-  }
-  // Lấy mẫu màu nền áo (vùng dưới, tránh logo ở ngực) để tô phẳng → xoá chữ.
-  function _sampleShirt(d, w, H) {
-    let r = 0, g = 0, b = 0, n = 0;
-    const x0 = (0.05 * w) | 0, x1 = (0.45 * w) | 0, y0 = (0.83 * H) | 0, y1 = (0.97 * H) | 0;
-    for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 2) { const i = (y * w + x) << 2; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
-    if (!n) return null;
-    const hex = '#' + [r / n, g / n, b / n].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
-    return _hexToHsl(hex);
-  }
-  // Vùng DA HỞ để hiện nốt bệnh (mề đay/bầm/mẩn): mặt (trên-trái) + bàn tay
-  // (dưới-phải atlas). KHÔNG lên cánh tay/tóc. (tune trực quan)
-  function _inCondRegion(x, y, w, H) {
-    const u = x / w, v = y / H;
-    return (u < 0.42 && v < 0.42) || (u > 0.66 && v > 0.34 && v < 0.72);
-  }
-  // Vẽ bệnh lý ngoài da lên 1 pixel da → trả [r,g,b]. spotOk=true → được phép hiện
-  // NỐT (mề đay/bầm/mẩn) ở pixel này (đã giới hạn vùng mặt+tay + đủ sáng).
-  function _applyCondition(cond, x, y, r, g, b, spotOk) {
-    if (cond === 'jaundice') {            // vàng da (toàn da)
-      r = Math.min(255, r * 1.02 + 16); g = Math.min(255, g + 10); b = b * 0.6;
-    } else if (cond === 'pallor') {       // xanh xao / nhợt nhạt (toàn da)
-      const lum = (r + g + b) / 3;
-      r = Math.min(255, r * 0.55 + lum * 0.45 + 14); g = Math.min(255, g * 0.55 + lum * 0.45 + 20); b = Math.min(255, b * 0.55 + lum * 0.45 + 28);
-    } else if (cond === 'flush') {        // đỏ bừng (sốt — toàn da)
-      r = Math.min(255, r + 42); g = g * 0.9; b = b * 0.86;
-    } else if (cond === 'cyanosis') {     // tím tái (xanh tím toàn da — thiếu oxy)
-      r = r * 0.76; g = g * 0.82; b = Math.min(255, b * 0.95 + 24);
-    } else if (spotOk && (cond === 'rash' || cond === 'hives')) {  // mẩn đỏ / mề đay — chỉ mặt+tay, thưa
-      const sh = cond === 'hives' ? 3 : 1;
-      const hsh = ((((x >> sh) * 73856093) ^ ((y >> sh) * 19349663)) >>> 0) % 100;
-      if (hsh < (cond === 'hives' ? 8 : 11)) {
-        r = Math.min(255, r + (cond === 'hives' ? 84 : 58)); g = g * 0.72; b = b * 0.7;
-      }
-    } else if (spotOk && cond === 'bruise') {       // bầm tím — chỉ mặt+tay, thưa
-      const hsh = ((((x >> 2) * 73856093) ^ ((y >> 2) * 19349663)) >>> 0) % 100;
-      if (hsh < 7) { r = r * 0.6 + 26; g = g * 0.5 + 16; b = Math.min(255, b * 0.72 + 58); }
-    }
-    return [r, g, b];
-  }
-  function applyAppearance() {
-    if (!_skinMat || !_skinMat.map) return;
-    if (!_baseImg) _baseImg = _skinMat.map.image;
-    const img = _baseImg; if (!img || !img.width) return;
-    const w = img.width, H = img.height;
-    const cv = document.createElement('canvas'); cv.width = w; cv.height = H;
-    const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0);
-    const idata = cx.getImageData(0, 0, w, H); const d = idata.data;
-    const skin = SKIN_TONES[_skinTone]; const skinOn = _skinTone > 0;
-    const condOn = _condition && _condition !== 'none';
-    const hair = (_hairColor && HAIR_COLORS[_hairColor]) || null;   // tô tóc
-    const hairX = 0.52 * w, hairY = 0.5 * H;                        // vùng đầu (trên-trái)
-    const shirt = _shirtHex ? _hexToHsl(_shirtHex) : _sampleShirt(d, w, H);
-    const shirtRgb = shirt && _hslToRgb(shirt.h, shirt.s, Math.min(0.97, Math.max(0.06, shirt.l)));
-    // Giữ NẾP VẢI của ảnh gốc: xoá chữ logo trước ngực/sau lưng bằng cách nội suy hai mép, rồi lấy độ sáng làm nếp.
-    for (const [u0, u1, v0, v1] of [[0.15, 0.225, 0.675, 0.765], [0.33, 0.445, 0.68, 0.77]]) {
-      const x0 = (u0 * w) | 0, x1 = (u1 * w) | 0;
-      for (let y = (v0 * H) | 0; y < v1 * H; y++) { const a = (y * w + x0) << 2, b = (y * w + x1) << 2; for (let x = x0 + 1; x < x1; x++) { const i = (y * w + x) << 2, k = (x - x0) / (x1 - x0); for (let c = 0; c < 3; c++) d[i + c] = d[a + c] * (1 - k) + d[b + c] * k; } }
-    }
-    let tb = 0, dem = 0;
-    for (let y = (0.68 * H) | 0; y < 0.9 * H; y += 4) for (let x = (0.04 * w) | 0; x < 0.45 * w; x += 4) { const i = (y * w + x) << 2, l = d[i] + d[i + 1] + d[i + 2]; if (l > 60) { tb += l; dem++; } }
-    tb = dem ? tb / dem : 300;
-    // Quần: nữ chiếm ô trên-phải, nam chỉ 1/4 ô đó (phần còn lại là mắt và giày). Nhuộm từ đen kịt sang xanh than có nếp.
-    const tamPx = (((0.4 * H) | 0) * w + ((0.75 * w) | 0)) << 2, laNu = d[tamPx] + d[tamPx + 1] + d[tamPx + 2] < 240;
-    const qx1 = (laNu ? 1 : 0.75) * w, qy1 = (laNu ? 0.5 : 0.25) * H;
-    const sx0 = SHIRT_RECT.x0 * w, sx1 = SHIRT_RECT.x1 * w, sy0 = SHIRT_RECT.y0 * H, sy1 = SHIRT_RECT.y1 * H;
-    for (let y = 0; y < H; y++) {
-      const inShirtRow = shirt && y >= sy0 && y < sy1;
-      for (let x = 0; x < w; x++) {
-        const i = (y * w + x) << 2;
-        let r = d[i], g = d[i + 1], b = d[i + 2];
-        if (skinOn || condOn || hair) {
-          const mx = Math.max(r, g, b), mn = Math.min(r, g, b); const sat = mx === 0 ? 0 : (mx - mn) / mx;
-          if (r > g && g >= b && sat > 0.12 && sat < 0.8 && mx > 55) {   // pixel da
-            if (skinOn) {
-              r *= skin.m[0]; g *= skin.m[1]; b *= skin.m[2];
-              if (skin.l) { r += (255 - r) * skin.l; g += (255 - g) * skin.l; b += (255 - b) * skin.l; }
-            }
-            if (condOn && mx > 90) {   // mx>90: chỉ da sáng → loại tóc/bóng tối
-              const spotOk = _inCondRegion(x, y, w, H);
-              const c = _applyCondition(_condition, x, y, r, g, b, spotOk); r = c[0]; g = c[1]; b = c[2];
-            }
-          } else if (hair && x < hairX && y < hairY) {
-            // pixel tóc = tối + KHÔNG phải da, ở vùng đầu → tô màu tóc giữ chút biến thiên.
-            const lum = (r + g + b) / 3;
-            if (lum < 78) { const k = 0.45 + lum / 130; r = hair[0] * k; g = hair[1] * k; b = hair[2] * k; }
-          }
-        }
-        if (inShirtRow && x >= sx0 && x < sx1) {
-          const nep = Math.max(0.62, Math.min(1.16, 0.5 + 0.5 * (r + g + b) / tb));
-          r = Math.min(255, shirtRgb[0] * nep); g = Math.min(255, shirtRgb[1] * nep); b = Math.min(255, shirtRgb[2] * nep);
-        } else if (y < qy1 && x >= w * 0.5 && x < qx1) {
-          const k = 0.62 + Math.min(1, (r + g + b) / 190) * 0.75; r = 52 * k; g = 64 * k; b = 92 * k;
-        }
-        d[i] = r; d[i + 1] = g; d[i + 2] = b;
-      }
-    }
-    cx.putImageData(idata, 0, 0);
-    const old = _skinMat.map;
-    const tex = new THREE.CanvasTexture(cv);
-    tex.flipY = old.flipY; tex.colorSpace = old.colorSpace; tex.wrapS = old.wrapS; tex.wrapT = old.wrapT;
-    _skinMat.map = tex; _skinMat.needsUpdate = true;
-  }
+  // Chiều cao người Việt: nam khoảng 1,69 m, nữ khoảng 1,59 m; thanh trượt nhân thêm.
+  const CAO = loai.nu ? 1.59 : 1.69, goc = CAO / u.K.cao; p.scale.setScalar(goc);
+  const root = new THREE.Group(); root.add(p); root.position.set(spawn.x, 0, spawn.z);
+  let heading = spawn.heading ?? Math.PI; root.rotation.y = heading;
+  let heightScale = Math.max(0.8, Math.min(1.25, ctx.heightScale || 1)); root.scale.setScalar(heightScale); scene.add(root);
 
-  // Chuẩn hoá chiều cao về ~1.7m + đặt chân chạm sàn y=0.
-  let box = new THREE.Box3().setFromObject(model);
-  const h = box.max.y - box.min.y;
-  if (h > 0.1 && (h < 1.2 || h > 2.4)) {
-    const s = 1.7 / h; model.scale.setScalar(s);
-    box = new THREE.Box3().setFromObject(model);
-  }
-  model.position.y -= box.min.y;
-  applyAppearance();   // luôn chạy: tối thiểu để xoá logo "Ready Player Me" trên áo
-
-  const root = new THREE.Group();
-  root.add(model);
-  root.position.set(spawn.x, 0, spawn.z);
-  let heading = spawn.heading ?? Math.PI;
-  root.rotation.y = heading;
-  // Chiều cao/vóc dáng: scale đều quanh gốc chân (chân vẫn chạm sàn).
-  let heightScale = Math.max(0.8, Math.min(1.25, ctx.heightScale || 1));
-  root.scale.setScalar(heightScale);
-  scene.add(root);
-
-  // 2. Nạp các clip animation (anim-only, cùng tên xương với avatar).
-  const clips = {};
-  await Promise.all(Object.entries(CLIP_FILES).map(async ([k, url]) => {
-    try { const g = await loadGLB(AVATAR_BASE + url); clips[k] = g.animations[0]; }
-    catch (e) { console.warn('[character] clip lỗi', k, e); }
-  }));
-
-  // 3. Mixer + actions. idle/walk/jog blend bằng weight; gesture chạy 1 lần.
-  const mixer = new THREE.AnimationMixer(model);
-  const actions = {};
-  for (const [k, clip] of Object.entries(clips)) {
-    if (!clip) continue;
-    const a = mixer.clipAction(clip);
-    a.enabled = true; a.play();
-    a.setEffectiveWeight(k === 'idle' ? 1 : 0);
-    if (k === 'gesture') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
-    actions[k] = a;
-  }
-  const wTarget = { idle: 1, walk: 0, jog: 0, gesture: 0 };
-
-  // Xương bàn tay phải → gắn hộp thuốc khi "cầm nắm".
-  const rightHand = model.getObjectByName('RightHand') || model.getObjectByName('mixamorigRightHand');
-  let carried = null;
-
-  // ── Tư thế thủ công (procedural): ngồi + vươn tay — KHÔNG cần clip Mixamo ────
-  // Sau mixer.update(), slerp quaternion vài xương từ pose-animation về pose-đích
-  // theo trọng số (0=giữ anim, 1=ngồi/với hẳn). Tên xương RPM = Mixamo bỏ tiền tố.
-  const _bn = (n) => model.getObjectByName(n) || model.getObjectByName('mixamorig' + n);
-  const bones = {
-    hips: _bn('Hips'), spine: _bn('Spine'), spine1: _bn('Spine1'), spine2: _bn('Spine2'),
-    neck: _bn('Neck'), head: _bn('Head'),
-    upLegL: _bn('LeftUpLeg'), upLegR: _bn('RightUpLeg'),
-    legL: _bn('LeftLeg'), legR: _bn('RightLeg'),
-    footL: _bn('LeftFoot'), footR: _bn('RightFoot'),
-    armR: _bn('RightArm'), foreR: _bn('RightForeArm'),
-    armL: _bn('LeftArm'), foreL: _bn('LeftForeArm')
-  };
-  const _qeuler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
-  // Hằng tư thế — tinh chỉnh trực quan. SIT.drop = hạ hông xuống mặt ghế.
-  const SIT = {
-    upLeg: _qeuler(-1.45, 0, 0),   // đùi gập ra trước (ngang) — tuned trực quan
-    leg: _qeuler(-1.95, 0, 0),     // gập gối sâu → cẳng chân thẳng xuống dưới gối
-    foot: _qeuler(0.35, 0, 0),     // bàn chân phẳng trên sàn
-    spine: _qeuler(0.12, 0, 0),
-    drop: 0.66                     // hạ hông xuống mặt ghế đẩu, bàn chân chạm sàn
-  };
-  const REACH = {
-    arm: _qeuler(0, -1.25, -0.5),  // cánh tay phải đưa ra trước (xoay quanh trục đứng)
-    fore: _qeuler(0, -0.2, 0)
-  };
-  // Biểu cảm qua TƯ THẾ (avatar không có morph mặt). Mỗi state = góc xương đắp lên
-  // tư thế đứng. Tinh chỉnh trực quan như SIT.
+  // ── Tư thế theo cảm xúc: thân (rad), đầu, nét mặt, chỗ đặt tay (toạ độ trong thân) ──
+  const nu = !!loai.nu, MA = nu ? [-0.095, 1.445, 0.045] : [-0.11, 1.505, 0.095], BUNG = nu ? [-0.03, 1.08, 0.13] : [-0.03, 1.1, 0.17];
   const EXPR = {
-    // Đau bụng: gập người + cúi đầu + MỘT tay phải ôm bụng (tay trái buông tự nhiên).
-    pain: {
-      spine: _qeuler(0.34, 0, 0), spine1: _qeuler(0.22, 0, 0), spine2: _qeuler(0.10, 0, 0),
-      neck: _qeuler(0.30, 0, 0), head: _qeuler(0.18, 0, 0),
-      armR: _qeuler(0, -0.42, -1.05), foreR: _qeuler(0, 0, -2.15)    // 1 tay phải co ôm bụng
-    },
-    // Lo lắng: hơi cúi + nghiêng đầu nhẹ
-    worried: {
-      spine: _qeuler(0.10, 0, 0), neck: _qeuler(0.22, 0, 0.10), head: _qeuler(0.14, 0, 0.12)
-    },
-    // Đau răng + sốt ruột (OTC-02, yêu cầu #117): tay phải đưa lên ôm má, đầu nghiêng
-    // về phía tay, thân hơi vặn. Nhịp "sống" bên dưới cho lắc nhanh → ra vẻ bồn chồn.
-    annoyed: {
-      spine: _qeuler(0.06, 0, -0.05), neck: _qeuler(0.12, 0, -0.14), head: _qeuler(0.04, 0, -0.18),
-      armR: _qeuler(0.35, -0.35, -2.15), foreR: _qeuler(0, 0, -2.35)   // tinh chỉnh trực quan 29/07
-    },
-    // E dè, ngại ngùng (GV #264, vd mua thuốc phụ khoa): cúi đầu, ánh nhìn tránh sang bên, vai hơi khép.
-    shy: {
-      spine: _qeuler(0.08, 0, 0), spine2: _qeuler(0.05, 0, 0),
-      neck: _qeuler(0.26, 0.18, 0.04), head: _qeuler(0.22, 0.22, 0.06)
-    }
+    none: { than: 0, cong: 0, dau: [0, 0, 0], vui: 0.3 },
+    pain: { xoay: -0.8, than: 0.2, cong: 0.42, dau: [0.12, 0, 0], kho: 1, cau: 0.9, phai: BUNG, trai: [0.06, BUNG[1] + 0.04, BUNG[2] + 0.01] },
+    worried: { xoay: -0.85, than: 0.04, cong: 0.1, dau: [0.06, 0, 0.09], kho: 0.85, cau: 0, phai: [-0.02, 1.13, BUNG[2] + 0.06], trai: [0.05, 1.14, BUNG[2] + 0.07] },
+    annoyed: { xoay: -0.3, than: 0.02, cong: 0.06, dau: [0.04, 0, -0.16], kho: 0.35, cau: 1, meo: 0.8, phai: MA },
+    shy: { xoay: -0.55, than: 0.03, cong: 0.14, dau: [0.3, 0.32, 0.04], vui: 0.12, nham: 0.3, phai: [-0.02, 0.98, BUNG[2] + 0.03], trai: [0.05, 0.99, BUNG[2] + 0.04] }
   };
-  // ── CẢM XÚC bệnh nhân (GV #264): normal | anxious | hurried_grumpy | shy_embarrassed ─────────
-  // Lấy từ hồ sơ tình huống lúc bắt đầu, rồi cập nhật theo trạng thái máy chủ trả về sau mỗi lượt chat.
-  // Thể hiện bằng 2 lớp, chuyển mượt: (1) tư thế đầu/thân (EXPR ở trên); (2) NÉT MẶT qua blendshape
-  // chuẩn ARKit nếu model có. Hai model hiện tại (Masculine/Feminine_TPose.glb) KHÔNG có blendshape
-  // nào → lớp (2) tự bật khi thay model có ARKit (vd Ready Player Me xuất kèm morphTargets=ARKit).
   const EMO_POSE = { normal: null, anxious: 'worried', hurried_grumpy: 'annoyed', shy_embarrassed: 'shy' };
-  const FACE = {
-    normal: { mouthSmileLeft: 0.22, mouthSmileRight: 0.22 },
-    anxious: { browInnerUp: 0.75, browDownLeft: 0.10, browDownRight: 0.10, eyeWideLeft: 0.20, eyeWideRight: 0.20,
-      mouthFrownLeft: 0.35, mouthFrownRight: 0.35, mouthPressLeft: 0.30, mouthPressRight: 0.30 },
-    hurried_grumpy: { browDownLeft: 0.75, browDownRight: 0.75, eyeSquintLeft: 0.40, eyeSquintRight: 0.40,
-      mouthPressLeft: 0.55, mouthPressRight: 0.55, mouthFrownLeft: 0.30, mouthFrownRight: 0.30, noseSneerLeft: 0.20, noseSneerRight: 0.20 },
-    shy_embarrassed: { mouthSmileLeft: 0.12, mouthSmileRight: 0.12, mouthPressLeft: 0.30, mouthPressRight: 0.30,
-      eyeLookDownLeft: 0.55, eyeLookDownRight: 0.55, browInnerUp: 0.30, cheekSquintLeft: 0.15, cheekSquintRight: 0.15 }
-  };
-  const FACE_KEYS = [...new Set(Object.values(FACE).flatMap(Object.keys))];
-  const faceMeshes = [];
-  model.traverse(o => { if (o.isMesh && o.morphTargetDictionary && o.morphTargetInfluences) faceMeshes.push(o); });
-  const faceMissing = FACE_KEYS.filter(k => !faceMeshes.some(m => k in m.morphTargetDictionary));
-  let _emotion = 'normal';
-  const exprWs = {};          // trọng số từng tư thế biểu cảm → chuyển qua lại mượt, không giật
-  function poseSlerp(bone, targetQuat, w) { if (bone) bone.quaternion.slerp(targetQuat, w); }
-  const _qadd = new THREE.Quaternion();
-  function poseAdd(bone, x, y, z) { if (bone) { _qadd.setFromEuler(new THREE.Euler(x, y, z)); bone.quaternion.multiply(_qadd); } }
-  let _t = 0;   // đồng hồ cho chuyển động "sống" (thở/lắc nhẹ)
+  let _emotion = 'normal', _t = 0, noiDen = 0;
+  const nay = { than: 0, cong: 0, x: 0, y: 0, z: 0, vui: 0.3, kho: 0, cau: 0, meo: 0, nham: 0 }, tayW = [0, 0], tayDich = [new THREE.Vector3(), new THREE.Vector3()], tam = new THREE.Vector3();
 
-  // Ghế đẩu hiện ra dưới mông khi ngồi (để không lơ lửng). Cylinder cao SEAT_H,
-  // tự đặt dưới nhân vật + lùi nhẹ về phía sau lưng. Không dịch chuyển nhân vật.
-  let SEAT_H = 0.38;
-  const stool = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.19, 0.205, 1, 24),
-    new THREE.MeshStandardMaterial({ color: 0x3b82a6, roughness: 0.7, metalness: 0.05 })
-  );
-  stool.castShadow = true; stool.receiveShadow = true; stool.visible = false;
-  scene.add(stool);
+  // Ghế đẩu hiện ra dưới mông khi ngồi.
+  const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.205, 1, 24), new THREE.MeshStandardMaterial({ color: 0x3b82a6, roughness: 0.7, metalness: 0.05 }));
+  stool.castShadow = true; stool.receiveShadow = true; stool.visible = false; scene.add(stool);
+  let carried = null, pha = 0, diW = 0;
 
   // ── Trạng thái điều khiển ──────────────────────────────────────────────────
   const pos = root.position;
   let moveTarget = null;
   let enabled = false;
-  let gesturing = false;
   let sitting = false, sitW = 0;       // ngồi: cờ + trọng số ease
   let reaching = false, reachW = 0, reachTimer = 0;  // vươn tay
-  let _expr = (ctx.expression && ctx.expression !== 'none') ? ctx.expression : null, exprW = 0;  // biểu cảm/tư thế
+  let _expr = (ctx.expression && ctx.expression !== 'none') ? ctx.expression : null;  // biểu cảm/tư thế
   let nearInteractable = null;
   const keys = { w: false, a: false, s: false, d: false, shift: false };
   const RADIUS = 0.30, WALK_SPD = 1.35, JOG_SPD = 2.7, TURN_RATE = 9;
@@ -374,20 +134,19 @@ export async function createCharacter(ctx) {
     return sitting;
   }
   function toggleCarry() {
-    if (!rightHand) return false;
-    if (carried) { rightHand.remove(carried); carried.geometry.dispose(); carried.material.dispose(); carried = null; return false; }
+    if (carried) { u.arms[1][2].remove(carried); carried.geometry.dispose(); carried.material.dispose(); carried = null; return false; }
     const g = new THREE.BoxGeometry(0.062, 0.105, 0.038);
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.05 });
     const boxMesh = new THREE.Mesh(g, m);
     boxMesh.castShadow = true;
-    boxMesh.position.set(0, -0.02, 0.05);
+    boxMesh.position.set(0.02, -0.1, 0.03);
     boxMesh.rotation.set(0.35, 0, 0);
     // Dải màu giữa hộp cho giống vỉ/hộp thuốc.
     const band = new THREE.Mesh(
       new THREE.BoxGeometry(0.064, 0.026, 0.04),
       new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 }));
     band.position.y = 0.012; boxMesh.add(band);
-    rightHand.add(boxMesh); carried = boxMesh; return true;
+    u.arms[1][2].add(boxMesh); carried = boxMesh; return true;
   }
 
   // ── Input (chỉ tác dụng khi enabled) ───────────────────────────────────────
@@ -448,9 +207,8 @@ export async function createCharacter(ctx) {
   // ── Update mỗi frame ───────────────────────────────────────────────────────
   const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _dir = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _seatTmp = new THREE.Vector3();
   function update(dt) {
-    mixer.update(dt);
     let vx = 0, vz = 0;
-    if (enabled && !gesturing && !sitting) {
+    if (enabled && !sitting) {
       if (keys.w || keys.a || keys.s || keys.d) {
         camera.getWorldDirection(_fwd); _fwd.y = 0; _fwd.normalize();
         _right.crossVectors(_fwd, _up).normalize();
@@ -468,7 +226,7 @@ export async function createCharacter(ctx) {
     const speed = Math.hypot(vx, vz);
     if (speed > 0.001) {
       tryMove(vx * dt, vz * dt);
-      const want = Math.atan2(vx, vz) + MODEL_YAW_OFFSET;
+      const want = Math.atan2(vx, vz);
       let diff = want - heading;
       while (diff > Math.PI) diff -= 2 * Math.PI;
       while (diff < -Math.PI) diff += 2 * Math.PI;
@@ -476,78 +234,40 @@ export async function createCharacter(ctx) {
       root.rotation.y = heading;
     }
 
-    // Trộn weight locomotion.
-    const jogging = speed > WALK_SPD + 0.4;
-    wTarget.idle = (speed < 0.05 && !gesturing) ? 1 : 0;
-    wTarget.walk = (speed >= 0.05 && !jogging && !gesturing) ? 1 : 0;
-    wTarget.jog = (jogging && !gesturing) ? 1 : 0;
-    wTarget.gesture = gesturing ? 1 : 0;
-    for (const k of ['idle', 'walk', 'jog', 'gesture']) {
-      const a = actions[k]; if (!a) continue;
-      const cur = a.getEffectiveWeight();
-      a.setEffectiveWeight(cur + (wTarget[k] - cur) * Math.min(1, 12 * dt));
-    }
-
-    // Tư thế thủ công override SAU khi mixer đã set pose-animation lên xương.
+    // Bước đi: nhịp chân theo tốc độ, đứng lại thì tay chân về vị trí nghỉ.
+    diW += ((speed > 0.05 ? 1 : 0) - diW) * Math.min(1, 10 * dt); pha += dt * (4.2 + speed * 2.6);
+    walkPose(p, pha, diW * (speed > WALK_SPD + 0.4 ? 1.05 : 0.8));
     sitW += ((sitting ? 1 : 0) - sitW) * Math.min(1, 8 * dt);
     if (reaching) { reachTimer -= dt; if (reachTimer <= 0) reaching = false; }
     reachW += ((reaching ? 1 : 0) - reachW) * Math.min(1, 9 * dt);
-    if (sitW > 0.002) {
-      poseSlerp(bones.upLegL, SIT.upLeg, sitW); poseSlerp(bones.upLegR, SIT.upLeg, sitW);
-      poseSlerp(bones.legL, SIT.leg, sitW); poseSlerp(bones.legR, SIT.leg, sitW);
-      poseSlerp(bones.footL, SIT.foot, sitW); poseSlerp(bones.footR, SIT.foot, sitW);
-      poseSlerp(bones.spine, SIT.spine, sitW);
-    }
-    root.position.y = -SIT.drop * sitW;
-    // Ghế dưới mông: hiện khi ngồi, đặt lùi nhẹ về sau lưng, cao SEAT_H chạm sàn.
-    if (sitting || sitW > 0.02) {
-      const bx = Math.sin(heading), bz = Math.cos(heading); // hướng trước mặt
-      // Tự canh cao ghế theo xương hông (robust mọi avatar) — mặt ghế ngay dưới mông.
-      const hipY = bones.hips ? bones.hips.getWorldPosition(_seatTmp).y : 0.4;
-      const seatTop = Math.max(0.14, hipY - 0.07 + SEAT_H - 0.38);
-      stool.scale.y = seatTop;
-      stool.position.set(pos.x - bx * 0.10, seatTop / 2, pos.z - bz * 0.10);
-      stool.rotation.y = heading;
-      stool.visible = true;
-    } else {
-      stool.visible = false;
-    }
-    if (reachW > 0.002) {
-      poseSlerp(bones.armR, REACH.arm, reachW);
-      poseSlerp(bones.foreR, REACH.fore, reachW);
-    }
-    // Biểu cảm/tư thế (đau, lo lắng, sốt ruột, e dè) — đắp lên thân trên khi đứng (không ngồi).
-    // Mỗi tư thế có trọng số riêng tiến dần về 0/1 → đổi cảm xúc thì chuyển mượt (~0,4s).
-    const kExpr = Math.min(1, 5 * dt);
-    for (const name in EXPR) {
-      const tw = (_expr === name && !sitting) ? 1 : 0;
-      exprWs[name] = (exprWs[name] || 0) + (tw - (exprWs[name] || 0)) * kExpr;
-      if (exprWs[name] > 0.002) { const e = EXPR[name]; for (const k in e) poseSlerp(bones[k], e[k], exprWs[name]); }
-    }
-    exprW = Math.max(0, ...Object.values(exprWs));
-    // Nét mặt (chỉ khi model có blendshape ARKit).
-    if (faceMeshes.length) {
-      const tgt = FACE[_emotion] || {};
-      const kf = Math.min(1, 4 * dt);
-      for (const m of faceMeshes) for (const key of FACE_KEYS) {
-        const idx = m.morphTargetDictionary[key]; if (idx === undefined) continue;
-        m.morphTargetInfluences[idx] += ((tgt[key] || 0) - m.morphTargetInfluences[idx]) * kf;
-      }
-    }
 
-    // Chuyển động "sống" — thở + lắc nhẹ, KHÁC nhau theo trạng thái (đắp delta nhỏ
-    // mỗi frame lên xương; gốc đã reset bởi mixer/pose nên không cộng dồn).
-    _t += dt;
-    let amp = 0.013, freq = 1.25, hd = 0.012, swy = 0.012;        // bình thường: nhẹ, đều
-    if (_expr === 'pain') { amp = 0.024; freq = 0.85; hd = 0.018; swy = 0.014; }      // thở chậm, nặng nhọc
-    else if (_expr === 'worried') { amp = 0.012; freq = 1.9; hd = 0.030; swy = 0.024; } // bồn chồn, đầu động nhiều
-    else if (_expr === 'annoyed') { amp = 0.016; freq = 2.3; hd = 0.026; swy = 0.032; } // sốt ruột: lắc nhanh, đảo người
-    else if (_expr === 'shy') { amp = 0.010; freq = 1.1; hd = 0.008; swy = 0.008; }      // e dè: ít cử động
-    const breathe = Math.sin(_t * freq), slow = Math.sin(_t * freq * 0.45 + 0.6);
-    poseAdd(bones.spine1 || bones.spine, breathe * amp, 0, slow * swy * 0.4);
-    poseAdd(bones.spine2, breathe * amp * 0.6, 0, 0);
-    poseAdd(bones.head, breathe * hd * 0.4 + slow * hd, slow * swy * 0.8, 0);
-    poseAdd(bones.hips, 0, 0, slow * swy * 0.5);
+    // Tư thế theo cảm xúc, chuyển mượt trong khoảng 0,4 giây.
+    _t += dt; const E = EXPR[(!sitting && _expr) || 'none'] || EXPR.none, kE = Math.min(1, 5 * dt);
+    const nong = _expr === 'annoyed' ? 1 : 0, cham = Math.sin(_t * 0.8 + 0.6), nhanh = Math.sin(_t * (nong ? 2.3 : 1.2));
+    const toi = { than: E.than, cong: E.cong, x: E.dau[0], y: E.dau[1], z: E.dau[2], vui: E.vui || 0, kho: E.kho || 0, cau: E.cau || 0, meo: E.meo || 0, nham: E.nham || 0 };
+    for (const k in nay) nay[k] += (toi[k] - nay[k]) * kE;
+    const nghieng = nay.than * (1 - diW * 0.6) + sitW * 0.05, noi = _t < noiDen ? 1 : 0;
+    u.body.rotation.x += nghieng; u.body.rotation.z = nhanh * (nong ? 0.014 : 0.006); u.cong = nay.cong + sitW * 0.06;
+    u.head.rotation.set(nay.x + nhanh * 0.012 + (noi ? 0.035 * Math.sin(_t * 5.1) : 0), nay.y + cham * (nong ? 0.12 : 0.035), nay.z + cham * 0.012);
+    // Chân: đứng thẳng khi người cúi; ngồi thì đùi ngang, cẳng chân thẳng xuống.
+    const K = u.K, dui = K.hang[1] - K.goi[1], cang = K.goi[1] - K.co[1];
+    u.legs.forEach(([a, f], i2) => { a.rotation.x += -nghieng * (1 - sitW); a.rotation.z = (i2 ? -1 : 1) * (0.03 + 0.05 * sitW); a.rotation.x += (-1.5 - nghieng - a.rotation.x) * sitW; f.rotation.x += (1.5 - f.rotation.x) * sitW; });
+    const hong = K.hang[1] - (dui * 0.98 - 0.02) * sitW; u.body.position.y += hong - K.hang[1] * Math.cos(nghieng); u.body.position.z = -K.hang[1] * Math.sin(nghieng);
+    if (sitting || sitW > 0.02) {
+      const s = goc * heightScale, matGhe = Math.max(0.14, (cang + K.co[1] - 0.09) * s), lui = 0.06 * s;
+      stool.scale.y = matGhe; stool.position.set(pos.x - Math.sin(heading) * lui, matGhe / 2, pos.z - Math.cos(heading) * lui); stool.rotation.y = heading; stool.visible = true;
+    } else stool.visible = false;
+    // Tay: buông tự nhiên, ngồi thì đặt lên đùi, vươn ra khi lấy đồ, hoặc đặt theo cảm xúc.
+    u.arms.forEach(([a, f, h], i2) => {
+      const d = i2 ? -1 : 1, E2 = i2 ? E.phai : E.trai, co = i2 && reachW > 0.02 ? 1 : E2 && diW < 0.4 ? 1 : 0;
+      a.rotation.y = 0; a.rotation.z = d * 0.12; a.rotation.x += -nghieng * 0.7 * (1 - sitW); a.rotation.x += (-0.42 - a.rotation.x) * sitW; f.rotation.x += (-0.95 - f.rotation.x) * sitW; h.rotation.set(0, 0, 0);
+      if (co) tayDich[i2].lerp(i2 && reachW > 0.02 ? tam.set(-0.16, 1.2, 0.5) : tam.set(...E2), tayW[i2] < 0.05 ? 1 : Math.min(1, dt * 8));
+      const den = co ? (i2 && reachW > 0.02 ? Math.max(reachW, tayW[i2] * 0.98) : 1) : 0; tayW[i2] += (den - tayW[i2]) * Math.min(1, 7 * dt);
+      if (tayW[i2] > 0.01) { tam.copy(tayDich[i2]); if (nong && i2) tam.y += 0.006 * nhanh; voi(p, i2, u.body.localToWorld(tam), { xoay: E.xoay ?? 0.5, lam: tayW[i2] }); }
+    });
+    // Nét mặt: thở, chớp mắt, mấp máy khi đang nói.
+    songNguoi(p, _t, { noi, vui: nay.vui, kho: nay.kho, nham: nay.nham, nhip: _expr === 'pain' ? 12 : nong || _expr === 'worried' ? 20 : 15 });
+    if (nay.cau > nay.kho * 0.5) net(p, 'cau', nay.cau); if (nay.meo > nay.kho * 0.7) net(p, 'meo', noi ? nay.meo * 0.5 : nay.meo);
 
     // Camera bám: dịch camera + target đúng bằng delta nhân vật (giữ orbit/zoom),
     // rồi kéo nhẹ target về ngực nhân vật cho mượt.
@@ -571,37 +291,30 @@ export async function createCharacter(ctx) {
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     canvas.removeEventListener('click', onCanvasClick);
-    scene.remove(root);
+    scene.remove(root, stool);
+    root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); } }); stool.geometry.dispose(); stool.material.dispose();
   }
 
   return {
-    root, update, setEnabled, dispose,
+    root, ten, update, setEnabled, dispose,
     isEnabled: () => enabled,
     toggleCarry, triggerReach, toggleSit,
     isSitting: () => sitting,
-    setMoveTarget: (p) => { moveTarget = p; },
+    setMoveTarget: (d) => { moveTarget = d; },
+    getBaseHeight: () => CAO,
     setHeightScale: (s) => { heightScale = Math.max(0.8, Math.min(1.25, s)); root.scale.setScalar(heightScale); },
     getHeightScale: () => heightScale,
-    setSkinTone: (t) => { _skinTone = Math.max(0, Math.min(SKIN_TONES.length - 1, t | 0)); applyAppearance(); },
-    setShirtColor: (hex) => { _shirtHex = hex || null; applyAppearance(); },
-    setSkinCondition: (c) => { _condition = c || 'none'; applyAppearance(); },
-    getSkinCondition: () => _condition,
-    setHairColor: (h) => { _hairColor = h || null; applyAppearance(); },
-    getHairColor: () => _hairColor,
-    setExpression: (e) => { _expr = (e && e !== 'none') ? e : null; },
-    getExpression: () => _expr || 'none',
-    // Cảm xúc theo tình huống/hội thoại: đổi cả tư thế lẫn nét mặt (nội suy mượt trong update()).
-    setEmotion: (e) => { _emotion = (e in EMO_POSE) ? e : 'normal'; _expr = EMO_POSE[_emotion]; },
-    getEmotion: () => _emotion,
-    // Blendshape ARKit còn thiếu để làm nét mặt 4 cảm xúc (model hiện tại: thiếu toàn bộ).
-    getMissingBlendshapes: () => faceMissing.slice(),
-    _setExprPose: (state, key, x, y, z) => { if (EXPR[state]) EXPR[state][key] = _qeuler(x, y, z); },
+    setSkinTone, setShirtColor, setSkinCondition, setHairColor,
     getSkinTone: () => _skinTone,
     getShirtColor: () => _shirtHex,
-    _setShirtRect: (x0, x1, y0, y1) => { SHIRT_RECT.x0 = x0; SHIRT_RECT.x1 = x1; SHIRT_RECT.y0 = y0; SHIRT_RECT.y1 = y1; applyAppearance(); },
-    // Tinh chỉnh trực quan: đổi góc khớp ngồi/vươn rồi xem ngay.
-    _setPose: (group, key, x, y, z) => { (group === 'reach' ? REACH : SIT)[key] = _qeuler(x, y, z); },
-    _setDrop: (d) => { SIT.drop = d; },
-    _setSeat: (h) => { SEAT_H = h; }
+    getSkinCondition: () => _condition,
+    getHairColor: () => _hairColor,
+    setExpression: (e) => { _expr = EXPR[e] && e !== 'none' ? e : null; },
+    getExpression: () => _expr || 'none',
+    // Cảm xúc theo tình huống/hội thoại: đổi cả tư thế lẫn nét mặt.
+    setEmotion: (e) => { _emotion = (e in EMO_POSE) ? e : 'normal'; _expr = EMO_POSE[_emotion]; },
+    getEmotion: () => _emotion,
+    // Mấp máy môi trong lúc câu trả lời hiện ra (giây).
+    noi: (giay = 2) => { noiDen = _t + Math.max(0.6, Math.min(9, giay)); }
   };
 }

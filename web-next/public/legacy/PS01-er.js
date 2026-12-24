@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { patient, oxygenMask, sculpt, ell, cap } from '/sim3d/people.js';
+import { patient, oxygenMask, sculpt, ell, cap } from '/sim3d/people.js?v=2';
 import { sweep, grid, merge } from '/sim3d/botany.js';
 
 // ============================================================

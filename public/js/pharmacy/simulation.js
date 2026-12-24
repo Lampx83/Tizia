@@ -1,6 +1,6 @@
 // SimulationClient — port từ Pharmacy-AI/src/components/SimulationClient.tsx.
 // Wire chat panel + actions → /api/pharmacy/* + scoring panel.
-import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor } from './scene.js?v=ph1225';
+import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor } from './scene.js?v=ph1226';
 import { loadDrugs } from './catalog.js?v=ph0804';
 import { initMobileUI } from './mobile-ui.js?v=ph1224';
 import { hasSachetDesign, buildSachet } from './sachet.js?v=ph1223';
@@ -198,7 +198,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
 
   // 4. Build 3D scene
   // Avatar tuỳ biến: ưu tiên ?avatar=… → avatar đã tạo & nhớ trong localStorage →
-  // null (avatar local mặc định, offline). Trình duyệt tải trực tiếp từ CDN RPM.
+  // null (người mặc định). Giá trị là tên người trong character.js (KHACH).
   const AVATAR_KEY = 'tizia_pharmacy_avatar';
   const AVATAR_HEIGHT_KEY = 'tizia_pharmacy_avatar_height';
   const AVATAR_SKIN_KEY = 'tizia_pharmacy_avatar_skin';
@@ -208,7 +208,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
   const AVATAR_HAIR_KEY = 'tizia_pharmacy_avatar_hair';
   const SHIRT_COLORS = ['#2563eb', '#0d9488', '#16a34a', '#e11d48', '#f59e0b', '#6b7280', '#f5f5f5', '#7c3aed'];
   const CONDITIONS = [['none', 'Bình thường'], ['rash', 'Phát ban'], ['hives', 'Mề đay'], ['jaundice', 'Vàng da'], ['pallor', 'Xanh xao'], ['flush', 'Đỏ (sốt)'], ['bruise', 'Bầm tím'], ['cyanosis', 'Tím tái']];
-  const EXPRESSIONS = [['none', 'Bình thường'], ['pain', '😣 Đau bụng'], ['worried', '😟 Lo lắng'], ['annoyed', '😖 Đau răng, sốt ruột']];
+  const EXPRESSIONS = [['none', 'Bình thường'], ['pain', 'Đau bụng'], ['worried', 'Lo lắng'], ['annoyed', 'Đau răng, sốt ruột']];
   const HAIR_SW = [['none', '#3a3330'], ['black', '#1c1816'], ['brown', '#5c3822'], ['gray', '#c8c5c1'], ['blonde', '#c9a460']];
   // Avatar do KỊCH BẢN cast (scenario.avatarUrl — vd OTC-01 = Chị H, NỮ) được ưu
   // tiên hơn lựa chọn đã lưu trong máy: bệnh nhân là NHÂN VẬT của tình huống, không
@@ -444,7 +444,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
             let j; try { j = JSON.parse(line.slice(6)); } catch { continue; }
             if (j.delta) { shown += j.delta; if (shown.trim()) { thinking.textContent = shown.trimStart(); scrollBottom(); } }
             if (j.done) {
-              finalReply = j.reply || shown; usedProvider = j.provider || null; thinking.textContent = finalReply; scrollBottom();
+              finalReply = j.reply || shown; sim.patientTalk?.(finalReply); usedProvider = j.provider || null; thinking.textContent = finalReply; scrollBottom();
               if (j.emotion) sim.setPatientEmotion?.(j.emotion);   // nét mặt đổi theo tâm lý bệnh nhân
             }
           }
@@ -464,7 +464,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
         session = d.session;
         if (d.session.context?.emotion) sim.setPatientEmotion?.(d.session.context.emotion);
         const lastMsg = d.session.messages[d.session.messages.length - 1];
-        thinking.textContent = lastMsg.content;
+        thinking.textContent = lastMsg.content; sim.patientTalk?.(lastMsg.content);
         return { text: lastMsg.content, provider: lastMsg.provider || null };
       }
     }
@@ -1021,15 +1021,11 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     });
   }
 
-  // 6a3. Chọn nhân vật (bệnh nhân) — SELF-HOST, không phụ thuộc Ready Player Me
-  // (RPM bị chặn ở mạng VN). Chỉ chọn Nam/Nữ + chỉnh chiều cao/vóc dáng; nhớ qua
-  // localStorage. Avatar nạp từ ./models/pharmacy/avatar/ trên chính tizia.vn.
+  // 6a3. Chọn khách hàng: sáu mẫu người ở /sim3d/nguoi, chỉnh chiều cao, da, tóc,
+  // áo, bệnh lý ngoài da, biểu cảm; nhớ qua localStorage.
   const avatarBtn = $('avatar-create');
   if (avatarBtn && sim.reloadAvatar) {
-    const PRESETS = {
-      nam: './models/pharmacy/avatar/Masculine_TPose.glb',
-      nu: './models/pharmacy/avatar/Feminine_TPose.glb'
-    };
+    const PRESETS = [['tho', 'Anh công nhân'], ['thanh-nien', 'Thanh niên'], ['phong-van', 'Anh văn phòng'], ['ban-hang', 'Chị nội trợ'], ['me-bau', 'Chị áo tím'], ['sinh-vien', 'Nữ sinh viên']];
     let overlay = null;
     const closeAvatarModal = () => { if (overlay) { overlay.remove(); overlay = null; } };
     function applyAvatar(url) {
@@ -1058,18 +1054,17 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
         { i: 4, c: '#9a6a45' }, // nâu
         { i: 5, c: '#6e4a34' }  // đậm
       ];
-      const isNu = (() => { try { return (localStorage.getItem(AVATAR_KEY) || '').includes('Feminine'); } catch { return false; } })();
+      const curNguoi = sim.getAvatarName ? sim.getAvatarName() : null;
       overlay = document.createElement('div');
       overlay.className = 'rpm-overlay';
       overlay.innerHTML = `
         <div class="rpm-modal rpm-modal-sm">
-          <div class="rpm-head"><b>👤 Khách hàng</b>
+          <div class="rpm-head"><b>Khách hàng</b>
             <button class="rpm-close" type="button" aria-label="Đóng">✕</button></div>
           <div class="rpm-body">
-            <div class="rpm-section">Giới tính</div>
-            <div class="rpm-presets">
-              <button class="rpm-preset ${isNu ? '' : 'on'}" data-k="nam" type="button">🧑 Nam</button>
-              <button class="rpm-preset ${isNu ? 'on' : ''}" data-k="nu" type="button">👩 Nữ</button>
+            <div class="rpm-section">Người</div>
+            <div class="rpm-presets rpm-wrap">
+              ${PRESETS.map(([v, t]) => `<button class="rpm-chip rpm-nguoi ${v === curNguoi ? 'on' : ''}" data-k="${v}" type="button">${t}</button>`).join('')}
             </div>
             <div class="rpm-section">Chiều cao / vóc dáng</div>
             <div class="rpm-slider">
@@ -1101,14 +1096,14 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
           </div>
         </div>`;
       document.body.appendChild(overlay);
-      const presets = overlay.querySelectorAll('.rpm-preset');
+      const presets = overlay.querySelectorAll('.rpm-nguoi');
       presets.forEach(b => b.addEventListener('click', () => {
         presets.forEach(x => x.classList.toggle('on', x === b));
-        applyAvatar(PRESETS[b.dataset.k]);
+        applyAvatar(b.dataset.k); setTimeout(() => showH(+slider.value), 1500);
       }));
       const slider = overlay.querySelector('#rpm-height');
       const hval = overlay.querySelector('#rpm-hval');
-      const showH = (v) => { hval.textContent = 'Khoảng ' + Math.round(170 * v) + ' cm'; };
+      const showH = (v) => { hval.textContent = 'Khoảng ' + Math.round(100 * v * (sim.getAvatarBaseHeight ? sim.getAvatarBaseHeight() : 1.69)) + ' cm'; };
       showH(+slider.value);
       slider.addEventListener('input', () => {
         const v = +slider.value;

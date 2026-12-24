@@ -5,7 +5,7 @@
 // Self-contained: tự chèn <style> (dùng biến theme --card/--text… có sẵn ở cả trang
 // Express lẫn Next, kèm màu dự phòng) nên KHÔNG phải sửa CSS ở 2 nơi. Dùng chung cho
 // public/nha-thuoc-3d.html (Express) và web-next (Next) — 1 nguồn duy nhất.
-import { SCENARIO_CARDS, SCENARIOS } from './scenarios.js?v=ph0924';
+import { SCENARIO_CARDS, SCENARIOS } from './scenarios.js?v=ph1226';
 import { getStudent, setStudent, clearStudent, setGuest, isGuest } from './practice-client.js?v=ph0924';
 
 // req #143: đã BỎ dải 4 ô "mục tiêu học tập" và phần mô tả dài dưới mỗi thẻ khỏi

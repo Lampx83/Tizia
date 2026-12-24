@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CABINETS, ALL_DRUGS, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { DRUG_PLACEMENT } from './drug-placement.js?v=ph0804';
-import { createCharacter } from './character.js?v=ph1225';
+import { createCharacter } from './character.js?v=ph1226';
 
 const MODELS_BASE = './models/pharmacy/';
 
@@ -3217,12 +3217,14 @@ export function buildScene(canvas, opts = {}) {
   let _avatarHeight = opts.avatarHeight || 1;
   let _skinTone = opts.skinTone || 0;
   let _patientEmotion = null;   // giữ cảm xúc đã đặt để áp lại khi đổi/nạp lại avatar
-  let _shirtColor = opts.shirtColor || '#7fa8c9';   // mặc định áo xanh nhạt cho khách khỏi chìm nền
+  let _shirtColor = opts.shirtColor || null;   // null: giữ nguyên quần áo của mẫu người
   let _condition = opts.condition || 'none';
   let _expression = opts.expression || 'none';
   let _hairColor = opts.hairColor || null;
   // Tạo (hoặc tạo lại khi đổi avatar) nhân vật. Giữ nguyên trạng thái đi dạo.
+  let _luotKhach = 0;
   function spawnCharacter(url) {
+    const luot = ++_luotKhach;
     const wasWalking = _walkWanted || !!character?.isEnabled?.();
     character?.dispose();
     character = null;
@@ -3240,7 +3242,7 @@ export function buildScene(canvas, opts = {}) {
       expression: _expression,
       hairColor: _hairColor,
       onPrompt: (txt) => opts.onWalkPrompt?.(txt)
-    }).then(c => { character = c; if (_patientEmotion) c.setEmotion?.(_patientEmotion); if (wasWalking) c.setEnabled(true); opts.onCharacterReady?.(); return c; })
+    }).then(c => { if (luot !== _luotKhach) { c.dispose(); return character; } character = c; if (_patientEmotion) c.setEmotion?.(_patientEmotion); if (wasWalking) c.setEnabled(true); opts.onCharacterReady?.(); return c; })
       .catch(e => console.warn('[scene] nhân vật lỗi:', e));
   }
   // Nhân vật BỆNH NHÂN đứng trong hiệu thuốc (tính năng "đi dạo / nhập vai" tạm tắt,
@@ -4377,7 +4379,10 @@ export function buildScene(canvas, opts = {}) {
     // Cảm xúc bệnh nhân (GV #264): 'normal' | 'anxious' | 'hurried_grumpy' | 'shy_embarrassed'.
     setPatientEmotion: (e) => { _patientEmotion = e || 'normal'; character?.setEmotion?.(_patientEmotion); },
     getPatientEmotion: () => _patientEmotion,
-    getMissingBlendshapes: () => character?.getMissingBlendshapes?.() || null,
+    // Mấp máy môi theo độ dài câu trả lời của khách.
+    patientTalk: (chu) => character?.noi?.(String(chu || '').length / 14),
+    getAvatarName: () => character?.ten || null,
+    getAvatarBaseHeight: () => character?.getBaseHeight?.() || 1.69,
     getAvatarSkin: () => _skinTone,
     setAvatarShirt: (hex) => { _shirtColor = hex || null; character?.setShirtColor(_shirtColor); },
     setAvatarCondition: (c) => { _condition = c || 'none'; character?.setSkinCondition(_condition); },

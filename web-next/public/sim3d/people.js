@@ -122,7 +122,7 @@ export function patient() {
   u.nam = true; u.haChan = false;
   u.arms.forEach(([a, f], i) => { a.rotation.set(0.04, 0, i ? -0.2 : 0.2); f.rotation.x = -0.12; }); u.legs.forEach(([a, f], i) => { a.rotation.set(-0.16, 0, i ? -0.07 : 0.07); f.rotation.x = 0.16; });
   // mày đay: mảng đỏ ranh giới rõ, giữa nhạt hơn; chỉ hiện ở chỗ có màu da
-  const veDa = (m) => { m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDa = position;');
+  const veDa = (m) => { m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDa = position * .887 + vec3(0., .868, 0.);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vDa; uniform vec3 uMoi;
 float bam3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
