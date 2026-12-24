@@ -133,7 +133,7 @@ export const THEO_SIM = {
   'do-on-dinh': 'tu_am', 'GC07-osce-championship': 'cup', 'con-lac': 'con_lac', 'nem-xien': 'nem_xien', 'quang-dien': 'bong_den', 'phan-tu': 'phan_tu', 'te-bao': 'kinh_hien_vi', adn: 'adn', 'hinh-khoi': 'hinh_khoi', grapher: 'do_thi', 'code-quest': 'ro_bot',
   'mach-dien': 'bong_den', 'khuc-xa': 'lang_kinh', 'nguyen-tu': 'nguyen_tu', 'the-chat': 'ba_the', 'trai-dat': 'dia_cau', 'ban-do-vn': 'ban_do', 'pixel-art-studio': 'gia_ve', 'he-mat-troi': 'he_mat_troi', 'cay-lon': 'mam', 'do-chu-ghep-van': 'khoi_chu',
   'pet-tri-thuc': 'thu_cung', 'nong-trai': 'con_bo', 'bao-so-hoc': 'bao_so', 'goi-tin': 'mang', 'mang-no-ron': 'no_ron', 'it-algo-viz': 'cot', 'it-sql-playground': 'csdl', 'it-cipher-ctf': 'o_khoa', 'it-web-playground': 'ma_lenh', 'it-code-lab': 'ma_lenh',
-  'bao-tang-cong-nghe': 'ten_lua', 'do-vat': 'sofa', 'luyen-phat-am': 'micro', 'tu-vung-tieng-anh': 'khoi_chu', 'lai-xe': 'o_to', 'bien-bao-giao-thong': 'bien_bao', 'luat-giao-thong-600': 'tablet',
+  'bao-tang-cong-nghe': 'ten_lua', 'do-vat': 'sofa', 'luyen-phat-am': 'micro', 'tu-vung-tieng-anh': 'khoi_chu', 'lai-xe': 'o_to', 'sat-hach-lai-xe': 'o_to', 'bien-bao-giao-thong': 'bien_bao', 'luat-giao-thong-600': 'tablet',
 };
 VAT.tu_am = (b, g, o) => VAT.tu_lanh(b, g, { ...o, nong: true });
 /** biểu tượng của thẻ → đồ vật (thẻ không có trong bảng thì thành sách trên giá hoặc tranh treo tường) */

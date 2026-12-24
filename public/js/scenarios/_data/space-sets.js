@@ -2103,19 +2103,19 @@ const SPACES_LANGUAGE = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// TRƯỜNG LÁI XE — 7 toà nhà cho bằng B1/B2. Mỗi toà 2-3 phòng trỏ tới
+// TRƯỜNG LÁI XE — 7 toà nhà cho 15 hạng giấy phép A1 đến DE. Mỗi toà 2-3 phòng trỏ tới
 // 600 câu lý thuyết, biển báo, mô phỏng cabin, sa hình…
 // ─────────────────────────────────────────────────────────────────────────────
 const SPACES_DRIVING = {
   'theory-center':{emoji:'📖',name:'Trung tâm Lý thuyết',accent:'#dc2626',
     intro:'Nơi học 600 câu lý thuyết Luật giao thông đường bộ theo Bộ GTVT. Có chế độ luyện + thi thử.',
     rooms:[
-      {ic:'📖',name:'600 câu lý thuyết B1/B2',rd:'Luyện theo chương: khái niệm, văn hoá, kỹ thuật, biển báo, sa hình, cấu tạo. Đánh dấu CÂU LIỆT.',href:'/luat-giao-thong-600'},
+      {ic:'📖',name:'600 câu lý thuyết',rd:'Luyện theo chương: khái niệm, văn hoá, kỹ thuật, biển báo, sa hình, cấu tạo. Đánh dấu CÂU LIỆT.',href:'/luat-giao-thong-600'},
       {ic:'🎓',name:'Học Lái xe thông minh',rd:'Cổng vào nhanh các hoạt động học lý thuyết + biển báo + tình huống.',href:'/hoc-thong-minh?subject=driving'},
     ],
     skills:['Hiểu khái niệm cơ bản','Quy tắc nhường đường','Văn hoá lái xe an toàn'],
     quiz:[
-      {q:'Bằng B1 cho phép lái loại xe nào?',o:['Ô tô chở người đến 9 chỗ (không kinh doanh)','Ô tô tải','Xe khách trên 30 chỗ','Container'],a:0},
+      {q:'Giấy phép hạng B cho phép lái loại xe nào?',o:['Ô tô chở người đến 8 chỗ, không kể chỗ người lái','Ô tô tải','Xe khách trên 30 chỗ','Container'],a:0},
       {q:'Nồng độ cồn cho phép khi lái ô tô tại VN?',o:['Dưới 50 mg/100ml máu','Dưới 80 mg/100ml máu','Bất kỳ nồng độ nào (cấm tuyệt đối)','Dưới 30 mg/100ml máu'],a:2},
       {q:'Khi gặp đèn vàng nhấp nháy, người lái phải?',o:['Phanh gấp','Giảm tốc, chú ý quan sát, được phép đi','Bóp còi liên tục','Dừng lại trước vạch'],a:1},
     ]},
@@ -2141,8 +2141,8 @@ const SPACES_DRIVING = {
     ],
     skills:['Quản lý thời gian thi','Tránh câu LIỆT','Đọc câu hỏi cẩn thận'],
     quiz:[
-      {q:'Đề thi B1 lý thuyết cần đúng tối thiểu bao nhiêu câu?',o:['18/25','21/25','25/25','20/30'],a:1},
-      {q:'Thời gian làm bài B1?',o:['15 phút','22 phút','30 phút','60 phút'],a:1},
+      {q:'Đề lý thuyết hạng B cần đúng tối thiểu bao nhiêu câu?',o:['21/30','25/30','27/30','30/30'],a:2},
+      {q:'Thời gian làm bài lý thuyết hạng B?',o:['15 phút','20 phút','30 phút','60 phút'],a:1},
     ]},
 
   'sim-room':{emoji:'🎮',name:'Phòng Mô phỏng (cabin lái)',accent:'#8b5cf6',
@@ -2157,7 +2157,7 @@ const SPACES_DRIVING = {
     ]},
 
   'first-aid':{emoji:'🏥',name:'Trạm Sơ cứu',accent:'#ef4444',
-    intro:'Học sơ cứu tai nạn giao thông cơ bản: cầm máu, kê chân, hô hấp nhân tạo. Bắt buộc trong giáo trình B2+.',
+    intro:'Học sơ cứu tai nạn giao thông cơ bản: cầm máu, kê chân, hô hấp nhân tạo. Có trong chương trình đào tạo lái xe.',
     rooms:[
       {ic:'🧠',name:'AI Quiz sơ cứu giao thông',rd:'AI sinh tình huống tai nạn — chọn hành động đúng theo thứ tự ưu tiên.',href:'/ai-quiz-gen?topic=first-aid'},
       {ic:'📖',name:'Lý thuyết liên quan',rd:'Chương Văn hoá & đạo đức trong 600 câu — nghĩa vụ khi gặp tai nạn.',href:'/luat-giao-thong-600'},
@@ -2175,7 +2175,7 @@ const SPACES_DRIVING = {
     ],
     skills:['Hiểu quy trình hành chính','Chuẩn bị hồ sơ thi','Kiểm tra hạn GPLX'],
     quiz:[
-      {q:'GPLX hạng B1 không có thời hạn?',o:['Đúng — không thời hạn','Có hạn 10 năm','Có hạn 5 năm','Có hạn tới 60 tuổi'],a:0},
+      {q:'Giấy phép lái xe hạng B có thời hạn bao lâu?',o:['Không thời hạn','10 năm kể từ ngày cấp','5 năm kể từ ngày cấp','Tới 60 tuổi'],a:1},
     ]},
 
   'canteen-drive':{emoji:'☕',name:'Căng tin học viên',accent:'#10b981',
@@ -2643,10 +2643,10 @@ const SIMS = {
     ['film-room', 'Luyện phát âm', '/luyen-phat-am', '🎙️'], ['intl-cafe', 'Từ vựng trong căn phòng', '/thi-nghiem/do-vat', '🛋️'],
   ],
   driving: [
-    ['sim-room', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'], ['signs-room', 'Biển báo', '/bien-bao-giao-thong', '🚸'],
+    ['sim-room', 'Sát hạch lái xe', '/sat-hach-lai-xe', '🚗'], ['signs-room', 'Biển báo', '/bien-bao-giao-thong', '🚸'],
     ['exam-theory', 'Thi thử 600 câu', '/luat-giao-thong-600?mode=exam', '📝'],
-    ['theory-center', 'Biển báo', '/bien-bao-giao-thong', '🚸'], ['theory-center', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
-    ['exam-theory', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
+    ['theory-center', 'Biển báo', '/bien-bao-giao-thong', '🚸'], ['theory-center', 'Sát hạch lái xe', '/sat-hach-lai-xe', '🚗'],
+    ['exam-theory', 'Sát hạch lái xe', '/sat-hach-lai-xe', '🚗'],
   ],
 };
 const maPhong = (href) => href.split('?')[0].split('/').pop();

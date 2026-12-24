@@ -71,6 +71,7 @@ const REGISTRY = [
   { collection: 'pharm-phan-tich-hoa', file: 'pharm-phan-tich-hoa.js', export: 'PHARM_PHAN_TICH_HOA' },
   { collection: 'thi-nghiem', file: 'thi-nghiem.js', export: 'THI_NGHIEM_ITEMS' },
   { collection: 'pharm-doc-pho', file: 'pharm-doc-pho.js', export: 'SPECTRA' },
+  { collection: 'driving-sat-hach', file: 'driving-sat-hach.js', export: 'SAT_HACH' },
   { collection: 'driving-600',        file: 'driving-bank.js',        export: 'ITEMS' },
   { collection: 'exam-sets',          file: 'exam-sets.js',          export: 'EXAM_SETS' },
   // 2026-08-15: danh mục tra cứu biển báo GPLX (235 biển: cấm/hiệu lệnh/chỉ dẫn/phụ,

@@ -28,7 +28,7 @@ const ALLOWED = new Set([
   'it-algo-viz', 'it-cipher-ctf', 'it-code-lab', 'it-sql-playground', 'it-web-playground',
   'bao-che-hub', 'sap-xep-hub',
   // phòng mô phỏng mới 
-  'doc-pho', 'can-phan-tich', 'do-hoa-tan', 'qc-vien-nen', 'do-on-dinh', 'theo-doi-inr', 'chinh-lieu-than', 'khang-sinh-pkpd', 'tuong-ky-tiem', 'kinh-hien-vi', 'phan-tich-hoa', 'soi-don', 'day-chuyen-lanh', 'mo-phong-duoc',
+  'doc-pho', 'can-phan-tich', 'do-hoa-tan', 'qc-vien-nen', 'do-on-dinh', 'theo-doi-inr', 'chinh-lieu-than', 'khang-sinh-pkpd', 'tuong-ky-tiem', 'kinh-hien-vi', 'phan-tich-hoa', 'sat-hach-lai-xe', 'soi-don', 'day-chuyen-lanh', 'mo-phong-duoc',
 ]);
 
 function targetUrl(target: string, room: string): string {

@@ -54,7 +54,7 @@ const PHONG: { href: string; ten: string; anh: string; to?: boolean }[] = [
   { href: '/phan-tich-hoa', ten: 'Phân tích hoa', anh: 'phan-tich-hoa', to: true },
   { href: '/thi-nghiem/te-bao', ten: 'Tế bào', anh: 'te-bao' },
   { href: '/thi-nghiem/nong-trai', ten: 'Nông trại đếm số', anh: 'nong-trai' },
-  { href: '/thi-nghiem/lai-xe', ten: 'Tập lái trong sa hình', anh: 'lai-xe' },
+  { href: '/sat-hach-lai-xe', ten: 'Sát hạch lái xe', anh: 'sat-hach-lai-xe' },
   { href: '/thi-nghiem/quang-dien', ten: 'Quang điện', anh: 'quang-dien' },
   { href: '/nha-thuoc-3d?sandbox=1&xem=1', ten: 'Nhà thuốc 3D', anh: 'nha-thuoc-3d', to: true },
   { href: '/thi-nghiem/do-vat', ten: 'Từ vựng trong căn phòng', anh: 'do-vat' },

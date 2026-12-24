@@ -70,7 +70,7 @@ function domainByPath() {
   const p = (location.pathname || '').toLowerCase();
   if (/(^|\/)(it-|playground|cipher|sql|algo|code-lab|web-playground)/.test(p)) return 'it';
   if (/(pharmacy|pharma|nha-thuoc|tu-thuoc|compounding|sac-ky|dispense|antibiogram|ps\d|bao-che|herb-garden|titration|pediatric|iv-infusion|gmp|patient-sim|gc\d|calibration-curve|pk-curve|bp-measure|dilution|3d-shelf|2d-arcade|grapher|l[12]-|do-hoa-tan|qc-vien-nen|can-phan-tich|do-on-dinh|doc-pho|kinh-hien-vi|phan-tich-hoa|chinh-lieu-than|khang-sinh-pkpd|theo-doi-inr|tuong-ky-tiem|soi-don|day-chuyen-lanh|mo-phong-duoc)/.test(p)) return 'pharmacy';
-  if (/(luat-giao-thong|bien-bao-giao-thong|driving)/.test(p)) return 'driving';
+  if (/(luat-giao-thong|bien-bao-giao-thong|sat-hach-lai-xe|driving)/.test(p)) return 'driving';
   return null;
 }
 

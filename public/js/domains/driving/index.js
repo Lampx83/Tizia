@@ -1,14 +1,20 @@
 // ============================================================
 // Trường Lái xe — Barrel stub (Phase 1 preview)
 // ============================================================
-// 3 module preview cho bằng lái B1/B2. Phase 2 sẽ thêm C/D/E + sa hình 3D.
 
 /** @type {import('../../engine/types.js').CourseModule[]} */
 export const MODULES = [
   {
+    id: 'driving-sat-hach', code: 'D00',
+    title: 'Sát hạch lái xe 3D', subjectId: 'sahinh',
+    summary: 'Lái và thi thử trên sân sát hạch 3D, đủ 15 hạng từ A1 đến DE.',
+    estimatedMinutes: 30, level: 'beginner',
+    experiences: [{ kind: 'page', url: '/sat-hach-lai-xe', label: 'Vào sân sát hạch' }],
+  },
+  {
     id: 'driving-theory', code: 'D01',
-    title: '600 câu lý thuyết B1/B2', subjectId: 'theory',
-    summary: 'Bộ 600 câu lý thuyết theo Bộ GTVT — luyện tập + thi thử 25 câu/22 phút. Đánh dấu CÂU LIỆT phải đúng.',
+    title: '600 câu lý thuyết', subjectId: 'theory',
+    summary: 'Luyện 600 câu và thi thử đúng số câu, thời gian của từng hạng. Có đánh dấu câu điểm liệt.',
     estimatedMinutes: 60, level: 'beginner',
     experiences: [{ kind: 'page', url: '/luat-giao-thong-600', label: '📖 Luyện 600 câu' }],
   },
@@ -22,7 +28,7 @@ export const MODULES = [
   {
     id: 'driving-quiz', code: 'D03',
     title: 'AI Quiz tình huống', subjectId: 'situation',
-    summary: 'AI sinh quiz tình huống lái xe theo cấp B1/B2/C/D. Có giải thích lý do, đa dạng tình huống.',
+    summary: 'AI sinh quiz tình huống lái xe theo hạng giấy phép. Có giải thích lý do, đa dạng tình huống.',
     estimatedMinutes: 25, level: 'intermediate',
     experiences: [{ kind: 'page', url: '/ai-quiz-gen?topic=driving', label: '🧠 Quiz tình huống' }],
   },
@@ -41,7 +47,7 @@ export const ACHIEVEMENTS = [
     trigger: { quizzesPassed: 1 } },
 
   { id: 'theory-master',  icon: '📖', title: 'Thông thuộc lý thuyết',
-    desc: 'Hoàn thành module 600 câu lý thuyết B1/B2 (D01) đạt 3 sao',
+    desc: 'Hoàn thành module 600 câu lý thuyết (D01) đạt 3 sao',
     trigger: { moduleStars: { 'driving-theory': 3 } } },
 
   { id: 'sign-reader',    icon: '🚸', title: 'Đọc vanh biển báo',
@@ -99,5 +105,5 @@ export const DOMAIN = {
   icon: '🚗',
   yearsTotal: 1,
   yearLabels: ['Cấp tốc 3 tháng → thi sát hạch'],
-  tagline: 'B1/B2/C/D — 600 câu lý thuyết, biển báo, sa hình 4 bài, mô phỏng cabin lái',
+  tagline: 'Đủ 15 hạng từ xe máy đến xe kéo rơ moóc: sân sát hạch 3D, 600 câu lý thuyết, biển báo',
 };

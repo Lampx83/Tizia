@@ -56,6 +56,7 @@ const EXAM_CLASSES: ExamClass[] = [
   { id: 'C1E', ic: '🚙', n: 45, min: 26, pass: 41, crit: 1, desc: 'Hạng C1 + rơ moóc trên 750kg', up: 1 },
   { id: 'CE', ic: '🚚', n: 45, min: 26, pass: 41, crit: 1, desc: 'Hạng C + rơ moóc trên 750kg', up: 1 },
   { id: 'D1E', ic: '🚐', n: 45, min: 26, pass: 41, crit: 1, desc: 'Hạng D1 + rơ moóc trên 750kg', up: 1 },
+  { id: 'D2E', ic: '🚌', n: 45, min: 26, pass: 41, crit: 1, desc: 'Hạng D2 + rơ moóc trên 750kg', up: 1 },
   { id: 'DE', ic: '🚍', n: 45, min: 26, pass: 41, crit: 1, desc: 'Hạng D + rơ moóc trên 750kg', up: 1 },
 ];
 

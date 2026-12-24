@@ -1,0 +1,89 @@
+/* Phòng sát hạch lái xe: chữ và nút ở hàng riêng, không đè lên cảnh. */
+.phong { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; height: 100%; background: #0b1424; color: #e8eef6; }
+.phong button { font: inherit; color: inherit; cursor: pointer; }
+.phong button:disabled { cursor: default; opacity: 0.45; }
+.chon { display: flex; align-items: center; gap: 10px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none; }
+.chon::-webkit-scrollbar { display: none; }
+.hang { display: flex; gap: 10px; }
+.cum, .seg { display: inline-flex; flex: none; padding: 3px; border-radius: 999px; background: #1a2740; }
+.cum button, .seg button { min-height: 32px; padding: 3px 10px; border: 0; border-radius: 999px; background: none; font-size: 13.5px; white-space: nowrap; }
+.cum button { min-width: 36px; font-weight: 700; }
+.cum button:hover, .seg button:hover { background: rgba(255, 255, 255, 0.1); }
+.cum .dang, .seg .dang, .soXe .dang { background: var(--sim-accent); color: #1a1405; font-weight: 700; }
+.sel { flex: none; min-height: 36px; max-width: 190px; padding: 4px 8px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; background: #1a2740; color: inherit; font: inherit; font-size: 13.5px; }
+.trang { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 14px; background: #14213a; }
+.nguy { background: #b3141a; }
+.ten { flex: none; font-size: 16px; }
+.viec { flex: 1; min-width: 0; font-size: 14.5px; opacity: 0.92; }
+.nhac { color: #ffd257; }
+.vach { flex: none; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); font-size: 14px; font-variant-numeric: tabular-nums; }
+.dung { background: #1fae6b; color: #04170d; font-weight: 700; }
+.do { flex: none; font-size: 15px; font-variant-numeric: tabular-nums; }
+.diem { flex: none; min-width: 52px; padding: 3px 9px; border-radius: 9px; background: #1fae6b; color: #04170d; font-size: 19px; text-align: center; font-variant-numeric: tabular-nums; }
+.giam { background: #ffb62e; }
+.den { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #0008; }
+.den_do { background: #ff3a30; } .den_vang { background: #ffc324; } .den_xanh { background: #2fe07c; }
+.khung { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #bcd6ea; grid-row: 3; grid-column: 1; }
+.cho { grid-row: 3; grid-column: 1; display: grid; place-items: center; padding: 20px; text-align: center; background: rgba(9, 17, 31, 0.82); z-index: 2; }
+.ket { grid-row: 3; grid-column: 1; display: grid; place-items: center; min-height: 0; padding: 12px; background: rgba(9, 17, 31, 0.6); z-index: 3; }
+.ket > div { width: min(560px, 100%); max-height: 100%; overflow-y: auto; padding: 18px 20px; border-radius: 16px; background: #fff; color: #16202c; }
+.ket h2 { margin: 0 0 4px; font-size: 24px; }
+.ket p { margin: 0 0 10px; font-size: 14.5px; }
+.dat { color: #0c7a45; } .truot { color: #b3141a; }
+.ket ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.ket li { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 10px; padding: 7px 0; border-top: 1px solid #e3e8ee; font-size: 14px; }
+.ket li span { color: #53606f; } .ket li b { font-weight: 600; } .ket li em { font-style: normal; font-weight: 700; color: #b3141a; }
+.hangNut { display: flex; flex-wrap: wrap; gap: 8px; }
+.lai { display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: #0f1a2e; user-select: none; -webkit-user-select: none; }
+.volang { flex: none; width: 88px; height: 88px; color: #c9d4e2; cursor: grab; touch-action: none; }
+.volang svg { display: block; width: 100%; height: 100%; }
+.giua { flex: 1; min-width: 0; display: grid; gap: 7px; }
+.dayNut { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.nut { min-height: 38px; padding: 5px 12px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; background: #1a2740; font-size: 13.5px; white-space: nowrap; touch-action: manipulation; }
+.nut:hover:not(:disabled) { background: #263756; }
+.bat { background: #21543f; border-color: #2fae73; }
+.vang { background: #ffb62e; color: #1a1405; }
+.doNut { background: #b3141a; border-color: #ff6a60; }
+.goi { outline: 3px solid #ffd257; outline-offset: 1px; animation: goi 1.1s ease-in-out infinite; }
+@keyframes goi { 50% { outline-color: transparent; } }
+.soXe { display: inline-flex; padding: 3px; border-radius: 10px; background: #1a2740; }
+.soXe button { min-width: 36px; min-height: 34px; border: 0; border-radius: 8px; background: none; font-weight: 700; }
+.dongHo { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.dongHo b { min-width: 34px; font-size: 24px; text-align: right; }
+.dongHo i { display: block; width: 70px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #22324f 66%, #6b1f22 66%); overflow: hidden; }
+.dongHo u { display: block; height: 100%; width: 0; background: #ffb62e; }
+.dongHo span { min-width: 34px; }
+.ban { flex: none; display: flex; gap: 8px; }
+.pedal { position: relative; overflow: hidden; width: 74px; height: 88px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; background: repeating-linear-gradient(0deg, #24334f 0 9px, #1c2941 9px 14px); font-size: 14px !important; font-weight: 700 !important; touch-action: none; }
+.pedal i { position: absolute; inset: auto 0 0 0; height: 0; background: rgba(255, 182, 46, 0.45); }
+.pedal:active:not(:disabled) { background: #3b5078; transform: translateY(2px); }
+.ga { width: 62px; }
+/* màn rộng: hàng chọn hạng nằm luôn trên thanh đầu phòng để dành chỗ cho cảnh */
+@media (min-width: 1100px) { .phong { height: calc(100% + 50px); margin-top: -50px; } .chon { position: relative; z-index: 30; height: 50px; margin-left: 312px; gap: 8px; } .chon > :first-child { margin-left: auto; } .hang { gap: 6px; } .cum button { min-width: 33px; padding: 3px 7px; } .seg button { padding: 3px 8px; font-size: 13px; } .phong { background: none; } }
+@media (max-width: 860px) {
+  .phong { height: calc(100dvh - 107px); min-height: 560px; }
+  .trang { flex-wrap: wrap; gap: 4px 10px; padding: 6px 12px; }
+  .ten { flex: 1; min-width: 0; font-size: 15px; } .viec { order: 8; flex: 1 0 100%; font-size: 13.5px; min-height: 19px; }
+  .trang .sel { order: 9; flex: 1; min-width: 0; max-width: none; } .dangThi .sel { display: none; }
+  .dongHo i, .dongHo span { display: none; }
+  .lai { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; padding: 8px 10px 12px; }
+  .giua { grid-column: 1 / -1; }
+  .dayNut { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; padding: 3px; }
+  .dayNut > * { flex: none; }
+  .volang { grid-row: 2; width: 112px; height: 112px; margin-left: 8px; }
+  .ban { grid-row: 2; justify-self: end; }
+  .pedal { width: 78px; height: 104px; } .ga { width: 70px; }
+  .ket li { grid-template-columns: 1fr auto; } .ket li span { grid-column: 1 / -1; font-size: 12.5px; }
+}
+/* điện thoại nằm ngang: tràn màn hình, vô lăng bên trái, bàn đạp bên phải, cảnh ở giữa */
+@media (max-height: 520px) and (orientation: landscape) {
+  .phong { position: fixed; inset: 0; z-index: 1000; height: auto; min-height: 0; margin: 0; background: #0b1424; grid-template-columns: 124px minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr) auto; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  .chon, .trang { grid-column: 1 / -1; margin: 0; } .chon { height: auto; padding: 3px 10px; } .chon > :first-child { margin-left: 0; }
+  .trang { flex-wrap: nowrap; min-height: 36px; padding: 2px 10px; } .ten { flex: none; } .viec { order: 0; flex: 1; font-size: 13px; } .trang .sel { order: 0; flex: none; max-width: 130px; min-height: 32px; }
+  .khung, .cho, .ket { grid-column: 2; }
+  .lai { display: contents; }
+  .volang { grid-row: 3 / 5; grid-column: 1; align-self: end; width: 112px; height: 112px; margin: 0 6px 12px; }
+  .ban { grid-row: 3 / 5; grid-column: 3; align-self: end; padding: 0 8px 12px; } .pedal { width: 66px; height: 120px; } .ga { width: 60px; }
+  .giua { grid-row: 4; grid-column: 2; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 4px 0; } .dayNut { flex: none; flex-wrap: nowrap; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .goi { animation: none; } }

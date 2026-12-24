@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-22-v9-url-sach';
+export const CATALOG_VERSION = '2026-12-24-v10-sat-hach-lai-xe';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -277,14 +277,17 @@ export const BUILTIN_APPS = [
     target_url: '/hoc-thong-minh?subject=language', category: 'tool', domain: 'language' },
 
   // ─────── Trường LÁI XE (driving) ───────
+  { alias: 'sat-hach-lai-xe', name: 'Sát hạch lái xe 3D', icon: '🚗',
+    description: 'Sân sát hạch 3D đủ 15 hạng A1 đến DE: xe máy, mô tô, ba bánh, ô tô, xe tải, xe khách, xe kéo rơ moóc. Luyện từng bài, thi thử có chấm điểm, xem lái mẫu.',
+    target_url: '/sat-hach-lai-xe', category: 'lab', domain: 'driving' },
   { alias: 'luat-giao-thong-600', name: 'Lý thuyết Lái xe 600 câu', icon: '🚦',
-    description: 'Bộ 600 câu lý thuyết B1/B2 theo Bộ GTVT. Chế độ luyện + thi thử 25 câu/22 phút. Tự đánh dấu câu LIỆT.',
+    description: 'Bộ 600 câu lý thuyết lái xe: luyện theo chương và thi thử đúng số câu, thời gian của từng hạng. Có đánh dấu câu điểm liệt.',
     target_url: '/luat-giao-thong-600', category: 'tool', domain: 'driving' },
   { alias: 'bien-bao-giao-thong', name: 'Biển báo Giao thông', icon: '🚸',
     description: 'Học 4 nhóm biển báo QCVN 41:2019: cấm, nguy hiểm, hiệu lệnh, chỉ dẫn. SVG vẽ tay, có chế độ đố vui.',
     target_url: '/bien-bao-giao-thong', category: 'game', domain: 'driving' },
   { alias: 'ai-quiz-driving', name: 'AI Quiz luật giao thông', icon: '🧠',
-    description: 'AI sinh quiz tình huống lái xe theo cấp B1/B2/C/D. Đa dạng tình huống, có giải thích lý do.',
+    description: 'AI sinh quiz tình huống lái xe theo hạng giấy phép. Đa dạng tình huống, có giải thích lý do.',
     target_url: '/ai-quiz-gen?topic=driving', category: 'tool', domain: 'driving' },
   { alias: 'tra-cuu-bien-bao-gplx', name: 'Tra cứu biển báo GPLX', icon: '📚',
     description: 'Danh mục đầy đủ 257 biển báo (cấm/nguy hiểm/hiệu lệnh/chỉ dẫn/phụ) theo QCVN 41:2019. Biển cấm kèm mức phạt NĐ 168/2024. Có chế độ đố vui nhận diện.',
