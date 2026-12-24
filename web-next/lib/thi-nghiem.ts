@@ -4,6 +4,14 @@
 export type BaiThiNghiem = { ten: string; mo: string; nhom: string; ve: [string, string]; noiDung?: boolean };
 
 export const THI_NGHIEM: Record<string, BaiThiNghiem> = {
+  'quang-hop': { ten: 'Quang hợp', nhom: 'Sinh học', mo: 'Đổi ánh sáng, CO₂, nhiệt độ rồi đếm bọt khí oxygen của rong đuôi chó.', ve: ['secondary', 'grade7'] },
+  'phan-bao': { ten: 'Phân bào', nhom: 'Sinh học', mo: 'Tự tay nhân đôi, xếp hàng, tách nhiễm sắc thể rồi chia tế bào.', ve: ['highschool', 'lab_bio'] },
+  'nhuom-gram': { ten: 'Nhuộm Gram', nhom: 'Y khoa', mo: 'Nhuộm tiêu bản qua bốn thuốc, tẩy màu đúng lúc rồi soi kính phân biệt vi khuẩn.', ve: ['pharmacy', 'lab_micro'] },
+  'pin-galvani': { ten: 'Pin Galvani', nhom: 'Hoá học', mo: 'Ghép hai kim loại thành pin, đặt cầu muối, đọc vôn kế và tìm cực âm.', ve: ['highschool', 'lab_chem'] },
+  'don-bay': { ten: 'Đòn bẩy', nhom: 'Vật lí', mo: 'Dời điểm tựa để bẩy tảng đá, treo quả cân cho thước thăng bằng.', ve: ['secondary', 'grade8'] },
+  'tuong-lua': { ten: 'Tường lửa', nhom: 'Tin học', mo: 'Mở đóng từng cổng để khách vào được mà kẻ lạ thì không.', ve: ['it', 'seclab'] },
+  'can-bang-tai': { ten: 'Cân bằng tải', nhom: 'Tin học', mo: 'Thêm máy chủ, chọn cách chia việc, rút điện một máy mà web vẫn chạy.', ve: ['it', 'cloudcenter'] },
+  'chi-muc': { ten: 'Chỉ mục cơ sở dữ liệu', nhom: 'Tin học', mo: 'Tìm hồ sơ bằng cách mở từng ngăn rồi bằng cây chỉ mục, so số lần xem.', ve: ['it', 'dblab'] },
   'con-lac': { ten: 'Con lắc đơn', nhom: 'Vật lí', mo: 'Đổi chiều dài dây, khối lượng, góc thả và nơi làm thí nghiệm, đo chu kì dao động.', ve: ['highschool', 'lab_phys'] },
   'nem-xien': { ten: 'Ném xiên', nhom: 'Vật lí', mo: 'Chỉnh góc và vận tốc để bắn trúng đích, có hoặc không có lực cản không khí.', ve: ['highschool', 'lab_phys'] },
   'quang-dien': { ten: 'Hiện tượng quang điện', nhom: 'Vật lí', mo: 'Chiếu ánh sáng vào kim loại, tìm bước sóng làm electron bật ra và hiệu điện thế hãm.', ve: ['highschool', 'lab_phys'] },

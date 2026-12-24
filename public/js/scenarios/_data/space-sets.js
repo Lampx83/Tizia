@@ -2813,6 +2813,7 @@ const SIMS = {
     ['home', 'Thoát khỏi nhà có khói', '/thi-nghiem/thoat-khoi', '🚪'], ['home', 'Động đất', '/thi-nghiem/dong-dat', '🏚️'], ['home', 'Cứu người hóc dị vật', '/thi-nghiem/hoc-di-vat', '🩹'],
   ],
   medicine: [
+    ['medlab', 'Nhuộm Gram', '/thi-nghiem/nhuom-gram', '🦠'], ['physiology', 'Phân bào', '/thi-nghiem/phan-bao', '🧬'],
     ['anatomy', 'Cơ thể người', '/thi-nghiem/giai-phau', '🫀'], ['anatomy', 'Tế bào', '/thi-nghiem/te-bao', '🔬'], ['anatomy', 'Phân tử ADN', '/thi-nghiem/adn', '🧬'],
     ['physiology', 'Tim và điện tim', '/thi-nghiem/tim-dap', '💓'], ['physiology', 'Nghe tim, nghe phổi', '/thi-nghiem/nghe-tim-phoi', '🩺'],
     ['exam', 'Nghe tim, nghe phổi', '/thi-nghiem/nghe-tim-phoi', '🩺'], ['exam', 'Đo huyết áp', '/bp-measure', '🩺'], ['exam', 'Khám bệnh bằng tiếng Anh', '/thi-nghiem/giao-tiep-kham-benh', '🩺'],
@@ -2823,6 +2824,7 @@ const SIMS = {
     ['pediatrics', 'Liều trẻ em', '/pediatric-dose', '👶'], ['pediatrics', 'Truyền dịch', '/iv-infusion', '💧'], ['pediatrics', 'Rửa tay sáu bước', '/thi-nghiem/rua-tay', '🧼'],
   ],
   pharmacy: [
+    ['lab_micro', 'Nhuộm Gram', '/thi-nghiem/nhuom-gram', '🦠'], ['garden', 'Quang hợp', '/thi-nghiem/quang-hop', '🌿'],
     ['sim', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['sim', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
     ['clinic', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'],
     ['gpp', 'Nhà thuốc 3D', '/nha-thuoc-3d?sandbox=1&xem=1', '💊'], ['garden', 'Phân tích hoa', '/phan-tich-hoa', '🌺'],
@@ -2844,6 +2846,7 @@ const SIMS = {
     ['sim', 'Thi OSCE', '/GC07-osce-championship', '🏆'],
   ],
   highschool: [
+    ['lab_chem', 'Pin Galvani', '/thi-nghiem/pin-galvani', '🔋'], ['lab_bio', 'Phân bào', '/thi-nghiem/phan-bao', '🧬'], ['lab_bio', 'Quang hợp', '/thi-nghiem/quang-hop', '🌿'], ['lab_bio', 'Nhuộm Gram', '/thi-nghiem/nhuom-gram', '🦠'], ['lab_phys', 'Đòn bẩy', '/thi-nghiem/don-bay', '⚖️'], ['grade10', 'Phân bào', '/thi-nghiem/phan-bao', '🧬'], ['grade10', 'Đòn bẩy', '/thi-nghiem/don-bay', '⚖️'], ['grade11', 'Quang hợp', '/thi-nghiem/quang-hop', '🌿'], ['grade12', 'Pin Galvani', '/thi-nghiem/pin-galvani', '🔋'],
     ['grade10', 'Chợ cung cầu', '/thi-nghiem/cung-cau', '🍊'], ['grade11', 'Lãi đơn, lãi kép', '/thi-nghiem/lai-kep', '🪙'],
     ['lab_phys', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['grade12', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['grade10', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['grade10', 'Địa hình và đường đồng mức', '/thi-nghiem/dia-hinh', '⛰️'], ['hall', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['grade11', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'],
     ['medical', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['medical', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
@@ -2864,6 +2867,7 @@ const SIMS = {
     ['bike', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
   ],
   secondary: [
+    ['grade7', 'Quang hợp', '/thi-nghiem/quang-hop', '🌿'], ['lab', 'Quang hợp', '/thi-nghiem/quang-hop', '🌿'], ['grade8', 'Đòn bẩy', '/thi-nghiem/don-bay', '⚖️'], ['lab', 'Đòn bẩy', '/thi-nghiem/don-bay', '⚖️'], ['grade9', 'Phân bào', '/thi-nghiem/phan-bao', '🧬'], ['grade9', 'Pin Galvani', '/thi-nghiem/pin-galvani', '🔋'],
     ['grade9', 'Lãi đơn, lãi kép', '/thi-nghiem/lai-kep', '🪙'],
     ['tradition', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['grade6', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['grade6', 'Địa hình và đường đồng mức', '/thi-nghiem/dia-hinh', '⛰️'], ['grade6', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['grade7', 'Xếp khối', '/thi-nghiem/xep-khoi', '🧊'], ['grade8', 'Xác suất', '/thi-nghiem/xac-suat', '🎲'], ['grade9', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['lab', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['library', 'Trận Bạch Đằng năm 938', '/thi-nghiem/bach-dang', '⛵'], ['youthunion', 'Qua đường an toàn', '/thi-nghiem/qua-duong', '🚸'],
     ['medical', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['medical', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
@@ -2914,6 +2918,7 @@ const SIMS = {
     ['choi', 'Vẽ điểm ảnh', '/pixel-art-studio', '🎨'], ['canteen', 'Nuôi Tiziamon', '/pet-tri-thuc?grade=mam-non', '🐾'],
   ],
   it: [
+    ['seclab', 'Tường lửa', '/thi-nghiem/tuong-lua', '🧱'], ['cloudcenter', 'Cân bằng tải', '/thi-nghiem/can-bang-tai', '🗄️'], ['dblab', 'Chỉ mục cơ sở dữ liệu', '/thi-nghiem/chi-muc', '🗂️'], ['netlab', 'Tường lửa', '/thi-nghiem/tuong-lua', '🧱'], ['webstudio', 'Cân bằng tải', '/thi-nghiem/can-bang-tai', '🗄️'], ['algolab', 'Chỉ mục cơ sở dữ liệu', '/thi-nghiem/chi-muc', '🗂️'],
     ['hardware', 'Lắp ráp máy tính', '/thi-nghiem/lap-may-tinh', '🖥️'], ['hardware', 'Sửa máy tính', '/thi-nghiem/sua-may-tinh', '🛠️'],
     ['chipfab', 'Sản xuất chip bán dẫn', '/thi-nghiem/san-xuat-chip', '💎'], ['netlab', 'Lắp mạng máy tính', '/thi-nghiem/lap-mang', '🔌'],
     ['algolab', 'Thuật toán sắp xếp', '/thi-nghiem/sap-xep', '📊'], ['algolab', 'Thuật toán tìm đường', '/thi-nghiem/tim-duong', '🤖'],

@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-24-v17-truong-kinh-te';
+export const CATALOG_VERSION = '2026-12-24-v18-tam-phong-moi';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -327,6 +327,30 @@ export const BUILTIN_APPS = [
   { alias: 'tn-xac-suat', name: 'Xác suất', icon: '🎲',
     description: 'Gieo xúc xắc, tung đồng xu hàng trăm lần và so với xác suất tính được.',
     target_url: '/thi-nghiem/xac-suat', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-quang-hop', name: 'Quang hợp', icon: '🌿',
+    description: 'Đổi ánh sáng, CO₂, nhiệt độ rồi đếm bọt khí oxygen của rong đuôi chó.',
+    target_url: '/thi-nghiem/quang-hop', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-phan-bao', name: 'Phân bào', icon: '🧬',
+    description: 'Tự tay nhân đôi, xếp hàng, tách nhiễm sắc thể rồi chia tế bào.',
+    target_url: '/thi-nghiem/phan-bao', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-nhuom-gram', name: 'Nhuộm Gram', icon: '🦠',
+    description: 'Nhuộm tiêu bản qua bốn thuốc, tẩy màu đúng lúc rồi soi kính phân biệt vi khuẩn.',
+    target_url: '/thi-nghiem/nhuom-gram', category: 'lab', domain: 'pharmacy' },
+  { alias: 'tn-pin-galvani', name: 'Pin Galvani', icon: '🔋',
+    description: 'Ghép hai kim loại thành pin, đặt cầu muối, đọc vôn kế và tìm cực âm.',
+    target_url: '/thi-nghiem/pin-galvani', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-don-bay', name: 'Đòn bẩy', icon: '⚖️',
+    description: 'Dời điểm tựa để bẩy tảng đá, treo quả cân cho thước thăng bằng.',
+    target_url: '/thi-nghiem/don-bay', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-tuong-lua', name: 'Tường lửa', icon: '🧱',
+    description: 'Mở đóng từng cổng để khách vào được mà kẻ lạ thì không.',
+    target_url: '/thi-nghiem/tuong-lua', category: 'lab', domain: 'it' },
+  { alias: 'tn-can-bang-tai', name: 'Cân bằng tải', icon: '🗄️',
+    description: 'Thêm máy chủ, chọn cách chia việc, rút điện một máy mà web vẫn chạy.',
+    target_url: '/thi-nghiem/can-bang-tai', category: 'lab', domain: 'it' },
+  { alias: 'tn-chi-muc', name: 'Chỉ mục cơ sở dữ liệu', icon: '🗂️',
+    description: 'Tìm hồ sơ bằng cách mở từng ngăn rồi bằng cây chỉ mục, so số lần xem.',
+    target_url: '/thi-nghiem/chi-muc', category: 'lab', domain: 'it' },
   { alias: 'tn-cung-cau', name: 'Chợ cung cầu', icon: '🍊',
     description: 'Kéo giá cam lên xuống, xem lúc nào thiếu, lúc nào ế.',
     target_url: '/thi-nghiem/cung-cau', category: 'lab', domain: 'economics' },

@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Batch, canvasTex, glass, pick, reseed, rnd, rr } from './kit.js?v=2';
-import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=10';
+import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=11';
 
 const V3 = THREE.Vector3, P = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const KIDS = ['preschool', 'primary'];
