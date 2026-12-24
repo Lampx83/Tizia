@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CAMPUSES, SPACE_KEYS_BY_DOMAIN, CUSTOM_TARGETS } from './campuses.js?v=6';
-import { Kit, makeBuilding, makeTree, makePerson, signBoard, carInto, animal, hedge, mat, matHi, rnd, shade, mixc } from './buildings-3d.js?v=1';
+import { Kit, makeBuilding, makeTree, signBoard, carInto, animal, hedge, mat, matHi, rnd, shade, mixc } from './buildings-3d.js?v=2';
 
 const { PI, sin, cos, max, min, abs, round, hypot } = Math, $ = (s) => document.querySelector(s);
 const qs = new URLSearchParams(location.search), dom = CAMPUSES[qs.get('domain')] ? qs.get('domain') : 'pharmacy', C = CAMPUSES[dom];
@@ -16,16 +16,16 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = mat
 
 // ── phong cách từng trường ────────────────────────────────────────────────
 const STYLE = {
-  safety: { wall: '#fbf3e4', trim: '#ffffff', roof: '#c9502f', accent: '#f08a24', sign: ['#c9502f', '#ffffff'], trees: ['xanh', 'phuong'], grass: '#a5c878', people: [{ shirt: '#f08a24', pants: '#2b3a4d' }, { shirt: '#ffffff', pants: '#2b3a4d', long: 1 }, { shirt: '#d8433f', pants: '#2b2f3a' }], cars: ['#d8362f', '#ffffff', '#f2b33d'] },
-  medicine: { wall: '#f3f7f8', trim: '#ffffff', roof: '#3f7f95', accent: '#d8433f', sign: ['#b3342f', '#ffffff'], trees: ['xanh', 'banglang'], grass: '#98cb77', people: [{ shirt: '#ffffff', pants: '#ffffff', long: 1 }, { shirt: '#ffffff', pants: '#2f4f6b' }, { shirt: '#6cc3b4', pants: '#6cc3b4' }, { shirt: '#8fbfe0', pants: '#8fbfe0', long: 1 }], cars: ['#ffffff', '#d8433f', '#cfd8dd'] },
-  pharmacy: { wall: '#f4f3ea', trim: '#ffffff', roof: '#2f8f7b', accent: '#2f9e86', sign: ['#0f6b5c', '#ffffff'], trees: ['xanh', 'bang'], grass: '#8fbf62', people: [{ shirt: '#ffffff', pants: '#3a4b63' }, { shirt: '#ffffff', pants: '#2b2f3a', long: 1 }, { shirt: '#6fb7c4', pants: '#2f3b4f' }], cars: ['#ffffff', '#2d7f9d', '#c9ced2'] },
-  secondary: { wall: '#f6dd9a', trim: '#fff8e6', roof: '#c2573a', accent: '#e39a3b', sign: ['#b23b2c', '#ffffff'], trees: ['phuong', 'bang'], grass: '#94c465', people: [{ shirt: '#ffffff', pants: '#263b63', scarf: 1 }, { shirt: '#ffffff', pants: '#263b63', scarf: 1, long: 1 }], cars: ['#d94f4f', '#f0f0f0'] },
-  highschool: { wall: '#e9eef2', trim: '#ffffff', roof: '#2f5f95', accent: '#c4683f', flat: 1, sign: ['#1f3f6b', '#ffffff'], trees: ['cau', 'banglang'], grass: '#9ac56e', people: [{ shirt: '#ffffff', pants: '#1f2d49' }, { shirt: '#ffffff', pants: '#f4f4f4', long: 1 }, { shirt: '#ffffff', pants: '#1f2d49', bag: '#3b7fb5' }], cars: ['#3b6ea5', '#e9e9e9'] },
-  it: { wall: '#dfe5ea', trim: '#f7f9fa', roof: '#3d5166', accent: '#16a3b8', sign: ['#13242f', '#5fe3f2'], trees: ['cau', 'xanh'], grass: '#83b978', people: [{ shirt: '#2b3440', pants: '#3b5b86' }, { shirt: '#17a2b8', pants: '#2b2f3a' }, { shirt: '#e8e8e8', pants: '#3b5b86', long: 1 }, { shirt: '#ef7d4d', pants: '#2b2f3a' }], cars: ['#1f2a33', '#16a3b8', '#e4e7e9'] },
-  primary: { wall: '#fff2cf', trim: '#ffffff', roof: '#e2653f', accent: '#3b9ad9', sign: ['#2b7fc1', '#ffffff'], trees: ['bang', 'phuong'], grass: '#9ed46a', people: [{ shirt: '#ffffff', pants: '#2f64b0', scarf: 1, bag: '#f2b33d' }, { shirt: '#ffffff', pants: '#c23b3b', scarf: 1, long: 1, bag: '#e87aa4' }], small: 0.84, cars: ['#f2b33d', '#ffffff'] },
-  preschool: { wall: '#fff1c9', trim: '#ffffff', roof: '#f2668b', accent: '#58b7a8', sign: ['#ffffff', '#d1446b'], trees: ['keo', 'xanh'], grass: '#a6dc74', people: [{ shirt: '#f7c948', pants: '#58a7e0', bag: '#f2668b' }, { shirt: '#f2668b', pants: '#ffffff', long: 1, bag: '#5bbf8a' }, { shirt: '#5bbf8a', pants: '#f7c948', bag: '#58a7e0' }], small: 0.72, cars: ['#f7c948'] },
-  language: { wall: '#f6e7d2', trim: '#fffaf1', roof: '#a3493f', accent: '#365f9c', sign: ['#27406b', '#fdf3dc'], trees: ['dao', 'xanh'], grass: '#8dc27a', people: [{ shirt: '#c94f4f', pants: '#2c3650', long: 1 }, { shirt: '#f1e6d0', pants: '#5a4a3c', hair: '#8a5a32' }, { shirt: '#4e7fb8', pants: '#2b2f3a', hair: '#c79a55', long: 1 }], cars: ['#b2433e', '#f3efe6', '#35588f'] },
-  driving: { wall: '#eef0ee', trim: '#ffffff', roof: '#39434a', accent: '#e2912b', sign: ['#1c4f8c', '#ffffff'], trees: ['xanh', 'cau'], grass: '#93b974', people: [{ shirt: '#e2912b', pants: '#2b2f3a' }, { shirt: '#f1f1f1', pants: '#3b5b86' }], cars: ['#ffffff', '#ffffff'] },
+  safety: { wall: '#fbf3e4', trim: '#ffffff', roof: '#c9502f', accent: '#f08a24', sign: ['#c9502f', '#ffffff'], trees: ['xanh', 'phuong'], grass: '#a5c878', cars: ['#d8362f', '#ffffff', '#f2b33d'] },
+  medicine: { wall: '#f3f7f8', trim: '#ffffff', roof: '#3f7f95', accent: '#d8433f', sign: ['#b3342f', '#ffffff'], trees: ['xanh', 'banglang'], grass: '#98cb77', cars: ['#ffffff', '#d8433f', '#cfd8dd'] },
+  pharmacy: { wall: '#f4f3ea', trim: '#ffffff', roof: '#2f8f7b', accent: '#2f9e86', sign: ['#0f6b5c', '#ffffff'], trees: ['xanh', 'bang'], grass: '#8fbf62', cars: ['#ffffff', '#2d7f9d', '#c9ced2'] },
+  secondary: { wall: '#f6dd9a', trim: '#fff8e6', roof: '#c2573a', accent: '#e39a3b', sign: ['#b23b2c', '#ffffff'], trees: ['phuong', 'bang'], grass: '#94c465', cars: ['#d94f4f', '#f0f0f0'] },
+  highschool: { wall: '#e9eef2', trim: '#ffffff', roof: '#2f5f95', accent: '#c4683f', flat: 1, sign: ['#1f3f6b', '#ffffff'], trees: ['cau', 'banglang'], grass: '#9ac56e', cars: ['#3b6ea5', '#e9e9e9'] },
+  it: { wall: '#dfe5ea', trim: '#f7f9fa', roof: '#3d5166', accent: '#16a3b8', sign: ['#13242f', '#5fe3f2'], trees: ['cau', 'xanh'], grass: '#83b978', cars: ['#1f2a33', '#16a3b8', '#e4e7e9'] },
+  primary: { wall: '#fff2cf', trim: '#ffffff', roof: '#e2653f', accent: '#3b9ad9', sign: ['#2b7fc1', '#ffffff'], trees: ['bang', 'phuong'], grass: '#9ed46a', small: 0.84, cars: ['#f2b33d', '#ffffff'] },
+  preschool: { wall: '#fff1c9', trim: '#ffffff', roof: '#f2668b', accent: '#58b7a8', sign: ['#ffffff', '#d1446b'], trees: ['keo', 'xanh'], grass: '#a6dc74', small: 0.72, cars: ['#f7c948'] },
+  language: { wall: '#f6e7d2', trim: '#fffaf1', roof: '#a3493f', accent: '#365f9c', sign: ['#27406b', '#fdf3dc'], trees: ['dao', 'xanh'], grass: '#8dc27a', cars: ['#b2433e', '#f3efe6', '#35588f'] },
+  driving: { wall: '#eef0ee', trim: '#ffffff', roof: '#39434a', accent: '#e2912b', sign: ['#1c4f8c', '#ffffff'], trees: ['xanh', 'cau'], grass: '#93b974', cars: ['#ffffff', '#ffffff'] },
 };
 const S = STYLE[dom];
 const RAIN = ['#e4574f', '#f0a030', '#45a85a', '#3292d6', '#8560c9'];
@@ -183,11 +183,8 @@ for (let x = CX - 44; x < CX + 46; x += 2.3) for (const z of [AVE - 0.95, AVE + 
 if (dom !== 'driving') for (const l of lanes) for (let p = l.lo + 1; p < l.hi; p += 3.1) { const u = l.b + 0.24, x = l.x ? p : u, z = l.x ? u : p; if (!blds.some((b) => abs(b.x - x) < 1.3 && abs(b.z - z) < 1.3)) st.cyl(0.014, 0.62, x, 0, z, '#4b565d', { seg: 6 }).box(l.x ? 0.03 : 0.16, 0.02, l.x ? 0.16 : 0.03, x - (l.x ? 0 : 0.07), 0.62, z - (l.x ? 0.07 : 0), '#4b565d').ball(0.032, x - (l.x ? 0 : 0.13), 0.61, z - (l.x ? 0.13 : 0), '#fff4cf', { seg: 7, seg2: 5 }); }
 scene.add(st.build());
 
-// ── người và xe ───────────────────────────────────────────────────────────
-const M4 = new THREE.Matrix4(), QQ = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), SC = new THREE.Vector3(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0), PS = 1.08 * (S.small || 1);
-const zones = dom === 'driving' ? [] : [...lanes]; for (const f of C.fields || []) if (f.type === 'plaza' || f.type === 'playmat') zones.push({ x: f.w > f.d, a: (f.w > f.d ? f.gy : f.gx) + 0.4, b: (f.w > f.d ? f.gy + f.d : f.gx + f.w) - 0.4, lo: (f.w > f.d ? f.gx : f.gy) + 1.6, hi: (f.w > f.d ? f.gx + f.w : f.gy + f.d) - 0.4 }); if (dom === 'driving') zones.push({ x: true, a: 4.2, b: 5.2, lo: 2, hi: 21 }, { x: false, a: 20.1, b: 21.6, lo: 4, hi: 13.4 }, { x: false, a: 1.2, b: 2.6, lo: 2, hi: 11 });
-const NP = dom === 'driving' ? 18 : touch ? 34 : 52, per = Math.ceil(NP / S.people.length), crowd = S.people.map((o, pi) => { const P = [0, 1].map((p) => { const m = new THREE.InstancedMesh(makePerson(p, o), mat, per); m.frustumCulled = false; scene.add(m); return m; }); return { P, L: Array.from({ length: per }, (_, i) => { const z = zones[(i * 3 + pi) % zones.length]; return { z, u: z.a + rs() * (z.b - z.a), p: z.lo + rs() * (z.hi - z.lo), d: rs() < 0.5 ? -1 : 1, v: 0.13 + rs() * 0.09, f: rs() * 9 }; }) }; });
-const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.05, 14).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#1d2b22', transparent: true, opacity: 0.24, depthWrite: false }), per * S.people.length); dots.frustumCulled = false; dots.renderOrder = 2; scene.add(dots);
+// ── xe ───────────────────────────────────────────────────────────
+const UP = new THREE.Vector3(0, 1, 0);
 const cars = []; const addCar = (c, kind, path, t, v) => { const k = new Kit(); carInto(k, 0, 0, 0, c, kind); const g = k.build(); scene.add(g); cars.push({ g, path, t, v }); };
 const loop = (L, z, dir) => (t) => { const p = ((t % L) + L) % L - L / 2; return [CX + p * dir, z, dir > 0 ? PI / 2 : -PI / 2]; }; if (C.roads?.some((r) => r.kind === 'main' && r.hi > 28)) { ['#ffffff', '#d94f4f', '#3b6ea5', '#e9e9e9', '#3d474e'].forEach((c, i) => addCar(c, 'car', loop(110, AVE + 1.4, 1), i * 22 + 4, 1.5)); ['#f0b93a', '#c9ced2', '#2f8f7b'].forEach((c, i) => addCar(c, 'car', loop(110, AVE + 0.4, -1), i * 37, 1.5)); addCar('#2f9e6b', 'bus', loop(110, AVE + 0.38, -1), 18, 1.3); }
 if (course.ring) { const { x0, x1, z0, z1 } = course.ring, w = x1 - x0, d = z1 - z0, L = 2 * (w + d), [hx, ha, hb, hh] = course.hill; for (let i = 0; i < 4; i++) addCar('#ffffff', 'tap', (t) => { let p = ((t % L) + L) % L, x, z, a, y = 0, rx = 0; if (p < w) { x = x0 + p; z = z0; a = PI / 2; const q = abs(x - hx); if (q < ha) { y = q < hb ? hh : hh * (ha - q) / (ha - hb); rx = q > hb ? Math.sign(x - hx) * 0.4 : 0; } } else if (p < w + d) { x = x1; z = z0 + p - w; a = 0; } else if (p < 2 * w + d) { x = x1 - (p - w - d); z = z1; a = -PI / 2; } else { x = x0; z = z1 - (p - 2 * w - d); a = PI; } return [x, z, a, y + 0.017, rx]; }, i * L / 4, 0.8); }
@@ -218,8 +215,6 @@ const toggle = (v) => { list.hidden = !v; bl.setAttribute('aria-expanded', v); }
 // ── vòng vẽ ───────────────────────────────────────────────────────────────
 let last = 0, seen = true, intro = calm ? 1 : 0; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe(cv);
 function step(t, dt) {
-  crowd.forEach(({ P, L }, c) => L.forEach((p, i) => { p.p += p.d * p.v * dt; if (p.p > p.z.hi) p.d = -1; else if (p.p < p.z.lo) p.d = 1; const x = p.z.x ? p.p : p.u, z = p.z.x ? p.u : p.p, a = p.z.x ? p.d * PI / 2 : p.d > 0 ? 0 : PI, on = calm ? 0 : ((t * 3.4 + p.f) | 0) % 2; M4.compose(V.set(x, 0.02 + abs(sin((t * 3.4 + p.f) * PI)) * 0.006, z), QQ.setFromAxisAngle(UP, a), SC.setScalar(PS)); P[on].setMatrixAt(i, M4); P[1 - on].setMatrixAt(i, ZERO); dots.setMatrixAt(c * per + i, M4.compose(V.set(x, 0.026, z), QQ.identity(), SC.setScalar(1))); }));
-  crowd.forEach(({ P }) => P.forEach((m) => { m.instanceMatrix.needsUpdate = true; })); dots.instanceMatrix.needsUpdate = true;
   for (const c of cars) { c.t += c.v * dt; const [x, z, a, y = 0.016, rx = 0] = c.path(c.t); c.g.position.set(x, y, z); c.g.rotation.set(rx, a, 0, 'YXZ'); }
   for (const m of flagPole.list || []) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, sin(x * 9 - t * 5) * 0.09 * x); } p.needsUpdate = true; }
   for (const [g, v] of spin) g.rotation.y = t * v; for (const [g, ax, k, f, v] of sway) g.rotation[ax] = sin(t * v + f) * k;

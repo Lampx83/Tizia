@@ -1,7 +1,7 @@
 // Mô hình xe sát hạch từng hạng, dựng theo đúng kích thước xe trong QCVN 15:2026/BCA.
 // Hệ trục của xe: +x là phía trước, gốc ở tâm trục sau sát mặt đất, bên trái là −z.
 import * as THREE from 'three';
-import { Batch, canvasTex, person, sitPose, rbox } from '/js/3d/kit.js?v=1';
+import { Batch, canvasTex, person, sitPose, rbox } from '/js/3d/kit.js?v=2';
 const { PI, sin, cos, min, max } = Math, V2 = (p) => new THREE.Vector2(p[0], p[1]);
 const DEN = '#1a1e22', KINH = '#263742', BAC = '#cfd6da';
 /** khối đùn ngang từ hình nghiêng của xe; pts theo (x, y), rộng w */

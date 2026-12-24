@@ -2,7 +2,7 @@
 // Toạ độ sân (x, y) thành (x, cao, −y) trong cảnh; hướng a ngược chiều kim đồng hồ thành rotation.y = a.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Batch, canvasTex, person, walkPose, reseed, rnd } from '/js/3d/kit.js?v=1';
+import { Batch, canvasTex, person, walkPose, reseed, rnd } from '/js/3d/kit.js?v=2';
 import { vien, dienTich } from './hinh.js';
 const { PI, sin, cos, abs, min, max, hypot } = Math;
 const TRANG = '#f3f5f2', VANG = '#f0bd2c';

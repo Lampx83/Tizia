@@ -112,24 +112,19 @@ function headGeo({ skin = '#e3b594', flush = 0, swell = 0, eyes = 'mo', step = 0
     return c;
   }, { lo: [-1, 1.37, -1] });
 }
-function hairGeo(step = 0.005, long = false) {
-  const p = [ell([0, 1.604, -0.02], [0.0825, 0.087, 0.0985], 0.01), ell([0, 1.55, -0.055], [0.074, 0.075, 0.062], 0.03), ell([0, 1.548, 0.092], [0.0655, 0.098, 0.083], 0.012, { cut: 1 }), ell([0.09, 1.545, 0.006], [0.02, 0.036, 0.026], 0.008, { cut: 1 }), ell([-0.09, 1.545, 0.006], [0.02, 0.036, 0.026], 0.008, { cut: 1 })];
-  if (long) p.splice(2, 0, cap([0.055, 1.6, -0.075], [0.1, 1.44, -0.095], 0.05, 0.03, 0.04), cap([-0.055, 1.6, -0.075], [-0.115, 1.46, -0.095], 0.05, 0.028, 0.04), cap([0.1, 1.44, -0.095], [0.13, 1.35, -0.1], 0.03, 0.012, 0.03), cap([-0.115, 1.46, -0.095], [-0.16, 1.39, -0.1], 0.028, 0.01, 0.03)); // tóc dài xoã trên gối
-  const a = lin('#2a1f19'); return sculpt(p, step, (x, y, z) => mixv(HAIR, a, 0.5 + 0.5 * sin(x * 420 + noise(x * 30, y * 30, z * 30) * 4)), { warp: (x, y, z) => 0.0012 * sin(x * 260 + noise(x * 22, y * 22, z * 22) * 5) });
-}
 const wrinkle = (k) => (x, y, z) => k * (noise(x * 14 + 3, y * 9, z * 14) + 0.55 * noise(x * 31, y * 17 + 2, z * 29));
 
 /** Người bệnh nằm ngửa trên cáng: đầu về −X, bụng lên +Y, gốc ở giữa người.
  *  → { g, breathe(0…1), lips: Material, mouth: Vector3, thigh: Vector3 } */
 export function patient() {
   const J = { ...REST, lie: true, elL: [0.262, 1.115, -0.03], elR: [-0.262, 1.115, -0.03], wrL: [0.268, 0.875, 0.0], wrR: [-0.268, 0.875, 0.0], palmL: [0, 0, -1], palmR: [0, 0, -1], handL: [0.02, -1, -0.05], handR: [-0.02, -1, -0.05], kneeL: [0.1, 0.49, 0.075], kneeR: [-0.1, 0.49, 0.075], ankleL: [0.115, 0.095, 0.07], ankleR: [-0.115, 0.095, 0.07], toeL: [0.25, -0.25, 1], toeR: [-0.25, -0.25, 1] };
-  const inner = new THREE.Group(), S = lin('#e0ae8d'), hive = lin('#d2574a'), welt = lin('#f0c4ae');
+  const inner = new THREE.Group(), S = lin('#ece4d8'), hive = lin('#d9695b'), welt = lin('#f3cfc4'); // hình nộm bệnh nhân: da nhựa, không tóc, không vẽ mặt
   // mày đay: mảng đỏ ranh giới rõ, giữa nhạt hơn
   const hives = (x, y, z) => { let c = S; for (const [k, o] of [[26, 0], [43, 5]]) { const n = noise(x * k + o, y * k, z * k - o); if (n > 0.34) c = mixv(c, n > 0.62 ? welt : hive, min(0.75, (n - 0.34) * 9)); } return c; };
-  const skin = mat({ roughness: 0.52, sheen: 0.25, sheenColor: new THREE.Color('#ffb9a0'), sheenRoughness: 0.5 });
+  const skin = mat({ roughness: 0.46 });
   const body = add3(inner, merge([sculpt([...trunk(J), cap([0, 1.36, -0.02], [0, 1.46, -0.018], 0.053, 0.047, 0.03), ...arm(J, 'L'), ...arm(J, 'R')], 0.0095, hives, { lo: [-1, 0.86, -1] }), sculpt([...leg(J, 'L'), ...foot(J, 'L')], 0.0095, hives), sculpt([...leg(J, 'R'), ...foot(J, 'R')], 0.0095, hives), sculpt(hand(J, 'L', 0, 0.45), 0.0042, S), sculpt(hand(J, 'R', 0, 0.45), 0.0042, S)]), skin);
-  add3(inner, headGeo({ skin: '#e0ae8d', flush: 0.9, swell: 1, eyes: 'nham' }), skin); add3(inner, hairGeo(0.005, true), mat({ roughness: 0.5, vertexColors: true }));
-  const lips = new THREE.MeshPhysicalMaterial({ color: 0xb93a3a, roughness: 0.32, clearcoat: 0.35, envMapIntensity: 0.7 }); // môi phù
+  add3(inner, sculpt(headPrims(0.4), 0.0042, S, { lo: [-1, 1.37, -1] }), skin);
+  const lips = new THREE.MeshPhysicalMaterial({ color: 0xc9685f, roughness: 0.4, clearcoat: 0.35, envMapIntensity: 0.7 }); // môi phù
   const red = [1, 1, 1]; add3(inner, merge([sculpt([cap([-0.021, 1.5075, 0.0765], [-0.005, 1.5125, 0.0852], 0.0034, 0.0056, 0.006), cap([0.021, 1.5075, 0.0765], [0.005, 1.5125, 0.0852], 0.0034, 0.0056, 0.006)], 0.0018, red), sculpt([cap([-0.02, 1.5045, 0.0765], [0, 1.4985, 0.0828], 0.0036, 0.0072, 0.006), cap([0.02, 1.5045, 0.0765], [0, 1.4985, 0.0828], 0.0036, 0.0072, 0.006)], 0.0018, red)]), lips);
   // áo bệnh nhân: tay lửng, vạt tới giữa đùi (để hở mặt trước–ngoài đùi, chỗ tiêm bắp)
   const G = lin('#a9d5cb'), G2 = lin('#7db5aa'), e = 0.012, gown = add3(inner, sculpt([...trunk(J, e), cap(J.shL, mixv(J.shL, J.elL, 0.72), 0.055, 0.06, 0.04), cap(J.shR, mixv(J.shR, J.elR, 0.72), 0.055, 0.06, 0.04), cap(J.hipL, mixv(J.hipL, J.kneeL, 0.4), 0.1, 0.1, 0.09), cap(J.hipR, mixv(J.hipR, J.kneeR, 0.4), 0.1, 0.1, 0.09), ell([0, 1.435, 0.05], [0.062, 0.085, 0.09], 0.02, { cut: 1 })], 0.0095, (x, y, z) => (y > 1.29 && abs(hypot(x / 0.075, (y - 1.435) / 0.1) - 1) < 0.1 && z > 0 ? G2 : (abs(((x * 42 + 100) % 1) - 0.5) < 0.16 && abs((((y + (Math.floor(x * 42) % 2) * 0.012) * 42 + 100) % 1) - 0.5) < 0.16) ? G2 : G), { warp: wrinkle(0.0045) }), mat({ roughness: 0.92, side: THREE.DoubleSide }));

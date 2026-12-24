@@ -15,7 +15,7 @@ export function tenGoi(user) {
   const s = String(user?.display_name || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} ]/gu, ' ').trim().split(/\s+/).pop();
   return s ? s.slice(0, 14) : 'Bạn';
 }
-/** Ngoại hình: [áo, quần, tóc, da, kiểu], mỗi số từ 0 tới 11. */
+/** Ngoại hình: [vỏ, viền, mắt, kính, kiểu] của robot, mỗi số từ 0 tới 11. */
 export const nhanVat = (a) => Array.from({ length: 5 }, (_, i) => { const n = Array.isArray(a) ? a[i] : 0; return Number.isInteger(n) && n >= 0 && n < 12 ? n : 0; });
 const so = (v, m) => (Number.isFinite(v) ? Math.round(Math.max(-m, Math.min(m, v)) * 100) / 100 : null);
 

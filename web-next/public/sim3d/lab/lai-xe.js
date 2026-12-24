@@ -1,6 +1,6 @@
 // Tập lái trong sa hình: dừng trước vạch, dừng và khởi hành ngang dốc, lùi xe vào ô đỗ.
 import { THREE, PI, sin, cos, tan, abs, min, max, floor, V3, clamp, ease, so } from './core.js?v=2';
-import { Batch, person, walkPose } from '/js/3d/kit.js?v=1';
+import { Batch, person, walkPose } from '/js/3d/kit.js?v=2';
 
 const V1 = -26, D0 = -48, D1 = -60, D2 = -66, D3 = -78, V2 = -55.5, DOC = 1.3, O = { x0: 3, x1: 8.6, z0: -106.7, z1: -103 }, KET = -124, TRUOC = 3.45, SAU = 0.85, NUA = 0.86, TRUC = 2.6; // mét; gốc xe là tâm trục sau
 const cao = (z) => (z > D0 || z < D3 ? 0 : z > D1 ? ease((D0 - z) / (D0 - D1)) * DOC : z > D2 ? DOC : ease((z - D3) / (D2 - D3)) * DOC), mep = (z) => (z < -92 && z > KET ? [-4, 3] : [-2.1, 2.1]);

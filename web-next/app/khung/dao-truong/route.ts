@@ -37,7 +37,7 @@ const HTML = `<!DOCTYPE html>
   <a target="_top" data-d="safety" style="--c:#ffb46b" href="/school?domain=safety">An toàn</a>
 </nav>
 <script type="module">
-  import('/campus-proto/dao-truong.js?v=4').catch((e) => { console.error(e); document.body.classList.add('phang'); parent.postMessage({ type: 'dao-loi' }, '*'); });
+  import('/campus-proto/dao-truong.js?v=5').catch((e) => { console.error(e); document.body.classList.add('phang'); parent.postMessage({ type: 'dao-loi' }, '*'); });
 </script>
 </body>
 </html>

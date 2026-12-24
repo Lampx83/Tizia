@@ -1,7 +1,7 @@
 // Trường Dược: đo huyết áp, truyền dịch, hút thuốc cho trẻ, pha loãng, cấp phát thuốc.
 // Công thức và mức sai lệch cho phép giữ như các bài 2D trước đây.
 import { THREE, PI, sin, cos, abs, min, max, round, floor, V3, clamp, lerp, so } from './core.js?v=2';
-import { rbox, person } from '/js/3d/kit.js?v=1';
+import { rbox, person } from '/js/3d/kit.js?v=2';
 
 const boc = (a) => a[floor(Math.random() * a.length)], F = '"Be Vietnam Pro",Inter,TiziaIcon,system-ui,sans-serif';
 const hop = (L, w, h, d, r, m, x, y, z, p) => L.mesh(rbox(w, h, d, r), m, x, y, z, p);

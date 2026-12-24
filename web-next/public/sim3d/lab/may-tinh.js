@@ -1,6 +1,6 @@
 // Lắp ráp và sửa máy tính để bàn. Đơn vị: 1 = 10 cm. Lúc lắp, vỏ máy nằm ngang trên bàn, lắp xong thì dựng đứng.
 import { THREE, PI, sin, cos, min, max, V3, ease } from './core.js?v=2';
-import { Batch, rbox } from '/js/3d/kit.js?v=1';
+import { Batch, rbox } from '/js/3d/kit.js?v=2';
 
 const DEN = '#1c2127', XAM = '#39424d', BAC = '#c3cad1', VANG = '#e0b04a';
 

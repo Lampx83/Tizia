@@ -13,7 +13,7 @@ type World = {
   dao: Dao[]; P: Phong[]; den(id: string): void; vao(): void; cuChi(k: string, n?: number): void; can(v: [number, number] | null): void; vaoVr(): void; doiNv(n: number[]): void; soi(b: boolean): void;
   doiHo(h: Record<string, number>): void; muc(p: Phong): number; nguoiO(): Record<string, number>; dispose(): void;
 };
-type Mod = { createWorld(el: HTMLElement, o: object): Promise<World>; NV: Record<'ao' | 'quan' | 'toc' | 'da' | 'kieu', string[]>; CAU: string[] };
+type Mod = { createWorld(el: HTMLElement, o: object): Promise<World>; NV: Record<'than' | 'vien' | 'mat' | 'kinh' | 'kieu', string[]>; CAU: string[] };
 declare global { interface Window { TiziaTheGioi?: Mod } }
 
 const K_DONE = 'tizia:space:done', K_NV = 'tizia:nhan-vat', K_CHU = 'tizia:space:uid', K_CHO = 'tizia:the-gioi';
@@ -31,7 +31,7 @@ function napDongCo(): Promise<Mod> {
   return new Promise((ok, loi) => {
     window.addEventListener('tizia-the-gioi', () => ok(window.TiziaTheGioi!), { once: true });
     const sc = document.createElement('script'); sc.type = 'module';
-    sc.textContent = "import('/sim3d/the-gioi/the-gioi.js?v=1').then((m) => { window.TiziaTheGioi = m; window.dispatchEvent(new Event('tizia-the-gioi')); }, (e) => { console.error(e); window.dispatchEvent(new Event('tizia-the-gioi-loi')); });";
+    sc.textContent = "import('/sim3d/the-gioi/the-gioi.js?v=2').then((m) => { window.TiziaTheGioi = m; window.dispatchEvent(new Event('tizia-the-gioi')); }, (e) => { console.error(e); window.dispatchEvent(new Event('tizia-the-gioi-loi')); });";
     window.addEventListener('tizia-the-gioi-loi', () => loi(new Error('tai')), { once: true }); document.head.appendChild(sc);
   });
 }
@@ -68,7 +68,7 @@ export default function TheGioi() {
       try {
         const [m, spaces, d] = await Promise.all([napDongCo(), fetchContent<object>('space-sets'), dongBo()]);
         if (huy || !khung.current) return;
-        const nv0 = d.nv || [Math.floor(Math.random() * m.NV.ao.length), Math.floor(Math.random() * 4), Math.floor(Math.random() * 4), Math.floor(Math.random() * 4), Math.floor(Math.random() * 2)];
+        const nv0 = d.nv || [Math.floor(Math.random() * m.NV.than.length), Math.floor(Math.random() * 4), Math.floor(Math.random() * 4), Math.floor(Math.random() * 4), Math.floor(Math.random() * m.NV.kieu.length)];
         if (!d.nv) ghi(K_NV, nv0.join('-')); hoRef.current = d.ho; setNv(nv0); setMod(m);
         let luu = null; try { luu = JSON.parse(sessionStorage.getItem(K_CHO) || 'null'); } catch { /* bỏ qua */ }
         w = await m.createWorld(khung.current, { spaces, ho: d.ho, nv: nv0, luu, cb: {
@@ -105,7 +105,7 @@ export default function TheGioi() {
         <div className={css.tren}>
           {so > 1 && <span className={css.so}><i />{so} người<em> đang ở đây</em></span>}
           {vr && <button type="button" onClick={() => w?.vaoVr()}>Kính VR</button>}
-          <button type="button" aria-expanded={mo === 'nhan-vat'} onClick={() => moBang('nhan-vat')}>Nhân vật</button>
+          <button type="button" aria-expanded={mo === 'nhan-vat'} onClick={() => moBang('nhan-vat')}>Robot của tôi</button>
           <button type="button" aria-expanded={mo === 'ban-do'} onClick={() => moBang('ban-do')}>Bản đồ <b>{dem}/{tong}</b></button>
         </div>
 
@@ -125,8 +125,8 @@ export default function TheGioi() {
         </div>
         {chamTay && <div ref={can} className={css.can} aria-hidden="true" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); dayCan(e); }} onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) dayCan(e); }} onPointerUp={thaCan} onPointerCancel={thaCan}><i /></div>}
 
-        {mo === 'nhan-vat' && mod && <section className={css.nv} data-bang aria-label="Nhân vật">
-          {(['ao', 'quan', 'toc', 'da'] as const).map((k, i) => <div key={k}><span>{{ ao: 'Áo', quan: 'Quần', toc: 'Tóc', da: 'Da' }[k]}</span><p>{mod.NV[k].map((c, j) => <button key={c} type="button" className={css.mau} style={{ background: c }} aria-label={`Màu ${j + 1}`} aria-pressed={nv[i] === j} onClick={() => chonNv(i, j)} />)}</p></div>)}
+        {mo === 'nhan-vat' && mod && <section className={css.nv} data-bang aria-label="Robot của tôi">
+          {(['than', 'vien', 'mat', 'kinh'] as const).map((k, i) => <div key={k}><span>{{ than: 'Vỏ', vien: 'Viền', mat: 'Mắt', kinh: 'Kính' }[k]}</span><p>{mod.NV[k].map((c, j) => <button key={c} type="button" className={css.mau} style={{ background: c }} aria-label={`Màu ${j + 1}`} aria-pressed={nv[i] === j} onClick={() => chonNv(i, j)} />)}</p></div>)}
           <div><span>Kiểu</span><p>{mod.NV.kieu.map((c, j) => <button key={c} type="button" className={css.kieu} aria-pressed={nv[4] === j} onClick={() => chonNv(4, j)}>{c}</button>)}</p></div>
           <button type="button" className={css.xong} onClick={() => moBang('nhan-vat')}>Xong</button>
         </section>}

@@ -7,7 +7,7 @@ import { Thi } from './cham.js';
 import { TaiXe, troCon } from './tai-xe.js';
 import { dungSan } from './dung-san.js';
 import { dungXe } from './dung-xe.js';
-import { canvasTex } from '/js/3d/kit.js?v=1';
+import { canvasTex } from '/js/3d/kit.js?v=2';
 const { PI, sin, cos, abs, min, max, round, floor } = Math, kep = (v, a, b) => max(a, min(b, v)), toi = (v, m, d) => (v < m ? min(m, v + d) : max(m, v - d));
 
 /* ---------- âm thanh: máy nổ, xi nhan, còi, chuông báo ---------- */

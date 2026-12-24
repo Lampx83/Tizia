@@ -1,6 +1,6 @@
 // Phòng thuật toán 3D: sắp xếp, tìm đường, tháp Hà Nội.
 import { THREE, PI, sin, cos, min, max, abs, round, floor, V3, clamp, lerp, ease } from './core.js?v=2';
-import { Batch, rbox } from '/js/3d/kit.js?v=1';
+import { Batch, rbox } from '/js/3d/kit.js?v=2';
 
 const C = (h) => new THREE.Color(h), tron = (n) => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 

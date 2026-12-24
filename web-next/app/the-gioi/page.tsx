@@ -4,7 +4,7 @@ import TheGioi from './TheGioi';
 
 export const metadata: Metadata = pageMeta({
   title: 'Thế giới Tizia: vũ trụ học tập 3D',
-  description: 'Điều khiển nhân vật của bạn đi giữa mười đảo trường, gặp bạn bè đang học và bước thẳng vào hơn một trăm phòng mô phỏng 3D. Chạy ngay trên trình duyệt, có chế độ kính VR.',
+  description: 'Điều khiển robot của bạn đi giữa mười đảo trường, gặp bạn bè đang học và bước thẳng vào hơn một trăm phòng mô phỏng 3D. Chạy ngay trên trình duyệt, có chế độ kính VR.',
   path: '/the-gioi',
   keywords: ['vũ trụ học tập ảo', 'eduverse', 'metaverse giáo dục', 'thế giới 3D', 'học qua mô phỏng', 'VR giáo dục'],
 });

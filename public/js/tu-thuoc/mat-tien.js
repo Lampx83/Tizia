@@ -4,7 +4,7 @@
    LƯU Ý: không ghi DOM trong vòng vẽ (Safari trên iPhone sẽ bỏ cú chạm). */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Batch, canvasTex, glass, person, pick, reseed, rnd, rr, sitPose, walkPose } from '/js/3d/kit.js?v=1';
+import { Batch, canvasTex, glass, pick, reseed, rnd, robot, rr } from '/js/3d/kit.js?v=2';
 
 const man = document.getElementById('facadeScreen'), body = document.body;
 const TR = '#1f8f86', DK = '#12665f', OFF = '#f7f9f7', FONT = '"Baloo 2",Nunito,sans-serif';
@@ -103,7 +103,6 @@ function start() {
   for (const s of [-1, 1]) { o.box(1.5, .5, .06, '#8ad0c6', s * 3.5, .1, -1.15); o.box(1.5, .09, .5, '#35a99c', s * 3.5, .48, -1.0, { r: .03 }); o.box(1.5, .5, .08, '#35a99c', s * 3.5, .6, -1.25, { r: .03 }); }
   for (const x of [-3.6, 0, 3.6]) o.box(2.2, .04, .34, '#fffdf0', x, H - .06, -1.7, { m: 'glow' });
   add(o, S, false);
-  const ds = person({ doctor: true }); ds.position.set(.35, .1, -2.95); S.add(ds); ds.traverse((m) => { m.castShadow = false; });
 
   /* ---------- biển hiệu ---------- */
   const bien = canvasTex(2048, 256, () => {}), vebien = (logo) => {
@@ -160,16 +159,15 @@ function start() {
   const xeMay = (mau, ao, hop) => {
     const g = new THREE.Group(), b = new Batch(); for (const x of [-.6, .62]) banh(b, x, 0, .27); b.box(1, .2, .32, mau, -.12, .34, 0, { r: .09, m: 'gloss' }); b.box(.62, .22, .34, mau, -.42, .5, 0, { r: .1, m: 'gloss' }); b.box(.72, .09, .3, '#22262b', -.3, .72, 0, { r: .04 });
     b.box(.14, .72, .3, mau, .5, .3, 0, { r: .06, rz: .28, m: 'gloss' }); b.cyl(.025, .025, .46, '#c5ced6', .5, .72, 0, { rz: .28, m: 'metal' }); b.box(.05, .05, .56, '#22262b', .4, 1.1, 0); b.ball(.08, '#fff6cf', .56, .98, 0, { m: 'glow' }); b.into(g);
-    const p = person({ coat: ao, leg: '#34435c', k: .95 }); sitPose(p); p.rotation.y = HP; p.position.set(-.2, .32, 0); p.userData.legs.forEach(([a]) => { a.rotation.x = -1.2; }); p.userData.arms.forEach(([a, f]) => { a.rotation.x = -.95; f.rotation.x = -.35; }); g.add(p);
-    const m = new Batch(); m.geo(new THREE.SphereGeometry(.19, 18, 10, 0, 7, 0, 1.75), mau, 0, .03, -.005, { m: 'gloss' }); m.into(p.userData.head);
+    const p = robot({ than: '#ffffff', vien: ao, kieu: 4, k: .8 }); p.rotation.y = HP; p.position.set(-.24, .5, 0); p.userData.arms.forEach(([a, f], i) => { a.rotation.x = -.95; a.rotation.z = i ? .1 : -.1; f.rotation.x = -.3; }); g.add(p);
+    const m = new Batch(); m.geo(new THREE.SphereGeometry(.35, 26, 12, 0, 7, 0, 1.15), mau, 0, .01, -.01, { m: 'gloss', s: [1, .84, .86] }); m.into(p.userData.head);
     if (hop) { const h = new THREE.Group(); thung(h, .56); h.position.set(-.78, .74, 0); g.add(h); g.userData.thung = h; } bong(g, 2, 1); return tat(g);
   };
   const cho = () => { const g = new THREE.Group(), b = new Batch(); b.box(.42, .2, .18, '#c98f56', 0, .2, 0, { r: .08 }); b.box(.2, .19, .18, '#c98f56', .28, .32, 0, { r: .07 }); b.box(.1, .08, .1, '#8a5a34', .4, .33, 0, { r: .03 }); for (const x of [-.14, .14]) for (const z of [-.06, .06]) b.box(.05, .22, .05, '#c98f56', x, 0, z); b.box(.04, .2, .04, '#c98f56', -.24, .32, 0, { rz: .5 }); b.into(g); bong(g, .8, .5); return tat(g); };
   const DV = [];                                                                                              // diễn viên: {g, z, v, L}
-  const them = (g, z, v, x, L = 13, di) => { g.position.set(x, z > 3.3 ? -.1 : 0, z); g.rotation.y = di ? (v > 0 ? HP : -HP) : v > 0 ? 0 : Math.PI; S.add(g); DV.push({ g, v, L, di }); return g; };
+  const them = (g, z, v, x, L = 13) => { g.position.set(x, z > 3.3 ? -.1 : 0, z); g.rotation.y = v > 0 ? 0 : Math.PI; S.add(g); DV.push({ g, v, L }); return g; };
   them(oto('#e2574c'), 4.35, 3.6, -3, 19); them(xeMay('#3f7fd8', '#f1c232'), 4.55, 4.4, -17, 19); them(oto('#ffd34d', true), 6.7, -3.9, 9, 19); them(xeMay('#e8543f', '#6cc3a0'), 6.5, -4.6, -8, 19);
-  const ng = (opt, z, v, x) => { const p = person(opt); bong(p, .95, .95); tat(p); return them(p, z, v, x, 13, true); };
-  ng({ coat: '#4f86d9', leg: '#33445c' }, 2.45, .95, -6); ng({ coat: '#e0689a', leg: '#6a3553', hair: '#3a2418', long: true }, 1.7, -.85, 7.5); const be = ng({ coat: '#f0a63a', leg: '#3d6b8a', k: .68 }, 2.1, .7, 4.2); const cun = them(cho(), 2.35, .7, 5, 13); cun.userData.theo = be;
+  them(cho(), 2.35, .7, 1.5, 13).userData.cho = true;
   const xeGiao = { van: van(), may: xeMay('#2a9df4', '#e67e22', true) }; for (const k in xeGiao) { xeGiao[k].visible = false; xeGiao[k].position.set(30, -.1, 4.35); xeGiao[k].rotation.y = Math.PI; if (k === 'van') { xeGiao[k].rotation.y = 0; } S.add(xeGiao[k]); }
   const mayTroi = [[-9, 9.6, -24, 1], [6, 11, -27, 1.3], [17, 8.6, -25, .9]].map(([x, y, z, k]) => { const b = new Batch(); for (const [a, c, r] of [[-1.5, 0, .8], [-.5, .35, 1.1], [.7, .2, 1], [1.7, -.05, .7]]) b.ball(r, '#ffffff', a, c, 0, { m: 'glow', s: [1, .72, .6] }); const g = add(b, S, false); g.position.set(x, y, z); g.scale.setScalar(k); return g; });
 
@@ -205,11 +203,10 @@ function start() {
     const dt = Math.min(.05, (ms - (last || ms)) / 1000 || .016), t = ms / 1000; last = ms;
     const dungXe = gh && !gh.roi;
     for (const a of DV) {
-      if (a.g.userData.theo) { a.g.position.x = a.g.userData.theo.position.x + .75; a.g.position.y = Math.abs(Math.sin(t * 6)) * .03; continue; }
-      const gan = !a.di && a.g.position.z < 5 && dungXe;                                                      // làn sát vỉa hè nhường chỗ xe giao hàng
+      if (a.g.userData.cho) a.g.position.y = Math.abs(Math.sin(t * 6)) * .03;
+      const gan = a.g.position.z > 3.3 && a.g.position.z < 5 && dungXe;                                                      // làn sát vỉa hè nhường chỗ xe giao hàng
       if (a.g.position.x * Math.sign(a.v) > a.L) { if (gan) continue; a.g.position.x = -Math.sign(a.v) * (a.L + rnd(6)); }
       a.g.position.x += a.v * dt * (gan ? 2.6 : 1);
-      if (a.di) walkPose(a.g, t * Math.abs(a.v) * 5.2, .8);
     }
     for (const k in xeGiao) {
       const g = xeGiao[k], co = gh && gh.k === k; if (co && ghOld !== gh && !g.visible) { g.visible = true; g.position.x = -16; }
@@ -219,7 +216,6 @@ function start() {
     }
     ghOld = gh;
     mo += ((body.classList.contains('doors-open') ? 1 : 0) - mo) * Math.min(1, dt * 4.6); canh.forEach((c) => { c.position.x = c.userData.x + c.userData.s * (SX - .12) * mo; });
-    ds.userData.arms[0][0].rotation.x = -2.5; ds.userData.arms[0][0].rotation.z = .35 + Math.sin(t * 5) * .22; ds.userData.head.rotation.y = Math.sin(t * .6) * .2;
     thap.rotation.y = Math.sin(t * .8) * .5; ten.position.y = 2.35 + Math.abs(Math.sin(t * 3)) * .28; ten.rotation.y = t * 2; khoa.rotation.y = Math.sin(t * 1.6) * .35;
     mayTroi.forEach((c, i) => { c.position.x += dt * (.12 + i * .04); if (c.position.x > 24) c.position.x = -24; });
     sx += (mx - sx) * Math.min(1, dt * 3); sy += (my - sy) * Math.min(1, dt * 3);

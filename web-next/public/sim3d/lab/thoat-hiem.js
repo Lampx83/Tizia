@@ -2,7 +2,7 @@
 // Cứu đuối gián tiếp, dòng xa bờ (tới 2,5 m/s, xanh thẫm, không có sóng bạc đầu, không bơi ngược): Bộ Công an, đăng lsvn.vn. Việc làm trên bờ: vnexpress.net, tamanhhospital.vn.
 // Động đất: FEMA P-2211 bản tiếng Việt (ready.gov). Khói: ready.gov/vi/home-fires, Cục Cảnh sát PCCC&CNCH trên vnexpress.net, Bộ Công an trên plo.vn.
 import { THREE, PI, sin, cos, min, max, abs, exp, hypot, atan2, V3, clamp, lerp, ease } from './core.js?v=2';
-import { Batch, rbox, person, canvasTex, sitPose, walkPose } from '/js/3d/kit.js?v=1';
+import { Batch, rbox, person, canvasTex, sitPose, walkPose } from '/js/3d/kit.js?v=2';
 import { E, chu, bang, amThanh } from './cuu-nan.js?v=2';
 
 const { random } = Math;

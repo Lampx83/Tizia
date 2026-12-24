@@ -1,7 +1,7 @@
 // Sản xuất chip: từ cát tới con chip đóng gói. Bên trái là máy của từng công đoạn, bên phải là mặt cắt một bóng bán dẫn loại n
 // (đã phóng to và vẽ đơn giản). Các công thức số chỉ để thấy chiều thay đổi, không phải thông số của một nhà máy cụ thể.
 import { THREE, PI, sin, cos, sqrt, abs, min, max, round, floor, exp, V3, clamp, lerp, ease, so } from './core.js?v=2';
-import { Batch } from '/js/3d/kit.js?v=1';
+import { Batch } from '/js/3d/kit.js?v=2';
 
 const ngan = (n) => String(round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 

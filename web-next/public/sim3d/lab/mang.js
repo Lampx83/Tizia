@@ -1,7 +1,7 @@
 // Lắp mạng máy tính: nối dây, đặt địa chỉ, gửi gói tin và xem gói đi qua từng thiết bị.
 // Địa chỉ công khai dùng dải dành riêng cho tài liệu (203.0.113.0/24, 198.51.100.0/24).
 import { THREE, PI, sin, cos, min, max, V3, ease } from './core.js?v=2';
-import { Batch, rbox } from '/js/3d/kit.js?v=1';
+import { Batch, rbox } from '/js/3d/kit.js?v=2';
 
 const MAY = {
   pc1: { ten: 'Máy 1', x: -4, z: 2.3, ip: '', c: 1 }, pc2: { ten: 'Máy 2', x: -4.5, z: -0.5, ip: '192.168.1.20', c: 1 }, sw: { ten: 'Bộ chuyển mạch', x: -1.9, z: -0.1, c: 4 }, rt: { ten: 'Bộ định tuyến', x: 0.7, z: -0.1, ip: '192.168.1.1', c: 2 },

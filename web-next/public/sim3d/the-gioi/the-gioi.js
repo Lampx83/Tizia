@@ -1,32 +1,32 @@
 // ─────────────────────────────────────────────────────────────────────────
 // Thế giới Tizia (/the-gioi): quảng trường ở giữa, mười trường là mười hòn đảo nối bằng cầu.
-// Người học điều khiển nhân vật của mình, gặp người khác đang online, tới món đồ nào thì vào phòng 3D đó.
+// Người học điều khiển robot của mình, gặp người khác đang online, tới món đồ nào thì vào phòng 3D đó.
 //   createWorld(root, { spaces, ho, luu, cb }) → { dispose }
 // Máy chủ: server/contexts/multiplayer/the-gioi.js (WebSocket /ws-thegioi).
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { dungDao, dao, TRUONG } from '/campus-proto/dao.js?v=1';
-import { Kit, makeTree, mat, signBoard, rnd } from '/campus-proto/buildings-3d.js?v=1';
-import { Batch, person, walkPose } from '/js/3d/kit.js?v=1';
-import { VAT, THEO_SIM } from '/js/3d/do-vat.js?v=7';
+import { dungDao, dao, TRUONG } from '/campus-proto/dao.js?v=2';
+import { Kit, makeTree, mat, signBoard, rnd } from '/campus-proto/buildings-3d.js?v=2';
+import { Batch, robot, robotSong, walkPose } from '/js/3d/kit.js?v=2';
+import { VAT, THEO_SIM } from '/js/3d/do-vat.js?v=8';
 
 const { PI, sin, cos, min, max, abs, hypot, atan2, round, floor, ceil } = Math, clamp = (v, a, b) => min(b, max(a, v)), lech = (a, b) => atan2(sin(a - b), cos(a - b));
 export const THU_TU = ['preschool', 'primary', 'secondary', 'highschool', 'language', 'it', 'pharmacy', 'medicine', 'safety', 'driving'];
 export const TEN = { preschool: 'Mầm non', primary: 'Tiểu học', secondary: 'THCS', highschool: 'THPT', language: 'Ngoại ngữ', it: 'CNTT', pharmacy: 'Dược', medicine: 'Y – Điều dưỡng', safety: 'An toàn', driving: 'Lái xe' };
 const MAU = { preschool: '#ff9ec1', primary: '#ffc24b', secondary: '#5fd6a4', highschool: '#a9b4ff', language: '#8cc7ff', it: '#6fdcf0', pharmacy: '#6fe0c8', medicine: '#ff9c9c', safety: '#ffb46b', driving: '#ffa27d' };
-// Bảng màu nhân vật: chỉ thêm vào cuối, tối đa 12 màu (máy chủ chỉ nhận số từ 0 tới 11).
+// Bảng màu robot của người học: chỉ thêm vào cuối, tối đa 12 màu (máy chủ chỉ nhận số từ 0 tới 11).
 export const NV = {
-  ao: ['#e5484d', '#ff8a3d', '#ffc53d', '#34b36a', '#22b8cf', '#3b82f6', '#8b5cf6', '#ff7fa8', '#ffffff', '#2b3a4d'],
-  quan: ['#2b4a72', '#26323f', '#7a5b43', '#5f6d78', '#eef1f4', '#3d6b4f', '#b24c5e'],
-  toc: ['#2a1d18', '#5b3a22', '#a9713a', '#e2b84f', '#8a8f98', '#7a3fa0', '#e0567a'],
-  da: ['#f7d7bd', '#f0c5a0', '#d9a074', '#b07a4f', '#7d5236'],
-  kieu: ['Tóc ngắn', 'Tóc dài', 'Blouse, tóc búi', 'Blouse, tóc dài'],
+  than: ['#ffffff', '#ff9a56', '#ffd25e', '#5fd08f', '#5ad0e2', '#6ba4ff', '#a98bff', '#ff9dbd', '#f26d70', '#6f8096'],
+  vien: ['#2f86c9', '#26323f', '#ff8a3d', '#17a07f', '#ffffff', '#ffc53d', '#e0567a'],
+  mat: ['#7ff0ff', '#ffe066', '#8dff9e', '#ff9ecb', '#ffffff', '#ffb061', '#c3b1ff'],
+  kinh: ['#16222e', '#1f2a5a', '#3a1f4d', '#0f3b3a', '#4a1f2a'],
+  kieu: ['Ăng-ten', 'Tai nghe', 'Tai mèo', 'Mũ cử nhân'],
 };
 export const CAU = ['Xin chào!', 'Đi cùng mình nhé!', 'Chờ mình với!', 'Phòng này hay lắm!', 'Giỏi quá!', 'Cảm ơn bạn!', 'Tạm biệt!'];
 const S = 4.5, RAD = 3.9, R0 = 66, RQ = 18.4, RV = 13.8, CAU_RONG = 2.1, GAN = 2.3;
-const nguoiTu = (n) => person({ coat: NV.ao[n[0]] || NV.ao[0], leg: NV.quan[n[1]] || NV.quan[0], hair: NV.toc[n[2]] || NV.toc[0], skin: NV.da[n[3]] || NV.da[0], long: n[4] === 1 || n[4] === 3, doctor: n[4] > 1 });
+const nguoiTu = (n) => robot({ than: NV.than[n[0]] || NV.than[0], vien: NV.vien[n[1]] || NV.vien[0], mat: NV.mat[n[2]] || NV.mat[0], kinh: NV.kinh[n[3]] || NV.kinh[0], kieu: NV.kieu[n[4]] ? n[4] : 0 });
 
 /** Vị trí các đảo và các phòng trên đảo (không cần three.js, dùng cả cho bản đồ). */
 export function boTri(spaces) {
@@ -55,7 +55,7 @@ export async function createWorld(root, { spaces, ho = {}, nv: nv0, luu = null, 
   const cv = R.domElement; cv.tabIndex = 0; cv.setAttribute('aria-label', 'Thế giới 3D. Dùng phím mũi tên để đi, Enter để vào phòng.'); root.append(cv);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.1, 900), rig = new THREE.Group(); rig.add(cam); scene.add(rig); scene.fog = new THREE.Fog('#cfe4fa', 70, 330);
   const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
-  scene.add(new THREE.HemisphereLight('#e6f1ff', '#9c9a86', 0.75)); const sun = new THREE.DirectionalLight('#ffeccb', 2.5), huongNang = new THREE.Vector3(-26, 44, 30); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05; Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 5, far: 120 }); scene.add(sun, sun.target);
+  scene.add(new THREE.HemisphereLight('#e6f1ff', '#9c9a86', 0.75)); const phuSang = new THREE.DirectionalLight('#dfeaff', 0.9); phuSang.position.set(20, 18, -34); scene.add(phuSang); const sun = new THREE.DirectionalLight('#ffeccb', 2.5), huongNang = new THREE.Vector3(-26, 44, 30); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05; Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 5, far: 120 }); scene.add(sun, sun.target);
 
   // ── trời, mây ──
   { const c = document.createElement('canvas'); c.width = 4; c.height = 512; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 512); [[0, '#2f74d8'], [0.3, '#6fb0f2'], [0.47, '#cfe4fa'], [0.52, '#ffeeda'], [0.6, '#cfe0f5'], [1, '#8fb4e2']].forEach((q) => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, 4, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.SphereGeometry(600, 24, 24), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false })); m.renderOrder = -1; scene.add(m); }
@@ -138,7 +138,7 @@ export async function createWorld(root, { spaces, ho = {}, nv: nv0, luu = null, 
   const lam = (g, k, n) => { if (k === 'noi') { if (CAU[n]) noi(g, CAU[n]); } else { g.userData.cu = k; g.userData.tuLuc = dong; } };
   const cuChi = (k, n = 0) => { lam(hinh, k, n); gui({ t: 'c', k, n }); };
   function dang(g, ph, amt) { // dáng đi cộng với cử chỉ
-    walkPose(g, ph, amt); const u = g.userData, q = dong - (u.tuLuc ?? -9); let y = 0; if (u.cu === 'tay' && q < 2) { const e = min(1, q * 6, (2 - q) * 6); u.arms[0][0].rotation.z = 0.12 + 2.45 * e; u.arms[0][1].rotation.z = sin(dong * 13) * 0.45 * e; } else { u.arms[0][0].rotation.z = 0.12; u.arms[0][1].rotation.z = 0; } if (u.cu === 'nhay' && q < 0.7) y = 4 * 1.05 * (q / 0.7) * (1 - q / 0.7); if (u.noi && dong > u.hetNoi) { boSprite(u.noi); u.noi = null; } return y;
+    walkPose(g, ph, amt); g.userData.body.rotation.x = 0.15 * amt; robotSong(g, dong); const u = g.userData, q = dong - (u.tuLuc ?? -9); let y = 0; if (u.cu === 'tay' && q < 2) { const e = min(1, q * 6, (2 - q) * 6); u.arms[0][0].rotation.z = 0.2 + 2.3 * e; u.arms[0][1].rotation.z = sin(dong * 13) * 0.45 * e; } else { u.arms[0][0].rotation.z = 0.2; u.arms[0][1].rotation.z = 0; } if (u.cu === 'nhay' && q < 0.7) y = 4 * 1.05 * (q / 0.7) * (1 - q / 0.7); if (u.noi && dong > u.hetNoi) { boSprite(u.noi); u.noi = null; } return y;
   }
 
   // ── người khác ──
@@ -190,7 +190,6 @@ export async function createWorld(root, { spaces, ho = {}, nv: nv0, luu = null, 
     veMay(t); chayCanh.forEach((f) => f(t)); const nhin = (x, z) => hypot(x - toi.x, z - toi.z);
     for (const d of DAO) {
       const q = nhin(d.x, d.z), gan2 = q < 48; d.nhom.visible = q < 62; if (gan2 && !d.da) { d.da = true; d.phong.slice().sort((a, b) => nhin(a.x, a.z) - nhin(b.x, b.z)).forEach((p) => hang.push(p)); } if (q > 75 || (calm && t > 1)) continue; d.chay(t);
-      for (const { p, j } of d.ng) { const u = t * 0.22 + j * 2.4, x = d.xe ? 0.2 + sin(u) * 0.5 : sin(u) * 0.95 + (j ? 0.15 : -0.1), z = d.xe ? 1.15 : (d.id === 'secondary' ? 0.78 : 0.85) + j * 0.2, v = cos(u), b = floor(t * 4 + j) % 2; p.forEach((m, k) => { m.visible = k === b; m.position.set(x, 0.012, z); m.rotation.y = v > 0 ? PI / 2 : -PI / 2; }); }
     }
     for (const p of P) { if (!p.g) continue; const q = nhin(p.x, p.z); p.g.visible = hypot(p.x - cam.position.x, p.z - cam.position.z) > 2 || q < 1.6; if (p.tick && q < 26 && !calm) p.tick(t + p.i * 1.3); if (q < 10 && !p.nhan) { p.nhan = bang(p.name, { cao: 0.3 }); p.nhan.userData.w = p.nhan.scale.clone(); p.nhan.userData.o = 0; p.nhan.position.set(p.x, p.cao + 0.18, p.z); scene.add(p.nhan); } }
     xepNhan();
@@ -208,7 +207,7 @@ export async function createWorld(root, { spaces, ho = {}, nv: nv0, luu = null, 
   const api = {
     dao: DAO, P, toi, G, ban, R, den, cuChi, vaoVr, vao: () => gan && vao(gan), can: (v) => { joy = v; },
     doiNv(n) { nv = n; const u = hinh.userData.noi; if (u) boSprite(u); boNguoi(hinh); hinh = nguoiTu(n); scene.add(hinh); lam(hinh, 'tay'); gui({ t: 'nv', nv: n }); },
-    /** Quay ra trước mặt nhân vật để chỉnh ngoại hình, rồi trả góc nhìn cũ. */
+    /** Quay ra trước mặt robot để chỉnh ngoại hình, rồi trả góc nhìn cũ. */
     soi(b) { if (b) { G.cu = [G.yaw, G.pitch, G.d]; G.yaw = toi.r; G.pitch = 0.12; G.d = 4.4; } else if (G.cu) { [G.yaw, G.pitch, G.d] = G.cu; G.cu = null; } },
     doiHo(h) { ho = h; toVien(); }, muc, nguoiO: () => { const n = {}; for (const b of ban.values()) { const [d, q] = daoGan(b.x, b.z); const k = q < 18 ? d.id : ''; n[k] = (n[k] || 0) + 1; } return n; },
     dispose() { tat = true; clearInterval(giu); clearTimeout(hen); luuCho(); ws?.close(); R.setAnimationLoop(null); offs.forEach((f) => f()); scene.traverse((o) => { o.geometry?.dispose?.(); }); R.dispose(); R.forceContextLoss(); cv.remove(); },

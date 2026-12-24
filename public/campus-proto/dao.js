@@ -1,7 +1,7 @@
 // Mỗi trường là một hòn đảo: nhà, cây, người và vài món đặc trưng. Dùng ở trang chủ (dao-truong.js) và /the-gioi.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Kit, makeBuilding, makeTree, makePerson, carInto, animal, hedge, mat, rnd, shade } from './buildings-3d.js?v=1';
+import { Kit, makeBuilding, makeTree, carInto, animal, hedge, mat, rnd, shade } from './buildings-3d.js?v=2';
 
 const { sin, cos, PI, min, max, abs, round, floor } = Math, mesh = (g, x = 0, y = 0, z = 0, ry = 0, s = 1, m = mat) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); o.castShadow = o.receiveShadow = true; return o; };
 
@@ -94,26 +94,25 @@ let truc = 0; { const x = new Kit(); carInto(x, 0, 0, 0, '#fff'); const g = merg
 const huongXe = (a) => { const dx = 2.05 * sin(a), dz = -1.92 * cos(a); return truc ? Math.atan2(dx, dz) : Math.atan2(-dz, dx); };
 
 export const TRUONG = {
-  safety: { nha: ['clinic', { wall: '#fbf3e4', trim: '#ffffff', roof: '#c9502f', accent: '#f08a24', small: 1, floors: 2 }], co: '#a5c878', cay: ['xanh', 'phuong', 'xanh', 'phuong'], nguoi: [{ shirt: '#f08a24', pants: '#2b3a4d' }, { shirt: '#d8433f', pants: '#2b3a4d', long: 1 }], ten: 'AN TOÀN', bien: ['#c9502f', '#ffffff'] },
-  medicine: { nha: ['clinic', { wall: '#f7f9f9', trim: '#ffffff', roof: '#3f7f95', accent: '#d8433f', small: 1, floors: 2 }], co: '#98cb77', cay: ['xanh', 'banglang', 'xanh', 'banglang'], nguoi: [{ shirt: '#ffffff', pants: '#ffffff', long: 1 }, { shirt: '#6cc3b4', pants: '#6cc3b4' }], ten: 'Y KHOA', bien: ['#b3342f', '#ffffff'] },
-  preschool: { nha: ['cottage', { wall: '#fff1c9', trim: '#ffffff', roof: '#f2668b', accent: '#58b7a8' }], co: '#a6dc74', cay: ['keo', 'keo', 'xanh', 'keo'], nguoi: [{ shirt: '#f7c948', pants: '#58a7e0', bag: '#f2668b' }, { shirt: '#f2668b', pants: '#ffffff', long: 1, bag: '#5bbf8a' }], nho: 0.8, ten: 'MẦM NON', bien: ['#ffffff', '#d1446b'] },
-  primary: { nha: ['class', { wall: '#fff2cf', trim: '#ffffff', roof: '#e2653f', accent: '#3b9ad9', floors: 2 }], co: '#9ed46a', cay: ['bang', 'phuong', 'xanh', 'phuong'], nguoi: [{ shirt: '#ffffff', pants: '#2f64b0', scarf: 1, bag: '#f2b33d' }, { shirt: '#ffffff', pants: '#c23b3b', scarf: 1, long: 1, bag: '#e87aa4' }], nho: 0.88, ten: 'TIỂU HỌC', bien: ['#2b7fc1', '#ffffff'] },
-  secondary: { nha: ['class', { wall: '#f6dd9a', trim: '#fff8e6', roof: '#c2573a', accent: '#e39a3b', floors: 3 }], co: '#94c465', cay: ['phuong', 'bang', 'phuong', 'xanh'], nguoi: [{ shirt: '#ffffff', pants: '#263b63', scarf: 1 }, { shirt: '#ffffff', pants: '#263b63', scarf: 1, long: 1 }], ten: 'THCS', bien: ['#b23b2c', '#ffffff'] },
-  highschool: { nha: ['class', { wall: '#e9eef2', trim: '#ffffff', roof: '#2f5f95', accent: '#c4683f', flat: 1, floors: 3 }], co: '#9ac56e', cay: ['cau', 'banglang', 'cau', 'banglang'], nguoi: [{ shirt: '#ffffff', pants: '#1f2d49' }, { shirt: '#ffffff', pants: '#f4f4f4', long: 1 }], ten: 'THPT', bien: ['#1f3f6b', '#ffffff'] },
-  pharmacy: { nha: ['lab', { wall: '#f4f3ea', trim: '#ffffff', roof: '#2f8f7b', accent: '#2f9e86' }], co: '#8fbf62', cay: ['xanh', 'bang', 'xanh', 'xanh'], nguoi: [{ shirt: '#ffffff', pants: '#3a4b63' }, { shirt: '#ffffff', pants: '#2b2f3a', long: 1 }], ten: 'DƯỢC', bien: ['#0f6b5c', '#ffffff'] },
-  it: { nha: ['tower', { wall: '#dfe5ea', trim: '#f7f9fa', roof: '#3d5166', accent: '#16a3b8', flat: 1 }], co: '#83b978', cay: ['cau', 'xanh', 'cau', 'xanh'], nguoi: [{ shirt: '#17a2b8', pants: '#2b2f3a' }, { shirt: '#ef7d4d', pants: '#2b2f3a' }], ten: 'CNTT', bien: ['#13242f', '#5fe3f2'] },
-  language: { nha: ['euro', { wall: '#f6e7d2', trim: '#fffaf1', roof: '#a3493f', accent: '#365f9c' }], co: '#8dc27a', cay: ['dao', 'dao', 'xanh', 'dao'], nguoi: [{ shirt: '#c94f4f', pants: '#2c3650', long: 1 }, { shirt: '#4e7fb8', pants: '#2b2f3a', hair: '#c79a55', long: 1 }], ten: 'NGOẠI NGỮ', bien: ['#27406b', '#fdf3dc'] },
-  driving: { nha: ['canteen', { wall: '#eef0ee', trim: '#ffffff', roof: '#39434a', accent: '#e2912b' }], co: '#93b974', cay: ['xanh', 'cau', 'xanh', 'cau'], nguoi: [{ shirt: '#e2912b', pants: '#2b2f3a' }], ten: 'LÁI XE', bien: ['#1c4f8c', '#ffffff'] },
+  safety: { nha: ['clinic', { wall: '#fbf3e4', trim: '#ffffff', roof: '#c9502f', accent: '#f08a24', small: 1, floors: 2 }], co: '#a5c878', cay: ['xanh', 'phuong', 'xanh', 'phuong'], ten: 'AN TOÀN', bien: ['#c9502f', '#ffffff'] },
+  medicine: { nha: ['clinic', { wall: '#f7f9f9', trim: '#ffffff', roof: '#3f7f95', accent: '#d8433f', small: 1, floors: 2 }], co: '#98cb77', cay: ['xanh', 'banglang', 'xanh', 'banglang'], ten: 'Y KHOA', bien: ['#b3342f', '#ffffff'] },
+  preschool: { nha: ['cottage', { wall: '#fff1c9', trim: '#ffffff', roof: '#f2668b', accent: '#58b7a8' }], co: '#a6dc74', cay: ['keo', 'keo', 'xanh', 'keo'], nho: 0.8, ten: 'MẦM NON', bien: ['#ffffff', '#d1446b'] },
+  primary: { nha: ['class', { wall: '#fff2cf', trim: '#ffffff', roof: '#e2653f', accent: '#3b9ad9', floors: 2 }], co: '#9ed46a', cay: ['bang', 'phuong', 'xanh', 'phuong'], nho: 0.88, ten: 'TIỂU HỌC', bien: ['#2b7fc1', '#ffffff'] },
+  secondary: { nha: ['class', { wall: '#f6dd9a', trim: '#fff8e6', roof: '#c2573a', accent: '#e39a3b', floors: 3 }], co: '#94c465', cay: ['phuong', 'bang', 'phuong', 'xanh'], ten: 'THCS', bien: ['#b23b2c', '#ffffff'] },
+  highschool: { nha: ['class', { wall: '#e9eef2', trim: '#ffffff', roof: '#2f5f95', accent: '#c4683f', flat: 1, floors: 3 }], co: '#9ac56e', cay: ['cau', 'banglang', 'cau', 'banglang'], ten: 'THPT', bien: ['#1f3f6b', '#ffffff'] },
+  pharmacy: { nha: ['lab', { wall: '#f4f3ea', trim: '#ffffff', roof: '#2f8f7b', accent: '#2f9e86' }], co: '#8fbf62', cay: ['xanh', 'bang', 'xanh', 'xanh'], ten: 'DƯỢC', bien: ['#0f6b5c', '#ffffff'] },
+  it: { nha: ['tower', { wall: '#dfe5ea', trim: '#f7f9fa', roof: '#3d5166', accent: '#16a3b8', flat: 1 }], co: '#83b978', cay: ['cau', 'xanh', 'cau', 'xanh'], ten: 'CNTT', bien: ['#13242f', '#5fe3f2'] },
+  language: { nha: ['euro', { wall: '#f6e7d2', trim: '#fffaf1', roof: '#a3493f', accent: '#365f9c' }], co: '#8dc27a', cay: ['dao', 'dao', 'xanh', 'dao'], ten: 'NGOẠI NGỮ', bien: ['#27406b', '#fdf3dc'] },
+  driving: { nha: ['canteen', { wall: '#eef0ee', trim: '#ffffff', roof: '#39434a', accent: '#e2912b' }], co: '#93b974', cay: ['xanh', 'cau', 'xanh', 'cau'], ten: 'LÁI XE', bien: ['#1c4f8c', '#ffffff'] },
 };
 const cayG = {}, cay = (t, j, x, z, s) => mesh(cayG[t + j % 3] ??= makeTree(t, j + 1), x, 0, z, j * 1.7, s);
-/** Dựng đảo của trường id. rad: bán kính đất (mặc định 2.5); nguoi: có người đi dạo hay không. */
-export function dungDao(id, seed, { rad = RAD, nguoi = true } = {}) {
+/** Dựng đảo của trường id. rad: bán kính đất (mặc định 2.5). */
+export function dungDao(id, seed, { rad = RAD } = {}) {
   const T = TRUONG[id], g = new THREE.Group(), k = new Kit(), lai = id === 'driving', W = lai ? 2.1 : id === 'preschool' ? 2.4 : 2.75, D = lai ? 1.5 : 1.9;
   dao(k, seed, T.co, id === 'it' ? '#8c8792' : '#a9785a', rad);
   const nha = makeBuilding(T.nha[0], { W, D, name: T.ten, signBg: T.bien[0], signFg: T.bien[1], ...T.nha[1] }); nha.scale.y = { it: 0.58, language: 0.82 }[id] || 1; nha.position.set(0, 0.005, lai ? -0.45 : -0.55); g.add(nha);
   if (!lai) k.box(0.5, 0.012, 1.3, 0, 0.004, id === 'secondary' ? 0.55 : 0.95, '#efe3c8');
   const chay = MON[id](k, g); g.add(k.build());
   (lai ? [[-1.3, -0.5], [1.32, -0.45], [-0.9, -1.3], [1.0, -1.25]] : [[-1.95, -0.1], [1.98, -0.05], [-1.7, -1.35], [1.72, -1.3]]).forEach(([x, z], j) => g.add(cay(T.cay[j], j, x, z, T.cay[j] === 'cau' ? 1.05 : 1.12)));
-  const ng = nguoi ? T.nguoi.map((o, j) => { const p = [0, 1].map((q) => mesh(makePerson(q, o), 0, 0, 0, 0, 1.55 * (T.nho || 1))); p.forEach((m) => g.add(m)); return { p, j }; }) : [];
-  return { g, chay, ng, T, cay, top: (nha.userData.top || 1.6) * nha.scale.y, nha: { x: 0, z: nha.position.z, W, D } };
+  return { g, chay, T, cay, top: (nha.userData.top || 1.6) * nha.scale.y, nha: { x: 0, z: nha.position.z, W, D } };
 }

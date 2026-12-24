@@ -1,6 +1,6 @@
 // Công nghệ thông tin: gói tin trong mạng, mạng nơ-ron.
 import { THREE, PI, sin, cos, sqrt, abs, min, max, round, floor, exp, V3, clamp, ease, so } from './core.js?v=2';
-import { Batch } from '/js/3d/kit.js?v=1';
+import { Batch } from '/js/3d/kit.js?v=2';
 
 // ── GÓI TIN ĐI TRONG MẠNG ─────────────────────────────────────────────────
 const NUT = [['Máy của bạn', -4.6, 1.5], ['A', -2.4, 0], ['B', -2.1, 2.9], ['C', 0, -1.1], ['D', 0.1, 1.35], ['E', 2.2, -0.1], ['G', 2.1, 2.8], ['Máy chủ', 4.6, 1.3]];

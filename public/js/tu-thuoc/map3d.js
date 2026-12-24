@@ -5,7 +5,7 @@
    LƯU Ý: không ghi DOM trong vòng vẽ (Safari trên iPhone sẽ bỏ cú chạm) — chỉ ghi khi đổi kích thước. */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Batch, M, canvasTex, glass, person, pick, rnd, rr, sitPose, walkPose } from '/js/3d/kit.js?v=1';
+import { Batch, M, canvasTex, glass, pick, rnd, robot, robotSong, rr, walkPose } from '/js/3d/kit.js?v=2';
 
 const map = document.getElementById('pharmacyMap'), stage = document.getElementById('mapStage'), pm = document.getElementById('pmChar');
 const screen3 = document.getElementById('mapScreen');
@@ -189,8 +189,6 @@ function start() {
     for (let i = 0; i < 3; i++) { const x = cx + (i - 1) * .75; b.box(.72, .18, .58, c2, x, .28, -.34, { r: .06 }); b.box(.7, .42, .16, c2, x, .44, -.6, { r: .07, rx: -.12 }); }
     b.cyl(.26, .26, .045, '#e2b77e', x0 + sw + .42, .46, -.4, { n: 24 }); b.cyl(.03, .05, .46, '#b98850', x0 + sw + .42, 0, -.4); b.box(.22, .02, .16, '#e85d75', x0 + sw + .4, .505, -.36, { ry: .4 });
     b.into(g);
-    const a = person({ coat: '#ef8a5b', leg: '#5a6f94', long: true }), e = person({ coat: '#5b87d9', leg: '#4d4a58', hair: '#77706c' });
-    sitPose(a); sitPose(e); a.position.set(cx - .74, .03, -.3); e.position.set(cx + .74, .03, -.3); a.rotation.y = .25; e.rotation.y = -.35; g.add(a, e); seated.push(a, e);
   });
 
   /* phòng tư vấn */
@@ -259,12 +257,11 @@ function start() {
   }
 
   /* ---------- nhân vật ---------- */
-  const me = person({ doctor: true, k: 1.06 }); S.add(me);
+  const me = robot({ than: '#ff8a3d', vien: '#ffffff', yTe: '#ffffff', kieu: 0, k: 1.1 }); S.add(me);
   const blobT = canvasTex(64, 64, (x) => { const q = x.createRadialGradient(32, 32, 2, 32, 32, 32); q.addColorStop(0, 'rgba(20,35,50,.5)'); q.addColorStop(1, 'rgba(20,35,50,0)'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); });
   const blob = (s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .015; return m; };
   me.add(blob(.95));
-  const folk = [['#f2b134', '#3d4f73', '#30221c', 1, 0, true], ['#6cc3a0', '#59463c', '#111827', -1, 9, false]].map(([coat, leg, hair, dir, off, long]) => { const p = person({ coat, leg, hair, long }); p.add(blob(.9)); p.userData.w = { dir, off }; p.rotation.y = dir * Math.PI / 2; S.add(p); return p; });
-  const sleep = (o) => o.traverse((m) => { if (m.isMesh) m.castShadow = false; }); [me, ...folk].forEach(sleep);
+  me.traverse((m) => { if (m.isMesh) m.castShadow = false; });
 
   /* mũi tên "làm tiếp ở đây" + quầng sáng */
   const arrows = Array.from({ length: 3 }, () => { const g = new THREE.Group(); new Batch().geo(new THREE.ConeGeometry(.2, .34, 4), '#ffb300', 0, .17, 0, { rx: Math.PI, m: 'glow' }).box(.13, .24, .13, '#ffb300', 0, .3, 0, { m: 'glow' }).into(g, false); g.visible = false; S.add(g); return g; });
@@ -303,9 +300,7 @@ function start() {
     const vx = x - px, vz = z - pz, sp = Math.hypot(vx, vz) / dt; px = x; pz = z;
     if (moved) { let d = Math.atan2(vx, vz) - face; d = Math.atan2(Math.sin(d), Math.cos(d)); face += d * Math.min(1, dt * 12); } 
     amt += ((moved ? 1 : 0) - amt) * Math.min(1, dt * 10); ph += Math.min(sp, 2.6) * dt * 4.4;
-    me.position.set(x, 0, z); me.rotation.y = face; walkPose(me, ph, amt); if (amt < .05) { me.userData.body.position.y = Math.sin(t * 2) * .006; me.userData.head.rotation.y = Math.sin(t * .7) * .25; } else me.userData.head.rotation.y = 0;
-    folk.forEach((p, i) => { const { dir, off } = p.userData.w, sx = ((t * .95 + off) % 34) - 17; p.position.set(sx * dir, 0, zD + 2.05 + i * .4); walkPose(p, t * 5 + i, .85); });
-    seated.forEach((p, i) => { p.userData.head.rotation.y = Math.sin(t * .5 + i * 2) * .45; p.userData.head.rotation.x = Math.sin(t * .31 + i) * .12; });
+    me.position.set(x, 0, z); me.rotation.y = face; walkPose(me, ph, amt); me.userData.body.rotation.x = .14 * amt; if (amt < .05) { me.userData.body.position.y = Math.sin(t * 2) * .006; me.userData.head.rotation.y = Math.sin(t * .7) * .25; } else me.userData.head.rotation.y = 0; robotSong(me, t);
     dop += ((z > zD - 1.5 && Math.abs(x) < 1.7 ? 1 : 0) - dop) * Math.min(1, dt * 5); doors.forEach((d) => { d.position.x = d.userData.x + d.userData.s * d.userData.w * .27 * dop; });
     const sc = Math.floor(t / 4); if (sc !== scr) { scr = sc; drawScreen(t); }
     const hot = hover || state.hot; for (const k in st) { const o = st[k]; o.k += ((o === hot ? 1.045 : 1) - o.k) * Math.min(1, dt * 9); if (k !== 'consult') o.g.scale.setScalar(o.k); }
@@ -320,5 +315,4 @@ function start() {
   stage.prepend(cv); readZones(); addEventListener('resize', () => { key = ''; }); requestAnimationFrame(tick);
   window.__map3d = { S, R, cam, ground, st };
 }
-const seated = [];
 if (map && stage && pm) (document.fonts?.ready || Promise.resolve()).then(() => { try { start(); } catch (e) { console.warn('[map3d]', e); stage.classList.remove('m3d'); } });

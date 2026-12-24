@@ -2,7 +2,7 @@
    Danh sách bài lấy từ DB (collection baoche-lessons); ở đây chỉ có hình của từng dạng thuốc. */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Batch, canvasTex, glass, M } from './kit.js?v=1';
+import { Batch, canvasTex, glass, M } from './kit.js?v=2';
 const P = Math.PI, V3 = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lathe = (pts, n = 32) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(...p)), n);
 

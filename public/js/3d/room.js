@@ -7,8 +7,8 @@
    Không ghi DOM trong vòng vẽ, chỉ ghi khi đổi góc nhìn (Safari trên iPhone sẽ bỏ cú chạm nếu DOM đổi liên tục). */
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Batch, canvasTex, glass, person, pick, reseed, rnd, rr, walkPose } from './kit.js?v=1';
-import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=7';
+import { Batch, canvasTex, glass, pick, reseed, rnd, rr } from './kit.js?v=2';
+import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=8';
 
 const V3 = THREE.Vector3, P = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const KIDS = ['preschool', 'primary'];
@@ -160,10 +160,6 @@ export async function mountRoom({ host, dom, id, accent, items, onReady }) {
     const f = new THREE.Mesh(new THREE.PlaneGeometry(.78, .92), new THREE.MeshStandardMaterial({ map: cover(it, c, 256, 302, true), roughness: .45, envMapIntensity: .4 })); f.position.set(0, .51, .0315); g.add(f); S.add(g); reg(it, g, [.9, 1.04, 0]);
   });
 
-  /* ---------- người ---------- */
-  const uni = { preschool: ['#ffd36b', '#4f8fe0'], primary: ['#ffffff', '#2b4a8a'], secondary: ['#ffffff', '#26406e'], highschool: ['#ffffff', '#1f3558'], pharmacy: ['#ffffff', '#3a5a7a'], medicine: ['#ffffff', '#4a8f9e'], safety: ['#f08a24', '#2b3a4d'] }[dom] || ['#ff9d6b', '#3b4a6b'];
-  const folk = [0, 1].map((i) => { const p = person({ coat: i && dom !== 'pharmacy' && dom !== 'medicine' ? (kids ? '#ff9fb2' : '#8fd3c5') : uni[0], leg: uni[1], hair: i ? '#3a2418' : '#1e1512', long: !!i, doctor: (dom === 'pharmacy' || dom === 'medicine') && !i, k: dom === 'preschool' ? .62 : dom === 'primary' ? .74 : .96 }); S.add(p); p.traverse((m) => { if (m.isMesh) m.castShadow = false; }); return p; });
-  const walkZ = nR > 1 ? .45 : -.95;
 
   /* ---------- ống kính: thấy trọn phòng trên màn ngang; màn dọc thì kéo ngang ---------- */
   const cam = new THREE.PerspectiveCamera(30, 1, .1, 60), tilt = nR > 1 ? .37 : books.length ? .4 : .3; let vw = 0, vh = 0, dist = 10, panX = 0, maxPan = 0, dirty = 3, focus = null, z0 = 0, ly = 1.42;
@@ -220,7 +216,6 @@ export async function mountRoom({ host, dom, id, accent, items, onReady }) {
     if (!alive) return; requestAnimationFrame(tick); if (document.hidden || !cv.isConnected) return; if (!focus && !dirty && !hot && (still || ms - last < 30)) return;
     const dt = Math.min(.06, (ms - last) / 1000 || .016), T = ms / 1000; last = ms; if (dirty) dirty--;
     if (!still) ticks.forEach(([f, o]) => f(T + o));
-    folk.forEach((p, i) => { const L = W / 2 - 1, per = L * 4 / .75, u = ((T + i * per * .42) % per) / per, go = u < .5 ? -L + u * 4 * L : L - (u - .5) * 4 * L; p.position.set(still ? (i ? L : -L) * .9 : go, 0, walkZ + i * .22); p.rotation.y = still ? 0 : (u < .5 ? 1 : -1) * P / 2; walkPose(p, T * 5.4 + i, still ? 0 : .8); });
     for (const o of obs) { const to = o === hot || o === focus ? 1 : 0; o.h = (o.h || 0) + (to - (o.h || 0)) * Math.min(1, dt * 12); if (o.label) o.g.children[o.g.children.length - 1].scale.setScalar((o.s0 ||= o.g.children[o.g.children.length - 1].scale.x) * (1 + o.h * .09)); else { o.g.position.z = o.base.z + o.h * .16; o.g.scale.setScalar(1 + o.h * .05); } }
     if (focus) aim(panX, clamp((performance.now() - z0) / 520, 0, 1));
     R.render(S, cam); if (first) { first = false; host.classList.add('r3-ready'); onReady?.(); }

@@ -2,8 +2,8 @@
 // Đảo, nhà và món đặc trưng của từng trường nằm ở dao.js (dùng chung với /the-gioi).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Kit, rnd } from './buildings-3d.js?v=1';
-import { dungDao, RAD } from './dao.js?v=1';
+import { Kit, rnd } from './buildings-3d.js?v=2';
+import { dungDao, RAD } from './dao.js?v=2';
 
 const { sin, cos, PI, min, max, abs, round, floor } = Math, qs = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -58,7 +58,6 @@ nhans.forEach((a, i) => { a.addEventListener('pointerenter', (e) => { if (e.poin
 function canh(t) {
   for (const d of dao8) {
     const i = dao8.indexOf(d); d.len += ((i === hot ? 1 : 0) - d.len) * 0.16; d.g.position.set(d.x, d.y + (calm ? 0 : sin(t * 0.7 + d.pha) * 0.1) + d.len * 0.35, d.z); d.g.rotation.y = calm ? 0 : sin(t * 0.32 + d.pha) * 0.07; d.g.scale.setScalar(1 + d.len * 0.07); d.chay(t);
-    for (const { p, j } of d.ng) { const u = t * 0.3 + j * 2.4 + d.pha, x = d.xe ? 0.2 + sin(u) * 0.5 : sin(u) * 0.95 + (j ? 0.15 : -0.1), z = d.xe ? 1.15 : (d.id === 'secondary' ? 0.78 : 0.85) + j * 0.2, v = cos(u), b = floor(t * 4 + j) % 2; p.forEach((m, q) => { m.visible = q === b; m.position.set(x, 0.012, z); m.rotation.y = v > 0 ? PI / 2 : -PI / 2; }); }
   }
   const L = (KG.x1 - KG.x0) + 22; for (const c of may) { const u = (c.u + t * c.v / L) % 1; c.m.position.set(KG.x0 - 11 + u * L, -3.4 - c.y * 2.2, KG.z0 - 3 + c.y * (KG.z1 - KG.z0 + 4)); c.m.scale.setScalar(c.s); }
   const a = t * 0.16 + 0.9, rx = (KG.x1 - KG.x0) / 2 + 3.5; TL.position.set(cos(a) * rx, 3.6 + sin(a * 2) * 0.8, KG.z0 - 1.5 + sin(a) * 4); v3.set(-sin(a) * rx, cos(a * 2) * 1.6, cos(a) * 4).normalize(); TL.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v3); phut.scale.y = 0.85 + sin(t * 26) * 0.2;

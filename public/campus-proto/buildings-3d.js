@@ -267,11 +267,6 @@ export function makeTree(type, seed = 1) {
   return mergeGeometries(k.s);
 }
 
-/** Người nhỏ, hai dáng bước (pose 0 hoặc 1). */
-export function makePerson(pose, o = {}) {
-  const k = new Kit(), s = pose ? 1 : -1, skin = '#e8b48f', a = 0.42; for (const q of [-1, 1]) { k.add(new THREE.CapsuleGeometry(0.014, 0.085, 2, 6), o.pants || '#2d3e5c', q * 0.017, 0.062, q * s * 0.022, { rx: -q * s * a }).box(0.024, 0.014, 0.042, q * 0.017, 0, q * s * 0.042, '#33302e').add(new THREE.CapsuleGeometry(0.0105, 0.07, 2, 5), o.shirt || '#ffffff', q * 0.043, 0.155, -q * s * 0.016, { rx: q * s * a, rz: q * 0.12 }).ball(0.012, q * 0.049, 0.105, -q * s * 0.036, skin, { seg: 6, seg2: 5 }); }
-  k.add(new THREE.CapsuleGeometry(0.031, 0.058, 3, 10), o.shirt || '#ffffff', 0, 0.152, 0).ball(0.031, 0, 0.243, 0, skin, { seg: 12, seg2: 9, sc: [0.92, 1.06, 0.96] }).ball(0.034, 0, 0.25, -0.006, o.hair || '#2a211d', { seg: 12, seg2: 8, sc: [0.95, 1, 0.95] }).box(0.046, 0.06, 0.024, 0, 0.125, -0.036, o.bag || '#d9584a'); if (o.long) k.box(0.05, 0.07, 0.02, 0, 0.17, -0.026, o.hair || '#2a211d'); if (o.scarf) k.box(0.05, 0.014, 0.045, 0, 0.2, 0.004, '#e03a2f').box(0.014, 0.036, 0.01, 0, 0.165, 0.03, '#e03a2f'); return mergeGeometries(k.s);
-}
 /** Con vật nhỏ ở vườn trẻ. */
 export function animal(k, kind, x, z, ry = 0) {
   const old = k.M; k.M = new THREE.Matrix4().makeRotationY(ry).setPosition(x, 0, z); const b = (r, X, Y, Z, c, sc) => k.ball(r, X, Y, Z, c, { seg: 10, seg2: 7, sc });
