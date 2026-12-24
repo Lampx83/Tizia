@@ -2576,6 +2576,8 @@ const SPACES_HIGHSCHOOL = {
 // [toà nhà, tên thẻ, đường dẫn, biểu tượng]. Ảnh thẻ: /sim-thumb/<mã>.jpg (mã = phần cuối đường dẫn).
 const SIMS = {
   pharmacy: [
+    ['sim', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['sim', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
+    ['clinic', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'],
     ['gpp', 'Nhà thuốc 3D', '/nha-thuoc-3d?sandbox=1&xem=1', '💊'], ['garden', 'Phân tích hoa', '/phan-tich-hoa', '🌺'],
     ['garden', 'Vườn dược liệu', '/herb-garden-3d', '🌿'], ['clinic', 'Phòng cấp cứu', '/PS01-er', '🚑'],
     ['gpp', 'Nhà thuốc thực hành', '/tu-thuoc-mo-phong', '🗄️'], ['gmp', 'Nhà máy GMP', '/PS15-gmp-factory', '🏭'],
@@ -2595,6 +2597,11 @@ const SIMS = {
     ['sim', 'Thi OSCE', '/GC07-osce-championship', '🏆'],
   ],
   highschool: [
+    ['medical', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['medical', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
+    ['gym', 'Ném bóng rổ', '/thi-nghiem/nem-ro', '🏀'], ['gym', 'Ném xiên', '/thi-nghiem/nem-xien', '🎯'],
+    ['arts', 'Đàn piano', '/thi-nghiem/dan-piano', '🎹'], ['arts', 'Nặn gốm', '/thi-nghiem/nan-gom', '🏺'],
+    ['computer', 'Lắp ráp máy tính', '/thi-nghiem/lap-may-tinh', '🖥️'], ['computer', 'Thuật toán sắp xếp', '/thi-nghiem/sap-xep', '📊'], ['computer', 'Lắp mạng máy tính', '/thi-nghiem/lap-mang', '🔌'],
+    ['library', 'Phỏng vấn xin việc', '/thi-nghiem/giao-tiep-phong-van', '💼'], ['library', 'Làm quen bạn mới', '/thi-nghiem/giao-tiep-lam-quen', '☕'], ['library', 'Tháp Hà Nội', '/thi-nghiem/thap-ha-noi', '🗼'], ['library', 'Hệ Mặt Trời', '/thi-nghiem/he-mat-troi', '🪐'],
     ['lab_phys', 'Con lắc đơn', '/thi-nghiem/con-lac', '🕰️'], ['lab_phys', 'Ném xiên', '/thi-nghiem/nem-xien', '🎯'],
     ['lab_phys', 'Quang điện', '/thi-nghiem/quang-dien', '💡'], ['lab_chem', 'Hình dạng phân tử', '/thi-nghiem/phan-tu', '⚛️'],
     ['lab_bio', 'Tế bào', '/thi-nghiem/te-bao', '🔬'], ['lab_bio', 'Phân tử ADN', '/thi-nghiem/adn', '🧬'],
@@ -2608,6 +2615,12 @@ const SIMS = {
     ['bike', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
   ],
   secondary: [
+    ['medical', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['medical', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
+    ['tech', 'Lắp ráp máy tính', '/thi-nghiem/lap-may-tinh', '🖥️'], ['tech', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'], ['tech', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
+    ['gym', 'Ném bóng rổ', '/thi-nghiem/nem-ro', '🏀'], ['gym', 'Ném xiên', '/thi-nghiem/nem-xien', '🎯'],
+    ['artmusic', 'Đàn piano', '/thi-nghiem/dan-piano', '🎹'], ['artmusic', 'Nặn gốm', '/thi-nghiem/nan-gom', '🏺'],
+    ['computer', 'Lắp ráp máy tính', '/thi-nghiem/lap-may-tinh', '🖥️'], ['computer', 'Thuật toán sắp xếp', '/thi-nghiem/sap-xep', '📊'], ['computer', 'Tháp Hà Nội', '/thi-nghiem/thap-ha-noi', '🗼'],
+    ['english', 'Làm quen bạn mới', '/thi-nghiem/giao-tiep-lam-quen', '☕'], ['english', 'Mua quần áo', '/thi-nghiem/giao-tiep-mua-sam', '👕'], ['english', 'Hỏi đường', '/thi-nghiem/giao-tiep-hoi-duong', '🪧'],
     ['lab', 'Mạch điện', '/thi-nghiem/mach-dien', '💡'], ['lab', 'Khúc xạ ánh sáng', '/thi-nghiem/khuc-xa', '🌈'],
     ['lab', 'Lắp nguyên tử', '/thi-nghiem/nguyen-tu', '⚛️'], ['lab', 'Ba thể của chất', '/thi-nghiem/the-chat', '🧊'],
     ['grade6', 'Ngày đêm và bốn mùa', '/thi-nghiem/trai-dat', '🌍'], ['lab', 'Hoá ảo', '/lab-hoa-ao', '🧪'],
@@ -2621,6 +2634,13 @@ const SIMS = {
     ['english', 'Luyện phát âm', '/luyen-phat-am', '🎙️'],
   ],
   primary: [
+    ['health', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['health', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
+    ['gym', 'Ném bóng rổ', '/thi-nghiem/nem-ro', '🏀'],
+    ['art', 'Nặn gốm', '/thi-nghiem/nan-gom', '🏺'],
+    ['music', 'Đàn piano', '/thi-nghiem/dan-piano', '🎹'],
+    ['computer', 'Tháp Hà Nội', '/thi-nghiem/thap-ha-noi', '🗼'], ['computer', 'Thuật toán sắp xếp', '/thi-nghiem/sap-xep', '📊'],
+    ['english', 'Làm quen bạn mới', '/thi-nghiem/giao-tiep-lam-quen', '☕'], ['english', 'Mua quần áo', '/thi-nghiem/giao-tiep-mua-sam', '👕'],
+    ['library', 'Hệ Mặt Trời', '/thi-nghiem/he-mat-troi', '🪐'], ['library', 'Ngày đêm và bốn mùa', '/thi-nghiem/trai-dat', '🌍'], ['library', 'Cắt và trải hình khối', '/thi-nghiem/hinh-khoi', '📐'],
     ['science', 'Hệ Mặt Trời', '/thi-nghiem/he-mat-troi', '🪐'], ['science', 'Cây lớn lên', '/thi-nghiem/cay-lon', '🌱'],
     ['g4', 'Bản đồ 34 tỉnh', '/ban-do-vn', '🗺️'], ['computer', 'Lập trình kéo thả', '/code-quest', '🤖'],
     ['g1', 'Đố chữ ghép vần', '/do-chu-ghep-van', '🔤'], ['art', 'Vẽ điểm ảnh', '/pixel-art-studio', '🎨'],
@@ -2633,6 +2653,8 @@ const SIMS = {
     ['english', 'Luyện phát âm', '/luyen-phat-am', '🎙️'], ['science', 'Ngày đêm và bốn mùa', '/thi-nghiem/trai-dat', '🌍'],
   ],
   preschool: [
+    ['choi', 'Đàn piano', '/thi-nghiem/dan-piano', '🎹'], ['choi', 'Nặn gốm', '/thi-nghiem/nan-gom', '🏺'],
+    ['la', 'Đàn piano', '/thi-nghiem/dan-piano', '🎹'], ['la', 'Cây lớn lên', '/thi-nghiem/cay-lon', '🌱'],
     ['mam', 'Nông trại đếm số', '/thi-nghiem/nong-trai', '🐄'], ['la', 'Bão số học', '/bao-so-hoc', '🔢'],
     ['la', 'Đố chữ ghép vần', '/do-chu-ghep-van', '🔤'], ['mam', 'Nuôi Tiziamon', '/pet-tri-thuc?grade=mam-non', '🐾'],
     ['choi', 'Bão số học', '/bao-so-hoc', '🔢'], ['choi', 'Cây lớn lên', '/thi-nghiem/cay-lon', '🌱'],
@@ -2664,6 +2686,8 @@ const SIMS = {
     ['intl-cafe', 'Làm quen bạn mới', '/thi-nghiem/giao-tiep-lam-quen', '☕'], ['intl-cafe', 'Mua quần áo', '/thi-nghiem/giao-tiep-mua-sam', '👕'], ['pronunciation', 'Hỏi đường', '/thi-nghiem/giao-tiep-hoi-duong', '🪧'],
   ],
   driving: [
+    ['first-aid', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'], ['first-aid', 'Chữa cháy và thoát nạn', '/thi-nghiem/chua-chay', '🧯'],
+    ['canteen-drive', 'Tập lái trong sa hình', '/thi-nghiem/lai-xe', '🚗'],
     ['sim-room', 'Sát hạch lái xe', '/sat-hach-lai-xe', '🚗'], ['signs-room', 'Biển báo', '/bien-bao-giao-thong', '🚸'],
     ['exam-theory', 'Thi thử 600 câu', '/luat-giao-thong-600?mode=exam', '📝'],
     ['theory-center', 'Biển báo', '/bien-bao-giao-thong', '🚸'], ['theory-center', 'Sát hạch lái xe', '/sat-hach-lai-xe', '🚗'],
@@ -2672,9 +2696,12 @@ const SIMS = {
 };
 const maPhong = (href) => href.split('?')[0].split('/').pop();
 /** Gắn mã phòng (sim) vào thẻ sẵn có trong toà nhà; toà chưa có thì thêm thẻ mới lên đầu. */
+const BO_LOI_VAO = /^\/(hoc-thong-minh|ai-quiz-gen|quiz|sac-ky-quiz|it-curriculum|doc-hieu-tieng-anh)(\?|$)|flashcards/;
 function ganPhong(domain, spaces) {
   const sims = SIMS[domain].map(([b, name, href, ic]) => ({ b, name, href, ic, sim: maPhong(href) }));
   const ma = new Set(sims.map((x) => x.sim));
+  // Lối vào chỉ có bài đọc hoặc sinh đề thì không đưa vào phòng; trang vẫn mở được theo địa chỉ cũ.
+  for (const [k, sp] of Object.entries(spaces)) sp.rooms = sp.rooms.filter((r) => !BO_LOI_VAO.test(r.href || '') || (k === 'library-lang' && /flashcards/.test(r.href)) || (k === 'library' && r.href === '/quiz'));
   for (const sp of Object.values(spaces)) for (const r of sp.rooms) if (r.href && ma.has(maPhong(r.href))) r.sim = maPhong(r.href);
   for (const x of [...sims].reverse()) {
     const sp = spaces[x.b]; if (!sp) throw new Error(`Không có toà ${domain}/${x.b}`);

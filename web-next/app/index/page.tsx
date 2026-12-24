@@ -65,13 +65,9 @@ const PHONG: { href: string; ten: string; anh: string; to?: boolean }[] = [
 
 // Công cụ khác: để gọn trong một mục mở ra, không chiếm chỗ của hình.
 const CONG_CU: [string, string][] = [
-  ['/assets', 'Thư viện Asset 3D'], ['/cast', 'Cast trình chiếu'], ['/patient-sim', 'Mô phỏng bệnh nhân VN'],
-  ['/history-vn', 'Gặp danh nhân VN'], ['/negotiation', 'Đàm phán Game Theory'], ['/teacher-live', 'GV điều khiển live'],
-  ['/pdf-tutor', 'Học SGK bằng AI'], ['/lesson-builder', 'Soạn bài no-code'], ['/marketplace', 'Chợ bài giảng'],
-  ['/voice-demo', 'Spatial VoIP'], ['/math-fun', 'Toán vui (lớp 2 & 6)'], ['/nang-luc', 'Năng lực của em'],
-  ['/cay-tri-thuc', 'Cây Tri Thức'], ['/bao-so-hoc', 'Bão Số Học'], ['/ban-do-vn', 'Bản đồ Tri thức VN'],
-  ['/lab-hoa-ao', 'Lab Hoá Học Ảo'], ['/do-chu-ghep-van', 'Đố Chữ Ghép Vần'], ['/pet-tri-thuc', 'Pet Tri Thức'],
-  ['/bang-phong-than', 'Bảng Phong Thần'], ['/pixel-art-studio', 'Pixel Art Studio'], ['/code-quest', 'Code Quest (kéo thả)'],
+  ['/assets', 'Thư viện mô hình 3D'], ['/patient-sim', 'Mô phỏng bệnh nhân'], ['/lab-hoa-ao', 'Hoá ảo'], ['/code-quest', 'Lập trình kéo thả'],
+  ['/ban-do-vn', 'Bản đồ 34 tỉnh'], ['/pixel-art-studio', 'Vẽ điểm ảnh'], ['/bao-so-hoc', 'Bão số học'], ['/do-chu-ghep-van', 'Đố chữ ghép vần'],
+  ['/math-fun', 'Toán vui'], ['/pet-tri-thuc', 'Nuôi Tiziamon'], ['/cay-tri-thuc', 'Cây Tri Thức'], ['/bang-phong-than', 'Bảng Phong Thần'], ['/nang-luc', 'Năng lực của em'],
 ];
 
 const KIND_ICO: Record<string, string> = { lesson: '📘', quiz: '❓', minigame: '🎮', code: '💻' };

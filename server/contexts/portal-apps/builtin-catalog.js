@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-24-v12-giao-tiep';
+export const CATALOG_VERSION = '2026-12-24-v13-so-cuu-nghe-thuat';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -237,6 +237,21 @@ export const BUILTIN_APPS = [
   { alias: 'tn-goi-tin', name: 'Gói tin đi trong mạng', icon: '🌐',
     description: 'Gửi gói tin qua các bộ định tuyến, làm đứt dây và xem mạng tìm đường khác.',
     target_url: '/thi-nghiem/goi-tin', category: 'lab', domain: 'it' },
+  { alias: 'tn-ep-tim', name: 'Ép tim và sốc điện', icon: '❤️',
+    description: 'Ép tim đúng độ sâu, đúng nhịp, thổi ngạt rồi dùng máy sốc điện tự động.',
+    target_url: '/thi-nghiem/ep-tim', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-chua-chay', name: 'Chữa cháy và thoát nạn', icon: '🧯',
+    description: 'Chọn đúng bình, phun vào gốc lửa rồi chọn lối thoát an toàn.',
+    target_url: '/thi-nghiem/chua-chay', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-dan-piano', name: 'Đàn piano', icon: '🎹',
+    description: 'Chơi piano hai quãng tám, bấm theo nốt chạy tới để chơi trọn bài.',
+    target_url: '/thi-nghiem/dan-piano', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-nan-gom', name: 'Nặn gốm', icon: '🏺',
+    description: 'Nặn, vẽ hoa văn, tráng men và nung một chiếc bình trên bàn xoay.',
+    target_url: '/thi-nghiem/nan-gom', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-nem-ro', name: 'Ném bóng rổ', icon: '🏀',
+    description: 'Chỉnh góc và tốc độ để ném vào rổ, xem quỹ đạo của bóng.',
+    target_url: '/thi-nghiem/nem-ro', category: 'lab', domain: 'secondary' },
   { alias: 'tn-lap-may-tinh', name: 'Lắp ráp máy tính', icon: '🖥️',
     description: 'Lắp một bộ máy tính từ linh kiện rời, cắm đủ dây rồi bật máy.',
     target_url: '/thi-nghiem/lap-may-tinh', category: 'lab', domain: 'it' },
