@@ -97,21 +97,43 @@ function duaCanHat() {
 }
 
 // ── 3. Cà độc dược: quả nang có gai ngắn, treo ──────────────────────────────
-function caQua() {
-  const b = new Qua({ ngangY: 1.4 }), P = [[0, 0], [0.7, 0.08], [1.36, 0.7], [1.5, 1.45], [1.3, 2.2], [0.7, 2.78], [0, 2.95]], S = tron(P, (r, y, u, th) => [r * (1 - 0.03 * (0.5 + 0.5 * cos(4 * th + PI))), y]), V = van([[0, '#7f9c50'], [1, '#9cab62']], { rough: 0.7 }), rnd = rng('gai'), cone = new THREE.CylinderGeometry(0.022, 0.1, 0.2, 9, 1).toNonIndexed(); cone.setIndex([...Array(cone.attributes.position.count).keys()]);
-  [0, 90, 180, 270].forEach((a) => { const gai = []; for (let i = 0; i < 26; i++) { const u = 0.13 + 0.76 * ((i * 0.618) % 1), th = (a - 39 + 78 * ((i + 0.5) / 26)) * RAD, p = S(u, th), q = S(min(1, u + 0.02), th), n = new THREE.Vector3(sin(th), 0, -cos(th)), t = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]).normalize(); n.addScaledVector(t, -n.dot(t)).normalize(); const k = 0.8 + rnd() * 0.5; gai.push(cone.clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p).addScaledVector(n, 0.07 * k), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n), new THREE.Vector3(k, k, k)))); }
-    b.khoi('manh-vo', 'Q1', [[merge([vo(S, 0.16, a, 44.7), ...gai.map(huong)]), V, 0xd9e0a8]], { a, quay: -52 }); });
+const CA = [[0, 0], [0.7, 0.08], [1.36, 0.7], [1.5, 1.45], [1.3, 2.2], [0.7, 2.78], [0, 2.95]];
+/** Thân quả hơi sần, đường nứt lượn chứ không thẳng tắp (lech). */
+const caThan = (lech = 0) => { const S = tron(CA, (r, y, u, th) => [r * (1 - 0.03 * (0.5 + 0.5 * cos(4 * th + PI)) + 0.014 * sin(9 * th + 5 * y) * sin(7 * y + 2 * sin(3 * th))), y]); return (u, th, t) => S(u, th + lech * sin(PI * u) * (sin(u * 9 + 1) + 0.6 * sin(u * 21)), t); };
+/** Gai: gốc phình, thuôn nhọn, dài ngắn và nghiêng không đều. Mỗi góc phần tư n gai. */
+const caGai = (S, a, n, rnd, k0 = 1) => Array.from({ length: n }, (_, i) => {
+  const u = 0.1 + 0.82 * ((i * 0.618 + rnd() * 0.05) % 1), th = (a - 40 + 80 * ((i + 0.2 + rnd() * 0.6) / n)) * RAD, p = new THREE.Vector3(...S(u, th, 0)), du = new THREE.Vector3(...S(u + 0.02, th, 0)).sub(p).normalize(), dv = new THREE.Vector3(...S(u, th + 0.03, 0)).sub(p).normalize(), m = new THREE.Vector3().crossVectors(du, dv).normalize(); if (m.dot(new THREE.Vector3(p.x, p.y - 1.45, p.z)) < 0) m.negate();
+  const L = k0 * (0.16 + 0.26 * rnd()), g = 0.075 + 0.05 * rnd(), ng = du.clone().multiplyScalar((rnd() - 0.35) * 0.5).addScaledVector(dv, (rnd() - 0.5) * 0.5), D = (s) => p.clone().addScaledVector(m, s).addScaledVector(ng, max(0, s) * max(0, s) / L).toArray();
+  return huong(sweep([D(-0.07), D(0), D(L * 0.45), D(L)], (t) => t < 0.01 ? 0 : g * Math.pow(max(0, 1 - t), 1.7) * 1.25 + 0.011 * (1 - t), 9, 8)); });
+const caDai = (b, c) => b.khoi('dai', 'U', [[dac(tron([[0, -0.13], [0.5, -0.13], [0.92, -0.22], [1, -0.17], [0.66, 0.01], [0, 0.04]], (r, y, u, th) => [r * (1 + 0.08 * cos(5 * th) + 0.03 * sin(11 * th)), y - 0.07 * cos(5 * th + 0.5) * r]), 0, 26, 60), mau(c), 0xcdd29a]], { fixed: true });
+const caHatNho = () => dac(than(0.31, 0.27, 0.13, { k: 0.2 }), 0, 9, 10);
+function caQua() { // quả còn xanh
+  const b = new Qua({ ngangY: 1.4 }), S = caThan(), V = van([[0, '#8fa85c'], [0.5, '#a9bd78'], [1, '#bccb8c']], { rough: 0.55, coat: 0.2, veins: 9, vein: 'rgba(80,110,50,0.14)', spots: { n: 220, from: 0.05, to: 0.95, color: 'rgba(214,224,170,0.35)', r: 5 } }), rnd = rng('gai');
+  [0, 90, 180, 270].forEach((a) => b.khoi('manh-vo', 'Q1', [[merge([vo(S, 0.17, a, 44.8), ...caGai(S, a, 44, rnd)]), V, 0xd9e0a8]], { a, quay: -52 }));
   const thai = [45, 135, 225, 315].map((a) => dac(doi(than(2.0, 0.5, 0.36), ...cuc(a, 0.72, 1.42)), 0, 20, 18));
-  b.khoi('vach', 'Q4', [[merge([vach(S, 0.165, 4, 45, 0.045, 0.2), ...thai]), mau(0xe6e6b8), 0xf1f0cf]]);
-  const h1 = dac(than(0.3, 0.27, 0.11, { k: 0.18 }), 0, 9, 10);
-  [0, 90, 180, 270].forEach((a) => { const ds = []; for (let i = 0; i < 44; i++) { const y = 0.45 + 1.95 * ((i * 0.618) % 1), R = 1.24 * Math.sqrt(max(0.05, 1 - ((y - 1.45) / 1.45) ** 2)), r = R * (0.5 + 0.46 * Math.sqrt(rnd())), w = max(4, 45 - (0.33 / r) / RAD), t = a + (rnd() * 2 - 1) * w; ds.push(dat(h1, cuc(t, r, y), [rnd() * 360, rnd() * 360, rnd() * 360])); } b.khoi('hat', 'X2', [[merge(ds), mau(0xb98f55, { rough: 0.8 }), 0xf3e9c8]], { a, n: 44, no: cuc(a, 0.2, 0) }); });
-  // đài còn lại: vành ở gốc, lật về phía cuống
-  b.khoi('dai', 'U', [[dac(tron([[0, -0.16], [0.6, -0.16], [1.2, -0.3], [1.28, -0.22], [0.75, 0.02], [0, 0.04]], (r, y, u, th) => [r * (1 + 0.09 * cos(5 * th)), y - 0.06 * cos(5 * th) * r]), 0, 26, 60), mau(0x8d9a55), 0xcdd29a]], { fixed: true });
-  return b.cuong([[0, -0.1, 0], [0, -0.8, 0], [0.5, -1.5, 0]], 0.17).lat();
+  b.khoi('vach', 'Q4', [[merge([vach(S, 0.175, 4, 45, 0.045, 0.2), ...thai]), mau(0xe6e6b8), 0xf1f0cf]]);
+  const h1 = caHatNho();
+  [0, 90, 180, 270].forEach((a) => { const ds = []; for (let i = 0; i < 52; i++) { const y = 0.42 + 2 * ((i * 0.618) % 1), Rm = 1.22 * Math.sqrt(max(0.05, 1 - ((y - 1.45) / 1.45) ** 2)), r = Rm * (0.52 + 0.44 * Math.sqrt(rnd())), w = max(4, 45 - (0.33 / r) / RAD), th = a + (rnd() * 2 - 1) * w; ds.push(dat(h1, cuc(th, r, y), [rnd() * 360, rnd() * 360, rnd() * 360])); } b.khoi('hat', 'X2', [[merge(ds), mau(0xd9b873, { rough: 0.7 }), 0xf3e9c8]], { a, n: 52, no: cuc(a, 0.2, 0) }); });
+  caDai(b, 0x9aa866);
+  return b.cuong([[0, -0.08, 0], [0, -0.8, 0], [0.5, -1.6, 0]], 0.17).lat();
+}
+function caChin() { // quả chín: vỏ khô màu rơm nứt không đều, lòng trắng, hạt nâu cam chen kín quanh giá noãn
+  const b = new Qua({ ngangY: 1.4, dir: [0.72, -0.42, 0.85] }), S = caThan(0.2), rnd = rng('ca chin'), V = van([[0, '#a88a52'], [0.45, '#cfb27a'], [1, '#d9c08c']], { rough: 0.85, veins: 9, vein: 'rgba(110,80,40,0.25)', spots: { n: 260, from: 0.03, to: 0.97, color: 'rgba(128,92,48,0.28)', r: 6 } }), T = mau(0xe9e4c4, { rough: 0.85, glow: 0.1 });
+  const mo = (g, a, w) => g.translate(0, -0.12, 0).rotateY(a * RAD).translate(0, 0, 0.45).rotateX(w * RAD).translate(0, 0, -0.45).rotateY(-a * RAD).translate(0, 0.12, 0); // bung quanh bản lề ở gốc quả
+  [[0, -36], [90, -64], [180, -7], [270, -10]].forEach(([a, w]) => b.khoi('manh-vo', 'Q1', [[mo(merge([vo(S, 0.1, a, 44.4), ...caGai(S, a, 40, rnd, 1.05)]), a, w), V, 0xd8c48e], [mo(vo((u, th, t = 0) => S(u, th, 0.1 + t), 0.035, a, 43.6), a, w), T, 0xf0ebcf]], { a, quay: -34 }));
+  const thai = [45, 135, 225, 315].map((a) => dac(doi(than(2.25, 0.95, 0.8), ...cuc(a, 0.55, 1.4)), 0, 22, 20));
+  b.khoi('vach', 'Q4', [[merge([vach(S, 0.2, 2, 90, 0.035, 0.2), ...thai]), mau(0xe4dcb4, { rough: 0.85 }), 0xefe9c8]]);
+  const h1 = caHatNho(), G = 180 * (3 - Math.sqrt(5));
+  // hạt xếp sát nhau quanh giá noãn, cạnh dày quay ra ngoài; hai khối cách nhau bởi vách
+  [0, 180].forEach((a) => { const ds = [[], []], vun = []; for (const [n, k] of [[400, 1], [170, 0.8]]) for (let i = 0; i < n; i++) { const c = 1 - 2 * (i + 0.5) / n, s = Math.sqrt(1 - c * c), th = (i * G) % 360, x = sin(th * RAD) * s, z = -cos(th * RAD) * s, d = cos((th - a) * RAD) * s; if (d < 0.11) continue;
+      const q = k * (1 + (rnd() - 0.5) * 0.07), P = [x * 1.24 * q, 1.42 + c * 1.24 * q, z * 1.24 * q], M = new THREE.Matrix4().compose(new THREE.Vector3(...P), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(x, c, z).normalize()).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler((rnd() - 0.5) * 0.9, (rnd() - 0.5) * 0.9, rnd() * TAU))), new THREE.Vector3(1, 1, 1)); ds[rnd() < 0.55 ? 0 : 1].push(h1.clone().applyMatrix4(M)); if (k === 1 && rnd() < 0.13) vun.push(blob(0.05, 0.04, 0.05, [P[0] * 1.03 + 0.12 * (rnd() - 0.5), P[1] + 0.14, P[2] * 1.03], 6)); }
+    b.khoi('hat', 'X2', [[merge(ds[0]), mau(0xb9743f, { rough: 0.62, glow: 0.03 }), 0xf3e9c8], [merge(ds[1]), mau(0xa05f33, { rough: 0.62, glow: 0.03 }), 0xf3e9c8]], { a, n: ds[0].length + ds[1].length, no: cuc(a, 0.3, 0), them: [[merge(vun), mau(0xefe6c4, { rough: 0.8 })]] }); });
+  caDai(b, 0xa58e58);
+  return b.cuong([[0, -0.08, 0], [0, -0.8, 0], [0.5, -1.6, 0]], 0.17, 0x8f8a52).lat();
 }
 function caHat() {
   const S = than(0.32, 0.29, 0.13, { k: 0.2, mod: (u, th) => 1 + 0.035 * sin(u * 40) * cos(5 * th) }), C = Array.from({ length: 11 }, (_, i) => { const a = lerp(-88, 96, i / 10) * RAD; return [0, sin(a) * 0.105, 0.035 - cos(a) * 0.098]; });
-  return hat({ S, tv: 0.014, voMat: mau(0xb78d52, { rough: 0.9 }), voCat: 0x94703e, nhu: true, phoi: [[que(C, 0.019, 40, 12), 0xf7f0a8]] });
+  return hat({ S, tv: 0.014, voMat: mau(0xb4763e, { rough: 0.85 }), voCat: 0x8a5a30, nhu: true, phoi: [[que(C, 0.019, 40, 12), 0xf7f0a8]] });
 }
 
 // ── 4. Đậu ván trắng: quả đậu ───────────────────────────────────────────────
@@ -361,7 +383,7 @@ function layHat() {
 }
 
 Object.assign(FLOWERS, {
-  'dam-but:qua': damButQua, 'dam-but:hat': damButHat, 'dua-can:qua': duaCanQua, 'dua-can:hat': duaCanHat, 'ca-doc-duoc:qua': caQua, 'ca-doc-duoc:hat': caHat,
+  'dam-but:qua': damButQua, 'dam-but:hat': damButHat, 'dua-can:qua': duaCanQua, 'dua-can:hat': duaCanHat, 'ca-doc-duoc:qua': caQua, 'ca-doc-duoc:qua-gia': caChin, 'ca-doc-duoc:hat': caHat,
   'dau-van-trang:qua': dauQua, 'dau-van-trang:hat': dauHat, 'cai-canh:qua': caiQua, 'cai-canh:hat': caiHat, 'ich-mau:qua': ichQua, 'ich-mau:hat': ichHat,
   'bach-hop:qua': bachQua, 'bach-hop:hat': bachHat, 'rieng:qua': riengQua, 'rieng:hat': riengHat, 'cuc-hoa-vang:qua': cucQua, 'cuc-hoa-vang:hat': cucHat,
   'tieu-hoi:qua': hoiQua, 'tieu-hoi:hat': hoiHat, 'sen:qua': senQua, 'sen:qua-gia': senGia, 'sen:hat': senHat, 'muop-dang:qua': muopQua, 'muop-dang:hat': muopHat,

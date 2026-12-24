@@ -30,9 +30,9 @@ export const FLOWER_FRUITS = {
     luuY: ['Hai bầu rời, chung vòi: khi vòi rụng thì thành hai quả riêng.', 'Nhiều cây cùng họ có hạt mang mào lông, dừa cạn thì không.'], nguon: [`${FOC}, Apocynaceae`, 'Plaizier 1981 (hạt Catharanthus)', WD],
   },
   'ca-doc-duoc': {
-    ten: 'Quả nang', mo: 'Gần hình cầu, rủ xuống, đường kính khoảng 3 cm, mặt ngoài có u gai, nứt không đều thành 4 mảnh.', hat: 'Nâu nhạt, hình thận dẹt, khoảng 3 mm.',
+    ten: 'Quả nang', mo: 'Gần hình cầu, rủ xuống, đường kính khoảng 3 cm, mặt ngoài có u gai, nứt không đều thành 4 mảnh. Mẫu này còn xanh.', gia: { ten: 'Quả chín', mo: 'Vỏ khô màu rơm, nứt không đều, để lộ hạt nâu chen kín quanh giá noãn.' }, hat: 'Nâu nhạt, hình thận dẹt, khoảng 3 mm.',
     dap: { loai: ['nang'], vo: ['kho'], mo: ['co'], soHat: ['nhieu'], noiNhu: ['co'], laMam: ['2'] },
-    bo: { 'manh-vo': b('Mảnh vỏ quả', 'Mang u gai ngắn, gốc to.'), vach: b('Vách và giá noãn', '2 lá noãn, có vách giả nên cắt ngang thấy 4 ngăn. Giá noãn phồng to mang hạt.'), hat: b('Hạt', 'Rất nhiều, chen kín các ngăn.'), dai: b('Gốc đài còn lại', 'Phần dưới của ống đài không rụng, tạo thành vành ở gốc quả.'), cuong: b('Cuống quả', 'Cong xuống nên quả rủ.'), 'vo-hat': b('Vỏ hạt', 'Nâu nhạt, sần.'), 'noi-nhu': NOI_NHU, phoi: b('Phôi', 'Hình que, cong theo dáng hạt.') },
+    bo: { 'manh-vo': b('Mảnh vỏ quả', 'Mang gai ngắn, gốc phình, dài ngắn không đều. Khi chín vỏ khô, mặt trong trắng.'), vach: b('Vách và giá noãn', '2 lá noãn, có vách giả nên cắt ngang thấy 4 ngăn. Giá noãn phồng to mang hạt.'), hat: b('Hạt', 'Rất nhiều, chen kín các ngăn.'), dai: b('Gốc đài còn lại', 'Phần dưới của ống đài không rụng, tạo thành vành ở gốc quả.'), cuong: b('Cuống quả', 'Cong xuống nên quả rủ.'), 'vo-hat': b('Vỏ hạt', 'Nâu nhạt, sần.'), 'noi-nhu': NOI_NHU, phoi: b('Phôi', 'Hình que, cong theo dáng hạt.') },
     luuY: ['Toàn cây độc, nhất là hạt.', 'Loài Datura stramonium có quả đứng thẳng, nứt đều 4 mảnh và hạt đen.'], nguon: [`${FOC}, Solanaceae`, WD],
   },
   'dau-van-trang': {
