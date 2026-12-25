@@ -301,18 +301,25 @@ function bachHop() {
   const bud = nuHoa({ r: 1.25, L: 12, m: 0.6, khia: 3, tex: vang([[0, '#a9b56a'], [0.35, '#d6d9a8'], [1, '#efe9dc']], 'rgba(130,60,70,0.3)') }), p = [1.6, 5.4, -1.8], d = [0.35, 0.9, -0.2]; b.dat('nu', bud, p, d); c.push([[0, -0.1, 0], p, d]);
   return b.cuong(c, 0.24, T);
 }
-function cucHoaVang() {
-  const b = new Canh({ tilt: 24, dir: [0, 0.2, 1] }), F = khuon('cuc-hoa-vang:cum', 0.26), T = xanh(0x7d8f55, { rough: 0.75 }), M = laMat('#557a35', { n: 6, rough: 0.68, coat: 0.03, bump: 1.2, lung: 0.55, vein: 'rgba(196,214,146,0.36)' }), nh = [], rnd = rng('cuc canh');
+/** Đầu hoa cúc kép cho bản nhẹ trong vườn: bốn vòng cánh, mỗi cánh hai tam giác, giữ được hình bông khi nhìn từ xa. */
+function cucNhe() {
+  const vong = (n, r0, r1, y0, y1, w, lech) => { const P = [], N = [], U = [], I = []; for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + lech, s = Math.sin(a), c = -Math.cos(a), m = lerp(r0, r1, 0.62), ym = lerp(y0, y1, 0.62) + 0.05, o = P.length / 3; [[r0, 0, y0], [m, w, ym], [r1, 0, y1], [m, -w, ym]].forEach(([q, t, y]) => { P.push(s * q + c * t, y, c * q - s * t); N.push(s * 0.5, 0.86, c * 0.5); U.push(0.5, 0.5); }); I.push(o, o + 1, o + 2, o, o + 2, o + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; };
+  const m = (c) => tissue({ color: c, glow: 0.2 }); return [{ geo: vong(10, 0.1, 1.5, 0.3, 0.12, 0.32, 0), mat: m(0xf0c40f) }, { geo: vong(9, 0.08, 1.25, 0.4, 0.62, 0.3, 0.3), mat: m(0xf8d21a) }, { geo: vong(8, 0.05, 0.85, 0.5, 1.0, 0.25, 0.7), mat: m(0xfada28) }, { geo: vong(5, 0.0, 0.42, 0.7, 1.18, 0.18, 0.2), mat: m(0xe9b312) }];
+}
+/** choNo: ngọn còn toàn nụ xanh, vươn cao hơn các ngọn đang nở. */
+function cucHoaVang(choNo) {
+  const b = new Canh({ tilt: 24, dir: [0, 0.2, 1] }), nhe = mucChiTiet() < 0.2, F = nhe ? cucNhe() : khuon('cuc-hoa-vang:cum', 0.24), T = xanh(0x7d8f55, { rough: 0.75 }), M = laMat('#3f6b33', { n: 6, rough: 0.74, coat: 0.02, bump: 1.3, lung: 0.55, vein: 'rgba(176,200,140,0.34)' }), nh = [], rnd = rng('cuc canh');
   b.truc([[0.3, -10.5, 0], [0, -5, 0.1], [0, 1.6, 0]], (t) => 0.19 - 0.08 * t, T);
   // lá hình trứng xẻ lông chim nông, thuỳ có răng
-  const tk = { serr: 0.16, sn: 4, claw: 0.62, m: 0.42, e: 0.2, er: 0.1 }, la = (k) => [{ d: 0, th: 0, L: 5.6 * k, W: 2.1 * k, ...tk, sn: 8, claw: 0.4 }, ...doi(0.7 * k, 58, 2.1 * k, 1.35 * k, tk), ...doi(1.9 * k, 48, 2.1 * k, 1.25 * k, tk), ...doi(3.2 * k, 38, 1.5 * k, 0.9 * k, tk)];
-  [[-9.6, 100, 1], [-8, 235, 1.05], [-6.4, 10, 0.95], [-4.9, 150, 0.9], [-3.5, 290, 0.75], [-2.1, 60, 0.6], [-0.8, 195, 0.45], [0.3, 320, 0.35]].forEach(([y, th, k]) => b.laUon(M, { list: la(k), L: 5.6 * k, ang: [[0, 50], [0.5, 74], [1, 104]], pet: 1.4 * k, th, y, r: 0.12 }));
+  const tk = { serr: 0.13, sn: 3, claw: 0.66, m: 0.46, e: 0.36, er: 0.16 }, la = (k) => [{ d: 0, th: 0, L: 5.6 * k, W: 2.7 * k, ...tk, sn: 7, claw: 0.42 }, ...doi(0.6 * k, 62, 2.3 * k, 1.6 * k, tk), ...doi(1.8 * k, 50, 2.6 * k, 1.6 * k, tk), ...doi(3.2 * k, 38, 1.8 * k, 1.2 * k, tk)];
+  [[-9.8, 100, 1.05], [-8.8, 235, 1.1], [-7.8, 10, 1.05], [-6.8, 150, 1.05], [-5.8, 290, 1], [-4.8, 60, 0.95], [-3.9, 195, 0.9], [-3, 330, 0.85], [-2.2, 105, 0.78], [-1.4, 240, 0.7], [-0.6, 20, 0.62], [0.2, 160, 0.52], [0.9, 290, 0.42]].forEach(([y, th, k]) => b.laUon(M, { list: la(k), L: 5.6 * k, ang: [[0, 50], [0.5, 74], [1, 108]], pet: 1.1 * k, th, y, r: 0.12 }));
   const dai = green('#7f9d4e', '#b9bd84'), vay = (n, r, y, L) => Array.from({ length: n }, (_, i) => petal({ L, W: 0.24, claw: 0.8, m: 0.4, e: 0.6, er: 0.3, cup: 0.3, ang: [[0, 70], [1, 8]], nu: 8, nv: 6 }).translate(0, y, -r).rotateY(-(i * 360 / n + y * 90) * RAD)), hoaNu = tissue({ color: 0xf2b81c, glow: 0.25, rough: 0.8 }); // nụ: tổng bao ôm khối hoa vàng
   const hat = []; for (let i = 0; i < 60; i++) { const q = Math.sqrt((i + 0.5) / 60), t = i * 2.4; hat.push(blob(0.045, 0.045, 0.045, [Math.sin(t) * q * 0.32, 0.42 + 0.2 * Math.sqrt(1 - q * q * 0.9), -Math.cos(t) * q * 0.32], 5)); }
   const bud = manh([merge([blob(0.36, 0.26, 0.36, [0, 0.24, 0], 14), ...vay(8, 0.12, 0.02, 0.4), ...vay(11, 0.2, 0.08, 0.5)]), dai], [merge(hat), hoaNu]);
   // các đầu hoa gần như cùng một mặt phẳng dù cuống dài ngắn khác nhau
-  [[0.1, 0, 5.6, 1, 1.2], [2.6, 25, 5.2, 1, 0.4], [2.8, 88, 5.4, 1, -0.2], [2.7, 160, 4.9, 1, -0.8], [2.8, 225, 5.3, 1, -1.4], [2.6, 292, 5.0, 1, 0.1], [4.9, 60, 4.7, 1, -1], [5, 128, 4.4, 1, -1.8], [4.8, 196, 4.5, 1, -2.4], [5, 262, 4.6, 1, -1.6], [4.5, 330, 4.9, 1, -0.4], [3.9, 112, 4, 0, -1], [3.9, 180, 3.6, 0, -1.2], [6, 95, 4, 0, -1.6], [5.9, 235, 3.8, 0, -2]].forEach(([R, th, y, k, y0], i) => {
-    const p = [Math.sin(th * RAD) * R, y, -Math.cos(th * RAD) * R], d = huong(th + (rnd() - 0.5) * 60, R * 4 + rnd() * 16); b.dat(k ? 'hoa' : 'nu', k ? F : bud, p, d, k ? 0.92 + rnd() * 0.14 : [1, 0.8, 0.9, 0.7][i - 11]); nh.push([[0, y0, 0], p, d]);
+  // mỗi cành con trong ngọn mang hoa cao thấp khác nhau, gom thành vòm lỏng
+  (choNo ? [[0.1, 0, 5.2, 0, 1.2], [1.3, 40, 4.6, 0, 0.8], [1.5, 160, 4.1, 0, 0.4], [1.6, 280, 4.3, 0, 0.2], [2.1, 100, 3, 0, -0.4], [2.2, 220, 2.6, 0, -0.9], [2.3, 340, 2.2, 0, -1.4]] : [[0.1, 0, 5.7, 1, 1.2], [2.7, 25, 4.9, 1, 0.4], [2.9, 98, 5.2, 1, -0.2], [2.7, 168, 4.3, 1, -0.8], [2.9, 235, 5, 1, -1], [2.7, 302, 4.4, 1, 0.1], [4.7, 60, 2.9, 1, -1], [4.8, 128, 2.2, 1, -1.8], [4.6, 200, 1.7, 1, -2.4], [4.8, 266, 2.6, 1, -1.6], [4.6, 335, 2, 1, -0.9], [4.2, 82, 5.4, 0, -0.6], [4.1, 182, 5, 0, -0.9], [6.6, 95, 4, 0, -1.6], [6.4, 235, 3.8, 0, -2]]).forEach(([R, th, y, k, y0], i) => {
+    const p = [Math.sin(th * RAD) * R, y, -Math.cos(th * RAD) * R], d = huong(th + (rnd() - 0.5) * 60, R * 9 + rnd() * 18); b.dat(k ? (nhe ? 'hoa-nhe' : 'hoa') : 'nu', k ? F : bud, p, d, k ? 0.92 + rnd() * 0.14 : choNo ? 0.55 + 0.12 * (i % 3) : [1, 0.8, 0.9, 0.7][i - 11]); nh.push([[0, y0, 0], p, d]);
   });
   return b.cuong(nh, 0.06, T);
 }
@@ -343,6 +350,6 @@ function layOn() {
 Object.assign(FLOWERS, {
   'tieu-hoi:cum': tieuHoi, 'ich-mau:canh': () => ichMau(),
   'dam-but:canh': damBut, 'dua-can:canh': duaCan, 'ca-doc-duoc:canh': caDocDuoc, 'dau-van-trang:canh': dauVan, 'cai-canh:canh': caiCanh, 'bach-hop:canh': bachHop,
-  'rieng:canh': rieng, 'cuc-hoa-vang:canh': cucHoaVang, 'sen:canh': sen, 'muop-dang:canh': muopDang, 'buoi:canh': buoi, 'dao:canh': dao, 'lay-on:canh': layOn,
+  'rieng:canh': rieng, 'cuc-hoa-vang:canh': () => cucHoaVang(), 'cuc-hoa-vang:canh-nu': () => cucHoaVang(true), 'sen:canh': sen, 'muop-dang:canh': muopDang, 'buoi:canh': buoi, 'dao:canh': dao, 'lay-on:canh': layOn,
 });
 export { laMat, ngon, moDau, moMat, ichMau, laBuoi, laSen, khuon, manh, nuHoa, gop, cong, Canh, laXoe, doi, vang, xanh, huong, theDat };

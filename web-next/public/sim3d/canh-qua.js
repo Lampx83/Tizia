@@ -250,5 +250,5 @@ Object.assign(FLOWERS, {
   'dam-but:canh-qua': damBut, 'dua-can:canh-qua': duaCan, 'ca-doc-duoc:canh-qua': caDocDuoc, 'dau-van-trang:canh-qua': dauVan, 'cai-canh:canh-qua': caiCanh, 'ich-mau:canh-qua': () => ichMau(true),
   'bach-hop:canh-qua': bachHop, 'rieng:canh-qua': rieng, 'cuc-hoa-vang:canh-qua': cucHoaVang, 'tieu-hoi:canh-qua': tieuHoi, 'sen:canh': damSen, 'sen:canh-qua': sen, 'muop-dang:canh-qua': muopDang,
   'buoi:canh-qua': buoi, 'dao:canh-qua': dao, 'lay-on:canh-qua': layOn, 'long-nao:canh-qua': longNao, 'ha-thu-o:canh-qua': haThuO, 'dau-tam:canh-qua': dauTam,
-  'ca-phe:canh-qua': caPhe, 'nhan-sam:canh-qua': nhanSam, 'ban-ha-nam:canh-qua': banHaNam, 'cu-mai:canh-qua': cuMai, 'cau:canh-qua': cau, 'dai-mach:canh-qua': () => daiMach(true),
+  'ca-phe:canh-qua': caPhe, 'nhan-sam:canh-qua': nhanSam, 'ban-ha-nam:canh-qua': banHaNam, 'cu-mai:canh-qua': cuMai, 'cau:canh-qua': cau, 'dai-mach:canh-qua': () => daiMach('chin'),
 });

@@ -297,16 +297,16 @@ function ongNho(no) {
 }
 function cucDau() {
   const b = new Bloom({ tilt: 48, stem: 1.4 }), rnd = rng('cuc dau'); pedicel(b, 0.055, 1.4, '#7d9a55', 0.15);
-  const R = 0.5, H = 0.27, Y0 = 0.27, dome = (r) => Y0 + H * Math.sqrt(Math.max(0, 1 - (r / 0.56) ** 2)); // đế hoa gồ cao
+  const R = 0.17, H = 0.27, Y0 = 0.27, dome = (r) => Y0 + H * Math.sqrt(Math.max(0, 1 - (r / 0.56) ** 2)); // đế hoa gồ cao
   b.add({ part: 'de', w: 'R', fixed: true }, mesh(lathe([[0.05, 0], [0.32, 0.07], [0.5, 0.22]], 36), green('#8aa657', '#b7c47c')), mesh(lathe([[0.5, 0.22], [0.5, 0.3], [0.4, 0.44], [0.2, 0.52], [0.0, 0.535]], 36), tissue({ color: 0xd99a12, rough: 0.85 })));
   [[8, 0.28, 0.24, 0.16, 0], [10, 0.5, 0.3, 0.2, 18], [13, 0.62, 0.28, 0.26, 8]].forEach(([n, L, W, r, st]) => ring(n, st).forEach((th) => b.add({ part: 'la-bac-tong-bao', w: 'B', th, r, y: 0.03 + r * 0.16, ang: 50 }, mesh(petal({ L, W, claw: 0.8, m: 0.4, e: 0.7, er: 0.34, ang: [[0, 84], [0.5, 62], [1, 40]], cup: 0.3, nu: 12, nv: 10 }), tissue({ tex: { stops: [[0, '#7f9d4e'], [0.7, '#a7b66e'], [0.86, '#d9cfb0'], [1, '#efe7d2']], veins: 3, vein: 'rgba(60,90,30,0.4)' }, glow: 0.06 })))));
-  // hoa lưỡi: phiến hẹp, đầu tròn gần nguyên, xếp hai lớp so le, không cái nào thẳng hệt cái nào
+  // cúc chi trồng làm thuốc: hoa lưỡi nhiều vòng, vòng ngoài xoè ngang, càng vào trong càng ngắn và dựng; hoa ống còn một đĩa nhỏ ở giữa
   const phien = tissue({ tex: YEL, glow: 0.24 });
-  ring(21, 5).forEach((t0, i) => { const th = (t0 + (rnd() - 0.5) * 7 + 360) % 360, h = i % 2, xo = 88 + h * 7 + (rnd() - 0.5) * 18; b.add({ part: 'hoa-luoi', w: 'C', th, r: 0.46, y: 0.24 - h * 0.02, ang: 78 }, mesh(petal({ L: 1.02 + (rnd() - 0.5) * 0.16, W: 0.27 + rnd() * 0.04, claw: 0.34, m: 0.5, e: 0.84, er: 0.13, ek: 2.6, teeth: 0.014, tn: 2, crisp: 0.004, wave: 0.03, twist: (rnd() - 0.5) * 0.24, skew: (rnd() - 0.5) * 0.24, ph: i, ang: [[0, 46], [0.2, 74], [1, xo]], cup: 0.2, nu: 20, nv: 14 }), phien)); });
+  [[23, 0.47, 1.14, 92], [22, 0.43, 1.08, 74], [20, 0.37, 0.98, 57], [17, 0.3, 0.84, 41], [13, 0.23, 0.68, 27], [9, 0.16, 0.5, 14]].forEach(([n, r, L, a], h) => ring(n, h * 9 + 5).forEach((t0, i) => { const th = (t0 + (rnd() - 0.5) * 9 + 360) % 360, xo = a + (h ? 20 : 26) + (rnd() - 0.5) * 22; b.add({ part: 'hoa-luoi', w: 'C', th, r, y: h ? dome(r) - 0.04 : 0.24, ang: a }, mesh(petal({ L: L * (0.92 + rnd() * 0.16), W: 0.27 + rnd() * 0.05, claw: 0.36, m: 0.52, e: 0.84, er: 0.14, ek: 2.6, teeth: 0.014, tn: 2, crisp: 0.004, wave: 0.03, twist: (rnd() - 0.5) * 0.3, skew: (rnd() - 0.5) * 0.24, ph: i + h, ang: [[0, a - 34], [0.25, a - 6], [1, xo]], cup: 0.24, nu: 18, nv: 12 }), phien)); }));
   // hoa ống kín cả đĩa: ngoài đã nở, giữa còn nụ
-  const mo = [], nhuy = [], nu = [], N = luoi(230, 105), to = Math.sqrt(230 / N), o = ongNho(true), k = ongNho(false), n0 = blob(0.013, 0.05, 0.013, [0, 0.125, 0], 5), M = new THREE.Matrix4(), q = new THREE.Quaternion(), T = new THREE.Vector3(0, 1, 0);
+  const mo = [], nhuy = [], nu = [], N = luoi(30, 18), to = Math.sqrt(30 / N), o = ongNho(true), k = ongNho(false), n0 = blob(0.013, 0.05, 0.013, [0, 0.125, 0], 5), M = new THREE.Matrix4(), q = new THREE.Quaternion(), T = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < N; i++) {
-    const r = R * Math.sqrt((i + 0.5) / N), th = i * 137.508 * RAD, y = dome(r), a = Math.min(1.05, Math.atan(H * r / 0.3136 / Math.sqrt(Math.max(0.05, 1 - (r / 0.56) ** 2)))), no = r > 0.3 + (rnd() - 0.5) * 0.06, z = (no ? 1 : lerp(0.72, 1.05, r / 0.3)) * (0.94 + rnd() * 0.12) * to, d = new THREE.Vector3(Math.sin(th) * Math.sin(a), Math.cos(a), -Math.cos(th) * Math.sin(a));
+    const r = R * Math.sqrt((i + 0.5) / N), th = i * 137.508 * RAD, y = dome(r), a = Math.min(1.05, Math.atan(H * r / 0.3136 / Math.sqrt(Math.max(0.05, 1 - (r / 0.56) ** 2)))), no = r > 0.1 + (rnd() - 0.5) * 0.06, z = (no ? 1 : lerp(0.72, 1.05, r / 0.1)) * (0.94 + rnd() * 0.12) * to, d = new THREE.Vector3(Math.sin(th) * Math.sin(a), Math.cos(a), -Math.cos(th) * Math.sin(a));
     M.compose(new THREE.Vector3(Math.sin(th) * r, y, -Math.cos(th) * r).addScaledVector(d, -0.05), q.setFromUnitVectors(T, d), new THREE.Vector3(z, z, z));
     if (no) { mo.push(o.clone().applyMatrix4(M)); nhuy.push(n0.clone().applyMatrix4(M)); } else nu.push(k.clone().applyMatrix4(M));
   }

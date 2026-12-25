@@ -41,7 +41,7 @@ const KHOM = {
   sen: [[-1.15, 0.1, 0.8], [0.95, 0.35, 0.8], [-0.2, 0.95, 0.7], [-0.4, -0.95, 0.7]], 'diep-ca': [[-0.95, 0.15], [-0.35, -0.75], [0.55, -0.55], [0.1, 0.55]], 'bac-ha': [[0.55, 0.05], [0.1, -0.7], [0.62, -0.62]],
   gung: [[-0.45, -0.7], [-0.85, -0.05], [-0.4, 0.5], [0.25, 0.6]], rieng: [[-0.75, -0.4], [0.6, -0.45], [1.1, 0.1], [0.15, -0.9], [-0.5, 0.45], [1.3, -0.7]], 'nhan-sam': [[-0.55, 0.35], [0.5, -0.4], [-0.5, -0.4], [0.55, 0.3], [0, 0.5], [0, -0.55]], 'ban-ha-nam': [[-0.75, -0.5], [0.3, -0.75], [-0.75, 0.3], [-0.2, 0.55], [0.75, -0.2], [-0.25, -1.15]], 'ca-phe': [[-1.1, 0.5, 0.75], [-1.05, -0.8], [0.45, -1.25, 0.85], [-1.9, -0.2, 0.8]],
   'dau-van-trang': DAY, 'muop-dang': DAY, 'ha-thu-o': DAY, 'cu-mai': DAY,
-  cau: [[1.9, -1.7, 0.92], [3.6, -3.2, 0.82], [-1.2, -3, 1.04]], buoi: [[-2.3, -4.7, 0.95], [3, -4.6, 0.9]], dao: [[2.5, -2.9, 0.92], [-1.3, -4.2, 1.05]], 'dau-tam': [[1.7, -2.6, 0.95], [-0.5, -4.6, 1.05], [3, -5, 0.9]], 'dam-but': [[1.9, -0.7, 0.9], [2, 1.5, 0.95], [0.2, 2, 0.85]], 'long-nao': [[7, -6.5, 0.9]],
+  cau: [[1.9, -1.7, 0.92], [3.6, -3.2, 0.82], [-1.2, -3, 1.04]], buoi: [[-2.3, -4.7, 0.95], [3, -4.6, 0.9]], dao: [[2.5, -2.9, 0.92], [-1.3, -4.2, 1.05]], 'dau-tam': [[1.7, -2.6, 0.95], [-0.5, -4.6, 1.05], [3, -5, 0.9]], 'dam-but': [[2.4, -1, 0.9], [2.6, 1.8, 0.95], [0.2, 2.6, 0.85]], 'long-nao': [[7, -6.5, 0.9]],
 };
 const AO = { x: -7.4, z: 0.5, rx: 2.15, rz: 1.9 }, CAT = { x: 6.7, z: 2.15, rx: 2.1, rz: 1.25 }, MUN = { x: 8.3, z: -3.6, rx: 4.5, rz: 3 };
 const trong = (o, x, z, k = 1) => ((x - o.x) / o.rx / k) ** 2 + ((z - o.z) / o.rz / k) ** 2 < 1;
@@ -154,14 +154,14 @@ function cam(h, p, xoay = 0, cao = 0) { // cao: cọc cao hơn để cây phía 
 }
 
 // ── Dữ liệu, trồng dần từng cây ────────────────────────────────────────────
-let DS = [], KHU = []; const theoId = {}, cayV = {}, bienV = {}, bat = [], vat = [];
+let DS = [], KHU = []; const theoId = {}, cayV = {}, gocV = {} /* chỗ đứng của từng gốc: cây chính rồi các cây trồng thêm */, bienV = {}, bat = [], vat = [];
 const nghi = () => new Promise((r) => setTimeout(r, 0));
 async function taiDuLieu() { const r = await fetch('/api/content/pharm-vuon-duoc-lieu'); if (!r.ok) throw new Error(r.status); const j = await r.json(), ds = (j.items || []).filter((x) => CHO[x.id]); if (!ds.length) throw new Error('trống'); KHU = (j.items.find((x) => x.id === '_khu') || {}).ds || []; DS = KHU.flatMap((k) => ds.filter((x) => x.khu === k.id)); if (!DS.length) DS = ds; DS.forEach((h) => { theoId[h.id] = h; }); }
 function dsChon() { const s = $('chon'); s.innerHTML = '<option value="">Chọn cây…</option>'; KHU.forEach((k) => { const g = document.createElement('optgroup'); g.label = k.ten; DS.filter((h) => h.khu === k.id).forEach((h) => { const o = document.createElement('option'); o.value = h.id; o.textContent = h.ten; g.appendChild(o); }); s.appendChild(g); }); s.disabled = false; }
 function trongThem(h, c, x, y, z) {
   const xa = h.khu === 'go', o = NHO ? (xa ? 0.05 : 0.022) : h.id === 'dao' ? 0.011 : xa ? 0.03 : h.id === 'cuc-hoa-vang' ? 0.006 : 0.0105, L = KHOM[h.id] || [], r = rng(`vat ${h.id}`), M = new THREE.Object3D(), gian = L === DAY;
   const ds = (NHO ? L.slice(0, Math.ceil(L.length * 0.4)) : L).map(([dx, dz, k]) => { M.position.set(x + dx + (gian || xa ? 0 : (r() - 0.5) * 0.09), h.id === 'sen' ? -0.045 : y, z + dz + (gian || xa ? 0 : (r() - 0.5) * 0.09)); M.rotation.y = gian ? 0 : r() * 6.283; M.scale.setScalar(k || 0.84 + r() * 0.2); M.updateMatrix(); return M.matrix.clone(); });
-  if (ds.length) { const g = nhanCay(xa ? dungCay(h.id, { thua: NHO ? 0.35 : 0.5 }).g : c.g, ds, o); vuon.add(g); vat.push(...g.children); } c.g.traverse((m) => { if (m.isMesh) m.geometry = luoiXa(m, h.id === 'dao' ? 0.008 : xa ? 0.022 : 0.004); }); // cây chính giữ lưới mịn hơn
+  if (ds.length) { const g = nhanCay(xa ? dungCay(h.id, { thua: NHO ? 0.35 : 0.5 }).g : c.g, ds, o); vuon.add(g); vat.push(...g.children); gocV[h.id].push(...ds.map((m, j) => ({ m, j, im: g.children }))); } c.g.traverse((m) => { if (m.isMesh) m.geometry = luoiXa(m, h.id === 'dao' ? 0.008 : xa ? 0.022 : 0.004); }); // cây chính giữ lưới mịn hơn
   for (const m of ds) { const e = m.elements, k = Math.hypot(e[0], e[2]), R = Math.max(0.3, c.rong * k * (xa ? 1.1 : 1.3)), H = Math.max(0.3, c.top * k), v = new THREE.Mesh(new THREE.BoxGeometry(R, H, R), AN); v.position.set(e[12], e[13] + H / 2, e[14]); v.userData.id = h.id; vuon.add(v); bat.push(v); }
 }
 const AN = new THREE.MeshBasicMaterial({ visible: false }); // vùng bấm
@@ -171,7 +171,7 @@ async function trongVuon() {
   for (let i = 0; i < thuTu.length && song; i++) {
     const h = thuTu[i], [x, z, , , y = 0, xoay = 0] = CHO[h.id]; $('dang-trong').textContent = `Đang trồng ${i + 1}/${thuTu.length}`;
     while (xem.dang && song) await new Promise((r) => setTimeout(r, 250)); // đang xem riêng một cây thì nhường máy
-    try { const c = dungCay(h.id, { thua: NHO ? 0.5 : 1 }); c.g.position.set(x, h.id === 'sen' ? -0.045 : y, z); c.g.rotation.y = xoay * RAD; vuon.add(c.g); cayV[h.id] = c; trongThem(h, c, x, y, z);
+    try { const c = dungCay(h.id, { thua: NHO ? 0.5 : 1 }); c.g.position.set(x, h.id === 'sen' ? -0.045 : y, z); c.g.rotation.y = xoay * RAD; vuon.add(c.g); cayV[h.id] = c; c.g.updateMatrix(); gocV[h.id] = [{ m: c.g.matrix.clone() }]; trongThem(h, c, x, y, z);
       // vùng bấm: khối hộp quanh cây, cây nhỏ cũng dễ bấm trúng
       const s = c.hop.getSize(V(0, 0, 0)), m = c.hop.getCenter(V(0, 0, 0)), H = Math.max(0.3, c.top), go = h.khu === 'go' && h.id !== 'dam-but', o = new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.35, s.x * (go ? 0.72 : 0.92)), H, Math.max(0.35, s.z * (go ? 0.72 : 0.92))), new THREE.MeshBasicMaterial({ visible: false })); o.position.set(x + m.x, y + H / 2, z + m.z); o.userData.id = h.id; vuon.add(o); bat.push(o);
     } catch (e) { console.error('Không dựng được cây', h.id, e); }
@@ -207,15 +207,48 @@ async function moCay(id) {
   $('x-hoa').hidden = !h.phanTichHoa; $('x-hoa').href = `/phan-tich-hoa?hoa=${encodeURIComponent(id)}`;
   document.body.classList.add('xem'); laiX.enabled = true; lai.enabled = false; await nghi();
   try {
-    donVan(); const c = dungCay(id, { ro: true, tong: NHO ? 260000 : 700000 }); phong.add(c.g); xem.cay = c; c.g.traverse((o) => { if (o.userData.xemRieng) c.rieng = o.userData.xemRieng; });
+    boRo(); donVan(); const c = dungCay(id, { ro: true, tong: NHO ? 260000 : 700000 }); phong.add(c.g); xem.cay = c; c.g.traverse((o) => { if (o.userData.xemRieng) c.rieng = o.userData.xemRieng; });
     document.querySelector('#phan [data-p=rieng]')?.remove(); if (c.rieng) { const b = document.createElement('button'); b.type = 'button'; b.dataset.p = 'rieng'; b.textContent = c.rieng.ten; $('phan').append(b); }
     // vạch mặt đất: vòng mảnh màu nâu quanh gốc
     const R = Math.min(c.rong * 1.02, Math.max(0.12, c.depth * 1.1)), v = new THREE.Mesh(new THREE.RingGeometry(R * 0.985, R, 90), new THREE.MeshBasicMaterial({ color: id === 'sen' ? 0x7fb0c4 : 0xb79a72, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })); v.rotation.x = -Math.PI / 2; phong.add(v); xem.vach = v; $('x-cao').textContent = id === 'sen' ? `Cao trên mặt nước ${met(c.top)}` : h.khu === 'gian' ? 'Giàn trong vườn cao 1,9 m' : `Cây trong vườn cao ${met(c.top)}`;
   } catch (e) { console.error(e); $('x-cao').textContent = 'Không dựng được cây này, thử tải lại trang.'; }
   xem.moi = true; xem.xoay = !matchMedia('(prefers-reduced-motion: reduce)').matches; canh('cay'); $('man').classList.remove('on'); xem.ban = false;
 }
-function veVuon() { if (!xem.dang || xem.ban) return; $('man').classList.add('on'); setTimeout(() => { boCay(); xem.dang = null; xem.bay = null; $('chon').value = ''; document.body.classList.remove('xem'); laiX.enabled = false; lai.enabled = true; lai.update(); $('man').classList.remove('on'); ve(); }, 200); }
+function veVuon() { if (!xem.dang || xem.ban) return; $('man').classList.add('on'); setTimeout(() => { boCay(); xem.dang = null; xem.bay = null; $('chon').value = ''; document.body.classList.remove('xem'); laiX.enabled = false; lai.enabled = true; lai.update(); RO.can = true; $('man').classList.remove('on'); ve(); }, 200); }
 const ke = (d) => { const i = DS.findIndex((h) => h.id === xem.dang); moCay(DS[(i + d + DS.length) % DS.length].id); };
+
+// ── Lại gần thì cây trong vườn đổi sang đúng mẫu rõ của phần xem riêng ──────
+// Chỉ làm khi máy quay đã đứng yên; mỗi lượt dựng một loài, gốc gần nhất trước, dừng khi hết ngân sách tam giác.
+const RO = { can: true, luc: 0, ban: false, kho: new Map(), hien: new Map() }, _hc = new THREE.Frustum(), _cau = new THREE.Sphere(), _mt = new THREE.Matrix4();
+lai.addEventListener('change', () => { RO.can = true; RO.luc = performance.now(); });
+function chonRo() {
+  _hc.setFromProjectionMatrix(_mt.multiplyMatrices(mayV.projectionMatrix, mayV.matrixWorldInverse)); const L = [], p = mayV.position;
+  for (const id in gocV) { const c = cayV[id], tam = (theoId[id].khu === 'go' ? 4 : 2) * (NHO ? 0.75 : 1); gocV[id].forEach((g, i) => { const e = g.m.elements, k = Math.hypot(e[0], e[2]), H = c.top * k, y = Math.min(Math.max(p.y, e[13]), e[13] + H), d = Math.hypot(p.x - e[12], p.y - y, p.z - e[14]) - Math.min(c.rong * k, 1) * 0.6; if (d > tam * (RO.hien.get(id)?.i.includes(i) ? 1.25 : 1)) return; _cau.center.set(e[12], e[13] + H / 2, e[14]); _cau.radius = Math.max(H / 2, c.rong * k); if (_hc.intersectsSphere(_cau)) L.push({ id, i, d }); }); }
+  const M = new Map(); L.sort((a, b) => a.d - b.d).forEach(({ id, i }) => { if (!M.has(id)) { if (M.size >= (NHO || ratYeu ? 1 : 4)) return; M.set(id, []); } M.get(id).push(i); }); return M;
+}
+/** Hiện bản rõ ở các gốc `i`, bản nhẹ ở những gốc còn lại. */
+function doiRo(id, i, g) {
+  const cu = RO.hien.get(id); if (cu) { vuon.remove(cu.g); cu.g.children.forEach((m) => m.dispose()); RO.hien.delete(id); } if (g) { vuon.add(g); RO.hien.set(id, { g, i }); }
+  cayV[id].g.visible = !i.includes(0); const them = gocV[id].slice(1); if (them.length) them[0].im.forEach((m) => { const A = m.instanceMatrix, k = m.userData.k * 16; if (!m.userData.goc) { if (!i.length) return; m.userData.goc = A.array.slice(); } A.array.set(m.userData.goc); i.forEach((q) => { if (q) for (let z = (q - 1) * k; z < q * k; z++) A.array[z] = z % 16 === 15 ? 1 : 0; }); A.needsUpdate = true; });
+  renderer.shadowMap.needsUpdate = true; ve();
+}
+function boRo() { [...RO.hien.keys()].forEach((id) => doiRo(id, [])); RO.kho.forEach(({ g }) => g.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); m.dispose?.(); } })); RO.kho.clear(); RO.can = true; }
+function mauRo(id) {
+  let r = RO.kho.get(id); if (r) { RO.kho.delete(id); RO.kho.set(id, r); return r; }
+  if (RO.kho.size >= 5) for (const [k, { g }] of RO.kho) if (!RO.hien.has(k)) { g.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); m.dispose?.(); } }); RO.kho.delete(k); break; }
+  const { g } = dungCay(id, { ro: true, tong: NHO ? 90000 : 240000 }); g.children.filter((o) => o.userData.xemRieng).forEach((o) => g.remove(o)); let tg = 0; g.traverse((m) => { if (m.isMesh) tg += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); }); r = { g, tg }; RO.kho.set(id, r); return r;
+}
+async function capRo() {
+  if (RO.ban) return; RO.ban = true; RO.can = false; let con = NHO || ratYeu ? 5e5 : 2.4e6; const doi = () => RO.can || xem.dang || !song;
+  try {
+    const chon = chonRo(); [...RO.hien.keys()].forEach((id) => { if (!chon.has(id)) doiRo(id, []); });
+    for (const [id, ds] of chon) {
+      if (con <= 0) { if (RO.hien.has(id)) doiRo(id, []); continue; } await nghi(); if (doi()) break; const r = mauRo(id), i = ds.slice(0, Math.max(con > 2e6 ? 1 : 0, Math.floor(con / r.tg))); con -= i.length * r.tg;
+      if (!i.length) { if (RO.hien.has(id)) doiRo(id, []); continue; } if (RO.hien.get(id)?.i.join() === i.join()) continue;
+      const g = nhanCay(r.g, i.map((q) => gocV[id][q].m), 0); await renderer.compileAsync(g, mayV, vuon); if (xem.dang || !song) break; doiRo(id, i, g); await new Promise((x) => requestAnimationFrame(x));
+    }
+  } catch (e) { console.error('Không dựng được bản rõ', e); } RO.ban = false;
+}
 
 // ── Đố vui: nhìn cây, tìm theo tên khoa học và họ ───────────────────────────
 const do_ = { bat: false, ds: [], i: 0, diem: 0 };
@@ -252,6 +285,7 @@ function lap(t) {
   if (!song) return; requestAnimationFrame(lap); const dt = Math.min(0.05, (t - truocT) / 1000); truocT = t; if (document.hidden) return;
   if (bayV) { bayV.t = Math.min(1, bayV.t + dt / 0.6); const k = em(bayV.t); mayV.position.lerpVectors(bayV.tu.p, bayV.den.p, k); lai.target.lerpVectors(bayV.tu.t, bayV.den.t, k); mayV.lookAt(lai.target); if (bayV.t === 1) bayV = null; ve(); } else if (!xem.cay) lai.update();
   if (xem.cay) { if (xem.bay) { const b = xem.bay; b.t = Math.min(1, b.t + dt / 0.55); const k = em(b.t); mayX.position.lerpVectors(b.tu.p, b.den.p, k); laiX.target.lerpVectors(b.tu.t, b.den.t, k); if (b.t === 1) xem.bay = null; ve(); } if (xem.xoay) { xem.cay.g.rotation.y += dt * 0.25; ve(); } laiX.update(); }
+  if (RO.can && !RO.ban && !bayV && !xem.dang && $('dang-trong').hidden && performance.now() - RO.luc > 260) capRo();
   // Máy yếu (vẽ liên tục mà dưới 20 hình một giây): chỉ bớt nét TRONG LÚC đang xoay; dừng tay là vẽ lại đủ nét, không để hình mờ.
   if (yeu && !canVe && t - veCuoi > 160 && renderer.getPixelRatio() < NET()) { renderer.setPixelRatio(NET()); canVe = 1; veCuoi = Infinity; }
   if (canVe > 0) { canVe--; if (veCuoi === Infinity) veCuoi = t; else { veCuoi = t; if (yeu) { const n = xem.cay ? NET() : Math.max(1, NET() * 0.62); if (renderer.getPixelRatio() !== n) renderer.setPixelRatio(n); } }
@@ -260,7 +294,7 @@ function lap(t) {
 }
 const chua = () => mayV.setViewOffset(innerWidth, CAO_KHUNG(), 0, -46, innerWidth, CAO_KHUNG()); chua();
 const doiCo = () => { const w = innerWidth, h = CAO_KHUNG(); renderer.setPixelRatio(NET()); renderer.setSize(w, h); mayV.aspect = mayX.aspect = w / h; chua(); mayX.updateProjectionMatrix(); if (xem.cay) { xem.moi = true; canh('cay'); } ve(); }; addEventListener('resize', doiCo);
-window.__vuon = { xem, moCay, veVuon, canh, renderer, batDo, tra, do_, mayV, lai, ve, giamTai }; // để thử
+window.__vuon = { xem, moCay, veVuon, canh, renderer, batDo, tra, do_, mayV, lai, RO, gocV, cayV, ve, giamTai }; // để thử
 window.__vuonDong = () => { song = false; removeEventListener('resize', doiCo); removeEventListener('keydown', phim); renderer.dispose(); };
 
 (async () => {
