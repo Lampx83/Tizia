@@ -10,6 +10,8 @@ const LEGACY_CSS = `
   html,body { margin:0; height:100%; font-family:'Inter',system-ui,sans-serif; color:#17301f; overflow:hidden; background:#bfe0f0; }
   body > canvas { position:fixed; inset:0; display:block; touch-action:none; }
   .vuon [hidden] { display:none !important; }
+  /* body của trang mang màu chữ nền tối (lớp text-foreground) nên màu chữ của vườn phải đặt ngay ở đây */
+  .vuon { color:#17301f; }
   /* menu Tizia dính ở trên cùng cao 57px → thanh của phòng nằm ngay dưới */
   .vuon .thanh { position:fixed; top:57px; left:0; right:0; z-index:10; display:flex; gap:10px; align-items:center; padding:8px 14px; background:rgba(255,255,255,.9); border-bottom:1px solid rgba(20,60,35,.14); }
   .vuon a.lui { color:#17301f; font-weight:700; font-size:15px; text-decoration:none; white-space:nowrap; }

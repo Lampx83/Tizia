@@ -109,7 +109,10 @@ export default function Page() {
     fetchContent<Mau | Khoa>('pharm-phan-tich-hoa').then((all) => {
       const hoa = all.filter((x): x is Mau => 'dap' in x);
       if (!hoa.length) { setLoi('Chưa tải được dữ liệu mẫu hoa. Hãy tải lại trang.'); return; }
-      setItems(hoa); setKhoa((all.find((x) => 'loai' in x) as Khoa) || null); setId(hoa[0].id); setMauId(hoa[0].id);
+      setItems(hoa); setKhoa((all.find((x) => 'loai' in x) as Khoa) || null);
+      // mở thẳng một loài từ nơi khác: /phan-tich-hoa?hoa=dau-tam
+      const xin = new URLSearchParams(window.location.search).get('hoa'), dau = hoa.find((x) => x.id === xin) || hoa[0];
+      setId(dau.id); setMauId(dau.id);
     });
   }, []);
 
