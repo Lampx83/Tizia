@@ -3,7 +3,7 @@
 // Mọi phần là KHỐI ĐẶC KÍN để dao cắt được cả dọc lẫn ngang (flower-lab.js tự tô mặt cắt).
 // Đơn vị cm thật; +Y dọc trục quả; dao dọc đi qua x = 0. Kích thước theo Flora of China.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, sweep, blob, merge, mesh, tissue, grid, weldSeam, petal, fuzz, rng, lerp } from './botany.js';
+import { THREE, sweep, blob, merge, mesh, tissue, grid, weldSeam, petal, fuzz, rng, lerp, luoi } from './botany.js';
 import { Bloom, FLOWERS } from './flowers.js';
 
 const RAD = Math.PI / 180, TAU = Math.PI * 2, { sin, cos, max, min, abs, exp, hypot, PI } = Math;
@@ -19,10 +19,10 @@ const tron = (prof, mod) => { const f = keo(prof), ys = prof.map((p) => p[1]), y
 /** Thân hạt bầu dục, tâm ở gốc: dài L (y), rộng W (z), dày D (x); k cong hình thận, nhon thuôn một đầu. */
 const than = (L, W, D, { k = 0, nhon = 0, p = 0.8, mod } = {}) => (u, th, t = 0) => { const a = PI * u, e = Math.pow(max(0, sin(a)), p), c = (1 - nhon * u) * (mod && !t ? mod(u, th) : 1), y = -cos(a); return [sin(th) * max(0.001, D / 2 - t) * e * c, y * (L / 2 - t), -cos(th) * max(0.001, W / 2 - t) * e * c + k * W * (y * y - 0.4)]; };
 const doi = (S, x, y, z) => (u, th, t) => { const p = S(u, th, t); return [p[0] + x, p[1] + y, p[2] + z]; };
-const dac = (S, t = 0, nu = 40, nv = 48) => huong(weldSeam(grid(nu, nv, (u, v) => S(u, -v * TAU, t)), nu, nv));
+const dac = (S, t = 0, nu = 40, nv = 48) => { nu = luoi(nu, 6); nv = luoi(nv, 7); return huong(weldSeam(grid(nu, nv, (u, v) => S(u, -v * TAU, t)), nu, nv)); }; // luoi: lưới thưa hơn khi quả chỉ là một phần của cả cành
 const vong = (S, t, nu, nv) => merge([dac(S, 0, nu, nv), nguoc(dac(typeof t === 'function' ? t : S, typeof t === 'function' ? 0 : t, nu, nv))]);
 /** Một mảnh vỏ: cung từ a−half tới a+half (độ), dày t (hoặc mặt trong cho bằng hàm). */
-const vo = (S, t, a, half, nu = 44, nv = 40) => { const I = typeof t === 'function' ? (u, th) => t(u, th, 0) : (u, th) => S(u, th, t), a0 = (a - half) * RAD, a1 = (a + half) * RAD, n = Math.round(nv * 0.5), C = [];
+const vo = (S, t, a, half, nu = 44, nv = 40) => { nu = luoi(nu, 8); nv = luoi(nv, 12); const I = typeof t === 'function' ? (u, th) => t(u, th, 0) : (u, th) => S(u, th, t), a0 = (a - half) * RAD, a1 = (a + half) * RAD, n = Math.round(nv * 0.5), C = [];
   // mép cắt là cạnh sắc: cột ở mép được lặp lại để pháp tuyến mặt ngoài không bị kéo lệch (nếu không sẽ thành rãnh)
   for (let i = 0; i <= n; i++) C.push([0, lerp(a0, a1, i / n)]); C.push([0, a1], [1, a1]); for (let i = 0; i <= n; i++) C.push([1, lerp(a1, a0, i / n)]); C.push([1, a0], [0, a0]);
   return huong(grid(nu, C.length - 1, (u, v) => { const [k, th] = C[Math.round(v * (C.length - 1))]; return k ? I(u, th) : S(u, th, 0); })); };
@@ -48,7 +48,7 @@ class Qua extends Bloom {
   }
   cuong(pts, r, c = 0x7a9a50, them) { return this.khoi('cuong', 'U', [[que(pts, r), mau(c), 0xdfe6b8]], { fixed: true, them }); }
   /** Quả treo: lật ngược để cuống ở trên. */
-  lat() { const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), PI); this.organs.forEach((h) => { h.position.set(h.position.x, -h.position.y, -h.position.z); h.quaternion.premultiply(q); const g = h.userData.organ; if (g.no) g.no = [g.no[0], -g.no[1], -g.no[2]]; }); if (this.ngangY !== undefined) this.ngangY *= -1; return this; }
+  lat() { this.treo = true; const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), PI); this.organs.forEach((h) => { h.position.set(h.position.x, -h.position.y, -h.position.z); h.quaternion.premultiply(q); const g = h.userData.organ; if (g.no) g.no = [g.no[0], -g.no[1], -g.no[2]]; }); if (this.ngangY !== undefined) this.ngangY *= -1; return this; }
 }
 const NHU = 0xf3ecd2, PHOI = 0xf6efb8, LAMAM = 0xf8f0cf;
 /** Hạt: vỏ hai nửa, nội nhũ (nếu có), phôi. */
@@ -139,11 +139,12 @@ function caHat() {
 // ── 4. Đậu ván trắng: quả đậu ───────────────────────────────────────────────
 const DV = { L: 6.2, W: 1.65 };
 function dauQua() {
+  const DL = [luoi(90), luoi(24) * 2];
   const b = new Qua({ dir: [1, 0.12, 0.35], ngangY: 3.05 }), { L, W } = DV, k = 0.1, cx = (s) => k * (4 * (s - 0.5) ** 2) * L * 0.55, rong = (s) => W / 2 * Math.pow(sin((PI / 2) * min(1, 0.05 + s / 0.6)), 1.15) * Math.pow(max(0, 1 - Math.pow(max(0, (s - 0.5) / 0.5), 3.4)), 0.8) * min(1, s / 0.01), HS = [0.33, 0.48, 0.63, 0.78];
   const day = (s, u) => { let d = 0.13; HS.forEach((h) => { d += 0.15 * exp(-(((s - h) / 0.055) ** 2) - (u / 0.55) ** 2); }); return d * Math.sqrt(max(0, 1 - u * u)) * min(1, rong(s) / 0.3); };
   const mat = (s, u, d, t) => [d * max(0.0015, day(s, u) - t), s * L, cx(s) - u * (rong(s) - 0.03 * (t > 0 ? 1 : 0))];
   const V = tissue({ tex: { stops: [[0, '#b7c97e'], [0.5, '#cfdc9a'], [1, '#bccb86']], veins: 11, vein: 'rgba(120,150,70,0.3)' }, rough: 0.6, glow: 0.12 });
-  [1, -1].forEach((d) => b.khoi('manh-vo', 'Q1', [[huong(weldSeam(grid(90, 48, (s, v) => (v < 0.5 ? mat(s, -cos(v * TAU), d, 0) : mat(s, cos((v - 0.5) * TAU), d, 0.045))), 90, 48)), V, 0xe3ebbd]], { a: d > 0 ? 90 : 270, no: [d * 0.2, 0, 0] }));
+  [1, -1].forEach((d) => b.khoi('manh-vo', 'Q1', [[huong(weldSeam(grid(DL[0], DL[1], (s, v) => (v < 0.5 ? mat(s, -cos(v * TAU), d, 0) : mat(s, cos((v - 0.5) * TAU), d, 0.045))), ...DL)), V, 0xe3ebbd]], { a: d > 0 ? 90 : 270, no: [d * 0.2, 0, 0] }));
   HS.forEach((h, i) => { const y = h * L, z = cx(h), S = doi(than(0.72, 0.9, 0.34), 0, y, z + 0.04); b.khoi('hat', 'X2', [[dac(S, 0, 24, 28), mau(0xf6f1df, { coat: 0.3, rough: 0.45, glow: 0.12 }), 0xfbf7e6], [merge([que([[0, y - 0.24, z - 0.36], [0, y, z - 0.43], [0, y + 0.24, z - 0.36]], 0.055, 20), que([[0, y + 0.02, z - 0.45], [0, y + 0.05, z - 0.54], [0, y + 0.03, z - 0.62]], 0.028, 12)]), mau(0xffffff, { glow: 0.3 }), 0xffffff, { part: 'ao-hat', w: 'X1' }]], { no: [0, 0, 0.0], a: 0, y: 0 }); });
   const m = cx(1); b.khoi('mo-qua', 'U', [[que([[0, L - 0.08, m], [0, L + 0.1, m - 0.05], [0, L + 0.26, m - 0.28]], 0.035, 16), mau(0xa9b878), 0xd8dfae]], { fixed: true });
   return b.cuong([[0, 0.06, cx(0)], [0, -0.3, cx(0) + 0.05], [0, -0.7, cx(0) + 0.25]], 0.085).lat();

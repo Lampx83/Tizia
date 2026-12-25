@@ -241,7 +241,8 @@ function buoi() {
   return b.cuong(c, 0.12, T);
 }
 // ── Vòng giả, tán, ngù ─────────────────────────────────────────────────────
-function ichMau() {
+/** qua: cành đã kết quả, các vòng chỉ còn đài khô mang quả nhỏ bên trong. */
+function ichMau(qua = false) {
   const b = new Canh({ tilt: 2, dir: [0.16, 0.3, 1] }), F = khuon('ich-mau', 0.2), T = xanh(0x8b8570, { rough: 0.75 }), M = leafMat('#43693a', { n: 9, rough: 0.7, coat: 0.03, bump: 1.4, lung: 0.55, vein: 'rgba(190,212,160,0.34)' }), rnd = rng('ich mau');
   // thân vuông, bốn mặt có rãnh dọc, ám tím ở góc
   b.truc([[0, -11, 0], [0, -4, 0], [0, 4.6, 0]], (t) => 0.31 - 0.2 * t, T, 4).truc([[0, -11, 0], [0, -4, 0], [0, 4.5, 0]], (t) => (0.31 - 0.2 * t) * 0.82, xanh(0x9aa873, { rough: 0.7 }), 8);
@@ -255,17 +256,18 @@ function ichMau() {
     const x = kieu === 'x', L = x ? 7.8 * k : k; b.laUon(M, { list: x ? xe(k, w) : dai(k, w, rang), L, ang: x ? [[0, a], [0.4, a + 20], [1, a + 62]] : [[0, a], [0.35, a + 14], [1, a + (a > 30 ? 56 : 30)]], pet: x ? 1.8 * k : 0.12, th: th + q + rnd() * 8, y, r: 0.16, rp: x ? 0.075 : 0.05, col: 0x7f9466, mang: 0.24 });
   }));
   // vòng hoa: quả cầu gai của đài và lá bắc nhọn, mỗi lúc chỉ nở vài hoa
-  const nau = tissue({ tex: { stops: [[0, '#8d9a66'], [0.5, '#8a7a62'], [1, '#6f4c52']], veins: 5, vein: 'rgba(60,30,40,0.3)' }, rough: 0.75, glow: 0.05 }), non = tissue({ tex: { stops: [[0, '#8fae5c'], [0.7, '#a3b46e'], [1, '#a87f6c']], veins: 5, vein: 'rgba(80,90,40,0.3)' }, rough: 0.7, glow: 0.06 });
+  const nau = tissue({ tex: { stops: qua ? [[0, '#a8976a'], [0.5, '#b09a72'], [1, '#8c6e50']] : [[0, '#8d9a66'], [0.5, '#8a7a62'], [1, '#6f4c52']], veins: 5, vein: 'rgba(60,30,40,0.3)' }, rough: 0.75, glow: 0.05 }), non = tissue({ tex: { stops: [[0, '#8fae5c'], [0.7, '#a3b46e'], [1, '#a87f6c']], veins: 5, vein: 'rgba(80,90,40,0.3)' }, rough: 0.7, glow: 0.06 });
   const dg = tube({ prof: [[0.05, 0], [0.13, 0.08], [0.16, 0.35], [0.27, 0.74]], edge: teeth(5, 0.42, 0.5), nu: 6, nv: 20 }), gai = sweep([[0, 0, 0], [0, 0.3, 0.02], [0, 0.6, -0.02]], (t) => 0.02 * (1.05 - t), 4, 4);
-  const hong = tissue({ tex: vang([[0, '#f7e3ee'], [1, '#e7a3cc']], 'rgba(180,60,130,0.2)'), glow: 0.3, trans: 0.6 }), nuH = blob(0.14, 0.2, 0.15, [0, 0.82, -0.02], 9);
+  const hong = tissue({ tex: vang([[0, '#f7e3ee'], [1, '#e7a3cc']], 'rgba(180,60,130,0.2)'), glow: 0.3, trans: 0.6 }), nuH = blob(0.14, 0.2, 0.15, [0, 0.82, -0.02], 9), hachN = qua ? manh([merge([[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => blob(0.05, 0.12, 0.05, [x * 0.052, 0.42, z * 0.052], 6))), tissue({ color: 0x5d4028, rough: 0.8 })]) : null;
   [[-6, 1, 6], [-3.6, 1, 3], [-1.9, 1, 7], [-0.6, 0.98, 7], [0.5, 0.92, 6], [1.4, 0.84, 4], [2.2, 0.74, 0], [2.9, 0.64, 0], [3.5, 0.54, 0], [4, 0.44, 0], [4.4, 0.34, 0]].forEach(([y, k, no], v) => {
-    const D = [], H = [], m = v > 5 ? non : nau, lech = v * 37; let c = 0;
+    if (qua) no = 0; const D = [], H = [], Q = [], m = v > (qua ? 8 : 5) ? non : nau, lech = v * 37; let c = 0;
     [[9, -26, 0], [12, 4, 15], [10, 32, 5], [6, 58, 20]].forEach(([n, len, s], hang) => { for (let i = 0; i < n; i++) {
       const th = s + lech + i * 360 / n + (rnd() - 0.5) * 9, a = 90 - len + (rnd() - 0.5) * 8, d = huong(th, a), p = [d[0] * 0.24, d[1] * 0.3, d[2] * 0.24], mo = hang === 1 || hang === 2 ? (c++ * 7) % 22 < no : false;
       D.push([manh([dg, m]), p, d, 1], [manh([gai, m]), p, huong(th + 13, a + 9), 1]);
+      if (qua && (hang === 1 || hang === 2) && v < 9) Q.push([hachN, p, d, 1]);
       if (mo) H.push([F, p.map((q, e) => q + d[e] * 0.3), d, 1.1]); else if (no && hang && (c + i) % 3 === 0) D.push([manh([nuH, hong]), p, d, 1]);
     } });
-    b.dat('nu', gop(D), [0, y + 0.3 * k, 0], [0, 1, 0], k); if (H.length) b.dat('hoa', gop(H), [0, y + 0.3 * k, 0], [0, 1, 0], k);
+    b.dat(qua ? 'dai' : 'nu', gop(D), [0, y + 0.3 * k, 0], [0, 1, 0], k); if (Q.length) b.dat('qua-chin', gop(Q), [0, y + 0.3 * k, 0], [0, 1, 0], k); if (H.length) b.dat('hoa', gop(H), [0, y + 0.3 * k, 0], [0, 1, 0], k);
   });
   return b;
 }
@@ -317,8 +319,8 @@ function layOn() {
   return b;
 }
 Object.assign(FLOWERS, {
-  'tieu-hoi:cum': tieuHoi,
-  'dam-but:canh': damBut, 'dua-can:canh': duaCan, 'ca-doc-duoc:canh': caDocDuoc, 'dau-van-trang:canh': dauVan, 'cai-canh:canh': caiCanh, 'ich-mau:canh': ichMau, 'bach-hop:canh': bachHop,
+  'tieu-hoi:cum': tieuHoi, 'ich-mau:canh': () => ichMau(),
+  'dam-but:canh': damBut, 'dua-can:canh': duaCan, 'ca-doc-duoc:canh': caDocDuoc, 'dau-van-trang:canh': dauVan, 'cai-canh:canh': caiCanh, 'bach-hop:canh': bachHop,
   'rieng:canh': rieng, 'cuc-hoa-vang:canh': cucHoaVang, 'sen:canh': sen, 'muop-dang:canh': muopDang, 'buoi:canh': buoi, 'dao:canh': dao, 'lay-on:canh': layOn,
 });
-export { khuon, manh, nuHoa, gop, cong, Canh, laXoe, doi, vang, xanh, huong, theDat };
+export { ichMau, laBuoi, laSen, khuon, manh, nuHoa, gop, cong, Canh, laXoe, doi, vang, xanh, huong, theDat };

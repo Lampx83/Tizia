@@ -11,6 +11,7 @@ import './canh.js';
 import './canh-2.js';
 import './qua-hat.js';
 import './qua-hat-2.js';
+import './canh-qua.js';
 import { clearTex, rng } from './botany.js';
 
 const VIEW = 6;                       // hoa luôn được phóng về ~6 đơn vị cảnh
@@ -107,7 +108,9 @@ class FlowerLab {
     const c = {}; this.bloom.organs.forEach((o) => { const g = o.userData.organ; if (g.fixed) return; const k = c[g.part] ||= { part: g.part, w: g.w, total: 0, out: 0, n: 0 }; k.total++; k.n += g.n; if (o.userData.out) k.out++; });
     return { parts: Object.values(c), cm: this.bloom.size };
   }
-  report() { this.cb.onChange?.(this.info()); }
+  /** Tên các bộ phận của mẫu, kể cả phần cố định trên cành (không gắp được). */
+  phan() { return [...new Set(this.bloom.organs.map((o) => o.userData.organ.part))]; }
+  report() { this.cb.onChange?.({ ...this.info(), phan: this.phan() }); }
 
   hit(e) {
     if (!this.bloom) return null; const q = this.renderer.domElement.getBoundingClientRect();

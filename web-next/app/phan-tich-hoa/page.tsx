@@ -13,7 +13,7 @@ type Dap = { doiXung: string | string[]; gioi: string; K?: string[]; C?: string[
 type Qua = { ten: string; mo: string; hat: string; dung?: string; dap: Record<string, string[]>; bo: Record<string, { ten: string; mo: string }>; luuY: string[]; nguon: string[] };
 type Mau = {
   id: string; ten: string; la: string; ho: string; hoVi: string; lop: string; he?: string; mua: string; boPhanDung: string;
-  mau: { id: string; ten: string }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh?: string; epi?: boolean; phu?: { E?: string };
+  mau: { id: string; ten: string }[]; canh?: { id: string; kieu: string; so: string; mo: string }; canhQua?: { id: string; kieu: string; so?: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh?: string; epi?: boolean; phu?: { E?: string };
   vong?: Record<string, string>; so: SoDo; cat: Cat; dauHieu: string[]; luuY: string[]; nguon: string[]; qua?: Qua;
 };
 type Buoc = { id: number; goi?: string; a: [string, string | number]; b: [string, string | number] };
@@ -29,6 +29,8 @@ declare global { interface Window { TiziaFlowerLab?: { create(el: HTMLElement, c
 const VONG: Record<string, string> = { E: 'Đài phụ', B: 'Lá bắc', K: 'Đài', P: 'Bao hoa', C: 'Tràng', A: 'Nhị', D: 'Đĩa mật', G: 'Nhụy' };
 const VONG_QUA: Record<string, string> = { B: 'Mày hoa', K: 'Bao hoa còn lại', Q1: 'Vỏ quả', Q2: 'Vỏ quả giữa', Q3: 'Phần trong', Q4: 'Vách, trục', X1: 'Phần phụ của hạt', X2: 'Hạt, vỏ hạt', X3: 'Nội nhũ, ngoại nhũ', X4: 'Cây mầm' };
 const TREN_CANH: Record<string, string> = { hoa: 'Hoa đã nở', 'hoa-duc': 'Hoa đực', 'hoa-cai': 'Hoa cái', nu: 'Nụ', la: 'Lá', truc: 'Trục mang hoa', mau: 'Mấu trên trục', cuong: 'Cuống hoa', 'tan-con': 'Tán con', 'cuong-la': 'Cuống lá', qua: 'Quả non', 'la-bac': 'Lá bắc', 'tua-cuon': 'Tua cuốn', 'choi-la': 'Chồi lá chưa mở', gai: 'Gai ở nách lá', 'mat-nuoc': 'Mặt nước', coc: 'Cọc cho dây quấn', 'be-chia': 'Bẹ chìa (lá kèm dính thành ống)', 'la-kem': 'Lá kèm', cu: 'Rễ củ, thân rễ', mo: 'Mo', than: 'Thân', 'be-la': 'Bẹ lá', guong: 'Gương sen (đế hoa lớn lên)', giot: 'Giọt nước đọng trên lá' };
+// Trên cành mang quả, vài bộ phận đổi tên so với lúc còn hoa
+const TREN_CANH_QUA: Record<string, string> = { ...TREN_CANH, 'qua-chin': 'Quả chín', 'qua-non': 'Quả non', cuong: 'Cuống quả', truc: 'Trục mang quả', dai: 'Đài khô còn lại', dau: 'Đế và tổng bao còn lại', mo: 'Phần mo khô còn lại', 'la-bac': 'Lá bắc khô', guong: 'Gương sen non', 'guong-gia': 'Gương sen già', 'nhanh-kho': 'Đầu nhánh, chỗ hoa đực đã rụng' };
 const LUA: Record<string, [string, string][]> = {
   doiXung: [['deu', 'Hoa đều *'], ['khong-deu', 'Hoa không đều ↑']],
   gioi: [['luong', 'Lưỡng tính ⚥'], ['duc', 'Đực ♂'], ['cai', 'Cái ♀']],
@@ -88,7 +90,7 @@ export default function Page() {
   const [khoa, setKhoa] = React.useState<Khoa | null>(null);
   const [id, setId] = React.useState(''); const [mauId, setMauId] = React.useState('');
   const [an, setAn] = React.useState(false);
-  const [parts, setParts] = React.useState<Part[]>([]); const [pick, setPick] = React.useState<Pick>(null);
+  const [parts, setParts] = React.useState<Part[]>([]); const [phanCanh, setPhanCanh] = React.useState<string[]>([]); const [pick, setPick] = React.useState<Pick>(null);
   const [tool, setTool] = React.useState('xem'); const [cut, setCut] = React.useState(false); const [ngang, setNgang] = React.useState(false); const [no, setNo] = React.useState(0);
   const [p, setP] = React.useState<Phieu>({}); const [dia, setDia] = React.useState(''); const [dias, setDias] = React.useState<Mau[]>([]);
   const [duong, setDuong] = React.useState<number[]>([1]); const [hoKq, setHoKq] = React.useState('');
@@ -118,7 +120,7 @@ export default function Page() {
       if (huy || lab.current || !box.current || !window.TiziaFlowerLab) return;
       try {
         lab.current = window.TiziaFlowerLab.create(box.current, {
-          onPick: setPick, onChange: (i: { parts: Part[] }) => setParts(i.parts),
+          onPick: setPick, onChange: (i: { parts: Part[]; phan: string[] }) => { setParts(i.parts); setPhanCanh(i.phan); },
           onScale: (pxCm: number) => {
             const nice = [20, 10, 5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01].find((c) => c * pxCm <= 130) || 0.01;
             if (sBar.current) sBar.current.style.width = nice * pxCm + 'px';
@@ -136,7 +138,7 @@ export default function Page() {
     window.addEventListener('tizia-flower-lab', start);
     if (window.TiziaFlowerLab) start();
     else if (!document.getElementById('tizia-flower-lab')) {
-      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=16';
+      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=17';
       sc.onerror = () => setLoi('Không tải được phần dựng hình 3D. Kiểm tra mạng rồi tải lại trang.'); document.head.appendChild(sc);
     }
     return () => { huy = true; window.removeEventListener('tizia-flower-lab', start); lab.current?.dispose(); lab.current = null; setReady(false); };
@@ -145,7 +147,7 @@ export default function Page() {
   React.useEffect(() => {
     if (!ready || !mauId || !lab.current) return;
     const quaHat = /:(qua|qua-gia|hat)$/.test(mauId);
-    setPick(null); setCut(false); setNo(0); if (quaHat) setNgang(false); if (/:canh$|^tieu-hoi:cum$/.test(mauId)) { setTool('xem'); setNgang(false); }
+    setPick(null); setCut(false); setNo(0); if (quaHat) setNgang(false); if (/:canh(-qua)?$|^tieu-hoi:cum$/.test(mauId)) { setTool('xem'); setNgang(false); }
     try { lab.current.load(mauId, an ? { E: 'Vòng 1', B: 'Vòng', K: 'Vòng', P: 'Vòng', C: 'Vòng', A: 'Vòng', D: 'Vòng', G: 'Vòng trong cùng' } : quaHat ? VONG_QUA : { ...VONG, ...items?.find((x) => x.id === id)?.vong }); } catch { setLoi('Mẫu này chưa dựng được, hãy chọn mẫu khác.'); }
   }, [ready, mauId, an, id, items]);
   React.useEffect(() => { lab.current?.setTool(tool); }, [tool, ready]);
@@ -182,8 +184,8 @@ export default function Page() {
   const boCua = (x: string) => (laQua ? m?.qua?.bo[x] : m?.bo[x]);
   const catNgang = () => { if (!laQua) { setNgang(!ngang); return; } lab.current?.cut(ngang ? false : 'ngang'); setNgang(!ngang); setCut(false); };
   const catDoc = () => { lab.current?.cut(!cut); setCut(!cut); if (laQua) setNgang(false); };
-  const cum = m?.canh?.id === mauId ? m.canh : null, canh = !!cum;
-  const hien = !an || cham, bo = canh && pick && TREN_CANH[pick.part] ? { ten: TREN_CANH[pick.part], mo: '' } : pick ? boCua(pick.part) : null, buoc = khoa?.buoc.find((b) => b.id === duong[duong.length - 1]);
+  const coQua = !!m?.canhQua && m.canhQua.id === mauId, cum = coQua ? m!.canhQua! : m?.canh?.id === mauId ? m.canh : null, canh = !!cum, nhanCanh = coQua ? TREN_CANH_QUA : TREN_CANH;
+  const hien = !an || cham, bo = canh && pick && nhanCanh[pick.part] ? { ten: nhanCanh[pick.part], mo: '' } : pick ? boCua(pick.part) : null, buoc = khoa?.buoc.find((b) => b.id === duong[duong.length - 1]);
   const chonKhoa = (d: string | number) => { if (typeof d === 'number') setDuong((x) => [...x, d]); else setHoKq(d); };
   // các lựa chọn đã bấm trong khoá, và bước đầu tiên lệch với mẫu (chỉ báo khi tên loài đang hiện)
   const daChon = [...duong.slice(1), ...(hoKq ? [hoKq] : [])].map((toi, i) => { const b = khoa?.buoc.find((x) => x.id === duong[i]); return !b ? '' : b.a[1] === toi ? b.a[0] : /^Không như vậy/.test(b.b[0]) ? `Không phải: ${b.a[0].charAt(0).toLowerCase()}${b.a[0].slice(1)}` : b.b[0]; });
@@ -235,7 +237,7 @@ export default function Page() {
           </div>
 
           <div className={`${css.tools} ${cum ? css.toolsCanh : ''}`}>
-            {cum ? <div className={css.cum}><CumHoa so={cum.so} /></div> : <div className={css.bar}>
+            {cum ? (cum.so ? <div className={css.cum}><CumHoa so={cum.so} /></div> : null) : <div className={css.bar}>
               <SimButton primary={tool === 'xem'} onClick={() => setTool('xem')}>👆 Xem</SimButton>
               <SimButton primary={tool === 'gap'} onClick={() => { setTool('gap'); say('Chạm vào từng bộ phận để gắp ra bảng. Chạm vào bộ phận trên bảng để đặt lại.'); }}>🥢 Kẹp gắp</SimButton>
               <SimButton primary={cut} onClick={catDoc}>🔪 Bổ dọc</SimButton>
@@ -295,9 +297,9 @@ export default function Page() {
             </> : null}
 
             {tab === 'tach' ? <>
-              <SimButton onClick={() => lab.current?.pluckWhorl(vongCon.length ? parts.find((x) => x.out < x.total)?.w : undefined)}>🥢 Gắp cả vòng tiếp theo</SimButton>
+              {canh ? null : <SimButton onClick={() => lab.current?.pluckWhorl(vongCon.length ? parts.find((x) => x.out < x.total)?.w : undefined)}>🥢 Gắp cả vòng tiếp theo</SimButton>}
               <table className={css.count}><tbody>
-                {parts.map((x, i) => <tr key={x.part}><td>{hien ? <><b>{boCua(x.part)?.ten || TREN_CANH[x.part] || x.part}</b><br /><span className={css.muted}>{boCua(x.part)?.mo}</span></> : `Bộ phận ${i + 1}`}</td><td>{x.out}/{x.total}</td></tr>)}
+                {canh ? phanCanh.map((x) => <tr key={x}><td><b>{nhanCanh[x] || x}</b></td></tr>) : parts.map((x, i) => <tr key={x.part}><td>{hien ? <><b>{boCua(x.part)?.ten || nhanCanh[x.part] || x.part}</b><br /><span className={css.muted}>{boCua(x.part)?.mo}</span></> : `Bộ phận ${i + 1}`}</td><td>{x.out}/{x.total}</td></tr>)}
               </tbody></table>
             </> : null}
 

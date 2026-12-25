@@ -5,17 +5,18 @@ import { readFileSync } from 'node:fs';
 import { FLOWER_SPECIMENS, FLOWER_KEY } from '../../public/js/scenarios/_data/pharm-phan-tich-hoa.js';
 
 const doc = (f) => readFileSync(new URL(`../../web-next/public/sim3d/${f}.js`, import.meta.url), 'utf8');
-const src = doc('flowers'), src2 = doc('flowers-2'), canh2 = doc('canh-2'), quaHat2 = doc('qua-hat-2');
+const src = doc('flowers'), src2 = doc('flowers-2'), canh2 = doc('canh-2'), quaHat2 = doc('qua-hat-2'), canhQua = doc('canh-qua');
 
 const canh = readFileSync(new URL('../../web-next/public/sim3d/canh.js', import.meta.url), 'utf8');
 const quaHat = readFileSync(new URL('../../web-next/public/sim3d/qua-hat.js', import.meta.url), 'utf8');
 const figs = readFileSync(new URL('../../web-next/app/phan-tich-hoa/figures.tsx', import.meta.url), 'utf8');
 
 test('mỗi mẫu có mô hình 3D và đủ mục phiếu', () => {
-  const models = new Set([...(src.slice(src.indexOf('export const FLOWERS')) + canh.slice(canh.indexOf('Object.assign(FLOWERS')) + [quaHat, src2, canh2, quaHat2].map((x) => x.slice(x.indexOf('Object.assign(FLOWERS'))).join('\n')).matchAll(/'([\w-]+(?::[\w-]+)?)':|\b(rieng|sen|buoi|dao|cau)\b/g)].map((m) => m[1] || m[2]));
+  const models = new Set([...(src.slice(src.indexOf('export const FLOWERS')) + canh.slice(canh.indexOf('Object.assign(FLOWERS')) + [quaHat, src2, canh2, quaHat2, canhQua].map((x) => x.slice(x.indexOf('Object.assign(FLOWERS'))).join('\n')).matchAll(/'([\w-]+(?::[\w-]+)?)':|\b(rieng|sen|buoi|dao|cau)\b/g)].map((m) => m[1] || m[2]));
   for (const s of FLOWER_SPECIMENS) {
     for (const v of s.mau) assert.ok(models.has(v.id), `thiếu mô hình ${v.id}`);
-    assert.deepEqual(s.mau.map((v) => v.ten), ['Cành mang hoa', 'Hoa', 'Quả', 'Hạt'], `${s.id}: thanh chọn chỉ có bốn mục, mỗi mục một mẫu`);
+    assert.deepEqual(s.mau.map((v) => v.ten), ['Cành mang hoa', 'Hoa', 'Cành mang quả', 'Quả', 'Hạt'], `${s.id}: thanh chọn chỉ có năm mục, mỗi mục một mẫu`);
+    assert.ok(s.mau.some((v) => v.id === s.canhQua.id) && s.canhQua.kieu && s.canhQua.mo, `${s.id}: thiếu cành mang quả`);
     assert.ok(s.mau.some((v) => v.id === s.canh.id) && s.canh.kieu && s.canh.mo, `${s.id}: thiếu cảnh trên cành`);
     assert.ok(figs.includes(`so === '${s.canh.so}'`), `${s.id}: thiếu sơ đồ cụm hoa ${s.canh.so}`);
     const d = s.dap;

@@ -143,17 +143,19 @@ function cau() {
 const khuonCai = () => khuon(() => { const h = FLOWERS.cau(); h.organs = h.organs.filter((o) => o.userData.organ.part !== 'hoa-duc' && o.userData.organ.w !== 'A'); return h; }, 0.22);
 
 // Đại mạch: bông kép, mỗi mấu 3 bông nhỏ, râu dài; lá có bẹ ôm thân
-function daiMach() {
-  const b = new Canh({ tilt: 0, lean: -5, dir: [0.34, 0.08, 1] }), T = xanh(0x94ac5c), la = (c1, c2, v = 5) => tissue({ tex: { stops: [[0, c1], [1, c2]], veins: v, parallel: true, vein: 'rgba(236,244,196,0.5)' }, glow: 0.08, rough: 0.55 }), rnd = rng('dai mach canh');
+/** chin: bông đã chín vàng, hạt căng giữa hai mày hoa. */
+function daiMach(chin = false) {
+  const b = new Canh({ tilt: 0, lean: -5, dir: [0.34, 0.08, 1] }), T = xanh(chin ? 0xcdb26a : 0x94ac5c), la = (c1, c2, v = 5) => tissue({ tex: { stops: [[0, c1], [1, c2]], veins: v, parallel: true, vein: 'rgba(236,244,196,0.5)' }, glow: 0.08, rough: 0.55 }), rnd = rng('dai mach canh');
   b.truc([[0.2, -15, 0], [0, -6, 0], [0, 0, 0], [0.12, 8.4, 0]], (t) => 0.17 - 0.09 * t, T);
   const sp = spine(1.05, [[0, 16], [0.5, 4], [1, 2]])(1), vo = merge([petal({ L: 1.05, W: 0.62, claw: 0.55, m: 0.42, e: 0.14, er: 0.08, ek: 1, ang: [[0, 16], [0.5, 4], [1, 2]], cup: 0.7, nu: 12, nv: 8 }).translate(0, 0, -0.06), petal({ L: 1, W: 0.5, claw: 0.55, m: 0.42, e: 0.2, er: 0.1, ek: 1, ang: [[0, 14], [0.5, 3], [1, 0]], cup: 0.6, nu: 10, nv: 6 }).rotateY(PI).translate(0, 0, 0.05)]), rau = (L) => sweep([[0, sp.y - 0.05, -sp.r - 0.05], [0, sp.y + L * 0.5, -sp.r - 0.35], [0, sp.y + L, -sp.r - 1]], (t) => 0.03 * (1.1 - 0.8 * t), 10, 4), mb = merge([-1, 1].map((s) => merge([petal({ L: 0.5, W: 0.08, claw: 0.85, m: 0.3, e: 0.2, er: 0.1, ek: 1, ang: 12, nu: 5, nv: 4 }), sweep([[0, 0.46, -0.1], [0, 0.8, -0.18], [0, 1.2, -0.26]], (t) => 0.01 * (1.15 - t), 4, 4)]).translate(0, 0, -0.1).rotateY(s * 50 * RAD)));
-  const V = la('#7f9f4e', '#a9bf6c'), R = la('#a3b862', '#ccd088', 1), nhi = [mau(0xf0f0dc), mau(0xe8d25c, { rough: 0.8 })], tua = manh([merge([-1, 1].map((s) => sweep([[s * 0.1, 0.9, 0], [s * 0.3, 1.02, -0.02], [s * 0.4, 0.8, -0.02]], 0.009, 5, 4))), nhi[0]], [merge([-1, 1].map((s) => placed(antherGeo(0.3, 0.075), 0, 0, 0.68).translate(s * 0.4, 0, -0.02))), nhi[1]]), H = [];
-  for (let i = 0; i < 22; i++) { const y = 0.3 + i * 0.36, k = i < 2 ? 0.75 : i > 18 ? lerp(1, 0.7, (i - 18) / 3) : 1, mat = i % 2 ? 90 : 270; [-46, 0, 46].forEach((da) => { const th = mat + da, d = huong(th, da ? 25 : 21), p = [sin(th * RAD) * 0.1, y, -cos(th * RAD) * 0.1], L = lerp(11.5, 9.5, i / 21) + rnd(), hinh = manh([vo, V], [mb, V], [rau(L), R]);
-    H.push([hinh.map((t) => ({ geo: t.geo.clone().rotateY(0), mat: t.mat })), p, d, k]); if (i > 6 && i < 15 && (i + da) % 3 !== 0) H.push([tua, p, d, k]); }); }
-  b.dat('hoa', gop(H), [0, 0, 0], [0, 1, 0]);
-  const M = leafMat('#5c8a3c', { n: 1, rough: 0.6, coat: 0.05, vein: 'rgba(210,226,160,0.35)' });
-  [[-5.5, 96, 15, 1.15], [-11, 262, 18, 1.4]].forEach(([y, th, L, W]) => { b.add({ part: 'la', w: 'L', fixed: true, th, r: 0.16, y }, mesh(petal({ L, W, claw: 0.8, m: 0.25, e: 0.02, er: 0.02, ek: 1, fold: 0.1, cup: 0.1, pleat: 0.01, pn: 9, ang: [[0, 24], [0.35, 48], [1, 118]], nu: 50, nv: 12 }), M)); b.add({ part: 'be-la', w: 'U', fixed: true }, mesh(sweep([[0.02, y - 4.2, 0], [0.01, y - 2, 0], [0, y + 0.1, 0]], (t) => 0.2 + 0.03 * t, 12, 14), la('#86a854', '#9cb966', 11))); });
+  const V = chin ? la('#c9a552', '#e0c078') : la('#7f9f4e', '#a9bf6c'), R = chin ? la('#d2b365', '#ead296', 1) : la('#a3b862', '#ccd088', 1), hatT = blob(0.16, 0.42, 0.17, [0, 0.52, -0.07], 9), nhi = [mau(0xf0f0dc), mau(0xe8d25c, { rough: 0.8 })], tua = manh([merge([-1, 1].map((s) => sweep([[s * 0.1, 0.9, 0], [s * 0.3, 1.02, -0.02], [s * 0.4, 0.8, -0.02]], 0.009, 5, 4))), nhi[0]], [merge([-1, 1].map((s) => placed(antherGeo(0.3, 0.075), 0, 0, 0.68).translate(s * 0.4, 0, -0.02))), nhi[1]]), H = [];
+  for (let i = 0; i < 22; i++) { const y = 0.3 + i * 0.36, k = i < 2 ? 0.75 : i > 18 ? lerp(1, 0.7, (i - 18) / 3) : 1, mat = i % 2 ? 90 : 270; [-46, 0, 46].forEach((da) => { const th = mat + da, d = huong(th, da ? 25 : 21), p = [sin(th * RAD) * 0.1, y, -cos(th * RAD) * 0.1], L = lerp(11.5, 9.5, i / 21) + rnd(), hinh = manh([chin ? merge([vo, hatT]) : vo, V], [mb, V], [rau(L), R]);
+    H.push([hinh.map((t) => ({ geo: t.geo.clone().rotateY(0), mat: t.mat })), p, d, k]); if (!chin && i > 6 && i < 15 && (i + da) % 3 !== 0) H.push([tua, p, d, k]); }); }
+  b.dat(chin ? 'qua-chin' : 'hoa', gop(H), [0, 0, 0], [0, 1, 0]);
+  const M = leafMat(chin ? '#c2ab62' : '#5c8a3c', { n: 1, rough: 0.6, coat: 0.05, vein: 'rgba(210,226,160,0.35)' });
+  [[-5.5, 96, 15, 1.15], [-11, 262, 18, 1.4]].forEach(([y, th, L, W]) => { b.add({ part: 'la', w: 'L', fixed: true, th, r: 0.16, y }, mesh(petal({ L, W, claw: 0.8, m: 0.25, e: 0.02, er: 0.02, ek: 1, fold: 0.1, cup: 0.1, pleat: 0.01, pn: 9, ang: [[0, 24], [0.35, 48], [1, 118]], nu: 50, nv: 12 }), M)); b.add({ part: 'be-la', w: 'U', fixed: true }, mesh(sweep([[0.02, y - 4.2, 0], [0.01, y - 2, 0], [0, y + 0.1, 0]], (t) => 0.2 + 0.03 * t, 12, 14), chin ? la('#cbb268', '#d8c284', 11) : la('#86a854', '#9cb966', 11))); });
   return b;
 }
 
-Object.assign(FLOWERS, { 'long-nao:canh': longNao, 'ha-thu-o:canh': haThuO, 'dau-tam:canh': dauTam, 'ca-phe:canh': caPhe, 'nhan-sam:canh': nhanSam, 'ban-ha-nam:canh': banHaNam, 'cu-mai:canh': cuMai, 'cau:canh': cau, 'dai-mach:canh': daiMach });
+Object.assign(FLOWERS, { 'long-nao:canh': longNao, 'ha-thu-o:canh': haThuO, 'dau-tam:canh': dauTam, 'ca-phe:canh': caPhe, 'nhan-sam:canh': nhanSam, 'ban-ha-nam:canh': banHaNam, 'cu-mai:canh': cuMai, 'cau:canh': cau, 'dai-mach:canh': () => daiMach() });
+export { chumKep, daiMach };

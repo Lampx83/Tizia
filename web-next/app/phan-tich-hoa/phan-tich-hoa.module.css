@@ -31,8 +31,8 @@
 .ovary { flex: none; align-self: center; width: 200px; padding: 6px; text-align: center; font-size: 13px; }
 .ovary svg { display: block; margin: 0 auto 4px; }
 .side { display: flex; flex-direction: column; min-height: 0; background: #0b1424; border-left: 1px solid rgba(255, 255, 255, 0.1); }
-.tabs { display: flex; gap: 2px; padding: 8px 8px 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
-.tabs button { flex: none; min-height: 40px; padding: 8px 11px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; font-size: 13.5px; opacity: 0.72; cursor: pointer; }
+.tabs { display: flex; gap: 0; padding: 8px 6px 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.tabs button { flex: none; min-height: 40px; padding: 8px 9px; border: 0; border-bottom: 3px solid transparent; background: none; color: inherit; font: inherit; font-size: 13.5px; opacity: 0.72; cursor: pointer; }
 .tabs button:hover { opacity: 1; }
 .tabs button[aria-selected='true'] { opacity: 1; font-weight: 700; border-color: var(--sim-accent); }
 .pane { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 16px; }
@@ -104,3 +104,4 @@
   .chu { min-height: 72px; gap: 12px; }
   .cum svg { width: 60px; height: 60px; }
 }
+@media (max-width: 420px) { .seg button { padding: 4px 9px; } }

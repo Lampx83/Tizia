@@ -30,6 +30,7 @@ export const FLOWER_SPECIMENS = [
     id: 'dam-but', ten: 'Dâm bụt', la: 'Hibiscus rosa-sinensis L.', ho: 'Malvaceae', hoVi: 'họ Bông', lop: 'lớp Ngọc lan', he: 'phân lớp Sổ, bộ Bông (Malvales)', mua: 'Hoa đỏ, rộng khoảng 10 cm',
     boPhanDung: 'Hoa, lá, vỏ rễ (kinh nghiệm dân gian)',
     canh: { id: 'dam-but:canh', kieu: 'Hoa đơn độc ở nách lá', so: 'don-nach', mo: 'Mỗi nách lá gần ngọn cành mang một hoa, thường rủ xuống. Lá mọc cách.' },
+    canhQua: { id: 'dam-but:canh-qua', kieu: 'Quả đơn độc ở nách lá', mo: 'Mỗi quả nang đứng trên cuống dài, đài và đài phụ còn lại ôm gốc. Khi khô, quả nứt lưng thành 5 mảnh. Cây trồng làm cảnh hiếm khi đậu quả.' },
     bo: {
       'dai-phu': { ten: 'Đài phụ', mo: '6–7 mảnh hẹp, dính nhau ở gốc, nằm ngoài đài chính.' },
       dai: { ten: 'Đài hoa', mo: 'Dài 2–3 cm, 5 lá đài dính nhau thành hình chuông, phủ lông.' },
@@ -50,6 +51,7 @@ export const FLOWER_SPECIMENS = [
     id: 'dua-can', ten: 'Dừa cạn', la: 'Catharanthus roseus (L.) G.Don', ho: 'Apocynaceae', hoVi: 'họ Trúc đào', lop: 'lớp Ngọc lan', he: 'phân lớp Bạc hà, bộ Cà phê (Rubiales)', mua: 'Hoa hồng, mắt hoa sẫm, rộng 3–4 cm',
     boPhanDung: 'Lá, phần trên mặt đất (nguyên liệu chiết vinblastin, vincristin)',
     canh: { id: 'dua-can:canh', kieu: 'Hoa đơn độc hoặc xim 2–3 hoa', so: 'xim', mo: 'Hoa ở ngọn và ở nách lá. Lá mọc đối chéo chữ thập.' },
+    canhQua: { id: 'dua-can:canh-qua', kieu: 'Từng đôi quả đại ở nách lá', mo: 'Mỗi hoa cho hai quả đại vì hai lá noãn rời nhau. Quả hướng lên, gốc còn đài. Khi chín, quả nứt dọc theo đường bụng, để lộ hạt đen.' },
     bo: {
       dai: { ten: 'Lá đài', mo: '5 lá đài hẹp, dài 2–6 mm, chia gần tới gốc.' },
       canh: { ten: 'Tràng hoa hình đinh', mo: '5 cánh dính thành ống dài 2,5–3 cm, họng thắt và có lông; thuỳ dài 1,2–2 cm, vặn. Nhị dính ở mặt trong ống tràng.' },
@@ -70,6 +72,7 @@ export const FLOWER_SPECIMENS = [
     id: 'ca-doc-duoc', ten: 'Cà độc dược', la: 'Datura metel L.', ho: 'Solanaceae', hoVi: 'họ Cà', lop: 'lớp Ngọc lan', he: 'phân lớp Bạc hà, bộ Cà (Solanales)', mua: 'Hoa trắng hình phễu, dài 14–20 cm',
     boPhanDung: 'Lá, hoa, hạt (cây độc, chứa atropin, scopolamin, hyoscyamin)',
     canh: { id: 'ca-doc-duoc:canh', kieu: 'Hoa đơn độc ở chạc cành', so: 'chac', mo: 'Hoa đứng thẳng, nằm giữa chỗ cành chia đôi hoặc ở nách lá.' },
+    canhQua: { id: 'ca-doc-duoc:canh-qua', kieu: 'Quả đơn độc ở chạc cành, rủ xuống', mo: 'Hoa đứng thẳng nhưng khi kết quả thì cuống cong xuống. Quả phủ gai ngắn, gốc còn vành đài. Quả ở chạc dưới chín và nứt trước.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình ống dài 4–9 cm, 5 lá đài dính nhau, miệng 5 răng.' },
       canh: { ten: 'Tràng hoa hình phễu', mo: 'Dài 14–20 cm, miệng rộng 6–10 cm, xếp nếp, 5 thuỳ có mũi nhọn.' },
@@ -89,6 +92,7 @@ export const FLOWER_SPECIMENS = [
     id: 'dau-van-trang', ten: 'Đậu ván trắng', la: 'Lablab purpureus (L.) Sweet', ho: 'Fabaceae', hoVi: 'họ Đậu', lop: 'lớp Ngọc lan', he: 'phân lớp Hoa hồng, bộ Đậu (Fabales), phân họ Đậu (Faboideae)', mua: 'Hoa trắng hình bướm, cỡ 1,5 cm',
     boPhanDung: 'Hạt (Bạch biển đậu)',
     canh: { id: 'dau-van-trang:canh', kieu: 'Chùm ở nách lá', so: 'chum-mau', mo: 'Trục chùm có các mấu phồng, mỗi mấu mang 2–5 hoa. Hoa nở từ gốc chùm lên ngọn, nên gốc chùm đã có quả dẹt cong hình liềm.' },
+    canhQua: { id: 'dau-van-trang:canh-qua', kieu: 'Chùm quả ở nách lá', mo: 'Quả đậu dẹt đính ở các mấu của trục chùm. Quả gốc chùm chín vàng trước, gần ngọn còn quả non và quả lép. Mũi quả là phần vòi nhụy còn lại.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Dài khoảng 6 mm; 2 răng trên dính hẳn vào nhau, 3 răng dưới gần đều.' },
       'canh-co': { ten: 'Cánh cờ', mo: '1 cánh lớn nhất, nằm phía sau, khi nụ thì bọc ngoài cùng.' },
@@ -111,6 +115,7 @@ export const FLOWER_SPECIMENS = [
     id: 'cai-canh', ten: 'Cải canh', la: 'Brassica juncea (L.) Czern.', ho: 'Brassicaceae', hoVi: 'họ Cải', lop: 'lớp Ngọc lan', mua: 'Hoa vàng, 4 cánh chữ thập, rộng khoảng 1,5 cm',
     boPhanDung: 'Hạt (Giới tử)',
     canh: { id: 'cai-canh:canh', kieu: 'Chùm ở ngọn, không có lá bắc', so: 'chum-ngan', mo: 'Hoa nở từ dưới lên: quả non ở dưới, hoa nở ở giữa, nụ ở đỉnh. Trục dài ra khi kết quả.' },
+    canhQua: { id: 'cai-canh:canh-qua', kieu: 'Chùm quả ở ngọn', mo: 'Trục chùm dài ra nên quả thưa dần ở phía dưới. Cuống quả choãi xiên. Quả chín từ gốc chùm lên; hai mảnh vỏ bong từ dưới, để lại vách giả mang hạt.' },
     bo: {
       'dai-giua': { ten: 'Lá đài vòng ngoài', mo: '2 lá đài phía trước và phía sau, dài 4–6 mm, toả ra.' },
       'dai-ben': { ten: 'Lá đài vòng trong', mo: '2 lá đài ở hai bên.' },
@@ -133,6 +138,7 @@ export const FLOWER_SPECIMENS = [
     id: 'ich-mau', ten: 'Ích mẫu', la: 'Leonurus japonicus Houtt.', ho: 'Lamiaceae', hoVi: 'họ Bạc hà', lop: 'lớp Ngọc lan', he: 'phân lớp Bạc hà, bộ Bạc hà (Lamiales)', mua: 'Hoa hồng tím hai môi, dài 1–1,2 cm',
     boPhanDung: 'Phần trên mặt đất; quả (Sung uý tử)',
     canh: { id: 'ich-mau:canh', kieu: 'Xim co ở nách lá', so: 'vong', mo: 'Các nhánh rất ngắn nên hoa mọc sát nhau. Lá mọc đối nên trông như hoa mọc vòng quanh thân. Càng gần ngọn các vòng càng sít nhau. Thân vuông; lá dưới xẻ 3 thuỳ sâu, lá phần mang hoa hẹp như dải.' },
+    canhQua: { id: 'ich-mau:canh-qua', kieu: 'Các vòng đài khô ở nách lá', mo: 'Tràng rụng, đài khô có 5 răng nhọn còn lại. Đáy mỗi đài chứa 4 hạch nhỏ. Vòng dưới già trước, vòng ngọn còn xanh.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình ống chuông dài 6–8 mm, 5 răng nhọn như gai.' },
       canh: { ten: 'Tràng hoa hai môi', mo: 'Dài 1–1,2 cm. Môi trên (2 cánh) thẳng, lõm, có lông; môi dưới (3 cánh) có thuỳ giữa hình tim ngược.' },
@@ -152,6 +158,7 @@ export const FLOWER_SPECIMENS = [
     id: 'bach-hop', ten: 'Bách hợp', la: 'Lilium brownii F.E.Br. ex Miellez', ho: 'Liliaceae', hoVi: 'họ Loa kèn', lop: 'lớp Hành', he: 'phân lớp Hành, bộ Loa kèn (Liliales)', mua: 'Hoa trắng hình phễu, dài 13–18 cm',
     boPhanDung: 'Vảy thân hành',
     canh: { id: 'bach-hop:canh', kieu: 'Đơn độc hoặc vài hoa gần như tán', so: 'tan', mo: 'Các cuống hoa toả ra gần cùng một chỗ ở ngọn thân. Lá mọc rải rác quanh thân.' },
+    canhQua: { id: 'bach-hop:canh-qua', kieu: 'Quả nang đứng thẳng ở ngọn thân', mo: 'Bao hoa rụng, cuống quả uốn lên nên quả hướng thẳng lên trời. Khi khô, quả nứt lưng thành 3 mảnh, hạt dẹt bay theo gió.' },
     bo: {
       'bao-ngoai': { ten: 'Phiến bao hoa vòng ngoài', mo: '3 phiến dài 13–18 cm, rộng 2–4,3 cm, mặt ngoài phớt tía, đầu cong ra.' },
       'bao-trong': { ten: 'Phiến bao hoa vòng trong', mo: '3 phiến rộng hơn, 3,4–5 cm, gốc có tuyến mật.' },
@@ -172,6 +179,7 @@ export const FLOWER_SPECIMENS = [
     id: 'rieng', ten: 'Riềng', la: 'Alpinia officinarum Hance', ho: 'Zingiberaceae', hoVi: 'họ Gừng', lop: 'lớp Hành', he: 'phân lớp Thài lài, bộ Gừng (Zingiberales)', mua: 'Hoa trắng, cánh môi sọc đỏ, cỡ 3 cm',
     boPhanDung: 'Thân rễ (Cao lương khương)',
     canh: { id: 'rieng:canh', kieu: 'Chùm ở ngọn', so: 'chum', mo: 'Chùm đứng thẳng, cuống hoa rất ngắn, nở từ dưới lên. Lá xếp hai dãy.' },
+    canhQua: { id: 'rieng:canh-qua', kieu: 'Chùm quả ở ngọn', mo: 'Quả hình cầu cỡ 1 cm, cuống rất ngắn, chín đỏ từ dưới lên. Đỉnh quả còn ống đài khô vì bầu dưới.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: '3 lá đài dính thành ống ngắn, có lông, miệng 3 răng.' },
       canh: { ten: 'Tràng hoa', mo: 'Ống tràng ngắn, 3 thuỳ dài khoảng 1,5 cm, thuỳ giữa hình mũ.' },
@@ -193,6 +201,7 @@ export const FLOWER_SPECIMENS = [
     id: 'cuc-hoa-vang', ten: 'Cúc hoa vàng', la: 'Chrysanthemum indicum L.', ho: 'Asteraceae', hoVi: 'họ Cúc', lop: 'lớp Ngọc lan', he: 'phân lớp Cúc, bộ Cúc (Asterales)', mua: 'Cụm hoa đầu màu vàng, rộng 3–4 cm',
     boPhanDung: 'Cụm hoa (Flos Chrysanthemi indici)',
     canh: { id: 'cuc-hoa-vang:canh', kieu: 'Ngù đầu', so: 'ngu', mo: 'Mỗi “bông” là một cụm hoa đầu. Cuống dài ngắn khác nhau nên các đầu nằm gần ngang nhau.' },
+    canhQua: { id: 'cuc-hoa-vang:canh-qua', kieu: 'Các đầu mang quả xếp thành ngù', mo: 'Hoa lưỡi héo rồi rụng, tổng bao khô còn lại. Quả đóng rất nhỏ, xếp kín trên đế, không có mào lông.' },
     bo: {
       canh: { ten: 'Tràng hình ống', mo: '5 cánh dính thành ống, miệng 5 thuỳ nhỏ.' },
       nhi: { ten: 'Nhị dính bao phấn', mo: '5 nhị: chỉ nhị rời, dính trên ống tràng; bao phấn dính nhau thành ống quanh vòi.' },
@@ -211,6 +220,7 @@ export const FLOWER_SPECIMENS = [
     id: 'tieu-hoi', ten: 'Tiểu hồi', la: 'Foeniculum vulgare Mill.', ho: 'Apiaceae', hoVi: 'họ Hoa tán', lop: 'lớp Ngọc lan', he: 'phân lớp Cúc, bộ Hoa tán (Apiales)', mua: 'Tán kép, hoa vàng rất nhỏ (vài mm)',
     boPhanDung: 'Quả',
     canh: { id: 'tieu-hoi:cum', kieu: 'Tán kép', so: 'tan-kep', mo: 'Các tia toả ra từ một điểm, đầu mỗi tia lại mang một tán con. Lá xẻ nhiều lần thành sợi mảnh.' },
+    canhQua: { id: 'tieu-hoi:canh-qua', kieu: 'Tán kép mang quả', mo: 'Các tia dài ngắn khác nhau, đầu mỗi tia là một tán con mang quả. Tán ở rìa chín trước. Mỗi quả là một đôi quả đóng, đỉnh còn chân vòi.' },
     bo: {
       canh: { ten: 'Cánh hoa', mo: '5 cánh rời màu vàng, đầu gập vào trong.' },
       nhi: { ten: 'Nhị', mo: '5 nhị rời, xen kẽ cánh hoa.' },
@@ -229,6 +239,7 @@ export const FLOWER_SPECIMENS = [
     id: 'sen', ten: 'Sen', la: 'Nelumbo nucifera Gaertn.', ho: 'Nelumbonaceae', hoVi: 'họ Sen', lop: 'lớp Ngọc lan', he: 'phân lớp Hoàng liên, bộ Sen (Nelumbonales)', mua: 'Hoa hồng, rộng 10–23 cm',
     boPhanDung: 'Hạt, tâm sen, tua nhị, gương sen, lá, thân rễ',
     canh: { id: 'sen:canh', kieu: 'Hoa đơn độc trên cuống dài', so: 'don-ngon', mo: 'Mỗi hoa đứng một mình, cuống mọc từ nách lá trên thân rễ dưới bùn và cao hơn cuống lá. Lá hình lọng.' },
+    canhQua: { id: 'sen:canh-qua', kieu: 'Gương sen đơn độc trên cuống dài', mo: 'Cánh hoa và nhị rụng, đế hoa lớn lên thành gương sen. Mỗi hốc chứa một quả. Gương non xanh, ngửa lên; gương già ngả nghiêng, quả đen và lỏng trong hốc.' },
     bo: {
       'bao-ngoai': { ten: 'Lá đài', mo: '2 lá đài nhỏ, hơi lục, sớm rụng.' },
       'bao-hoa': { ten: 'Cánh hoa', mo: 'Nhiều cánh rời, dài 5–10 cm, rộng 3–5 cm, xếp xoắn.' },
@@ -250,6 +261,7 @@ export const FLOWER_SPECIMENS = [
     id: 'muop-dang', ten: 'Mướp đắng', la: 'Momordica charantia L.', ho: 'Cucurbitaceae', hoVi: 'họ Bí', lop: 'lớp Ngọc lan', he: 'phân lớp Sổ, bộ Bí (Cucurbitales)', mua: 'Hoa vàng, đơn tính cùng gốc',
     boPhanDung: 'Quả, hạt',
     canh: { id: 'muop-dang:canh', kieu: 'Hoa đơn độc ở nách lá, đơn tính cùng gốc', so: 'don-tinh', mo: 'Hoa đực có lá bắc ở giữa cuống. Hoa cái có lá bắc ở gốc cuống và bầu sần dưới bao hoa. Tua cuốn mọc cạnh lá.' },
+    canhQua: { id: 'muop-dang:canh-qua', kieu: 'Quả đơn độc ở nách lá, treo xuống', mo: 'Chỉ hoa cái cho quả. Quả non xanh, mặt sần; quả chín màu cam, nứt từ đỉnh thành 3 mảnh, để lộ áo hạt đỏ.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: '5 lá đài dính nhau ở gốc, thuỳ dài 4–6 mm.' },
       canh: { ten: 'Cánh hoa', mo: '5 thuỳ tràng màu vàng, dài 1,5–2 cm, chia gần tới gốc nên gỡ ra được từng mảnh.' },
@@ -268,6 +280,7 @@ export const FLOWER_SPECIMENS = [
     id: 'buoi', ten: 'Bưởi', la: 'Citrus maxima (Burm.) Merr.', ho: 'Rutaceae', hoVi: 'họ Cam', lop: 'lớp Ngọc lan', he: 'phân lớp Hoa hồng, bộ Cam (Rutales)', mua: 'Hoa trắng thơm, cánh dày, rộng khoảng 4 cm',
     boPhanDung: 'Vỏ quả, hoa, lá (tinh dầu)',
     canh: { id: 'buoi:canh', kieu: 'Chùm hoặc hoa đơn độc', so: 'chum-ngan', mo: 'Nhiều hoa và nụ chụm trên một trục ngắn. Lá mọc cách; cuống lá có cánh hình tim, nối với phiến bằng một khớp; phiến dày, đầu tù. Lá non vàng lục.' },
+    canhQua: { id: 'buoi:canh-qua', kieu: 'Quả đơn độc ở đầu cành', mo: 'Chùm có nhiều hoa nhưng thường chỉ một, hai quả lớn được. Quả nặng làm cành trĩu xuống. Cuống lá có cánh.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình chén dày, 3–5 thuỳ tù. Mẫu này 4 thuỳ.' },
       canh: { ten: 'Cánh hoa', mo: '4–5 cánh rời, dày, dài khoảng 2 cm, cong úp xuống, có chấm túi tinh dầu. Mẫu này 4 cánh.' },
@@ -288,6 +301,7 @@ export const FLOWER_SPECIMENS = [
     id: 'dao', ten: 'Đào', la: 'Prunus persica (L.) Batsch', ho: 'Rosaceae', hoVi: 'họ Hoa hồng', lop: 'lớp Ngọc lan', he: 'phân lớp Hoa hồng, bộ Hoa hồng (Rosales)', mua: 'Hoa hồng nhạt, rộng khoảng 3 cm',
     boPhanDung: 'Nhân hạt (Đào nhân)',
     canh: { id: 'dao:canh', kieu: 'Hoa đơn độc, cuống rất ngắn', so: 'don-cuong-ngan', mo: 'Hoa đính sát dọc cành và nở trước khi ra lá.' },
+    canhQua: { id: 'dao:canh-qua', kieu: 'Quả đơn độc, sát cành', mo: 'Cuống quả chỉ dài 4–5 mm nên quả gần như dính vào cành. Lúc có quả thì cây đã ra đủ lá. Vỏ có lông tơ và một rãnh dọc.' },
     bo: {
       dai: { ten: 'Lá đài', mo: '5 lá đài đính trên miệng đế hoa.' },
       canh: { ten: 'Cánh hoa', mo: '5 cánh rời, hồng hoặc trắng, đính trên miệng đế hoa.' },
@@ -308,6 +322,7 @@ export const FLOWER_SPECIMENS = [
     id: 'lay-on', ten: 'Lay ơn', la: 'Gladiolus × gandavensis Van Houtte', ho: 'Iridaceae', hoVi: 'họ La dơn', lop: 'lớp Hành', he: 'phân lớp Hành, bộ La dơn (Iridales)', mua: 'Hoa hình phễu, nhiều màu; mẫu này màu san hô, rộng khoảng 10 cm',
     boPhanDung: 'chưa xác minh, cây trồng làm cảnh',
     canh: { id: 'lay-on:canh', kieu: 'Xim 1 ngả hình đinh ốc', so: 'dinh-oc', mo: 'Hoa không cuống, mọc so le trái phải, mỗi hoa có hai lá bắc xanh ở gốc, cùng quay về một phía và nở từ dưới lên. Lá hình gươm xếp hai dãy.' },
+    canhQua: { id: 'lay-on:canh-qua', kieu: 'Quả nang dọc trục, mỗi quả giữa hai lá bắc khô', mo: 'Quả xếp như hoa, chín từ dưới lên rồi nứt lưng thành 3 mảnh. Hoa ngọn thường không đậu quả, chỉ còn lá bắc.' },
     bo: {
       'la-bac': { ten: 'Lá bắc', mo: '2 lá bắc màu lục ôm lấy bầu và gốc ống bao hoa.' },
       'bao-hoa': { ten: 'Bao hoa', mo: '6 phiến màu như cánh hoa, xếp 2 vòng, gốc dính thành ống hẹp hơi cong. Phiến phía trên lớn nhất, che bộ nhị.' },
@@ -328,7 +343,7 @@ FLOWER_SPECIMENS.push(...FLOWER_SPECIMENS_2);
 
 for (const s of FLOWER_SPECIMENS) { // bốn mục, mỗi mục một mô hình; mẫu phân tích là 'Hoa' (mã trùng id của loài)
   s.qua = FLOWER_FRUITS[s.id] || FLOWER_FRUITS_2[s.id];
-  s.mau = [{ id: s.canh.id, ten: 'Cành mang hoa' }, { id: s.id, ten: 'Hoa' }, { id: `${s.id}:${s.qua.mau || 'qua'}`, ten: 'Quả' }, { id: `${s.id}:hat`, ten: 'Hạt' }];
+  s.mau = [{ id: s.canh.id, ten: 'Cành mang hoa' }, { id: s.id, ten: 'Hoa' }, { id: s.canhQua.id, ten: 'Cành mang quả' }, { id: `${s.id}:${s.qua.mau || 'qua'}`, ten: 'Quả' }, { id: `${s.id}:hat`, ten: 'Hạt' }];
 }
 
 // Khoá lưỡng phân định họ — chỉ dùng cho 24 mẫu của phòng này.

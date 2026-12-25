@@ -13,6 +13,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'long-nao', ten: 'Long não', la: 'Cinnamomum camphora (L.) J.Presl', ho: 'Lauraceae', hoVi: 'họ Long não', lop: NL, he: 'phân lớp Ngọc lan, bộ Long não (Laurales)', mua: 'Hoa trắng lục hoặc vàng nhạt, khoảng 3 mm',
     boPhanDung: 'Gỗ, lá (cất tinh dầu Long não), rễ',
     canh: { id: 'long-nao:canh', kieu: 'Cụm hoa dạng cờ (chùm kép) ở kẽ lá', so: 'chum-kep', mo: 'Trục chính mang nhiều nhánh, mỗi nhánh mang vài hoa nhỏ. Lá mọc so le, có 3 gân chính ở gốc; vò ra có mùi long não.' },
+    canhQua: { id: 'long-nao:canh-qua', kieu: 'Chùm quả ở nách lá', mo: 'Mỗi quả ngồi trên một chén do ống bao hoa phình ra. Quả non xanh, chín tím đen, không chín cùng lúc.' },
     bo: {
       'ong-bao-hoa': b('Ống bao hoa', 'Phần gốc dài khoảng 1 mm, ôm lấy bầu nhưng không dính vào bầu. Khi thành quả, phần này lớn lên thành cái chén.'),
       dai: b('Mảnh bao hoa', '6 mảnh giống nhau, xếp hai vòng 3 + 3, dài khoảng 2 mm. Không có cánh hoa.'),
@@ -33,6 +34,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'ha-thu-o', ten: 'Hà thủ ô đỏ', la: 'Fallopia multiflora (Thunb.) Haraldson', ho: 'Polygonaceae', hoVi: 'họ Rau răm', lop: NL, he: 'phân lớp Cẩm chướng, bộ Rau răm (Polygonales)', mua: 'Hoa trắng hoặc trắng lục, rất nhỏ (vài mm)',
     boPhanDung: 'Rễ củ (Radix Polygoni multiflori)',
     canh: { id: 'ha-thu-o:canh', kieu: 'Cụm hoa kép, phân nhánh nhiều, dài 10–20 cm', so: 'chum-kep', mo: 'Dây leo bằng thân quấn. Lá mọc so le, gốc hình tim; lá kèm dính thành ống ngắn ôm thân, gọi là bẹ chìa.' },
+    canhQua: { id: 'ha-thu-o:canh-qua', kieu: 'Chùm quả phân nhánh', mo: 'Bao hoa còn lại, 3 mảnh ngoài lớn thành 3 cánh bọc kín quả bế. Cuống quả mảnh, rủ xuống.' },
     bo: {
       'dai-canh': b('Mảnh bao hoa ngoài', '3 mảnh lớn hơn, lưng có cánh mỏng; lớn thêm khi thành quả.'),
       dai: b('Mảnh bao hoa trong', '2 mảnh nhỏ hơn, lưng không có cánh.'),
@@ -51,6 +53,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'dau-tam', ten: 'Dâu tằm', la: 'Morus alba L.', ho: 'Moraceae', hoVi: 'họ Dâu tằm', lop: NL, he: 'phân lớp Sổ, bộ Gai (Urticales)', mua: 'Hoa đơn tính, lục nhạt, rất nhỏ; mẫu này là hoa cái',
     boPhanDung: 'Lá (Tang diệp), vỏ rễ (Tang bạch bì), cành (Tang chi), quả (Tang thầm)',
     canh: { id: 'dau-tam:canh', kieu: 'Đuôi sóc: hoa đực và hoa cái ở cụm riêng', so: 'duoi-soc', mo: 'Cụm hoa đực dài 2–3,5 cm, rủ xuống; cụm hoa cái ngắn 1–2 cm. Lá mọc so le, mép răng thô. Bẻ cuống lá thấy nhựa mủ trắng.' },
+    canhQua: { id: 'dau-tam:canh-qua', kieu: 'Quả kép ở nách lá, rủ xuống', mo: 'Mỗi quả dâu là cả một bông hoa cái: từng hạt mọng do 4 lá đài nạc lên bọc lấy quả thật. Quả đổi từ xanh, sang đỏ, rồi tím đen.' },
     bo: {
       dai: b('Lá đài', '4 lá đài úp sát bầu, mép có lông. Khi chín thành phần nạc ăn được của quả dâu.'),
       nhuy: b('Bộ nhụy', '2 lá noãn, bầu 1 ô, 1 noãn; 2 núm toè ra, có lông.'),
@@ -67,6 +70,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'ca-phe', ten: 'Cà phê', la: 'Coffea arabica L.', ho: 'Rubiaceae', hoVi: 'họ Cà phê', lop: NL, he: 'phân lớp Bạc hà, bộ Cà phê (Rubiales)', mua: 'Hoa trắng, thơm; ống tràng dài 5–15 mm',
     boPhanDung: 'Hạt (Semen Coffeae)',
     canh: { id: 'ca-phe:canh', kieu: 'Xim co, hoa tụ ở nách lá', so: 'xim-co', mo: 'Hoa chụm ở nách từng cặp lá. Lá mọc đối, giữa hai cuống lá có lá kèm hình tam giác.' },
+    canhQua: { id: 'ca-phe:canh-qua', kieu: 'Quả chụm ở nách từng cặp lá', mo: 'Cuống rất ngắn nên quả bám sát đốt cành. Đốt già chín trước. Trên cùng một cành có quả xanh, quả ngả đỏ và quả chín.' },
     bo: {
       dai: b('Đài hoa', 'Rất ngắn (0,2–1 mm), chỉ là vành nhỏ trên đỉnh bầu.'),
       canh: b('Tràng hoa', '5 cánh dính thành ống, 5 thuỳ dài 9–20 mm xoè rộng, vặn trong nụ.'),
@@ -86,6 +90,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'nhan-sam', ten: 'Nhân sâm', la: 'Panax ginseng C.A.Mey.', ho: 'Araliaceae', hoVi: 'họ Nhân sâm', lop: NL, he: 'phân lớp Cúc, bộ Hoa tán (Apiales)', mua: 'Hoa lục vàng nhạt, rất nhỏ (vài mm)',
     boPhanDung: 'Rễ củ (Radix Ginseng)',
     canh: { id: 'nhan-sam:canh', kieu: 'Tán đơn ở ngọn', so: 'tan', mo: 'Một tán 30–50 hoa trên cuống dài 15–30 cm. Lá kép chân vịt, 3–6 lá mọc thành một vòng ở ngọn thân.' },
+    canhQua: { id: 'nhan-sam:canh-qua', kieu: 'Tán đơn mang quả ở ngọn', mo: 'Các cuống quả gần bằng nhau, toả ra từ một điểm ở đầu cán dài. Quả hơi dẹt, chín đỏ.' },
     bo: {
       dai: b('Răng đài', '5 răng nhỏ trên miệng bầu.'),
       canh: b('Cánh hoa', '5 cánh rời, xoè rồi gập xuống.'),
@@ -105,6 +110,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'ban-ha-nam', ten: 'Bán hạ nam', la: 'Typhonium trilobatum (L.) Schott', ho: 'Araceae', hoVi: 'họ Ráy', lop: LH, he: 'phân lớp Trạch tả, bộ Ráy (Arales)', mua: 'Bông mo, mặt trong mo tím sẫm; hoa rất nhỏ, hoa trần',
     boPhanDung: 'Thân rễ (Rhizoma Typhonii trilobati)',
     canh: { id: 'ban-ha-nam:canh', kieu: 'Bông mo nạc, không phân nhánh', so: 'bong-mo', mo: 'Một mo bao lấy trục nạc mọc từ gốc cây. Lá xẻ 3 thuỳ sâu, cuống dài có bẹ.' },
+    canhQua: { id: 'ban-ha-nam:canh-qua', kieu: 'Cụm quả mọng sát gốc cây', mo: 'Phần mang hoa đực và đoạn ngọn trục đã rụng, phần mo ở gốc khô nhưng còn lại. Các quả mọng xếp kín quanh trục, chín trắng. Cán cụm quả dài thêm.' },
     bo: {
       mo: b('Mo', 'Một lá bắc lớn: phần dưới cuộn thành ống, phần trên là phiến rộng, ngoài lục, trong tím sẫm. Gắp mo ra mới thấy hoa.'),
       'phan-phu': b('Phần phụ', 'Đoạn ngọn trục không mang hoa, dài 5–12 cm, tím đỏ.'),
@@ -126,6 +132,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'cu-mai', ten: 'Củ mài', la: 'Dioscorea persimilis Prain & Burkill', ho: 'Dioscoreaceae', hoVi: 'họ Củ nâu', lop: LH, he: 'phân lớp Hành, bộ Củ nâu (Dioscoreales)', mua: 'Hoa đơn tính khác gốc, rất nhỏ; mẫu này là hoa cái',
     boPhanDung: 'Rễ củ (Hoài sơn)',
     canh: { id: 'cu-mai:canh', kieu: 'Bông ở nách lá, rủ xuống', so: 'bong', mo: 'Hoa cái không cuống, đính thưa trên trục mảnh. Thân quấn. Lá phía trên mọc đối, gân toả từ gốc.' },
+    canhQua: { id: 'cu-mai:canh-qua', kieu: 'Bông quả thưa, rủ từ nách lá', mo: 'Chỉ cây cái có quả. Quả nang có 3 cánh rộng, đính thưa dọc trục, không quặp ngược về gốc. Quả già khô nâu.' },
     bo: {
       'la-bac': b('Lá bắc', 'Nhỏ, ở gốc bầu.'),
       'bao-ngoai': b('Bao hoa vòng ngoài', '3 mảnh nhỏ trên đỉnh bầu.'),
@@ -145,6 +152,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'cau', ten: 'Cau', la: 'Areca catechu L.', ho: 'Arecaceae', hoVi: 'họ Cau', lop: LH, he: 'phân lớp Cau, bộ Cau (Arecales)', mua: 'Hoa đơn tính cùng gốc; hoa cái khoảng 1,3 cm, hoa đực khoảng 3 mm',
     boPhanDung: 'Hạt (Binh lang), vỏ quả (Đại phúc bì)',
     canh: { id: 'cau:canh', kieu: 'Bông mo phân nhánh', so: 'bong-mo-nhanh', mo: 'Cụm hoa mọc dưới bẹ lá. Hoa cái to, ít, ở gốc nhánh; hoa đực nhỏ, nhiều, ở phía ngọn nhánh. Mo rụng khi hoa nở.' },
+    canhQua: { id: 'cau:canh-qua', kieu: 'Buồng quả dưới bẹ lá', mo: 'Mo đã rụng. Quả thưa, đính ở phần gốc các nhánh, chỗ của hoa cái; đầu nhánh từng mang hoa đực thì khô thành sợi. Quả xanh chuyển vàng cam khi chín.' },
     bo: {
       'bao-ngoai': b('Bao hoa vòng ngoài', '3 mảnh ngắn, úp lên nhau.'),
       'bao-trong': b('Bao hoa vòng trong', '3 mảnh dài hơn, dày và cứng.'),
@@ -165,6 +173,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'dai-mach', ten: 'Đại mạch', la: 'Hordeum vulgare L.', ho: 'Poaceae', hoVi: 'họ Lúa', lop: LH, he: 'phân lớp Thài lài, bộ Lúa (Poales)', mua: 'Bông nhỏ một hoa, màu lục; mày hoa dưới có râu dài 8–15 cm',
     boPhanDung: 'Quả nảy mầm (Mạch nha)',
     canh: { id: 'dai-mach:canh', kieu: 'Bông kép, mang nhiều bông nhỏ', so: 'bong-kep', mo: 'Mỗi mấu trên trục mang 3 bông nhỏ, mỗi bông nhỏ 1 hoa. Râu dài hướng lên. Lá có bẹ ôm thân.' },
+    canhQua: { id: 'dai-mach:canh-qua', kieu: 'Bông mang quả thóc', mo: 'Mày hoa dính chặt vào quả và còn râu dài. Cả cây vàng khô khi chín, bông nặng hạt hơi gục.' },
     bo: {
       'may-bong': b('Mày bông', '2 mày hẹp ở gốc bông nhỏ, đầu kéo thành râu ngắn.'),
       'may-hoa-duoi': b('Mày hoa dưới', 'To, ôm lấy hoa, đầu có râu dài. Râu trong mẫu này cắt ngắn cho vừa khung.'),
