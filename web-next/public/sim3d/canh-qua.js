@@ -3,7 +3,7 @@
 // Thân và lá lấy lại từ cành mang hoa, quả lấy lại từ mẫu Quả với lưới thưa hơn, nên cùng một loài
 // thì hai mục luôn khớp nhau. Cỡ quả, hướng quả theo Flora of China; số quả trên cành là phần dựng hình.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, petal, tube, sweep, blob, merge, tissue, mesh, rng, lerp, chiTiet, mucChiTiet, spine } from './botany.js';
+import { THREE, laCaPhe, laCaPheMat, petal, tube, sweep, blob, merge, tissue, mesh, rng, lerp, chiTiet, mucChiTiet, spine } from './botany.js';
 import { FLOWERS } from './flowers.js';
 import { ichMau, laBuoi, manh, gop, Canh, xanh, huong, laMat, ngon, moDau, moMat } from './canh.js';
 import { chumKep, daiMach } from './canh-2.js';
@@ -85,12 +85,20 @@ function buoi() { // quả nặng kéo cành trĩu xuống
   const chin = quaK('buoi:qua', { giu: ['vo-ngoai'], k: 0.75 }), non = quaK('buoi:qua', { giu: ['vo-ngoai'], k: 0.6, son: { 'vo-ngoai': tissue({ color: 0x8fb044, rough: 0.45, coat: 0.3, glow: 0.08 }) } });
   return treo(b, [['qua-chin', chin, [7, 3.1, 0.2], [7.3, 1.2, 0.6], [0.04, -1, 0.04]], ['qua-non', non, c.getPoint(0.42).toArray(), [-4.6, 7, 2], [-0.06, -1, 0.1], 0.58]], 0.28, T);
 }
-function caPhe() { // quả chụm ở nách từng cặp lá, đốt dưới chín trước
-  const b = goc('ca-phe:canh', ['cuong']), rnd = rng('ca phe qua'), c = [], K = (a, m, z) => quaK('ca-phe:qua', { giu: ['vo-ngoai'], k: 0.32, son: { 'vo-ngoai': tissue({ tex: { stops: [[0, a], [0.6, m], [1, z]], veins: 0 }, coat: 0.8, rough: 0.25, glow: 0.08 }) } });
-  const DO = K('#a3161a', '#c21f20', '#8f1416'), CAM = K('#c9a23a', '#d8742c', '#c23a22'), LUC = K('#7fa544', '#6f9a3a', '#5d8630');
-  [[-8.4, 92, 'dddcd'], [-4.3, 88, 'dcdcl'], [-0.4, 94, 'clclc'], [2.9, 86, 'lll']].forEach(([y, th, mauS], t) => [0, 180].forEach((q) => [[-54, 74], [-30, 46], [26, 52], [56, 78], [8, 24]].slice(0, mauS.length).forEach(([da, a], j) => {
-    const h = th + q + da, d = huong(h, a + rnd() * 8), p = [sin(h * RAD) * 0.42, y + (a > 60 ? 0.02 : 0.42), -cos(h * RAD) * 0.42], m = mauS[(j + (q ? 2 : 0)) % mauS.length]; b.dat(m === 'l' ? 'qua-non' : 'qua-chin', { d: DO, c: CAM, l: LUC }[m], p, d, (t === 3 ? 0.72 : 0.96) + 0.08 * rnd()); c.push([[0, y + 0.06, 0], p, d]); })));
-  return b.cuong(c, 0.08, xanh(0x7f9a55));
+/** Chỗ đứng của n quả quanh một đốt cành cà phê: hai vòng khít nhau rồi mấy quả chen ra ngoài. d: hướng quả, p: gốc quả. */
+export function chumCaPhe(n, rnd, r = 0.42) {
+  const lech = rnd() * 360; return Array.from({ length: n }, (_, i) => { const [v, a, y, R] = i < 5 ? [i * 72, 58, 0.36, r] : i < 10 ? [i * 72 + 36, 112, -0.34, r] : [(i - 10) * 120 + 18, 88, 0, r + 0.72], h = lech + v + (rnd() - 0.5) * 16, d = huong(h, a + (rnd() - 0.5) * 14); return { p: [sin(h * RAD) * R, y + (rnd() - 0.5) * 0.14, -cos(h * RAD) * R], d, k: 0.9 + 0.16 * rnd() }; });
+}
+/** Màu quả cà phê từ non tới chín nẫu: [gốc, giữa, đỉnh]. */
+export const MAU_CAPHE = { l: ['#6f9540', '#86a94e', '#7b9a45'], v: ['#a9b04a', '#d9b04c', '#d98a3c'], c: ['#d99a44', '#dc6a30', '#c23a26'], d: ['#c2282a', '#bf1d25', '#8f1520'], t: ['#6e1a2a', '#4a1528', '#2c1220'] };
+function caPhe() { // quả bám kín từng đốt của đoạn cành già đã rụng lá, chín không đều; lá chỉ còn phía ngọn
+  const b = new Canh({ tilt: 6, lean: -4, dir: [0.3, 0.5, 1] }), rnd = rng('ca phe qua'), T = xanh(0x7f9a55), M = laCaPheMat(), MN = laCaPheMat('#4d7f30'), DOT = [[-13, 'dtddtdcdtddtd'], [-10.1, 'ddcdtdddcdtdc'], [-7.2, 'dddtdcddvcdd'], [-4.3, 'dcdvdcdcldvcd'], [-1.4, 'cvdlcvclvdlcv'], [1.5, 'lvllclvllvl'], [4.4, 'lllllll']], K = {}, ra = { h: [], n: [], c: [] };
+  const phinh = (y0, L, r0, r1, k) => (t) => { const y = y0 + L * t; return lerp(r0, r1, t) + k * [...DOT, [7.4], [9.8]].reduce((s, [q]) => s + Math.exp(-(((y - q) / 0.3) ** 2)), 0); };
+  b.truc([[0, -15.5, 0], [0.2, -6, 0], [0, 3, 0], [0.1, 11.4, 0]], phinh(-15.5, 26.9, 0.24, 0.1, 0.05), T).truc([[0, -15.6, 0], [0.2, -6, 0], [0, 3, 0]], phinh(-15.6, 18.6, 0.3, 0.17, 0.07), mau(0x8d7d62, { rough: 0.95 })).dat('choi-la', ngon(MN, { L: 2.2, W: 0.7, n: 2, r: 0.1 }), [0.1, 11.3, 0], [0, 1, 0.05]);
+  Object.entries(MAU_CAPHE).forEach(([k, [a, m, z]]) => { K[k] = quaK('ca-phe:qua', { giu: ['vo-ngoai'], k: 0.24, son: { 'vo-ngoai': tissue({ tex: { stops: [[0, a], [0.55, m], [1, z]], veins: 0 }, coat: 0.55, rough: 0.32, glow: 0.06 }) } }); });
+  DOT.forEach(([y, ms], t) => { const [x, z] = b.tam(y); chumCaPhe(ms.length, rnd).forEach(({ p, d, k }, i) => { const c = t === 6 ? 0.62 : 1, q = [x + p[0] * (c < 1 ? 0.75 : 1), y + p[1] * c, z + p[2] * (c < 1 ? 0.75 : 1)]; (ms[i] === 'l' ? ra.n : ra.h).push([K[ms[i]], q, d, k * c]); ra.c.push(sweep([[x, y, z], q.map((v, j) => lerp([x, y, z][j], v, 0.6)), cong(q, d, 0.08)], 0.085, 5, 6)); }); });
+  [[-1.4, 88, 13.5], [1.5, 94, 13], [4.4, 86, 11.5], [7.4, 94, 8.6], [9.8, 88, 5]].forEach(([y, th, L], i) => [0, 180].forEach((q) => { if (!i && q) return; b.laUon(L < 9 ? MN : M, { geo: laCaPhe(L, L * 0.42, { ph: i * 1.7 + q }), L, ang: [[0, 58], [0.35, 86], [1, 128]], pet: 0.9 * L / 13, th: th + q, y, r: 0.16, nga: 46 * sin((th + q) * RAD), rp: 0.075, col: 0x8aa858, mang: 0.1 }); }));
+  return xepQua(b, ra, xanh(0x8f9560));
 }
 function dauTam() {
   const b = goc('dau-tam:canh', []), G = ['dai-nac', 'truc', 'cuong'], K = (c) => quaK('dau-tam:qua', { giu: G, k: 0.55, dy: 0.8, son: { 'dai-nac': mau(c, { coat: 0.8, rough: 0.25, glow: 0.06 }) } }), tim = K(0x3d1230), doQ = K(0xb3202c), luc = K(0xc3cf86);
@@ -156,9 +164,9 @@ function haThuO() { // quả nhỏ rủ trên cuống mảnh, bao hoa thành 3 c
   return xepQua(b, ra, xanh(0xb0a872));
 }
 function nhanSam() {
-  const b = goc('nhan-sam:canh', ['cuong'], -5), T = xanh(0x8ea35c), rnd = rng('sam qua'), D = [], G = 180 * (3 - Math.sqrt(5)), K = (c) => quaK('nhan-sam:qua', { giu: ['vo-ngoai', 'dai'], k: 0.3, son: { 'vo-ngoai': mau(c, { coat: 0.9, rough: 0.2, glow: 0.1 }) } }), DO = K(0xc4161c), LUC = K(0x8fae48);
+  const b = goc('nhan-sam:canh', ['cuong']), T = xanh(0x8ea35c), rnd = rng('sam qua'), D = [], G = 180 * (3 - Math.sqrt(5)), K = (c) => quaK('nhan-sam:qua', { giu: ['vo-ngoai', 'dai'], k: 0.3, son: { 'vo-ngoai': mau(c, { coat: 0.9, rough: 0.2, glow: 0.1 }) } }), DO = K(0xc4161c), LUC = K(0x8fae48);
   b.add({ part: 'cuong', w: 'U', fixed: true }, mesh(sweep([O, [0.05, 7, 0], [0, 14, 0]], 0.13, 18, 10), T));
-  for (let i = 0; i < 40; i++) { const y = 1 - 1.6 * (i + 0.5) / 40, d = huong(i * G, Math.acos(y) / RAD), L = 1.3 + 0.18 * rnd(), non = i < 4; D.push([non ? 'qua-non' : 'qua-chin', non ? LUC : DO, [0, 14, 0], cong([0, 14, 0], d, L), d, non ? 0.75 : 0.98 + 0.08 * rnd()]); }
+  for (let i = 0; i < 46; i++) { const y = 1 - 1.72 * (i + 0.5) / 46, d = huong(i * G, Math.acos(y) / RAD), L = 1.02 + 0.2 * rnd(), non = i < 4; D.push([non ? 'qua-non' : 'qua-chin', non ? LUC : DO, [0, 14, 0], cong([0, 14, 0], d, L), d, non ? 0.75 : 0.98 + 0.08 * rnd()]); }
   return treo(b, D, 0.03, T);
 }
 function banHaNam() { // cuống dài ra, gốc ống mo khô còn ôm phía sau cụm quả

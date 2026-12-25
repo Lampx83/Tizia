@@ -70,7 +70,7 @@ export const FLOWER_SPECIMENS_2 = [
     id: 'ca-phe', ten: 'Cà phê', la: 'Coffea arabica L.', ho: 'Rubiaceae', hoVi: 'họ Cà phê', lop: NL, he: 'phân lớp Bạc hà, bộ Cà phê (Rubiales)', mua: 'Hoa trắng, thơm; ống tràng dài 5–15 mm',
     boPhanDung: 'Hạt (Semen Coffeae)',
     canh: { id: 'ca-phe:canh', kieu: 'Xim co, hoa tụ ở nách lá', so: 'xim-co', mo: 'Hoa chụm ở nách từng cặp lá. Lá mọc đối, giữa hai cuống lá có lá kèm hình tam giác.' },
-    canhQua: { id: 'ca-phe:canh-qua', kieu: 'Quả chụm ở nách từng cặp lá', mo: 'Cuống rất ngắn nên quả bám sát đốt cành. Đốt già chín trước. Trên cùng một cành có quả xanh, quả ngả đỏ và quả chín.' },
+    canhQua: { id: 'ca-phe:canh-qua', kieu: 'Quả chụm ở nách từng cặp lá', mo: 'Cuống rất ngắn nên quả bám kín đốt cành. Đốt già rụng lá và chín trước. Trên cùng một cành, quả đổi từ xanh sang vàng, cam, đỏ rồi tím sẫm khi chín nẫu.' },
     bo: {
       dai: b('Đài hoa', 'Rất ngắn (0,2–1 mm), chỉ là vành nhỏ trên đỉnh bầu.'),
       canh: b('Tràng hoa', '5 cánh dính thành ống, 5 thuỳ dài 9–20 mm xoè rộng, vặn trong nụ.'),

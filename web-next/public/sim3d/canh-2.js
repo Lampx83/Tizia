@@ -3,7 +3,7 @@
 // cụm hoa theo Flora of China; vị trí từng hoa là phần dựng hình. Hoa chỉ vài milimet
 // thì trên cành dùng khuôn giản lược (đủ số cánh, số nhị) cho nhẹ.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, laLongNao, laLongNaoMat, laTrungTim, laDauMat, petal, tube, teeth, sweep, blob, merge, tissue, mesh, twoSided, rng, lerp, thuyLa, uon, lathe, spine, placed, fuzz, antherGeo } from './botany.js';
+import { laCaPhe, laCaPheMat, laSam, laSamMat, THREE, laLongNao, laLongNaoMat, laTrungTim, laDauMat, petal, tube, teeth, sweep, blob, merge, tissue, mesh, twoSided, rng, lerp, thuyLa, uon, lathe, spine, placed, fuzz, antherGeo } from './botany.js';
 import { FLOWERS, green, ring } from './flowers.js';
 import { moBanHa, trucBanHa, cauDuc } from './flowers-2.js';
 import { khuon, manh, nuHoa, gop, Canh, laXoe, xanh, huong, laMat, ngon, moDau, moMat } from './canh.js';
@@ -74,11 +74,11 @@ function dauTam() {
 
 // Cà phê: lá mọc đối có lá kèm giữa hai cuống, hoa trắng chụm ở nách lá
 function caPhe() {
-  const b = new Canh({ tilt: 6, lean: -4, dir: [0.3, 0.5, 1] }), T = xanh(0x7f9a55), M = laMat('#2f6126', { n: 9, coat: 0.75, rough: 0.28, vein: 'rgba(176,204,110,0.36)' }), F = khuon('ca-phe', 0.3), rnd = rng('ca phe canh'), kem = [], c = [];
+  const b = new Canh({ tilt: 6, lean: -4, dir: [0.3, 0.5, 1] }), T = xanh(0x7f9a55), M = laCaPheMat(), MN = laCaPheMat('#4d7f30'), F = khuon('ca-phe', 0.3), rnd = rng('ca phe canh'), kem = [], c = [];
   b.truc([[0, -10.5, 0], [0, -3, 0], [0.1, 6.4, 0]], (t) => 0.2 - 0.1 * t, T).dat('choi-la', ngon(M, { L: 2.2, W: 0.7, n: 2, r: 0.1 }), [0.1, 6.3, 0], [0, 1, 0.05]);
   const N = nuHoa({ r: 0.27, L: 1.5, m: 0.62, tu: 0.72, xoan: 0.5, khia: 5, y0: 0.55, tex: { stops: [[0, '#dfe8bd'], [0.4, '#f8faf0'], [1, '#ffffff']], veins: 3, vein: 'rgba(180,190,150,0.2)' } }), ong = manh([merge([sweep([[0, 0, 0], [0, 0.4, 0], [0, 0.85, 0]], 0.1, 6, 8)]), mau(0xf6f8ea)], [blob(0.14, 0.17, 0.14, [0, -0.02, 0], 10), xanh(0x7ea653)]), nu = gop([[N, [0, 0, 0], [0, 1, 0], 1], [ong, [0, 0, 0], [0, 1, 0], 1]]);
   [[-8.4, 92, 13, 1], [-4.3, 88, 12.5, 1], [-0.4, 94, 11, 1], [2.9, 86, 8.5, 0.6], [5.3, 92, 5, 0]].forEach(([y, th, L, no], i) => [0, 180].forEach((q) => {
-    b.la(M, { L, W: L * 0.36, pet: 1.1 * L / 13, th: th + q, y, r: 0.16, a: 62, cong: 34, nga: 34 * sin((th + q) * RAD), claw: 0.22, m: 0.46, e: 0.03, er: 0.02, ek: 1, wave: 0.11, cup: 0.12, rp: 0.07, col: 0x8aa858, nu: 44 });
+b.laUon(L < 9 ? MN : M, { geo: laCaPhe(L, L * 0.42, { ph: i * 2.3 + q }), L, ang: [[0, 58], [0.35, 84], [1, 122]], pet: 0.9 * L / 13, th: th + q, y, r: 0.16, nga: 46 * sin((th + q) * RAD), rp: 0.075, col: 0x8aa858, mang: 0.1 });
     kem.push(petal({ L: 0.62, W: 0.7, claw: 0.98, m: 0.1, e: 0.05, er: 0.04, ek: 1, cup: 0.2, ang: 14, nu: 6, nv: 6 }).translate(0, y + 0.05, -0.17).rotateY(-(th + 90 + q) * RAD));
     if (!no) return; // mỗi nách lá vài hoa, chen nụ
     const s = no === 1 ? [[-42, 62, 1], [-14, 38, 1], [16, 66, 1], [44, 48, 1], [2, 84, 0], [-28, 88, 0]] : [[-26, 50, 0], [0, 34, 0], [26, 56, 0]];
@@ -90,10 +90,12 @@ function caPhe() {
 
 // Nhân sâm: lá kép chân vịt xếp một vòng ở ngọn thân, một tán hoa trên cuống dài
 function nhanSam() {
-  const b = new Canh({ tilt: 8, dir: [0.06, 0.34, 1] }), T = xanh(0x8ea35c), M = laMat('#4b8434', { n: 9, rough: 0.6, coat: 0.06, vein: 'rgba(200,222,150,0.42)' }), rnd = rng('sam canh');
-  b.truc([[0.2, -12, 0], [0, -5, 0], [0, 0, 0]], (t) => 0.24 - 0.05 * t, T); b.add({ part: 'cuong', w: 'U', fixed: true }, mesh(sweep([[0, 0, 0], [0.05, 7, 0], [0, 14, 0]], 0.13, 18, 10), T));
-  [20, 110, 200, 290].forEach((th, i) => { const P = 6.4, d = huong(th, 62), e = [d[0] * P, d[1] * P * 0.86, d[2] * P], la = laXoe([[0, 10.5, 4.4, 0.5], [-52, 9, 3.8, 0.4], [52, 9.2, 3.8, 0.4], [-108, 4.4, 2.2, 0.15], [108, 4.2, 2.1, 0.15]], M, { serr: 0.035, sn: 24, claw: 0.2, m: 0.42, e: 0.03, er: 0.02, nu: 64, nv: 14 }).map((t) => { t.geo.rotateY(-th * RAD); return t; });
-    const g = b.add({ part: 'la', w: 'L', fixed: true }, la.map((t) => mesh(t.geo.translate(...e), t.mat)), mesh(sweep([[0, 0, 0], [e[0] * 0.5, e[1] * 0.58, e[2] * 0.5], e], 0.085, 14, 8), T)); g.rotateY((i % 2) * 0.05); });
+  const b = new Canh({ tilt: 8, dir: [0.06, 0.34, 1] }), T = xanh(0x8ea35c), M = laSamMat(), rnd = rng('sam canh');
+  b.truc([[0.2, -8, 0], [0, -4, 0], [0, 0, 0]], (t) => 0.24 - 0.05 * t, T); b.add({ part: 'cuong', w: 'U', fixed: true }, mesh(sweep([[0, 0, 0], [0.05, 7, 0], [0, 14, 0]], 0.13, 18, 10), T));
+  // bốn lá kép mọc vòng; mỗi lá năm lá chét có cuống riêng, hai lá chét gốc nhỏ hơn hẳn
+  [20, 112, 198, 291].forEach((th, i) => { const P = 8 + 0.7 * rnd(), d = huong(th, 58 + 6 * rnd()), e = [d[0] * P, d[1] * P * 0.84, d[2] * P], C = [], xoay = (g, a) => g.rotateX(-0.12).rotateY(-(th + a) * RAD).translate(...e);
+    const G = [[0, 12.2, 5.3, 1.7], [-50, 10.8, 4.7, 1.4], [52, 11, 4.7, 1.4], [-104, 5.4, 2.8, 0.7], [106, 5.1, 2.6, 0.7]].map(([a, L, W, c], j) => { C.push(xoay(sweep([[0, 0, 0], [0, 0.06, -c * 0.5], [0, 0.04, -c - 0.1]], 0.06, 5, 6), a)); return xoay(uon(laSam(L, W, { ph: i * 2 + j }), L, [[0, 78], [0.4, 92 + 5 * rnd()], [1, 118 + 10 * rnd()]], 0.12).translate(0, 0.04, -c), a); });
+    b.add({ part: 'la', w: 'L', fixed: true }, mesh(merge(G), M), mesh(merge([sweep([[0, 0, 0], [e[0] * 0.5, e[1] * 0.6, e[2] * 0.5], e], (t) => 0.105 - 0.03 * t, 14, 8), ...C]), T)); });
   const F = khuon('nhan-sam', 0.18), N = manh([blob(0.1, 0.11, 0.1, [0, 0.18, 0], 9), mau(0xdfe8b8)], [lathe([[0.02, 0], [0.08, 0.05], [0.1, 0.13], [0, 0.17]], 12), xanh(0x86a857)]), h = [], n = [], c = [], O = [0, 14, 0], G = 180 * (3 - Math.sqrt(5));
   for (let i = 0; i < 42; i++) { const y = 1 - 1.55 * (i + 0.5) / 42, d = huong(i * G, Math.acos(y) / RAD), L = 1.15 + 0.15 * rnd(), e = cong3(O, d, L); c.push(sweep([O, cong3(O, d, L * 0.5), e], 0.026, 4, 5)); (y > 0.72 ? n : h).push([y > 0.72 ? N : F, cong3(e, d, y > 0.72 ? 0 : 0.0), d, y > 0.72 ? 0.95 : 1.25]); } // vòng ngoài nở trước
   return xep(b, { h, n, c }, T);
