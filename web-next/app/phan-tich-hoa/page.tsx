@@ -189,6 +189,9 @@ export default function Page() {
   const daChon = [...duong.slice(1), ...(hoKq ? [hoKq] : [])].map((toi, i) => { const b = khoa?.buoc.find((x) => x.id === duong[i]); return !b ? '' : b.a[1] === toi ? b.a[0] : /^Không như vậy/.test(b.b[0]) ? `Không phải: ${b.a[0].charAt(0).toLowerCase()}${b.a[0].slice(1)}` : b.b[0]; });
   const hoSai = !!hoKq && !!m && hien && hoKq !== m.ho, hoTen = (h: string) => items?.find((x) => x.ho === h)?.hoVi || h;
   const dungDuong = hoSai && m ? duongToi(khoa, m.ho) : null, buocSai = dungDuong ? [...duong.slice(1), hoKq].findIndex((x, i) => x !== dungDuong[i + 1]) : -1;
+  // khoá ra họ sai (chưa chấm): mở lại đúng bước lệch đầu tiên để chọn lại, bỏ các bước sau nó vì đã đi nhầm nhánh
+  const suaLai = hoSai && !cham && buocSai >= 0 ? khoa?.buoc.find((b) => b.id === duong[buocSai]) : undefined;
+  const chonLai = (d: string | number) => { const dau = duong.slice(0, buocSai + 1); if (typeof d === 'number') { setDuong([...dau, d]); setHoKq(''); } else { setDuong(dau); setHoKq(d); } };
   const veBuoc = (i: number) => { setHoKq(''); setDuong(duong.slice(0, i + 1)); };
   const vongCon = [...new Map(parts.map((x) => [x.w, x])).keys()], kq = diem();
   const nut = (v: string, t: string) => <SimButton key={v} onClick={() => lab.current?.view(v)}>{t}</SimButton>;
@@ -277,12 +280,13 @@ export default function Page() {
             {!laQua && the === 'khoa' ? <>
               {hoKq && m ? <>
                 <p className={css.text}>{!hien ? <>Theo các lựa chọn của bạn: <b>{hoKq}</b> ({hoTen(hoKq)}).</>
-                  : hoSai ? <><b>{m.ten} không thuộc {hoTen(hoKq)}.</b> {buocSai >= 0 ? `Bước ${buocSai + 1} chọn chưa đúng.` : null}{cham ? ` Mẫu này thuộc ${m.hoVi} (${m.ho}).` : null}</>
+                  : hoSai ? <><b>{m.ten} không thuộc {hoTen(hoKq)}.</b> {suaLai ? `Xem lại từ bước ${buocSai + 1}.` : buocSai >= 0 ? `Bước ${buocSai + 1} chọn chưa đúng.` : null}{cham ? ` Mẫu này thuộc ${m.hoVi} (${m.ho}).` : null}</>
                     : <>Đúng: {m.ten} thuộc <b>{m.ho}</b>, {m.hoVi}.</>}</p>
-                <ol className={css.duong}>{daChon.map((t, i) => <li key={i}><button type="button" disabled={cham} className={i === buocSai ? css.duongSai : ''} onClick={() => veBuoc(i)}>{t}</button></li>)}</ol>
+                <ol className={css.duong}>{(suaLai ? daChon.slice(0, buocSai) : daChon).map((t, i) => <li key={i}><button type="button" disabled={cham} className={i === buocSai ? css.duongSai : ''} onClick={() => veBuoc(i)}>{t}</button></li>)}</ol>
+                {suaLai ? <><p className={css.text}><b>Bước {buocSai + 1}.</b> {suaLai.goi || 'Hoa của bạn thuộc bên nào?'}</p>{[suaLai.a, suaLai.b].map(([t, d]) => { const cu = d === (duong[buocSai + 1] ?? hoKq); return <SimButton key={t} disabled={cu} className={`${css.keyBtn} ${cu ? css.keySai : ''}`} onClick={() => chonLai(d)}>{t}{cu ? <small>Đã chọn, chưa đúng</small> : null}</SimButton>; })}</> : null}
               </>
                 : buoc ? <><p className={css.muted}>Bước {duong.length}. {buoc.goi || 'Hoa của bạn thuộc bên nào?'}</p>{[buoc.a, buoc.b].map(([t, d]) => <SimButton key={t} className={css.keyBtn} onClick={() => chonKhoa(d)}>{t}</SimButton>)}</> : null}
-              {duong.length > 1 || hoKq ? <div className={css.bar}><SimButton disabled={cham} onClick={() => { if (hoKq) setHoKq(''); else setDuong(duong.slice(0, -1)); }}>← Bước trước</SimButton></div> : null}
+              {(duong.length > 1 || hoKq) && !suaLai ? <div className={css.bar}><SimButton disabled={cham} onClick={() => { if (hoKq) setHoKq(''); else setDuong(duong.slice(0, -1)); }}>← Bước trước</SimButton></div> : null}
             </> : null}
 
             {!laQua && the === 'dia' ? <>

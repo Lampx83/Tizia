@@ -78,6 +78,7 @@
 .diaOk { border-color: #34d399; }
 .diaBad { border-color: #f87171; }
 .keyBtn { display: block; width: 100%; text-align: left; margin-top: 8px; min-height: 46px; white-space: normal; line-height: 1.45; }
+.keySai { border-color: #f87171; } .keySai small { display: block; color: #fca5a5; font-size: 12px; }
 .duong { margin: 8px 0 0; padding-left: 22px; list-style: decimal; font-size: 13px; line-height: 1.45; }
 .duong li { margin-top: 4px; }
 .duong button { width: 100%; text-align: left; padding: 6px 10px; min-height: 34px; border: 1px solid transparent; border-radius: 8px; background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; cursor: pointer; }
