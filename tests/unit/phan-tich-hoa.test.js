@@ -30,6 +30,20 @@ test('khoá định họ dẫn tới đúng 15 họ, mỗi họ một lần', ()
   assert.deepEqual(walk(1).sort(), FLOWER_SPECIMENS.map((s) => s.ho).sort());
 });
 
+// Mỗi câu của khoá viết lại thành điều kiện trên đáp án phiếu: đi theo đặc điểm thật của loài phải ra đúng họ của loài đó.
+test('khoá định họ: đặc điểm của từng loài dẫn tới đúng họ của nó', () => {
+  const co = (v, ...x) => (v || []).some((y) => x.includes(y)), mau3 = (d) => co(d.P, '3+3', '(3+3)') || co(d.K, '(3)', '3');
+  const HOI = {
+    1: (d) => d.A[0] === '(5)' && d.bau === 'duoi', 2: mau3, 3: (d) => d.A[0] === '3+3' && d.doiXung === 'deu' && d.bau === 'tren',
+    4: (d) => d.bau === 'duoi', 5: (d) => d.gioi !== 'luong' && d.G[0] === '(3)', 6: (d) => d.G[0] === '∞', 7: (d, s) => d.A[0] === '(∞)' && !!s.bo['dai-phu'],
+    8: (d) => d.C[0] === '(5)', 9: (d) => d.doiXung === 'khong-deu' && d.A[0] === '4' && d.o[0] === '4', 10: (d) => d.G[0] === '2',
+    11: (d) => d.C[0] === '4' && d.A[0] === '2+4', 12: (d) => d.A[0] === '(9)+1', 13: (d, s) => !!s.bo.dia && d.G[0] !== '1', 14: (d) => d.A[0] === '3',
+  };
+  const by = new Map(FLOWER_KEY.buoc.map((b) => [b.id, b]));
+  assert.deepEqual(Object.keys(HOI).map(Number).sort((a, b) => a - b), [...by.keys()].sort((a, b) => a - b));
+  for (const s of FLOWER_SPECIMENS) { let d = 1; while (typeof d === 'number') d = by.get(d)[HOI[d](s.dap, s) ? 'a' : 'b'][1]; assert.equal(d, s.ho, `${s.ten}: khoá ra ${d}`); }
+});
+
 test('mỗi loài có quả và hạt, mọi bộ phận trong mô hình đều có tên', () => {
   const LUA = { loai: ['dai', 'nang', 'dau', 'cai', 'be', 'be-doi', 'hach-nho', 'cam', 'bi', 'hach'], vo: ['kho', 'nac'], mo: ['co', 'khong'], soHat: ['1', '2', 'vai', 'nhieu'], phu: ['khong', 'ao-hat', 'canh'], noiNhu: ['co', 'khong'], laMam: ['1', '2'] };
   // tên bộ phận của từng hàm dựng: khoi('…') hoặc part: '…'; các hạt dựng bằng hat({…}) có thêm vỏ hạt, nội nhũ, lá mầm, phôi

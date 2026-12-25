@@ -358,7 +358,7 @@ export const FLOWER_KEY = {
     { id: 1, a: ['Hoa tụ thành cụm hoa đầu, bao phấn dính thành ống quanh vòi', 'Asteraceae'], b: ['Không như vậy', 2] },
     { id: 2, a: ['Hoa mẫu 3', 3], b: ['Hoa mẫu 4, mẫu 5 hoặc nhiều', 4] },
     { id: 3, a: ['6 nhị, hoa đều, bầu trên', 'Liliaceae'], b: ['1 hoặc 3 nhị, bầu dưới', 14] },
-    { id: 4, a: ['Bầu dưới', 5], b: ['Bầu trên', 6] },
+    { id: 4, goi: 'Bổ dọc hoa: bầu nằm trên hay dưới chỗ đính đài, tràng?', a: ['Bầu dưới', 5], b: ['Bầu trên', 6] },
     { id: 5, a: ['Hoa đơn tính, 3 lá noãn, dây leo có tua cuốn', 'Cucurbitaceae'], b: ['Hoa lưỡng tính, 2 lá noãn, cụm hoa tán', 'Apiaceae'] },
     { id: 6, a: ['Nhiều lá noãn rời, chìm trong đế hoa hình nón ngược', 'Nelumbonaceae'], b: ['Không như vậy', 7] },
     { id: 7, a: ['Tất cả chỉ nhị dính thành một ống bao quanh vòi, có đài phụ', 'Malvaceae'], b: ['Không như vậy', 8] },

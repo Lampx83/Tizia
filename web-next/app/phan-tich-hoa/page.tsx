@@ -16,7 +16,7 @@ type Mau = {
   mau: { id: string; ten: string; mo?: string; bo?: Record<string, string> }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh: string; phu?: { E?: string };
   so: SoDo; cat: Cat; dauHieu: string[]; luuY: string[]; nguon: string[]; qua?: Qua;
 };
-type Buoc = { id: number; a: [string, string | number]; b: [string, string | number] };
+type Buoc = { id: number; goi?: string; a: [string, string | number]; b: [string, string | number] };
 type Khoa = { id: string; loai: 'khoa'; buoc: Buoc[] };
 type Part = { part: string; w: string; total: number; out: number; n: number };
 type Pick = { part: string; w: string; on: string | null; out: boolean; fixed: boolean } | null;
@@ -68,6 +68,13 @@ const CAU_QUA: { k: string; hoi: string; goi: string }[] = [
   { k: 'noiNhu', hoi: 'Nội nhũ', goi: 'Bổ dọc hạt: quanh phôi còn mô dự trữ riêng không?' },
   { k: 'laMam', hoi: 'Số lá mầm', goi: 'Tách tầng hạt rồi đếm.' },
 ];
+// đường đi đúng trong khoá tới một họ: danh sách bước, phần tử cuối là tên họ
+const duongToi = (k: Khoa | null, ho: string, tu: string | number = 1): (string | number)[] | null => {
+  if (typeof tu === 'string') return tu === ho ? [tu] : null;
+  const b = k?.buoc.find((x) => x.id === tu); if (!b) return null;
+  for (const [, d] of [b.a, b.b]) { const r = duongToi(k, ho, d); if (r) return [tu, ...r]; }
+  return null;
+};
 const chuan = (m: Mau): Phieu => ({ doiXung: m.dap.doiXung, gioi: m.dap.gioi, bh: m.dap.P ? 'p' : 'kc', K: m.dap.K?.[0], C: m.dap.C?.[0], P: m.dap.P?.[0], A: m.dap.A[0], G: m.dap.G[0], bau: m.dap.bau, o: m.dap.o[0], dinhNoan: m.dap.dinhNoan });
 const dung = (m: Mau, k: keyof Phieu, v?: string) => {
   if (!v) return false; const c = chuan(m); if (k === 'bh') return v === c.bh;
@@ -181,11 +188,16 @@ export default function Page() {
   const cum = m?.canh?.id === mauId ? m.canh : null, canh = !!cum;
   const hien = !an || cham, bo = canh && pick && TREN_CANH[pick.part] ? { ten: TREN_CANH[pick.part], mo: '' } : pick ? boCua(pick.part) : null, buoc = khoa?.buoc.find((b) => b.id === duong[duong.length - 1]);
   const chonKhoa = (d: string | number) => { if (typeof d === 'number') setDuong((x) => [...x, d]); else setHoKq(d); };
+  // các lựa chọn đã bấm trong khoá, và bước đầu tiên lệch với mẫu (chỉ báo khi tên loài đang hiện)
+  const daChon = [...duong.slice(1), ...(hoKq ? [hoKq] : [])].map((toi, i) => { const b = khoa?.buoc.find((x) => x.id === duong[i]); return !b ? '' : b.a[1] === toi ? b.a[0] : /^Không như vậy/.test(b.b[0]) ? `Không phải: ${b.a[0].charAt(0).toLowerCase()}${b.a[0].slice(1)}` : b.b[0]; });
+  const hoSai = !!hoKq && !!m && hien && hoKq !== m.ho, hoTen = (h: string) => items?.find((x) => x.ho === h)?.hoVi || h;
+  const dungDuong = hoSai && m ? duongToi(khoa, m.ho) : null, buocSai = dungDuong ? [...duong.slice(1), hoKq].findIndex((x, i) => x !== dungDuong[i + 1]) : -1;
+  const veBuoc = (i: number) => { setHoKq(''); setDuong(duong.slice(0, i + 1)); };
   const vongCon = [...new Map(parts.map((x) => [x.w, x])).keys()], kq = diem();
   const nut = (v: string, t: string) => <SimButton key={v} onClick={() => lab.current?.view(v)}>{t}</SimButton>;
 
   const daDien = cau.filter((c) => p[c.k]).length;
-  const cacThe = [['phieu', `Phiếu ${daDien}/${cau.length}`], ['khoa', hoKq ? `Khoá: ${hoKq}` : 'Khoá định họ'], ['dia', dia ? 'Hoa đồ ✓' : 'Hoa đồ'], ['tach', 'Bộ phận'], ...(cham ? [['kq', 'Kết quả']] : [])] as [typeof the, string][];
+  const cacThe = [['phieu', `Phiếu ${daDien}/${cau.length}`], ['khoa', hoSai ? 'Khoá: xem lại' : hoKq ? `Khoá: ${hoKq}` : 'Khoá định họ'], ['dia', dia ? 'Hoa đồ ✓' : 'Hoa đồ'], ['tach', 'Bộ phận'], ...(cham ? [['kq', 'Kết quả']] : [])] as [typeof the, string][];
 
   const cacTheQ = [['phieu', `Phiếu quả và hạt ${daQ}/${cauQ.length}`], ['tach', 'Bộ phận'], ...(chamQ ? [['kq', 'Kết quả']] : [])] as [typeof theQ, string][];
   const tab = laQua ? theQ : the;
@@ -265,8 +277,13 @@ export default function Page() {
             </> : null}
 
             {!laQua && the === 'khoa' ? <>
-              {hoKq ? <p className={css.text}>Kết quả tra: <b>{hoKq}</b> ({items?.find((x) => x.ho === hoKq)?.hoVi}). {cham && m ? (hoKq === m.ho ? 'Đúng.' : `Chưa đúng, mẫu này thuộc ${m.hoVi} (${m.ho}).`) : null}</p>
-                : buoc ? <><p className={css.muted}>Bước {duong.length}. Hoa của bạn thuộc bên nào?</p>{[buoc.a, buoc.b].map(([t, d]) => <SimButton key={t} className={css.keyBtn} onClick={() => chonKhoa(d)}>{t}</SimButton>)}</> : null}
+              {hoKq && m ? <>
+                <p className={css.text}>{!hien ? <>Theo các lựa chọn của bạn: <b>{hoKq}</b> ({hoTen(hoKq)}).</>
+                  : hoSai ? <><b>{m.ten} không thuộc {hoTen(hoKq)}.</b> {buocSai >= 0 ? `Bước ${buocSai + 1} chọn chưa đúng.` : null}{cham ? ` Mẫu này thuộc ${m.hoVi} (${m.ho}).` : null}</>
+                    : <>Đúng: {m.ten} thuộc <b>{m.ho}</b> ({m.hoVi}).</>}</p>
+                <ol className={css.duong}>{daChon.map((t, i) => <li key={i}><button type="button" disabled={cham} className={i === buocSai ? css.duongSai : ''} onClick={() => veBuoc(i)}>{t}</button></li>)}</ol>
+              </>
+                : buoc ? <><p className={css.muted}>Bước {duong.length}. {buoc.goi || 'Hoa của bạn thuộc bên nào?'}</p>{[buoc.a, buoc.b].map(([t, d]) => <SimButton key={t} className={css.keyBtn} onClick={() => chonKhoa(d)}>{t}</SimButton>)}</> : null}
               {duong.length > 1 || hoKq ? <div className={css.bar}><SimButton disabled={cham} onClick={() => { if (hoKq) setHoKq(''); else setDuong(duong.slice(0, -1)); }}>← Bước trước</SimButton></div> : null}
             </> : null}
 
