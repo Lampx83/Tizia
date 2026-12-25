@@ -297,7 +297,7 @@ export default function Page() {
             {tab === 'tach' ? <>
               <SimButton onClick={() => lab.current?.pluckWhorl(vongCon.length ? parts.find((x) => x.out < x.total)?.w : undefined)}>🥢 Gắp cả vòng tiếp theo</SimButton>
               <table className={css.count}><tbody>
-                {parts.map((x, i) => <tr key={x.part}><td>{hien ? <><b>{boCua(x.part)?.ten || x.part}</b><br /><span className={css.muted}>{boCua(x.part)?.mo}</span></> : `Bộ phận ${i + 1}`}</td><td>{x.out}/{x.total}</td></tr>)}
+                {parts.map((x, i) => <tr key={x.part}><td>{hien ? <><b>{boCua(x.part)?.ten || TREN_CANH[x.part] || x.part}</b><br /><span className={css.muted}>{boCua(x.part)?.mo}</span></> : `Bộ phận ${i + 1}`}</td><td>{x.out}/{x.total}</td></tr>)}
               </tbody></table>
             </> : null}
 
