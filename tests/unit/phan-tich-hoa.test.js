@@ -14,6 +14,7 @@ test('mỗi mẫu có mô hình 3D và đủ mục phiếu', () => {
   const models = new Set([...(src.slice(src.indexOf('export const FLOWERS')) + canh.slice(canh.indexOf('Object.assign(FLOWERS')) + quaHat.slice(quaHat.indexOf('Object.assign(FLOWERS'))).matchAll(/'([\w-]+(?::[\w-]+)?)':|\b(rieng|sen|buoi|dao)\b/g)].map((m) => m[1] || m[2]));
   for (const s of FLOWER_SPECIMENS) {
     for (const v of s.mau) assert.ok(models.has(v.id), `thiếu mô hình ${v.id}`);
+    assert.deepEqual(s.mau.map((v) => v.ten), ['Cành mang hoa', 'Hoa', 'Quả', 'Hạt'], `${s.id}: thanh chọn chỉ có bốn mục, mỗi mục một mẫu`);
     assert.ok(s.mau.some((v) => v.id === s.canh.id) && s.canh.kieu && s.canh.mo, `${s.id}: thiếu cảnh trên cành`);
     assert.ok(figs.includes(`so === '${s.canh.so}'`), `${s.id}: thiếu sơ đồ cụm hoa ${s.canh.so}`);
     const d = s.dap;
@@ -70,7 +71,7 @@ test('mỗi loài có quả và hạt, mọi bộ phận trong mô hình đều 
     for (const k of ['loai', 'laMam']) assert.ok(q.dap[k]?.length, `${s.id}: thiếu ${k}`);
     for (const [k, v] of Object.entries(q.dap)) v.forEach((x) => assert.ok(LUA[k]?.includes(x), `${s.id}: ${k}=${x} không có trong lựa chọn`));
     assert.equal(q.dap.laMam[0], s.lop === 'lớp Hành' ? '1' : '2', `${s.id}: số lá mầm lệch với lớp`);
-    for (const v of ['qua', ...(q.gia ? ['qua-gia'] : []), 'hat']) {
+    for (const v of [q.mau || 'qua', 'hat']) {
       const src = than(HAM[`${s.id}:${v}`]), parts = [...src.matchAll(/khoi\('([\w-]+)'|part: '([\w-]+)'/g)].map((m) => m[1] || m[2]);
       if (/\.cuong\(/.test(src)) parts.push('cuong'); if (/hat\(\{/.test(src)) { parts.push('vo-hat'); if (/nhu: /.test(src)) parts.push('noi-nhu'); if (/phoi: /.test(src)) parts.push('phoi'); if (/la: /.test(src)) parts.push('la-mam'); if (/truc: /.test(src)) parts.push('choi-re'); }
       assert.ok(parts.length, `${s.id}:${v}: không đọc được bộ phận`);

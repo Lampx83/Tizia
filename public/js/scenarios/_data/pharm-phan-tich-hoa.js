@@ -10,8 +10,7 @@
 // họ Bông, Trúc đào, Cải, Loa kèn, La dơn, Bí ở bài 6 (Xạ can, họ La dơn, có ở hình 4.4).
 //
 // Quy ước:
-//   mau      mã mô hình 3D trong web-next/public/sim3d/flowers.js; mẫu đầu là mẫu phân tích
-//            (`bo` riêng trong một mẫu ghi đè mô tả bộ phận khi mẫu đó khác loài chính)
+//   mau      bốn mục Cành mang hoa, Hoa, Quả, Hạt; mỗi mục một mô hình ở web-next/public/sim3d (sinh ở cuối tệp)
 //   bo       mã bộ phận (khớp `part` trong mô hình) → { ten, mo }
 //   dap      đáp án phiếu phân tích; mảng: phần tử ĐẦU là đáp án chính, sau là cách ghi chấp nhận
 //   so       hoa đồ: góc theo độ, 0 = phía trục (trên), chạy theo chiều kim đồng hồ
@@ -29,7 +28,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'dam-but', ten: 'Dâm bụt', la: 'Hibiscus rosa-sinensis L.', ho: 'Malvaceae', hoVi: 'họ Bông', lop: 'lớp Ngọc lan', he: 'phân lớp Sổ, bộ Bông (Malvales)', mua: 'Hoa đỏ, rộng khoảng 10 cm',
     boPhanDung: 'Hoa, lá, vỏ rễ (kinh nghiệm dân gian)',
-    mau: [{ id: 'dam-but', ten: 'Hoa' }, { id: 'dam-but:canh', ten: 'Trên cành' }],
     canh: { id: 'dam-but:canh', kieu: 'Hoa đơn độc ở nách lá', so: 'don-nach', mo: 'Mỗi nách lá gần ngọn cành mang một hoa, thường rủ xuống. Lá mọc cách.' },
     bo: {
       'dai-phu': { ten: 'Đài phụ', mo: '6–7 mảnh hẹp, dính nhau ở gốc, nằm ngoài đài chính.' },
@@ -50,7 +48,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'dua-can', ten: 'Dừa cạn', la: 'Catharanthus roseus (L.) G.Don', ho: 'Apocynaceae', hoVi: 'họ Trúc đào', lop: 'lớp Ngọc lan', he: 'phân lớp Bạc hà, bộ Cà phê (Rubiales)', mua: 'Hoa hồng, mắt hoa sẫm, rộng 3–4 cm',
     boPhanDung: 'Lá, phần trên mặt đất (nguyên liệu chiết vinblastin, vincristin)',
-    mau: [{ id: 'dua-can', ten: 'Hoa' }, { id: 'dua-can:canh', ten: 'Trên cành' }],
     canh: { id: 'dua-can:canh', kieu: 'Hoa đơn độc hoặc xim 2–3 hoa', so: 'xim', mo: 'Hoa ở ngọn và ở nách lá. Lá mọc đối chéo chữ thập.' },
     bo: {
       dai: { ten: 'Lá đài', mo: '5 lá đài hẹp, dài 2–6 mm, chia gần tới gốc.' },
@@ -71,7 +68,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'ca-doc-duoc', ten: 'Cà độc dược', la: 'Datura metel L.', ho: 'Solanaceae', hoVi: 'họ Cà', lop: 'lớp Ngọc lan', he: 'phân lớp Bạc hà, bộ Cà (Solanales)', mua: 'Hoa trắng hình phễu, dài 14–20 cm',
     boPhanDung: 'Lá, hoa, hạt (cây độc, chứa atropin, scopolamin, hyoscyamin)',
-    mau: [{ id: 'ca-doc-duoc', ten: 'Hoa' }, { id: 'ca-doc-duoc:canh', ten: 'Trên cành' }],
     canh: { id: 'ca-doc-duoc:canh', kieu: 'Hoa đơn độc ở chạc cành', so: 'chac', mo: 'Hoa đứng thẳng, nằm giữa chỗ cành chia đôi hoặc ở nách lá.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình ống dài 4–9 cm, 5 lá đài dính nhau, miệng 5 răng.' },
@@ -91,7 +87,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'dau-van-trang', ten: 'Đậu ván trắng', la: 'Lablab purpureus (L.) Sweet', ho: 'Fabaceae', hoVi: 'họ Đậu', lop: 'lớp Ngọc lan', he: 'phân lớp Hoa hồng, bộ Đậu (Fabales), phân họ Đậu (Faboideae)', mua: 'Hoa trắng hình bướm, cỡ 1,5 cm',
     boPhanDung: 'Hạt (Bạch biển đậu)',
-    mau: [{ id: 'dau-van-trang', ten: 'Hoa' }, { id: 'dau-van-trang:canh', ten: 'Trên cành' }],
     canh: { id: 'dau-van-trang:canh', kieu: 'Chùm ở nách lá', so: 'chum-mau', mo: 'Trục chùm có các mấu phồng, mỗi mấu mang 2–5 hoa. Hoa nở từ gốc chùm lên ngọn, nên gốc chùm đã có quả dẹt cong hình liềm.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Dài khoảng 6 mm; 2 răng trên dính hẳn vào nhau, 3 răng dưới gần đều.' },
@@ -114,7 +109,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'cai-canh', ten: 'Cải canh', la: 'Brassica juncea (L.) Czern.', ho: 'Brassicaceae', hoVi: 'họ Cải', lop: 'lớp Ngọc lan', mua: 'Hoa vàng, 4 cánh chữ thập, rộng khoảng 1,5 cm',
     boPhanDung: 'Hạt (Giới tử)',
-    mau: [{ id: 'cai-canh', ten: 'Hoa' }, { id: 'cai-canh:canh', ten: 'Trên cành' }],
     canh: { id: 'cai-canh:canh', kieu: 'Chùm ở ngọn, không có lá bắc', so: 'chum-ngan', mo: 'Hoa nở từ dưới lên: quả non ở dưới, hoa nở ở giữa, nụ ở đỉnh. Trục dài ra khi kết quả.' },
     bo: {
       'dai-giua': { ten: 'Lá đài vòng ngoài', mo: '2 lá đài phía trước và phía sau, dài 4–6 mm, toả ra.' },
@@ -137,7 +131,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'ich-mau', ten: 'Ích mẫu', la: 'Leonurus japonicus Houtt.', ho: 'Lamiaceae', hoVi: 'họ Bạc hà', lop: 'lớp Ngọc lan', he: 'phân lớp Bạc hà, bộ Bạc hà (Lamiales)', mua: 'Hoa hồng tím hai môi, dài 1–1,2 cm',
     boPhanDung: 'Phần trên mặt đất; quả (Sung uý tử)',
-    mau: [{ id: 'ich-mau', ten: 'Hoa' }, { id: 'ich-mau:canh', ten: 'Trên cành' }],
     canh: { id: 'ich-mau:canh', kieu: 'Xim co ở nách lá', so: 'vong', mo: 'Các nhánh rất ngắn nên hoa mọc sát nhau. Lá mọc đối nên trông như hoa mọc vòng quanh thân. Càng gần ngọn các vòng càng sít nhau. Thân vuông; lá dưới xẻ 3 thuỳ sâu, lá phần mang hoa hẹp như dải.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình ống chuông dài 6–8 mm, 5 răng nhọn như gai.' },
@@ -157,10 +150,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'bach-hop', ten: 'Bách hợp', la: 'Lilium brownii F.E.Br. ex Miellez', ho: 'Liliaceae', hoVi: 'họ Loa kèn', lop: 'lớp Hành', he: 'phân lớp Hành, bộ Loa kèn (Liliales)', mua: 'Hoa trắng hình phễu, dài 13–18 cm',
     boPhanDung: 'Vảy thân hành',
-    mau: [{ id: 'bach-hop', ten: 'Hoa' }, { id: 'bach-hop:hong', ten: 'Ly hồng', bo: {
-      'bao-ngoai': 'Ly hồng: 3 phiến hẹp, hồng đậm, mép nhạt, gốc trắng lục.', 'bao-trong': 'Ly hồng: 3 phiến rộng hơn, mép lượn sóng, gân giữa lõm thành rãnh.',
-      'nhi-ngoai': 'Ly hồng: chỉ nhị vàng lục, cong; bao phấn đỏ gạch, đính lưng, phủ kín hạt phấn.', 'nhi-trong': 'Ly hồng: 3 nhị giống vòng ngoài, đối diện 3 phiến trong.',
-      nhuy: 'Ly hồng: bầu hình trụ có 6 khía, vòi dài, núm to 3 thuỳ hay dính hạt phấn.', cuong: '' } }, { id: 'bach-hop:canh', ten: 'Trên cành' }],
     canh: { id: 'bach-hop:canh', kieu: 'Đơn độc hoặc vài hoa gần như tán', so: 'tan', mo: 'Các cuống hoa toả ra gần cùng một chỗ ở ngọn thân. Lá mọc rải rác quanh thân.' },
     bo: {
       'bao-ngoai': { ten: 'Phiến bao hoa vòng ngoài', mo: '3 phiến dài 13–18 cm, rộng 2–4,3 cm, mặt ngoài phớt tía, đầu cong ra.' },
@@ -175,13 +164,12 @@ export const FLOWER_SPECIMENS = [
     so: { bract: true, P: [{ n: 3, start: 60 }, { n: 3, start: 0 }], A: { at: [[60, 1], [180, 1], [300, 1], [0, 0], [120, 0], [240, 0]] }, G: { start: 60 } },
     cat: { n: 3, kieu: 'trung-tru', noan: 2, start: 60 },
     dauHieu: ['Hoa mẫu 3, đài và tràng giống nhau nên gọi chung là bao hoa', '6 nhị xếp hai vòng', 'Bầu trên 3 ô'],
-    luuY: ['Hoa mẫu 3 có 5 vòng: 2 vòng bao hoa, 2 vòng nhị, 1 vòng nhụy.', 'Ly hồng là giống lai trồng làm cảnh cùng chi Lilium, dựng theo mẫu mổ thật, có cùng hoa thức với bách hợp.'],
+    luuY: ['Hoa mẫu 3 có 5 vòng: 2 vòng bao hoa, 2 vòng nhị, 1 vòng nhụy.'],
     nguon: [GT('76, 107'), `${FOC}, Liliaceae`, WD],
   },
   {
     id: 'rieng', ten: 'Riềng', la: 'Alpinia officinarum Hance', ho: 'Zingiberaceae', hoVi: 'họ Gừng', lop: 'lớp Hành', he: 'phân lớp Thài lài, bộ Gừng (Zingiberales)', mua: 'Hoa trắng, cánh môi sọc đỏ, cỡ 3 cm',
     boPhanDung: 'Thân rễ (Cao lương khương)',
-    mau: [{ id: 'rieng', ten: 'Hoa' }, { id: 'rieng:canh', ten: 'Trên cành' }],
     canh: { id: 'rieng:canh', kieu: 'Chùm ở ngọn', so: 'chum', mo: 'Chùm đứng thẳng, cuống hoa rất ngắn, nở từ dưới lên. Lá xếp hai dãy.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: '3 lá đài dính thành ống ngắn, có lông, miệng 3 răng.' },
@@ -203,17 +191,11 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'cuc-hoa-vang', ten: 'Cúc hoa vàng', la: 'Chrysanthemum indicum L.', ho: 'Asteraceae', hoVi: 'họ Cúc', lop: 'lớp Ngọc lan', he: 'phân lớp Cúc, bộ Cúc (Asterales)', mua: 'Cụm hoa đầu màu vàng, rộng 3–4 cm',
     boPhanDung: 'Cụm hoa (Flos Chrysanthemi indici)',
-    mau: [{ id: 'cuc-hoa-vang', ten: 'Hoa hình ống' }, { id: 'cuc-hoa-vang:cum', ten: 'Cụm hoa đầu' }, { id: 'cuc-hoa-vang:luoi', ten: 'Hoa hình lưỡi' }, { id: 'cuc-hoa-vang:canh', ten: 'Trên cành' }],
     canh: { id: 'cuc-hoa-vang:canh', kieu: 'Ngù đầu', so: 'ngu', mo: 'Mỗi “bông” là một cụm hoa đầu. Cuống dài ngắn khác nhau nên các đầu nằm gần ngang nhau.' },
     bo: {
       canh: { ten: 'Tràng hình ống', mo: '5 cánh dính thành ống, miệng 5 thuỳ nhỏ.' },
       nhi: { ten: 'Nhị dính bao phấn', mo: '5 nhị: chỉ nhị rời, dính trên ống tràng; bao phấn dính nhau thành ống quanh vòi.' },
       nhuy: { ten: 'Bộ nhụy', mo: '2 lá noãn dính nhau, bầu dưới 1 ô 1 noãn; vòi chẻ hai. Loài này không có mào lông trên đỉnh bầu.' },
-      'canh-luoi': { ten: 'Tràng hình lưỡi', mo: 'Phiến dài 1–1,3 cm, đầu nguyên hoặc 3 răng. Hoa này chỉ có nhụy, không có nhị.' },
-      'la-bac-tong-bao': { ten: 'Lá bắc tổng bao', mo: 'Khoảng 5 hàng, mép khô xác. Đây không phải đài hoa.' },
-      'hoa-luoi': { ten: 'Hoa hình lưỡi', mo: 'Mỗi "cánh" ở rìa là một hoa cái riêng.' },
-      'hoa-ong': { ten: 'Các hoa hình ống', mo: 'Rất nhiều hoa lưỡng tính ở giữa, nở dần từ ngoài vào.' },
-      de: { ten: 'Đế cụm hoa', mo: 'Lồi, không có vảy.' },
       cuong: { ten: 'Cuống cụm hoa', mo: '' },
     },
     dap: { doiXung: ['deu', 'khong-deu'], gioi: 'luong', K: ['0', '∞'], C: ['(5)'], A: ['(5)'], G: ['(2)'], bau: 'duoi', o: ['1'], dinhNoan: 'day' },
@@ -221,19 +203,17 @@ export const FLOWER_SPECIMENS = [
     so: { bract: false, C: { n: 5, start: 36, dinh: true, kieu: 'van-manh' }, A: { n: 5, start: 0, dinhBao: true, tren: true }, G: { start: 0 } },
     cat: { n: 2, kieu: 'day', motO: true, noan: 1 },
     dauHieu: ['Cụm hoa đầu có tổng bao lá bắc', '5 bao phấn dính thành ống quanh vòi', 'Bầu dưới, 1 noãn đính gốc'],
-    luuY: ['Phiếu phân tích dùng hoa hình ống. Hoa hình lưỡi là hoa cái, không đều: ↑ ♀ C(5) A0 G(2), bầu dưới.', 'Giáo trình viết hoa thức chung của họ là ↑ ⚥ K∞ C(5) A(5) G(2), vì đài thường biến thành mào lông. Loài này không có mào lông và hoa hình ống thì đều, nên đáp án ghi * và K0; viết ↑ và K∞ theo hoa thức họ vẫn được tính đúng.', 'Mô hình vẽ 3 trong số khoảng 5 hàng lá bắc tổng bao cho đỡ rối.'],
+    luuY: ['Phiếu phân tích dùng hoa hình ống. Hoa hình lưỡi là hoa cái, không đều: ↑ ♀ C(5) A0 G(2), bầu dưới.', 'Giáo trình viết hoa thức chung của họ là ↑ ⚥ K∞ C(5) A(5) G(2), vì đài thường biến thành mào lông. Loài này không có mào lông và hoa hình ống thì đều, nên đáp án ghi * và K0; viết ↑ và K∞ theo hoa thức họ vẫn được tính đúng.', 'Trên cành, các hoa hình lưỡi xếp ở rìa đầu, hoa hình ống ở giữa.'],
     nguon: [GT('104–106'), `${FOC}, Asteraceae`, WD],
   },
   {
     id: 'tieu-hoi', ten: 'Tiểu hồi', la: 'Foeniculum vulgare Mill.', ho: 'Apiaceae', hoVi: 'họ Hoa tán', lop: 'lớp Ngọc lan', he: 'phân lớp Cúc, bộ Hoa tán (Apiales)', mua: 'Tán kép, hoa vàng rất nhỏ (vài mm)',
     boPhanDung: 'Quả',
-    mau: [{ id: 'tieu-hoi', ten: 'Hoa' }, { id: 'tieu-hoi:cum', ten: 'Cụm hoa' }],
     canh: { id: 'tieu-hoi:cum', kieu: 'Tán kép', so: 'tan-kep', mo: 'Các tia toả ra từ một điểm, đầu mỗi tia lại mang một tán con. Lá xẻ nhiều lần thành sợi mảnh.' },
     bo: {
       canh: { ten: 'Cánh hoa', mo: '5 cánh rời màu vàng, đầu gập vào trong.' },
       nhi: { ten: 'Nhị', mo: '5 nhị rời, xen kẽ cánh hoa.' },
       nhuy: { ten: 'Bộ nhụy', mo: '2 lá noãn dính nhau, bầu dưới có gờ dọc; ở gốc vòi có đĩa tuyến mật hình nón, hai vòi rời, rất ngắn.' },
-      'tan-con': { ten: 'Tán con', mo: 'Mỗi nhánh tán lớn mang một tán con. Loài này không có lá bắc tổng bao.' },
       cuong: { ten: 'Cuống', mo: '' },
     },
     dap: { doiXung: 'deu', gioi: 'luong', K: ['5', '0'], C: ['5'], A: ['5'], G: ['(2)'], bau: 'duoi', o: ['2'], dinhNoan: 'noc' },
@@ -247,7 +227,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'sen', ten: 'Sen', la: 'Nelumbo nucifera Gaertn.', ho: 'Nelumbonaceae', hoVi: 'họ Sen', lop: 'lớp Ngọc lan', he: 'phân lớp Hoàng liên, bộ Sen (Nelumbonales)', mua: 'Hoa hồng, rộng 10–23 cm',
     boPhanDung: 'Hạt, tâm sen, tua nhị, gương sen, lá, thân rễ',
-    mau: [{ id: 'sen', ten: 'Hoa' }, { id: 'sen:canh', ten: 'Trên cành' }],
     canh: { id: 'sen:canh', kieu: 'Hoa đơn độc trên cuống dài', so: 'don-ngon', mo: 'Mỗi hoa đứng một mình, cuống mọc từ nách lá trên thân rễ dưới bùn và cao hơn cuống lá. Lá hình lọng.' },
     bo: {
       'bao-ngoai': { ten: 'Lá đài', mo: '2 lá đài nhỏ, hơi lục, sớm rụng.' },
@@ -269,15 +248,11 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'muop-dang', ten: 'Mướp đắng', la: 'Momordica charantia L.', ho: 'Cucurbitaceae', hoVi: 'họ Bí', lop: 'lớp Ngọc lan', he: 'phân lớp Sổ, bộ Bí (Cucurbitales)', mua: 'Hoa vàng, đơn tính cùng gốc',
     boPhanDung: 'Quả, hạt',
-    mau: [{ id: 'muop-dang', ten: 'Hoa cái' }, { id: 'muop-dang:duc', ten: 'Hoa đực' }, { id: 'muop-dang:canh', ten: 'Trên cành' }],
     canh: { id: 'muop-dang:canh', kieu: 'Hoa đơn độc ở nách lá, đơn tính cùng gốc', so: 'don-tinh', mo: 'Hoa đực có lá bắc ở giữa cuống. Hoa cái có lá bắc ở gốc cuống và bầu sần dưới bao hoa. Tua cuốn mọc cạnh lá.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: '5 lá đài dính nhau ở gốc, thuỳ dài 4–6 mm.' },
       canh: { ten: 'Cánh hoa', mo: '5 thuỳ tràng màu vàng, dài 1,5–2 cm, chia gần tới gốc nên gỡ ra được từng mảnh.' },
       nhuy: { ten: 'Bộ nhụy', mo: '3 lá noãn dính nhau; bầu dưới hình thoi, nhiều u; 3 núm, mỗi núm chẻ đôi.' },
-      'nhi-kep': { ten: 'Nhị kép', mo: 'Hai trong ba nhị có bao phấn 2 ô, ô phấn gập khúc.' },
-      'nhi-don': { ten: 'Nhị đơn', mo: 'Một nhị có bao phấn 1 ô.' },
-      'la-bac': { ten: 'Lá bắc', mo: 'Nằm giữa cuống hoa đực.' },
       cuong: { ten: 'Cuống hoa', mo: '' },
     },
     dap: { doiXung: 'deu', gioi: 'cai', K: ['(5)', '5'], C: ['(5)', '5'], A: ['0'], G: ['(3)'], bau: 'duoi', o: ['1', '3'], dinhNoan: 'ben' },
@@ -291,7 +266,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'buoi', ten: 'Bưởi', la: 'Citrus maxima (Burm.) Merr.', ho: 'Rutaceae', hoVi: 'họ Cam', lop: 'lớp Ngọc lan', he: 'phân lớp Hoa hồng, bộ Cam (Rutales)', mua: 'Hoa trắng thơm, cánh dày, rộng khoảng 4 cm',
     boPhanDung: 'Vỏ quả, hoa, lá (tinh dầu)',
-    mau: [{ id: 'buoi', ten: 'Hoa' }, { id: 'buoi:canh', ten: 'Trên cành' }],
     canh: { id: 'buoi:canh', kieu: 'Chùm hoặc hoa đơn độc', so: 'chum-ngan', mo: 'Nhiều hoa và nụ chụm trên một trục ngắn. Lá mọc cách; cuống lá có cánh hình tim, nối với phiến bằng một khớp; phiến dày, đầu tù. Lá non vàng lục.' },
     bo: {
       dai: { ten: 'Đài hoa', mo: 'Hình chén dày, 3–5 thuỳ tù. Mẫu này 4 thuỳ.' },
@@ -312,7 +286,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'dao', ten: 'Đào', la: 'Prunus persica (L.) Batsch', ho: 'Rosaceae', hoVi: 'họ Hoa hồng', lop: 'lớp Ngọc lan', he: 'phân lớp Hoa hồng, bộ Hoa hồng (Rosales)', mua: 'Hoa hồng nhạt, rộng khoảng 3 cm',
     boPhanDung: 'Nhân hạt (Đào nhân)',
-    mau: [{ id: 'dao', ten: 'Hoa' }, { id: 'dao:canh', ten: 'Trên cành' }],
     canh: { id: 'dao:canh', kieu: 'Hoa đơn độc, cuống rất ngắn', so: 'don-cuong-ngan', mo: 'Hoa đính sát dọc cành và nở trước khi ra lá.' },
     bo: {
       dai: { ten: 'Lá đài', mo: '5 lá đài đính trên miệng đế hoa.' },
@@ -333,7 +306,6 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'lay-on', ten: 'Lay ơn', la: 'Gladiolus × gandavensis Van Houtte', ho: 'Iridaceae', hoVi: 'họ La dơn', lop: 'lớp Hành', he: 'phân lớp Hành, bộ La dơn (Iridales)', mua: 'Hoa hình phễu, nhiều màu; mẫu này màu san hô, rộng khoảng 10 cm',
     boPhanDung: 'chưa xác minh, cây trồng làm cảnh',
-    mau: [{ id: 'lay-on', ten: 'Hoa' }, { id: 'lay-on:canh', ten: 'Trên cành' }],
     canh: { id: 'lay-on:canh', kieu: 'Xim 1 ngả hình đinh ốc', so: 'dinh-oc', mo: 'Hoa không cuống, mọc so le trái phải, mỗi hoa có hai lá bắc xanh ở gốc, cùng quay về một phía và nở từ dưới lên. Lá hình gươm xếp hai dãy.' },
     bo: {
       'la-bac': { ten: 'Lá bắc', mo: '2 lá bắc màu lục ôm lấy bầu và gốc ống bao hoa.' },
@@ -351,7 +323,10 @@ export const FLOWER_SPECIMENS = [
   },
 ];
 
-for (const s of FLOWER_SPECIMENS) { s.qua = FLOWER_FRUITS[s.id]; s.mau.push({ id: `${s.id}:qua`, ten: 'Quả' }, ...(s.qua.gia ? [{ id: `${s.id}:qua-gia`, ...s.qua.gia }] : []), { id: `${s.id}:hat`, ten: 'Hạt' }); }
+for (const s of FLOWER_SPECIMENS) { // bốn mục, mỗi mục một mô hình; mẫu phân tích là 'Hoa' (mã trùng id của loài)
+  s.qua = FLOWER_FRUITS[s.id];
+  s.mau = [{ id: s.canh.id, ten: 'Cành mang hoa' }, { id: s.id, ten: 'Hoa' }, { id: `${s.id}:${s.qua.mau || 'qua'}`, ten: 'Quả' }, { id: `${s.id}:hat`, ten: 'Hạt' }];
+}
 
 // Khoá lưỡng phân định họ — chỉ dùng cho 15 mẫu của phòng này.
 export const FLOWER_KEY = {
