@@ -151,7 +151,7 @@ export const FLOWER_SPECIMENS_2 = [
   {
     id: 'cau', ten: 'Cau', la: 'Areca catechu L.', ho: 'Arecaceae', hoVi: 'họ Cau', lop: LH, he: 'phân lớp Cau, bộ Cau (Arecales)', mua: 'Hoa đơn tính cùng gốc; hoa cái khoảng 1,3 cm, hoa đực khoảng 3 mm',
     boPhanDung: 'Hạt (Binh lang), vỏ quả (Đại phúc bì)',
-    canh: { id: 'cau:canh', kieu: 'Bông mo phân nhánh', so: 'bong-mo-nhanh', mo: 'Cụm hoa mọc dưới bẹ lá. Hoa cái to, ít, ở gốc nhánh; hoa đực nhỏ, nhiều, ở phía ngọn nhánh. Mo rụng khi hoa nở.' },
+    canh: { id: 'cau:canh', kieu: 'Bông mo phân nhánh', so: 'bong-mo-nhanh', mo: 'Cụm hoa mọc dưới bẹ lá. Trục chia nhánh nhiều lần, dày và vươn lên như chổi. Hoa cái to, ít, ở gốc nhánh; hoa đực nhỏ, nhiều, kín phía ngọn nhánh. Mo rụng khi hoa nở.' },
     canhQua: { id: 'cau:canh-qua', kieu: 'Buồng quả dưới bẹ lá', mo: 'Mo đã rụng. Quả thưa, đính ở phần gốc các nhánh, chỗ của hoa cái; đầu nhánh từng mang hoa đực thì khô thành sợi. Quả xanh chuyển vàng cam khi chín.' },
     bo: {
       'bao-ngoai': b('Bao hoa vòng ngoài', '3 mảnh ngắn, úp lên nhau.'),
@@ -172,7 +172,7 @@ export const FLOWER_SPECIMENS_2 = [
   {
     id: 'dai-mach', ten: 'Đại mạch', la: 'Hordeum vulgare L.', ho: 'Poaceae', hoVi: 'họ Lúa', lop: LH, he: 'phân lớp Thài lài, bộ Lúa (Poales)', mua: 'Bông nhỏ một hoa, màu lục; mày hoa dưới có râu dài 8–15 cm',
     boPhanDung: 'Quả nảy mầm (Mạch nha)',
-    canh: { id: 'dai-mach:canh', kieu: 'Bông kép, mang nhiều bông nhỏ', so: 'bong-kep', mo: 'Mỗi mấu trên trục mang 3 bông nhỏ, mỗi bông nhỏ 1 hoa. Râu dài hướng lên. Lá có bẹ ôm thân.' },
+    canh: { id: 'dai-mach:canh', kieu: 'Bông kép, mang nhiều bông nhỏ', so: 'bong-kep', mo: 'Mỗi mấu trên trục mang 3 bông nhỏ, mỗi bông nhỏ 1 hoa. Râu dài hướng lên. Lá xếp hai dãy, có bẹ ôm thân.' },
     canhQua: { id: 'dai-mach:canh-qua', kieu: 'Bông mang quả thóc', mo: 'Mày hoa dính chặt vào quả và còn râu dài. Cả cây vàng khô khi chín, bông nặng hạt hơi gục.' },
     bo: {
       'may-bong': b('Mày bông', '2 mày hẹp ở gốc bông nhỏ, đầu kéo thành râu ngắn.'),
