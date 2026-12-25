@@ -5,7 +5,7 @@
 // Quy tắc: mọi rễ, củ, thân rễ bắt đầu TỪ TRONG gốc thân; mọi ngọn cắm đúng đầu thân.
 // Hai mức: NHẸ cho cả vườn (lưới thưa, màu nằm ở đỉnh lưới, một chất liệu); RÕ khi xem riêng một cây.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, vanNhe, clearTex, chiTiet, petal, sweep, blob, merge, tissue, rng, lerp, leafMat, uon, spine, placed, laCa, laCaMat, laCaPhe, laCaPheMat } from './botany.js';
+import { THREE, vanNhe, clearTex, chiTiet, petal, sweep, blob, merge, tissue, rng, lerp, leafMat, uon, spine, placed, laCa, laCaMat, laCaPhe, laCaPheMat, laGung, laGungMat } from './botany.js';
 import { FLOWERS } from './flowers.js';
 import './flowers-2.js';
 import { khuon, nuHoa } from './canh.js';
@@ -499,6 +499,83 @@ function vuonCu(M, c) {
   const C = new Cay(M), t = [{ geo, mat: chatChung }]; (c.cum ?? [[0, 0]]).forEach(([x, z], i) => C.dat(t, new THREE.Matrix4().makeTranslation(x, 0, z).multiply(new THREE.Matrix4().makeRotationY(i * 1.9)))); return C.xong();
 }
 
+/** Củ gừng già đã đào, đặt trên mặt đất: vỏ nâu vàng, khúc to và cong, ngấn vòng có viền vảy khô bong, nhánh cụt tròn, sẹo nâu. */
+function cuGungGia(C, rnd, nhe, cho) {
+  const e = (k) => (rnd() - 0.5) * k, gs = [], dua = (g, mau, o) => { gs.push([g, mau, o]); }, cm = (a) => V(a[0] / 100, a[1] / 100, a[2] / 100);
+  const VO = (dau) => ({ color: '#ffffff', rough: 0.62, coat: 0.16, bump: 1.2, glow: 0.04, tex: { stops: [[0, '#a67a49'], [0.3, '#bd925f'], [0.78, '#c99f6a'], [0.92, dau ? '#d3b173' : '#c0945f'], [1, dau ? '#e2ce84' : '#b28450']], veins: 0, crepe: true, spots: { n: 90, from: 0, to: 1, color: 'rgba(110,66,32,0.28)', r: 8 } } });
+  const khuc = (ds, r, dau = 0) => {
+    const q = new THREE.CatmullRomCurve3(ds.map(cm)), L = q.getLength(), lech = rnd() * 6, vong = []; for (let u = 0.16 + 0.08 * rnd(); u < 0.86; u += (0.013 + 0.01 * rnd()) / L) vong.push(u);
+    const bac = (t) => { let k = 0; for (const u of vong) { const d = (t - u) * L; if (d < 0 && d > -0.008) k = max(k, 1 + d / 0.008); } return k; }; // mỗi ngấn hơi gờ lên rồi hụt xuống
+    const R = (t) => r * (0.9 + 0.14 * sin(PI * min(1, t * 1.05)) + 0.05 * sin(t * 7 + lech) + 0.045 * bac(t)) * (t > 0.76 ? sqrt(max(0.012, 1 - ((t - 0.76) / 0.241) ** 2)) : 1) * (t < 0.1 ? 0.8 + 2 * t : 1);
+    const g = ong(q.getPoints(14), R, nhe ? 7 : round(L * 1500) + 20, nhe ? 7 : 34);
+    if (!nhe) { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 100, y = p.getY(i) * 100, z = p.getZ(i) * 100, h = 0.0013 * (sin(x * 1.3 + z + lech) + 0.8 * sin(y * 1.5 - x * 0.8 + lech) + 0.3 * sin(x * 4 + y * 3.4 + z * 4.7) + 0.12 * sin(x * 11 + y * 9) * sin(z * 10 + y * 7)); p.setXYZ(i, p.getX(i) + n.getX(i) * h, p.getY(i) + n.getY(i) * h, p.getZ(i) + n.getZ(i) * h); } g.computeVertexNormals(); }
+    dua(g, '#bd925f', VO(dau)); if (nhe) return q;
+    vong.forEach((u) => { // viền vảy khô: dải mỏng mép răng cưa, ôm nghiêng quanh khúc, đứt quãng
+      const Q = new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), q.getTangent(u).add(V(e(0.3), e(0.3), e(0.3))).normalize()), P = q.getPoint(u), a0 = rnd() * 6.28, sp = 3.2 + 2.6 * rnd(), N = 70, pos = [], idx = [];
+      for (let i = 0; i <= N; i++) { const a = a0 + sp * i / N, w = 0.0009 * (0.7 + 0.3 * sin(i * 0.31 + lech) + 0.25 * sin(i * 0.83) + 0.18 * rnd()) * min(1, min(i, N - i) / 6), ro = R(u) * 1.0; [[ro * 0.97, -0.0004], [ro * 1.02 + 0.0004, w]].forEach(([h, z]) => { const v = V(cos(a) * h, sin(a) * h, z).applyQuaternion(Q).add(P); pos.push(v.x, v.y, v.z); }); if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+      const v = new THREE.BufferGeometry(); v.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); v.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); v.setIndex(idx); v.computeVertexNormals(); dua(v, '#c79c63', { rough: 0.9, glow: 0.1 });
+    });
+    for (let i = 0; i < 2; i++) { const u = 0.25 + 0.5 * rnd(), h = toa(q.getTangent(u), 90, rnd() * 6.28); dua(blob(0.0022 + 0.0012 * rnd(), 0.0009, 0.002, [0, 0, 0], 12).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, h)).translate(...q.getPoint(u).addScaledVector(h, R(u) * 1.02).toArray()), '#6b4226', { rough: 0.9 }); } // sẹo rễ
+    return q;
+  };
+  khuc([[-0.5, -4.5, 0], [0.3, -1, 0.2], [1.8, 2.6, 0.3], [1.9, 5.8, 0], [-0.4, 8.6, 0.2], [-2.2, 9.6, 0.3]], 0.0215, 1); // khúc chính cong
+  khuc([[1.6, 2.5, -0.6], [3.3, 5.6, -1], [2.9, 8, -0.9], [1.2, 9.4, -0.6]], 0.0165);
+  khuc([[-0.2, 0.4, 0.3], [-2.2, 2, 0.6], [-3.6, 4, 0.8], [-3.9, 5.3, 0.8]], 0.0128, 1);
+  khuc([[-0.6, -1.4, 0.3], [-3.2, -0.6, 0.6], [-5.6, 0.6, 0.7], [-6.4, 1.6, 0.7]], 0.0135, 1);
+  khuc([[-1, -2.4, 0.6], [-3, -2.2, 1.2], [-4.6, -1.9, 1.5]], 0.0088);
+  khuc([[0.2, -4, 0], [-3, -4.4, 0.3], [-6, -5, 0.2], [-7.8, -5.8, 0]], 0.0178);
+  khuc([[0, -3.6, 0], [0.4, -6.6, 0.2], [0, -9.2, 0.2], [-1, -11, 0]], 0.0198);
+  khuc([[0.8, -3.4, -0.2], [3.4, -5.6, -0.2], [4.6, -8, 0], [4.4, -9.8, 0.2]], 0.0152, 1);
+  khuc([[0.8, -2.8, -0.4], [4, -2.6, -0.6], [7.2, -1.2, -0.6], [9, 1, -0.4]], 0.0185);
+  khuc([[1.8, -2.6, 0.4], [3.4, -1.4, 1], [3.9, 0.1, 1.2]], 0.0118);
+  khuc([[4.2, -2.4, -0.6], [5, 0.4, -1.4], [4.7, 2.4, -1.8]], 0.0105);
+  khuc([[0.6, -1, -0.8], [0.9, -0.6, -3], [1, 0.2, -5]], 0.0135); // khúc sau đỡ củ nghiêng
+  const K = new THREE.Matrix4().makeRotationY(0.25).multiply(new THREE.Matrix4().makeRotationX(-0.75)).multiply(new THREE.Matrix4().makeRotationZ(1.2)); let y0 = 9; gs.forEach(([g]) => { g.applyMatrix4(K); g.computeBoundingBox(); y0 = min(y0, g.boundingBox.min.y); });
+  const hop = new THREE.Box3(); gs.forEach(([g, mau, o]) => { C.them(g.translate(cho.x, cho.y - y0 - 0.003, cho.z), mau, o); g.computeBoundingBox(); hop.union(g.boundingBox); }); return hop;
+}
+
+/** Gừng: thân rễ phân nhánh như bàn tay, mập, có ngấn vòng; mỗi đầu ngón là một thân giả, một mầm hồng hay một mắt; lá hẹp xếp hai dãy, đầu lá rủ; cụm hoa mọc riêng từ thân rễ. */
+function gung(M, c, id) {
+  const C = new Cay(M), rnd = rng(id), nhe = M.nhe, e = (k) => (rnd() - 0.5) * k, DA = '#dcbf74', HONG = '#e6a49c', TRANG = '#f2e6c4';
+  chiTiet(nhe ? 0.12 : 0.6);
+  const LA = [[23, 2.7, [[0, 38], [0.4, 60], [1, 116]], '#3f7a2e'], [24, 2.8, [[0, 46], [0.4, 72], [1, 132]], '#386f2b'], [21, 2.5, [[0, 32], [0.4, 48], [1, 88]], '#478233'], [15, 1.8, [[0, 14], [0.5, 26], [1, 58]], '#6da043']].map(([L, W, a, m], i) => { const g = uon(laGung(L, W, { ph: i * 1.7 }), L, a, 0.22); return [nhe ? { geo: gom([{ geo: g, mat: { color: new THREE.Color(m) } }], 0, true), mat: chatChung } : { geo: g, mat: laGungMat(m) }]; }); chiTiet(1);
+  const TH = { color: '#ffffff', rough: 0.55, coat: 0.15, tex: { stops: [[0, '#e6a095'], [0.03, '#e9b3a2'], [0.075, '#cfd196'], [0.13, '#8db35a'], [0.4, '#6fa045'], [1, '#6a9c40']], veins: 22, parallel: true, vein: 'rgba(50,90,30,0.22)' } };
+  const thanLa = (p, ra, H, r) => { // thân giả do bẹ lá cuộn; lá đính hai dãy đối nhau
+    const q = new THREE.CatmullRomCurve3([p.clone().addScaledVector(UP, -0.006), p.clone().add(V(ra.x * 0.012, 0.05, ra.z * 0.012)), p.clone().add(V(ra.x * 0.06 + e(0.012), H * 0.45, ra.z * 0.06 + e(0.012))), p.clone().add(V(ra.x * 0.16 + e(0.03), H, ra.z * 0.16 + e(0.03)))]), n = round(H / 0.047), t0 = 0.3 + 0.06 * rnd(), a0 = rnd() * 6.283;
+    const nac = (t) => { const k = (t - t0) / (1 - t0) * n; return k < 0 ? Math.floor(t / 0.075) + 1 - t / 0.075 : 1 - (k % 1); }; C.them(ong(q.getPoints(16), (t) => r * lerp(1.25, 0.34, t ** 0.8) * (1 + 0.55 * Math.exp(-t * H / 0.018)) * (nhe ? 1 : 1 + 0.07 * max(0, min(1, nac(t)))), nhe ? 7 : 120, nhe ? 5 : 12), '#6fa045', TH);
+    if (nhe) C.them(ong([p, p.clone().add(V(ra.x * 0.01, 0.045, ra.z * 0.01))], (t) => r * lerp(1.9, 1.3, t), 2, 6), HONG);
+    for (let i = 0; i < n; i++) { const s = (i + 0.4) / n, t = lerp(t0, 0.985, s), k = s > 0.9 ? 0.95 : lerp(0.5, 1.1, sin(PI * min(1, 0.14 + s * 0.75))) * (0.9 + 0.2 * rnd()); C.dat(LA[s > 0.9 ? 3 : Math.floor(rnd() * 3)], khung(q.getPoint(t), q.getTangent(t).lerp(UP, 0.4), (a0 / RAD) + (i % 2) * 180 + e(26), k)); }
+    C.dat(LA[3], khung(q.getPoint(0.99), q.getTangent(1), a0 / RAD, 0.8));
+  };
+  const mam = (p, d, l, r) => C.them(ong([p, p.clone().addScaledVector(d, l * 0.5), p.clone().addScaledVector(d, l)], (t) => r * (1 - t) ** 0.6 * (1 + 0.25 * Math.exp(-t * 9)) + 0.0003, nhe ? 4 : 16, nhe ? 5 : 12), HONG, { color: '#ffffff', rough: 0.5, tex: { stops: [[0, '#eec1ae'], [0.35, '#e79f9c'], [0.7, '#efc9a8'], [1, '#d8d98c']], veins: 9, parallel: true, vein: 'rgba(190,90,90,0.18)' } });
+  const ngon = (p0, d, L, r, cong, sau = 1) => { // một "ngón" thân rễ: mập, to nhỏ không đều, ngấn vòng là vết bẹ lá cũ, đầu tròn
+    const d2 = d.clone().lerp(UP, cong).normalize(), m = p0.clone().addScaledVector(d, L * 0.55), q = new THREE.CatmullRomCurve3([p0, p0.clone().addScaledVector(d, L * 0.28).add(V(e(0.006), e(0.006), e(0.006))), m.clone().add(V(e(0.008), e(0.006), e(0.008))), m.clone().addScaledVector(d2, L * 0.45)]), lech = rnd() * 6, f = 4 + 3 * rnd(), vong = []; for (let u = 0.1 + 0.08 * rnd(); u < 0.88; u += (0.008 + 0.009 * rnd()) / L) vong.push(u);
+    const R = (t) => r * (0.94 + 0.13 * sin(t * f + lech) + 0.05 * sin(t * 17 + lech * 2) - 0.1 * vong.reduce((s, u) => max(s, Math.exp(-(((t - u) * L / 0.0011) ** 2))), 0)) * (t > 0.84 ? sqrt(max(0.02, 1 - ((t - 0.84) / 0.162) ** 2)) : 1);
+    const g = ong(q.getPoints(10), R, nhe ? 8 : round(L * 1100), nhe ? 6 : 24); if (!nhe) { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 100, y = p.getY(i) * 100, z = p.getZ(i) * 100, h = 0.0011 * (sin(x * 2.1 + z * 1.3 + lech) + sin(y * 2.4 - x * 1.1) * 0.8 + 0.35 * sin(x * 5 + y * 4.3 + z * 5.6)); p.setXYZ(i, p.getX(i) + n.getX(i) * h, p.getY(i) + n.getY(i) * h, p.getZ(i) + n.getZ(i) * h); } g.computeVertexNormals(); }
+    C.them(g, DA, { color: '#ffffff', rough: 0.68, coat: 0.12, bump: 1.1, glow: 0.05, tex: { stops: [[0, '#c9a860'], [0.4, '#e0c67c'], [0.8, '#ecd893'], [1, '#f3e4b6']], veins: 0, crepe: true, spots: { n: 160, from: 0, to: 0.8, color: 'rgba(140,96,48,0.22)', r: 9 } } });
+    if (!nhe) vong.forEach((u) => { const v = new THREE.TorusGeometry(R(u) * 1.05, 0.0004 + 0.0004 * rnd(), 4, 30, 3.6 + 2.6 * rnd()); v.rotateZ(rnd() * 6.28); v.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), q.getTangent(u).add(V(e(0.12), e(0.12), e(0.12))).normalize())); const p = q.getPoint(u); v.translate(p.x, p.y, p.z); C.them(v, '#a07a45'); });
+    if (sau) for (let i = 0; i < (nhe ? 1 : 3); i++) { const u = 0.3 + 0.2 * i + 0.12 * rnd(), p = q.getPoint(u), h = toa(q.getTangent(u), 62 + 20 * rnd(), rnd() * 6.28), l = r * (1.35 + 0.7 * rnd()), rn = r * (0.4 + 0.2 * rnd()); C.them(ong([p, p.clone().addScaledVector(h, l * 0.6), p.clone().addScaledVector(h, l)], (w) => rn * (1 - 0.25 * w) * (w > 0.7 ? sqrt(max(0.02, 1 - ((w - 0.7) / 0.302) ** 2)) : 1), nhe ? 4 : 16, nhe ? 5 : 16), DA, { color: '#ffffff', rough: 0.6, tex: { stops: [[0, '#dfc47c'], [0.7, '#e8d08c'], [0.9, '#efdca4'], [1, i ? '#f2e3b8' : '#ecc0a8']], veins: 0 } }); } // nhánh cụt, mắt mầm trắng hồng
+    return q; };
+  const khom = (x, z, so) => { // hai quạt ngón bắt chéo quanh củ mẹ
+    const G = V(x, -0.088, z), dau = []; ngon(G.clone().add(V(-0.03, -0.004, 0)), V(1, 0.05, 0.1).normalize(), 0.08, 0.019, 0.05);
+    [[0.15, [-78, -44, -12, 20, 50, 80]], [1.75, [-68, -30, 34, 70]]].forEach(([az, ds]) => ds.forEach((f, i) => { const g = (f + e(8)) * RAD, u = V(cos(az) * sin(g), 0.22 + 0.5 * cos(g) + e(0.2), sin(az) * sin(g) + e(0.35)).normalize(), L = lerp(0.066, 0.135, Math.abs(sin(g))) * (0.88 + 0.24 * rnd()), q = ngon(G.clone().add(V(u.x * 0.012, 0, u.z * 0.012)), u, L, 0.0155 + 0.0045 * rnd(), 0.36); dau.push([q.getPoint(0.97), u]);
+      const T = q.getTangent(0.55), k = ngon(q.getPoint(0.5), T.clone().applyAxisAngle(V(-sin(az), 0, cos(az)), (i % 2 ? 1 : -1) * (0.7 + 0.5 * rnd())).add(V(e(0.5), 0.25, e(0.5))).normalize(), 0.042 + 0.028 * rnd(), 0.012 + 0.003 * rnd(), 0.4, nhe ? 0 : 1); dau.push([k.getPoint(0.97), T]); }));
+    const xaG = ([p]) => Math.hypot(p.x - x, p.z - z); dau.sort((a, b) => xaG(b) - xaG(a)); // ngón ngoài rìa còn non: mầm hồng nhọn; ngón trong đã thành thân
+    dau.forEach(([p, u], i) => { const ra = V(u.x, 0, u.z); if (i < 5) mam(p.clone().addScaledVector(UP, -0.004), V(u.x * 0.3, 1, u.z * 0.3).normalize(), max(0.045, 0.028 - p.y) * (0.9 + 0.4 * rnd()), 0.0085); else if (i < 5 + so) thanLa(p, ra, (0.78 + 0.27 * rnd()) * c.H, 0.0072 * (0.9 + 0.2 * rnd())); });
+    for (let i = 0; i < 8; i++) { const a = i * 0.8 + e(0.4), l = 0.09 + 0.06 * rnd(), q = di(G.clone().add(V(cos(a) * 0.016, -0.01, sin(a) * 0.016)), V(cos(a) * 0.55, -1, sin(a) * 0.55), l, 5, 0.18, 0.04); C.them(ong(q.getPoints(7), (t) => 0.0021 * (1 - 0.75 * t), nhe ? 5 : 14, nhe ? 4 : 7), '#b98b55'); if (!nhe) reCon(C, (t) => q.getPoint(0.15 + 0.8 * t), 6, 0.04, '#a87a48', rnd, 0.0006); }
+    return dau[dau.length - 1][0];
+  };
+  const di = DI(rnd); const pHoa = khom(0, 0, 13); if (nhe) khom(0.42, 0.06, 10);
+  { // cụm hoa: cán riêng không lá, bông hình nón, lá bắc lợp nhau, một hoa vàng môi tím
+    const p = pHoa, t = V(p.x + 0.05, 0.19, p.z + 0.12); C.them(ong([p, V(p.x + 0.015, 0.04, p.z + 0.05), t], (u) => 0.0036 + 0.0008 * sin(u * 40), nhe ? 5 : 30, nhe ? 5 : 10), '#8fae5c'); chiTiet(nhe ? 0.12 : 0.8);
+    const bac = petal({ L: 2.5, W: 2.1, claw: 0.6, m: 0.5, e: 0.2, er: 0.1, ek: 1, cup: 0.6, ang: [[0, 40], [0.4, 12], [1, -16]], nu: 14, nv: 10 }), canh = petal({ L: 2.4, W: 0.8, claw: 0.4, m: 0.5, e: 0.1, er: 0.05, ek: 1, cup: 0.3, ang: [[0, 30], [1, 95]], nu: 12, nv: 8 }), moi = petal({ L: 2, W: 1.5, claw: 0.4, m: 0.6, e: 0.2, er: 0.1, ek: 1, cup: 0.2, ang: [[0, 40], [1, 120]], nu: 12, nv: 8 }); chiTiet(1);
+    for (let i = 0; i < 20; i++) { const s = i / 19, g = bac.clone().scale(1 - 0.45 * s, 1 - 0.35 * s, 1 - 0.45 * s).translate(0, 0, -0.75 * sin(PI * (0.25 + 0.65 * s))).rotateY(-i * 137.5 * RAD).translate(0, 4.6 * s, 0).scale(0.01, 0.01, 0.01).translate(t.x, t.y - 0.004, t.z); C.them(g, i % 3 ? '#9dbb62' : '#b6c873', { rough: 0.5 }); }
+    const h = V(t.x + 0.012, t.y + 0.034, t.z + 0.014); [20, 140, 260].forEach((a) => C.them(canh.clone().rotateY(-a * RAD).scale(0.01, 0.01, 0.01).translate(h.x, h.y, h.z), '#ead98a')); C.them(moi.clone().rotateY(-140 * RAD).scale(0.01, 0.01, 0.01).translate(h.x, h.y + 0.002, h.z), '#6e2f52');
+  }
+  if (nhe) { cuGungGia(C, rnd, nhe, V(0.27, 0, 0.13)); return C.xong(); }
+  const D = new Cay(M), hop = cuGungGia(D, rnd, nhe, V(0.27, 0, 0.13)), g = C.xong(), cu = D.xong(); cu.userData.xemRieng = { ten: 'Củ già', hop, g: cu }; g.add(cu); return g; // trang vườn thêm một nút nhìn cận
+}
+
 // ── 28 loài ────────────────────────────────────────────────────────────────
 const V_NAU = '#c9ab7a';
 const CAY = {
@@ -521,7 +598,7 @@ const CAY = {
   // dưới bóng râm
   'nhan-sam': [nhanSam, {}],
   'ban-ha-nam': [banHa, {}],
-  gung: [vuonCu, { cu: 'ginger', s: 0.38, ns: 9000, cum: [[0, 0], [0.42, 0.05]] }],
+  gung: [gung, { H: 1 }],
   rieng: [thao, { mau: 'rieng:canh', H: 1.25, n: 8, nRo: 5, R: 0.12, rb: 0.24, thap: 0.7, k: 1.3, mauThan: '#6b9440', ns: 2600, to: 1.35, la: { kieu: 'hai-day', buoc: 0.075, tu: 0.22, k0: 1, k1: 1.15 }, re: (C, r, G, rnd) => { G.forEach(([x, z]) => C.them(ong([[x, 0.01, z], [x, -0.04, z]], r, 3, 9), '#a8714f')); thanRe(C, G, 0.0125, '#a4593a', '#d9b28c', rnd); } }],
   'ca-phe': [caPhe, { H: 2.2 }],
   // giàn leo

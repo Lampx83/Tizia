@@ -188,9 +188,11 @@ const xem = { dang: null, cay: null, xoay: false, bay: null };
 const khungNhin = () => { const p = innerWidth > 760 ? $('the').offsetWidth + 24 : 0, d = innerWidth > 760 ? 0 : $('the').offsetHeight; return { trai: p, tren: 112, duoi: d + (innerWidth > 760 ? 64 : 58) }; };
 /** Đặt máy để đoạn [y0, y1] của cây vừa khung trống giữa các bảng chữ. */
 function canh(phan) {
-  const c = xem.cay; if (!c) return; const H = c.top + c.depth, y0 = phan === 'ngon' ? c.top - Math.min(H * 0.34, Math.max(0.3, c.rong * 0.7)) : -c.depth, y1 = phan === 're' ? Math.min(c.top, Math.max(c.depth * 0.55, 0.06)) : c.top, k = khungNhin(), w = Math.max(200, innerWidth - k.trai), h = Math.max(200, CAO_KHUNG() - k.tren - k.duoi), hop = c.hop, rong = phan === 'cay' || !phan ? Math.max(hop.max.x - hop.min.x, hop.max.z - hop.min.z) : Math.min(hop.max.x - hop.min.x, (y1 - y0) * w / h), t = Math.tan(15 * RAD), cao = (y1 - y0) * 1.08, d = Math.max(cao / 2 / t * (CAO_KHUNG() / h), rong * 1.06 / 2 / t * (CAO_KHUNG() / w)) + (phan === 'cay' || !phan ? rong * 0.35 : 0);
+  const c = xem.cay; if (!c) return; const H = c.top + c.depth, y0 = phan === 'ngon' ? c.top - Math.min(H * 0.34, Math.max(0.3, c.rong * 0.7)) : -c.depth, y1 = phan === 're' ? Math.min(c.top, Math.max(c.depth * 0.55, 0.06)) : c.top, k = khungNhin(), w = Math.max(200, innerWidth - k.trai), h = Math.max(200, CAO_KHUNG() - k.tren - k.duoi), hop = c.hop, rong = phan === 'cay' || !phan ? Math.max(hop.max.x - hop.min.x, hop.max.z - hop.min.z) : Math.min(hop.max.x - hop.min.x, (y1 - y0) * w / h), t = Math.tan(15 * RAD), cao = (y1 - y0) * 1.08, m = V(phan === 'cay' || !phan ? (hop.min.x + hop.max.x) / 2 : 0, (y0 + y1) / 2, 0); let d = Math.max(cao / 2 / t * (CAO_KHUNG() / h), rong * 1.06 / 2 / t * (CAO_KHUNG() / w)) + (phan === 'cay' || !phan ? rong * 0.35 : 0);
+  const rieng = phan === 'rieng' && c.rieng; if (c.rieng) { c.rieng.g.parent.children.forEach((o) => { o.visible = !rieng || o === c.rieng.g; }); if (xem.vach) xem.vach.visible = !rieng; }
+  if (rieng) { c.g.updateMatrixWorld(true); c.rieng.hop.setFromObject(c.rieng.g, true).getCenter(m); /* đo lại vì cây có thể đã xoay */ d = Math.max(((c.rieng.hop.max.y - c.rieng.hop.min.y) * 0.88 + (c.rieng.hop.max.z - c.rieng.hop.min.z) * 0.48) * 1.12 / 2 / t * (CAO_KHUNG() / h), (c.rieng.hop.max.x - c.rieng.hop.min.x) * 1.25 / 2 / t * (CAO_KHUNG() / w)); }
   mayX.setViewOffset(innerWidth, CAO_KHUNG(), -k.trai / 2, (k.duoi - k.tren) / 2, innerWidth, CAO_KHUNG());
-  const m = V(phan === 'cay' || !phan ? (hop.min.x + hop.max.x) / 2 : 0, (y0 + y1) / 2, 0), tu = { p: mayX.position.clone(), t: laiX.target.clone() }, den = { p: m.clone().add(V(0.12, phan === 're' ? 0.02 : 0.16, 1).normalize().multiplyScalar(d)), t: m }; laiX.minDistance = d * 0.05; laiX.maxDistance = d * 2.2; mayX.near = d * 0.01; mayX.far = d * 20; mayX.updateProjectionMatrix();
+  const tu = { p: mayX.position.clone(), t: laiX.target.clone() }, den = { p: m.clone().add(V(0.12, phan === 're' ? 0.02 : phan === 'rieng' ? 0.55 : 0.16, 1).normalize().multiplyScalar(d)), t: m }; laiX.minDistance = d * 0.05; laiX.maxDistance = d * 2.2; mayX.near = d * 0.01; mayX.far = d * 20; mayX.updateProjectionMatrix();
   if (xem.moi) { xem.moi = false; mayX.position.copy(den.p); laiX.target.copy(den.t); laiX.update(); } else xem.bay = { tu, den, t: 0 };
   document.querySelectorAll('#phan button').forEach((b) => b.classList.toggle('on', b.dataset.p === (phan || 'cay'))); ve();
 }
@@ -205,7 +207,8 @@ async function moCay(id) {
   $('x-hoa').hidden = !h.phanTichHoa; $('x-hoa').href = `/phan-tich-hoa?hoa=${encodeURIComponent(id)}`;
   document.body.classList.add('xem'); laiX.enabled = true; lai.enabled = false; await nghi();
   try {
-    donVan(); const c = dungCay(id, { ro: true, tong: NHO ? 260000 : 700000 }); phong.add(c.g); xem.cay = c;
+    donVan(); const c = dungCay(id, { ro: true, tong: NHO ? 260000 : 700000 }); phong.add(c.g); xem.cay = c; c.g.traverse((o) => { if (o.userData.xemRieng) c.rieng = o.userData.xemRieng; });
+    document.querySelector('#phan [data-p=rieng]')?.remove(); if (c.rieng) { const b = document.createElement('button'); b.type = 'button'; b.dataset.p = 'rieng'; b.textContent = c.rieng.ten; $('phan').append(b); }
     // vạch mặt đất: vòng mảnh màu nâu quanh gốc
     const R = Math.min(c.rong * 1.02, Math.max(0.12, c.depth * 1.1)), v = new THREE.Mesh(new THREE.RingGeometry(R * 0.985, R, 90), new THREE.MeshBasicMaterial({ color: id === 'sen' ? 0x7fb0c4 : 0xb79a72, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })); v.rotation.x = -Math.PI / 2; phong.add(v); xem.vach = v; $('x-cao').textContent = id === 'sen' ? `Cao trên mặt nước ${met(c.top)}` : h.khu === 'gian' ? 'Giàn trong vườn cao 1,9 m' : `Cây trong vườn cao ${met(c.top)}`;
   } catch (e) { console.error(e); $('x-cao').textContent = 'Không dựng được cây này, thử tải lại trang.'; }
@@ -241,7 +244,7 @@ const phim = (e) => { if (!xem.dang || /SELECT|INPUT|TEXTAREA/.test(e.target.tag
 // ── Vòng vẽ ────────────────────────────────────────────────────────────────
 const em = (t) => t * t * (3 - 2 * t); let truocT = 0, coThuoc = '';
 function thuoc() { // thước tỉ lệ: số tròn, vạch dài 60–150 px
-  const d = mayX.position.distanceTo(laiX.target), px = CAO_KHUNG() / (2 * d * Math.tan(15 * RAD)), m = 150 / px, b = 10 ** Math.floor(Math.log10(m)), v = [5, 2, 1].map((k) => k * b).find((k) => k <= m); const s = `${Math.round(v * px)}|${v >= 1 ? `${v} m` : v >= 0.01 ? `${Math.round(v * 100)} cm` : `${+(v * 1000).toFixed(1)} mm`}`; if (s !== coThuoc) { coThuoc = s; const [w, t] = s.split('|'); $('thuoc-v').style.width = `${w}px`; $('thuoc-t').textContent = t; }
+  const d = mayX.position.distanceTo(laiX.target), px = CAO_KHUNG() / (2 * d * Math.tan(15 * RAD)), m = (innerWidth > 760 ? 150 : 70) / px, b = 10 ** Math.floor(Math.log10(m)), v = [5, 2, 1].map((k) => k * b).find((k) => k <= m); const s = `${Math.round(v * px)}|${v >= 1 ? `${v} m` : v >= 0.01 ? `${Math.round(v * 100)} cm` : `${+(v * 1000).toFixed(1)} mm`}`; if (s !== coThuoc) { coThuoc = s; const [w, t] = s.split('|'); $('thuoc-v').style.width = `${w}px`; $('thuoc-t').textContent = t; }
 }
 /** Máy chậm: lần đầu chỉ bớt nét khi đang xoay; vẫn chậm thì giữ bốn phần mười số cây và khóm cỏ trồng thêm. */
 function giamTai() { cham = 0; if (yeu) { ratYeu = true; vat.forEach((m) => { m.count = m.userData.k * Math.ceil(m.userData.n * 0.4); }); renderer.shadowMap.needsUpdate = true; ve(); } yeu = true; }

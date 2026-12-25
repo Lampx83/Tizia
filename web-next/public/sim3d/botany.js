@@ -481,6 +481,9 @@ const CF = { rong: duongMep([[0, 0.03], [0.1, 0.36], [0.26, 0.82], [0.44, 1], [0
 // Lá chét nhân sâm: bầu dục, rộng nhất quá nửa, gốc hình nêm, đầu có mũi nhọn, răng cưa nhỏ đều
 const SAM = { rong: duongMep([[0, 0.03], [0.1, 0.25], [0.28, 0.7], [0.5, 1], [0.66, 0.93], [0.8, 0.56], [0.89, 0.24], [0.95, 0.09], [1, 0]]), gan: 8, rang: 0.045, dam: 1.6 };
 const ganLa = (u, v, n) => (v - 0.02 - 0.17 * Math.pow(Math.abs(u), 1.25)) * n / 0.86;
+// Lá gừng: dải hẹp, rộng nhất ở một phần ba dưới, thon dài về ngọn; gân bên mảnh, dày
+const GUNG = { rong: duongMep([[0, 0.3], [0.05, 0.62], [0.16, 0.92], [0.32, 1], [0.52, 0.86], [0.72, 0.56], [0.88, 0.24], [0.96, 0.08], [1, 0]]), gan: 16, dam: 0.4 };
+export const laGung = (L, W, o) => phienLa(GUNG, L, W, { gon: 0.05, phong: 0.012, ...o }), laGungMat = (base = '#3f7a2e', opt) => phienLaMat('gung', GUNG, base, { rough: 0.5, coat: 0.18, bump: 0.45, glow: 0.12, ...opt });
 export const laCaPhe = (L, W, o) => phienLa(CF, L, W, o), laSam = (L, W, o) => phienLa(SAM, L, W, { gon: 0.022, phong: 0.03, ...o });
 function phienLa(K, L, W, { gon = 0.045, phong = 0.022, ph = 0 } = {}) {
   const n = luoi(K.rang ? 72 : 48, 7), rg = CT < 0.3 ? 0 : K.rang ?? 0, m = luoi(8, 2), pos = [], uv = [], idx = [];
