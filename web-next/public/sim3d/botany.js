@@ -484,9 +484,12 @@ const ganLa = (u, v, n) => (v - 0.02 - 0.17 * Math.pow(Math.abs(u), 1.25)) * n /
 // Lá gừng: dải hẹp, rộng nhất ở một phần ba dưới, thon dài về ngọn; gân bên mảnh, dày
 const GUNG = { rong: duongMep([[0, 0.3], [0.05, 0.62], [0.16, 0.92], [0.32, 1], [0.52, 0.86], [0.72, 0.56], [0.88, 0.24], [0.96, 0.08], [1, 0]]), gan: 16, dam: 0.4 };
 export const laGung = (L, W, o) => phienLa(GUNG, L, W, { gon: 0.05, phong: 0.012, ...o }), laGungMat = (base = '#3f7a2e', opt) => phienLaMat('gung', GUNG, base, { rough: 0.5, coat: 0.18, bump: 0.45, glow: 0.12, ...opt });
+// Lá bạc hà: hình trứng rộng, gốc tròn, đầu hơi nhọn, răng cưa thưa; gân bên ít mà lõm sâu nên phiến phồng giữa các gân
+const BACHA = { rong: duongMep([[0, 0.1], [0.05, 0.4], [0.16, 0.78], [0.36, 1], [0.56, 0.93], [0.75, 0.64], [0.9, 0.28], [0.97, 0.08], [1, 0]]), gan: 6, rang: 0.055, buoc: 44, dam: 1.7 };
+export const laBacHa = (L, W, o) => phienLa(BACHA, L, W, { gon: 0.02, phong: 0.05, ...o }), laBacHaMat = (base = '#4a8f34', opt) => phienLaMat('bacha', BACHA, base, { rough: 0.62, coat: 0.06, bump: 1.25, glow: 0.13, ...opt });
 export const laCaPhe = (L, W, o) => phienLa(CF, L, W, o), laSam = (L, W, o) => phienLa(SAM, L, W, { gon: 0.022, phong: 0.03, ...o });
 function phienLa(K, L, W, { gon = 0.045, phong = 0.022, ph = 0 } = {}) {
-  const n = luoi(K.rang ? 72 : 48, 7), rg = CT < 0.3 ? 0 : K.rang ?? 0, m = luoi(8, 2), pos = [], uv = [], idx = [];
+  const n = luoi(K.buoc ?? (K.rang ? 72 : 48), 7), rg = CT < 0.3 ? 0 : K.rang ?? 0, m = luoi(8, 2), pos = [], uv = [], idx = [];
   for (let i = 0; i <= n; i++) { const c = K.rong.getPoint(i / n), v = c.x, w = Math.max(0, c.y) * (i % 2 ? 1 : 1 - rg); for (let j = -m; j <= m; j++) { const u = j / m, a = Math.abs(u), h = CT < 0.3 ? 0 : phong * Math.abs(Math.sin(Math.PI * ganLa(u, v, K.gan))) * a * (1 - a * a) * 2.2; pos.push(u * w * W / 2, W * (0.13 * a * w + h + gon * a * a * w * (Math.sin(v * 21 + ph + (u > 0 ? 0 : 2.1)) + 0.4 * Math.sin(v * 37 + ph * 2))), -v * L); uv.push(u * w / 2 / 1.08 + 0.5, (v + 0.04) / 1.06); } }
   const k = 2 * m + 1; for (let i = 0; i < n; i++) for (let j = 0; j < 2 * m; j++) { const a = i * k + j; idx.push(a, a + 1, a + k, a + 1, a + k + 1, a + k); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
