@@ -2,8 +2,8 @@
 // Đơn vị: mét, đúng tỷ lệ với vỏ hộp trên kệ. Mọi món đặt tâm ở gốc toạ độ.
 // Vỉ và gói nằm phẳng trên mặt XZ, mặt trước hướng +Y; ống, lọ, tuýp đứng theo trục Y.
 import * as THREE from 'three';
-import { quyCach, luoiVi, kieuVien } from './quy-cach.js?v=ph1227';
-import { veMatTruoc, veMatSau, veMatBen, veNap, veTiepXuc, veLungVi, veNhanBao, mauHop, BAO } from './nhan-hop.js?v=ph1227';
+import { quyCach, luoiVi, kieuVien } from './quy-cach.js?v=ph1228';
+import { veMatTruoc, veMatSau, veMatBen, veNap, veTiepXuc, veLungVi, veNhanBao, mauHop, BAO } from './nhan-hop.js?v=ph1228';
 import { hasSachetDesign, buildSachet, sachetAspect } from './sachet.js?v=ph1223';
 
 const vl = (mau, them = {}) => new THREE.MeshStandardMaterial({ color: mau, roughness: 0.6, envMapIntensity: 0.5, ...them });
@@ -135,9 +135,9 @@ export function dungBao(loai, cv, { phong = 0.0015, mo = false, ty = 1 } = {}) {
   let pg = phong;
   const w = CO_BAO.w * ty, h = CO_BAO.h * ty, g = new THREE.Group(), b = BAO[loai], zip = loai === 'zip', H1 = zip ? h : h * 0.96;
   const giay = zip ? new THREE.MeshStandardMaterial({ color: 0xdff1f6, transparent: true, opacity: 0.32, roughness: 0.08, side: THREE.DoubleSide, depthWrite: false }) : vl(b.giay, { side: THREE.DoubleSide, roughness: 0.92 });
-  const tx = anh(cv), truoc = new THREE.Mesh(mangPhong(w, H1, phong, 0.02), zip ? giay : vl(0xffffff, { map: tx, roughness: 0.9 })); truoc.position.y = -(h - H1) / 2; g.add(truoc);
+  const tx = anh(cv); cv.khiCoLogo = () => { tx.needsUpdate = true; }; const truoc = new THREE.Mesh(mangPhong(w, H1, phong, 0.02), zip ? giay : vl(0xffffff, { map: tx, roughness: 0.9 })); truoc.position.y = -(h - H1) / 2; g.add(truoc);
   const sau = mangPhong(w, h, phong, 0.02); sau.rotateY(Math.PI); g.add(new THREE.Mesh(sau, giay));
-  if (zip) { const n = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, h * 0.72), vl(0xffffff, { map: tx, roughness: 0.8 })); n.position.set(0, -h * 0.08, phong + 0.0016); g.add(n); const z = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.022, 0.0022), vl(0x2a8fae, { roughness: 0.35 })); z.position.y = h * 0.42; g.add(z); }
+  if (zip) { const n = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, h * 0.72), vl(0xffffff, { map: tx, roughness: 0.8 })); n.position.set(0, -h * 0.08, phong + 0.0016); n.visible = !cv.trong; g.userData.nhan = n; g.add(n); const z = new THREE.Mesh(new THREE.BoxGeometry(w, h * 0.022, 0.0022), vl(0x1f7fc4, { roughness: 0.35 })); z.position.y = h * 0.42; g.add(z); }
   else { const n = new THREE.Group(); n.position.set(0, h / 2, -0.0002); const s = new THREE.Shape(), c = h * 0.2; s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w * 0.36, c); s.lineTo(-w * 0.36, c); n.add(new THREE.Mesh(new THREE.ShapeGeometry(s), vl(b.giay, { side: THREE.DoubleSide, roughness: 0.9 }))); g.add(n); g.userData.nap = (t) => { n.rotation.x = -(1 - t) * (Math.PI - Math.asin(Math.min(0.6, (pg + 0.0012) / c))) - t * 0.35; }; g.userData.nap(mo ? 1 : 0); }
   g.traverse((x) => { if (x.isMesh && !x.material.transparent) x.castShadow = true; });
   Object.assign(g.userData, { bao: loai, w, h, day: phong * 2 + 0.004, tx, phong: (p) => { pg = p; [truoc, g.children[1]].forEach((k, i) => { const x = mangPhong(w, i ? h : H1, p, 0.02); if (i) x.rotateY(Math.PI); k.geometry.dispose(); k.geometry = x; }); if (zip) g.children[2].position.z = p + 0.0016; } });

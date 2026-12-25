@@ -14,7 +14,7 @@
 // ?v= phải BUMP mỗi lần sửa js/pharmacy/* — trình duyệt cache module theo URL này;
 // để nguyên version cũ thì máy đã ghé sẽ chạy JS cũ mãi. Giữ khớp với
 // public/nha-thuoc-3d.html (bản Express).
-import { startSimulation } from '/js/pharmacy/simulation.js?v=ph1227';
+import { startSimulation } from '/js/pharmacy/simulation.js?v=ph1228';
 import { showIntro } from '/js/pharmacy/intro.js?v=ph1226';
 import { SCENARIOS } from '/js/pharmacy/scenarios.js?v=ph1226';
 const params = new URLSearchParams(location.search);

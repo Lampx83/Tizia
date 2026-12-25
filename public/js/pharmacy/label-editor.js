@@ -1,8 +1,9 @@
 // LabelEditor — TÁCH 2 loại nhãn (theo yêu cầu thầy Lâm):
 //   • openHdsdEditor   — Nhãn HƯỚNG DẪN SỬ DỤNG dán lên HỘP thuốc (liều + thời điểm + số phút trước/sau ăn)
-//   • openPackageEditor — Nhãn BAO BÌ RA LẺ (trắng/vàng/hồng) theo mẫu phong bì; túi zip chỉ đựng kín khí
+//   • openPackageEditor — Nhãn BAO BÌ RA LẺ (trắng/vàng/xanh) theo mẫu của trường; túi zip chỉ đựng kín khí
 // Giữ semantic field cũ để backend chấm điểm + render in/dán nhãn vẫn work.
 import { ALL_DRUGS, getDrug, PHARMACY_INFO } from './catalog.js?v=ph0804';
+import { TRUONG, LOGO_URL } from './nhan-hop.js?v=ph1228';
 import { TIMING_LABEL, totalPerDay } from './labels.js';
 
 const QUICK_NOTES = [
@@ -21,8 +22,8 @@ const TIMING_OPTIONS = [
 // Bao bì ra lẻ — màu + tiêu đề đặc biệt theo mẫu phong bì của thầy.
 export const PACKAGE_TYPES = {
   white: { label: 'Bao bì trắng', color: '#ffffff', text: '#0f172a', special: '' },
-  yellow:{ label: 'Bao bì vàng',  color: '#fde68a', text: '#7c2d12', special: 'THUỐC DÙNG NGOÀI' },
-  pink:  { label: 'Bao bì hồng',  color: '#fbcfe8', text: '#831843', special: 'THUỐC PHẢI KIỂM SOÁT ĐẶC BIỆT' },
+  yellow:{ label: 'Bao bì vàng',  color: '#ffe45c', text: '#14191f', special: 'THUỐC DÙNG NGOÀI' },
+  pink:  { label: 'Bao bì xanh',  color: '#62b8ef', text: '#10161d', special: 'THUỐC PHẢI KIỂM SOÁT ĐẶC BIỆT' },
   zip:   { label: 'Túi zip kín khí', color: '#cffafe', text: '#0c4a6e', special: '', airtight: true }
 };
 // Dạng đơn vị ra lẻ — dùng cho bước "cho thuốc vào bao bì".
@@ -80,7 +81,7 @@ export function openHdsdEditor({ pickedIds = [], onCreate, onClose }) {
         <div class="le2-right">
           <div class="le2-preview-title">Xem trước nhãn dán (kích thước thật)</div>
           <div class="le2-sticker">
-            <div class="le2-sk-pharm">${PHARMACY_INFO.name} · ${PHARMACY_INFO.address} · ĐT ${PHARMACY_INFO.phone}</div>
+            <div class="le2-sk-pharm"><img src="${LOGO_URL}" alt="" style="width:20px;height:20px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:5px">${PHARMACY_INFO.name} · ${PHARMACY_INFO.address} · ĐT ${PHARMACY_INFO.phone}</div>
             <div class="le2-sk-drug"><b class="le2-sk-brand">—</b> <span class="le2-sk-strength"></span></div>
             <div class="le2-sk-usage"><b>Cách dùng, liều dùng:</b> <span class="le2-sk-usage-v">…</span></div>
             <div class="le2-sk-timepoint"><b>Thời điểm dùng:</b> <span class="le2-sk-timepoint-v">…</span></div>
@@ -193,7 +194,7 @@ export function openHdsdEditor({ pickedIds = [], onCreate, onClose }) {
 export const openLabelEditor = openHdsdEditor;
 
 // ────────────────────────────────────────────────────────────────────────────
-// NHÃN BAO BÌ RA LẺ (phong bì trắng/vàng/hồng) — theo mẫu của thầy
+// NHÃN BAO BÌ RA LẺ (bao trắng/vàng/xanh) — theo mẫu của thầy
 // ────────────────────────────────────────────────────────────────────────────
 export function openPackageEditor({ drug, formType = 'vi', packageType = 'white', onCreate, onClose }) {
   const pkg = PACKAGE_TYPES[packageType] || PACKAGE_TYPES.white;
@@ -230,14 +231,15 @@ export function openPackageEditor({ drug, formType = 'vi', packageType = 'white'
           <div class="le2-preview-title">Xem trước nhãn phong bì</div>
           <div class="pkg-sticker" style="background:${pkg.color};color:${pkg.text}">
             <div class="pkg-sk-head">
-              <span class="pkg-sk-logo">⚕</span>
+              <img src="${LOGO_URL}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0">
               <div>
-                <b>${PHARMACY_INFO.name} ${esc(PHARMACY_INFO.address)}</b><br>
+                <b>${PHARMACY_INFO.name.toUpperCase()}<br>${TRUONG.toUpperCase()}</b><br>
                 Số điện thoại: ${PHARMACY_INFO.phone}
               </div>
             </div>
-            ${pkg.special ? `<div class="pkg-sk-special">${pkg.special}</div>` : ''}
-            <div class="pkg-sk-row"><b>Tên thuốc, Nồng độ/Hàm lượng:</b><br><span class="pkg-sk-drug">—</span></div>
+            <div class="pkg-sk-special" style="font-size:18px;margin-bottom:0">BAO BÌ RA LẺ</div>
+            ${pkg.special ? `<div class="pkg-sk-special" style="margin-top:0;color:${packageType === 'yellow' ? '#c8202b' : '#0b2f7a'}">${pkg.special}</div>` : ''}
+            <div class="pkg-sk-row"><b>Tên thuốc, nồng độ/hàm lượng:</b><br><span class="pkg-sk-drug">—</span></div>
             <div class="pkg-sk-row"><b>- Cách dùng, liều dùng:</b><br><span class="pkg-sk-dose">…</span></div>
             <div class="pkg-sk-row"><b>- Hạn dùng:</b> <span class="pkg-sk-exp">…</span></div>
             <div class="pkg-sk-row"><b>*Lưu ý:</b> <span class="pkg-sk-note">…</span></div>

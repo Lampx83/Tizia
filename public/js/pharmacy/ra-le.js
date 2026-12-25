@@ -2,9 +2,9 @@
 // Hộp đã mở được nhớ trong phiên (HOP_MO): số còn lại đúng tới từng viên, có ngày mở.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { quyCach, giaLe, baoDung } from './quy-cach.js?v=ph1227';
-import { BAO, joinTen, tenNhan, veNhanBao } from './nhan-hop.js?v=ph1227';
-import { dungMon, dungHop, dungBao, dungKeo, duongCat, coOng, coVi, coGoi, don, CO_BAO } from './mon-ra-le.js?v=ph1227';
+import { quyCach, giaLe, baoDung } from './quy-cach.js?v=ph1228';
+import { BAO, joinTen, tenNhan, veNhanBao } from './nhan-hop.js?v=ph1228';
+import { dungMon, dungHop, dungBao, dungKeo, duongCat, coOng, coVi, coGoi, don, CO_BAO } from './mon-ra-le.js?v=ph1228';
 
 /** drugId → { con: [[ô còn lại]…], ngay } */
 export const HOP_MO = new Map();
@@ -163,21 +163,21 @@ export function moBanRaLe({ drug: d, meta, lo, style: st, renderer, canvas, nhat
   const cauSL = () => { const n = mon.filter(chan1).length, l = mon.filter((m) => !chan1(m)).reduce((a, m) => a + m.o.length, 0); return vi ? [n && `${n} vỉ × ${q.moiTam} viên`, l && `${l} viên`].filter(Boolean).join(' + ') : `${mon.length} ${tu}`; };
   function chonBao(b) {
     if (ban1 || chon) return; if (cam1) datXuong(); if (!mon.length) return bao(tt === 'dong' ? 'Mở nắp hộp và lấy thuốc ra trước.' : `Lấy ${tu} ra bàn trước, rồi chọn bao bì.`);
-    const k = b.userData.k, dung = baoDung(d); if (k !== 'zip' && k !== dung) return bao(dung === 'yellow' ? 'Đây là thuốc dùng ngoài, cần bao vàng để không nhầm với thuốc uống.' : k === 'yellow' ? 'Bao vàng dành cho thuốc dùng ngoài. Thuốc này dùng bao trắng.' : 'Bao hồng dành cho thuốc phải kiểm soát đặc biệt. Thuốc này dùng bao trắng.', 4600);
+    const k = b.userData.k, dung = baoDung(d); if (k !== 'zip' && k !== dung) return bao(dung === 'pink' ? 'Đây là thuốc phải kiểm soát đặc biệt, cần bao xanh.' : dung === 'yellow' ? 'Đây là thuốc dùng ngoài, cần bao vàng để không nhầm với thuốc uống.' : k === 'yellow' ? 'Bao vàng dành cho thuốc dùng ngoài. Thuốc này dùng bao trắng.' : 'Bao xanh dành cho thuốc phải kiểm soát đặc biệt. Thuốc này dùng bao trắng.', 4600);
     chon = b; ban1 = true; bong(b, false); goc.classList.add('ghi'); tb.classList.remove('h'); veNut(); log('pack_retail', { drugId: d.id, packageType: k, formType: vi && !mon.every(chan1) ? 'vien' : q.loai, qty: vi && !mon.every(chan1) ? soVien() : mon.length });
     const [p, r] = choBao(); di(b, p, r, 520, { xong: () => { const len = V(0, 1, 0).applyQuaternion(r), ds = mon.slice(); b.userData.phong(phongCho()); let con = ds.length; ds.forEach((m, i) => setTimeout(() => di(m.g, p.clone().addScaledVector(len, 0.15), r.clone().multiply(m.g.userData.dung ? qDung : vi ? qVi : qGoi), 380, { ty: 0.86, xong: () => di(m.g, p.clone(), m.g.quaternion.clone(), 260, { xong: () => { m.g.visible = false; if (!--con) { ban1 = false; if (b.userData.nap) chay(320, (t) => b.userData.nap(1 - t)); bieuMau(k); } } }) }), i * 130)); } });
   }
   let form = null;
   function bieuMau(k) {
     const f = document.createElement('form'); form = f; f.className = 'rl-bao'; const ngoai = k === 'yellow';
-    f.innerHTML = `<label class="rl-dau">Tên thuốc, hàm lượng<input name="ten"></label><label>Cách dùng, liều dùng<textarea name="lieu" rows="2" placeholder="${ngoai ? 'Ví dụ: bôi lớp mỏng, 2 lần/ngày' : 'Ví dụ: uống 1 viên, 2 lần/ngày, sau ăn'}"></textarea></label><div class="rl-doi"><label>Số lô<input name="lo"></label><label>Hạn dùng<input name="han"></label></div><label>Lưu ý<input name="luuY"></label><div class="rl-cuoi"><button type="button" class="n">Bỏ ra</button><button class="n ch">Đưa vào khay</button></div>`;
-    const v = f.elements; v.ten.value = tenNhan(d); v.lo.value = lo.lot; v.han.value = lo.exp; v.luuY.value = ngoai ? 'Không được uống.' : ''; goc.appendChild(f); $('.rl-x').style.zIndex = 2;
-    const nd = () => ({ ten: v.ten.value, dang: d.form, sl: cauSL(), lieu: v.lieu.value, lo: v.lo.value, han: v.han.value, luuY: v.luuY.value }); let h = 0;
-    const ve = () => { const t = chon.userData.tx; veNhanBao(k, nd(), NH, CO_BAO.w / CO_BAO.h, 3, t.image); t.dispose(); t.needsUpdate = true; }; ve(); f.addEventListener('input', () => { clearTimeout(h); h = setTimeout(ve, 160); });
+    f.innerHTML = `<label class="rl-dau">Tên thuốc, nồng độ/hàm lượng<input name="ten"></label><label>Cách dùng, liều dùng<textarea name="lieu" rows="2" placeholder="${ngoai ? 'Ví dụ: bôi lớp mỏng, 2 lần/ngày' : 'Ví dụ: uống 1 viên, 2 lần/ngày, sau ăn'}"></textarea></label><label>Hạn dùng<input name="han"></label><label>Lưu ý<input name="luuY"></label><div class="rl-cuoi"><button type="button" class="n">Bỏ ra</button><button class="n ch">Đưa vào khay</button></div>`;
+    const v = f.elements; v.ten.value = tenNhan(d); v.han.value = lo.exp; v.luuY.value = ngoai ? 'Không được uống.' : ''; goc.appendChild(f); $('.rl-x').style.zIndex = 2;
+    const nd = () => ({ ten: v.ten.value, dang: d.form, sl: cauSL(), lieu: v.lieu.value, han: v.han.value, luuY: v.luuY.value }); let h = 0;
+    const ve = () => { const t = chon.userData.tx; veNhanBao(k, nd(), NH, CO_BAO.w / CO_BAO.h, 3, t.image); if (chon.userData.nhan) chon.userData.nhan.visible = true; t.dispose(); t.needsUpdate = true; }; ve(); f.addEventListener('input', () => { clearTimeout(h); h = setTimeout(ve, 160); });
     f.querySelector('[type=button]').onclick = () => { f.remove(); form = null; huyBao(); };
     f.onsubmit = (e) => {
       e.preventDefault(); if (!v.ten.value.trim()) return v.ten.focus(); if (!v.lieu.value.trim()) { bao('Ghi cách dùng, liều dùng trước khi giao thuốc.'); return v.lieu.focus(); } clearTimeout(h);
-      const le = vi && !mon.every(chan1), formType = le ? 'vien' : q.loai, sl = le ? soVien() : mon.length, label = { drugId: d.id, packageType: k, formType, drugText: v.ten.value, form: d.form, dose: v.lieu.value, lot: v.lo.value, exp: v.han.value, note: v.luuY.value, sl: cauSL(), issuedAt: Date.now() };
+      const le = vi && !mon.every(chan1), formType = le ? 'vien' : q.loai, sl = le ? soVien() : mon.length, label = { drugId: d.id, packageType: k, formType, drugText: v.ten.value, form: d.form, dose: v.lieu.value, lot: lo.lot, exp: v.han.value, note: v.luuY.value, sl: cauSL(), issuedAt: Date.now() };
       const ok = vaoBao({ packageType: k, formType, label, qty: sl, soVien: soVien(), mon: dongMon() }); if (!ok) return bao('Khay bán hàng đã đầy.');
       log('retail_split', { drugId: d.id, unit: le ? 'viên' : tu, qty: sl }); log('pack_label', { ...label, qty: sl }); f.remove(); form = null; ban1 = true;
       di(chon, chon.position.clone().add(V(0, 0.45, 0)), chon.quaternion.clone(), 420, { xong: () => { mon.splice(0).forEach((m) => don(m.g)); ban1 = false; traBao(); bao('Đã đưa bao thuốc vào khay bán hàng.'); veNut(); } });

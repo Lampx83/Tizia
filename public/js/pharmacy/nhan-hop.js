@@ -1,7 +1,7 @@
 // Nhãn in trên vỏ hộp thuốc mô phỏng: mặt trước, mặt sau, mặt bên, nắp. Vẽ đúng tỷ lệ mặt hộp nên chữ không bị kéo dẹt.
 // Thông tin bắt buộc trên nhãn giữ nguyên như bản cũ; bỏ các dấu trang trí không có trên hộp thật (MỚI, GMP, ngôi sao, QR giả).
 // Bố cục và màu là mô phỏng, không chép bao bì của hãng.
-import { quyCach, kieuVien, bamMa } from './quy-cach.js?v=ph1227';
+import { quyCach, kieuVien, bamMa } from './quy-cach.js?v=ph1228';
 
 const F = 'Inter, "Helvetica Neue", Arial, sans-serif';
 const DO = '#c8202b';
@@ -190,30 +190,36 @@ const joinTen = (d) => { const a = String(d.brand || d.name || '').trim(), b = S
 const tenNhan = (d) => { const hc = tach(d.activeIngredient || d.generic).join('; '); return hlGon(String(d.strength || '').trim()) || !/\d/.test(hc) ? joinTen(d) : `${joinTen(d)} (${hc.length > 110 ? `${hc.slice(0, 108).replace(/\s\S*$/, '')}…` : hc})`; };
 export { joinTen, tenNhan };
 
+// 'pink' là mã cũ của bao thuốc kiểm soát đặc biệt (đã ghi trong các lượt thực hành); từ 25/12/2026 bao này màu xanh dương.
 export const BAO = {
-  white: { ten: 'Bao trắng', giay: '#fbfbf8', vien: '#9aa7b5', chu: '#1c2633', dau: '' },
-  yellow: { ten: 'Bao vàng', giay: '#fbe08a', vien: '#b7791f', chu: '#5b3208', dau: 'THUỐC DÙNG NGOÀI' },
-  pink: { ten: 'Bao hồng', giay: '#f7c3dc', vien: '#a8326f', chu: '#6d1642', dau: 'THUỐC PHẢI KIỂM SOÁT ĐẶC BIỆT' },
-  zip: { ten: 'Túi zip kín', giay: '#ffffff', vien: '#1d7f9c', chu: '#1c2633', dau: '' },
+  white: { ten: 'Bao trắng', giay: '#ffffff', hong: '#dfe3e7', vien: '#a9b3bd', chu: '#14191f', dau: '' },
+  yellow: { ten: 'Bao vàng', giay: '#ffe45c', hong: '#e6c23a', vien: '#c79a17', chu: '#14191f', dau: 'THUỐC DÙNG NGOÀI', mauDau: '#c8202b' },
+  pink: { ten: 'Bao xanh', giay: '#62b8ef', hong: '#3f97d0', vien: '#2a78ac', chu: '#10161d', dau: 'THUỐC PHẢI KIỂM SOÁT ĐẶC BIỆT', mauDau: '#0b2f7a' },
+  zip: { ten: 'Túi zip kín', giay: '#ffffff', hong: '#dfe3e7', vien: '#a9b3bd', chu: '#14191f', dau: '' },
 };
-/** Mặt trước bao bì ra lẻ. nd = {ten, dang, lieu, lo, han, luuY, sl}; nhathuoc = {name, address, phone}. */
+export const TRUONG = 'Trường Cao đẳng Y tế Hà Nội', LOGO_URL = '/img/gpp/logo-cdyt-hanoi.jpg';
+const LOGO = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: LOGO_URL });
+/** Logo tròn của trường, tâm (x, y), bán kính r. Ảnh chưa tải xong thì vẽ bù rồi gọi cv.khiCoLogo. */
+export function veLogo(c, x, y, r, cv = c.canvas) {
+  if (!LOGO) return; const k = r / 93.5, ve = () => { c.save(); c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.clip(); c.drawImage(LOGO, x - 112 * k, y - 112.5 * k, 225 * k, 225 * k); c.restore(); };
+  if (LOGO.complete && LOGO.naturalWidth) return ve(); const m = c.getTransform(); LOGO.addEventListener('load', () => { c.save(); c.setTransform(m); ve(); c.restore(); cv.khiCoLogo?.(); }, { once: true });
+}
+/** Mặt trước bao bì ra lẻ theo mẫu của trường: logo, thông tin nhà thuốc, tiêu đề và đúng bốn dòng. nd = {ten, lieu, han, luuY}, null = bao chưa ghi. */
 export function veNhanBao(loai, nd, nhathuoc, aspect, SS = 2, cv0 = null) {
-  const { cv, c, W, H } = khung(aspect, SS, 110000), b = BAO[loai] || BAO.white, p = W * 0.07, r = W - 2 * p; nd = nd || {};
-  c.fillStyle = b.giay; c.fillRect(0, 0, W, H); c.strokeStyle = b.vien; c.lineWidth = W * 0.008; c.strokeRect(p * 0.4, p * 0.4, W - p * 0.8, H - p * 0.8);
-  c.fillStyle = b.chu; c.textAlign = 'center'; let y = H * 0.085;
-  vuaChu(c, nhathuoc.name, r, W * 0.075, '900', 6); c.fillText(nhathuoc.name, W / 2, y); y += H * 0.045;
-  const dc = `${nhathuoc.address}. ĐT: ${nhathuoc.phone}`; vuaChu(c, dc, r, W * 0.036, '500', 5); c.fillText(dc, W / 2, y); y += H * 0.022;
-  c.lineWidth = W * 0.004; c.beginPath(); c.moveTo(p, y); c.lineTo(W - p, y); c.stroke(); y += H * 0.062;
-  if (b.dau) { c.fillStyle = DO; vuaChu(c, b.dau, r, W * 0.07, '900', 6); c.fillText(b.dau, W / 2, y); c.fillStyle = b.chu; y += H * 0.06; }
-  c.textAlign = 'left';
-  const muc = [['Tên thuốc, hàm lượng', nd.ten, 1, String(nd.ten || '').length > 90 ? 4 : String(nd.ten || '').length > 40 ? 3 : 2], ['Dạng bào chế', nd.dang, 0, 1], ['Số lượng', nd.sl, 0, 1], ['Cách dùng, liều dùng', nd.lieu, 1, 3], ['Số lô', nd.lo, 0, 1], ['Hạn dùng', nd.han, 0, 1], ['Lưu ý', nd.luuY, 0, 2]];
-  const cho = muc.reduce((a, x) => a + (x[2] ? 1 + Math.max(1, x[3] - 1) : 1), 0), dg = Math.min(H * 0.062, (H * 0.95 - y) / (cho + 0.6)), s = dg * 0.62;
-  for (const [k, v, xuong, td] of muc) {
-    c.font = `bold ${s}px ${F}`; c.fillStyle = b.chu; const kk = `${k}: `; c.fillText(kk, p, y); let x = p + c.measureText(kk).width; if (xuong) { y += dg; x = p; }
-    c.strokeStyle = `${b.chu}55`; c.lineWidth = W * 0.002; const dam = xuong && k[0] === 'T' ? '900' : '600';
-    if (v) { c.font = `${dam} ${s * (dam === '900' ? 1.16 : 1)}px ${F}`; const ds = xuongDong(c, v, W - p - x, td); c.fillStyle = '#10203a'; ds.forEach((t, i) => c.fillText(t, i ? p : x, y + i * dg)); y += dg * Math.max(ds.length, xuong ? td - 1 : 1); }
-    else { for (let i = 0; i < (xuong ? td - 1 : 1); i++) { c.beginPath(); c.moveTo(i ? p : x, y + s * 0.15); c.lineTo(W - p, y + s * 0.15); c.stroke(); y += dg; } }
+  const { cv, c, W, H } = khung(aspect, SS, 110000), b = BAO[loai] || BAO.white, p = W * 0.07, r = W - 2 * p; cv.trong = !nd; nd = nd || {};
+  if (cv0) { cv0.width = cv.width; cv0.height = cv.height; } const dich = cv0 || cv, x2 = cv0 ? cv0.getContext('2d') : c; if (cv0) x2.scale(cv.width / W, cv.height / H);
+  const k = x2; k.textBaseline = 'alphabetic'; k.fillStyle = b.giay; k.fillRect(0, 0, W, H); k.strokeStyle = b.vien; k.lineWidth = W * 0.008; k.strokeRect(W * 0.004, W * 0.004, W * 0.992, H - W * 0.008);
+  const R = W * 0.078, lx = p + R * 0.9, ly = H * 0.045 + R; veLogo(k, lx, ly, R, dich);
+  const tx = lx + R * 1.25, tr = W - p * 0.7 - tx, tg = tx + tr / 2; k.fillStyle = b.chu; k.textAlign = 'center';
+  [[nhathuoc.name.toUpperCase(), '900', 0.05, -0.62], [TRUONG.toUpperCase(), '900', 0.05, 0.12], [`Số điện thoại: ${nhathuoc.phone}`, '600', 0.043, 0.82]].forEach(([t, d, co, dy]) => { vuaChu(k, t, tr, W * co, d, 5); k.fillText(t, tg, ly + dy * R + W * 0.012); });
+  let y = ly + R + H * 0.085; vuaChu(k, 'BAO BÌ RA LẺ', r, W * 0.096, '900', 6); k.fillText('BAO BÌ RA LẺ', W / 2, y); y += H * 0.055;
+  if (b.dau) { k.fillStyle = b.mauDau; vuaChu(k, b.dau, r, W * 0.058, '900', 6); k.fillText(b.dau, W / 2, y); } k.textAlign = 'left'; y += H * 0.075;
+  const ten = String(nd.ten || ''), muc = [['Tên thuốc, nồng độ/hàm lượng:', nd.ten, 1, ten.length > 90 ? 4 : ten.length > 40 ? 3 : 2], ['- Cách dùng, liều dùng:', nd.lieu, 1, 3], ['- Hạn dùng:', nd.han, 0, 1], ['*Lưu ý:', nd.luuY, 0, 2]];
+  const cho = muc.reduce((a, m) => a + (m[2] ? (m[1] ? m[3] : 2) : m[1] ? m[3] : 1), 0), dg = Math.min(H * 0.092, (H * 0.965 - y) / Math.max(1, cho - 0.55)), s = Math.min(dg * 0.62, W * 0.052);
+  for (const [nh, v, xuong, td] of muc) {
+    k.font = `600 ${s}px ${F}`; k.fillStyle = b.chu; k.fillText(nh, p, y); let x = p + k.measureText(`${nh} `).width; if (xuong) { y += dg; x = p; }
+    if (v) { k.font = `${xuong && nh[0] === 'T' ? '900' : '700'} ${s * 1.06}px ${F}`; const ds = xuongDong(k, v, W - p - x, xuong ? td - 1 : td); k.fillStyle = '#0d2350'; ds.forEach((t, i) => k.fillText(t, i ? p : x, y + i * dg)); y += dg * ds.length; }
+    else { k.save(); k.fillStyle = b.chu; for (let q = x; q < W - p; q += s * 0.27) { k.beginPath(); k.arc(q, y - s * 0.02, s * 0.062, 0, 7); k.fill(); } k.restore(); y += dg; }
   }
-  if (cv0) { cv0.width = cv.width; cv0.height = cv.height; cv0.getContext('2d').drawImage(cv, 0, 0); return cv0; }
-  return cv;
+  dich.trong = cv.trong; return dich;
 }

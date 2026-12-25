@@ -69,6 +69,7 @@ export function kieuVien(d) {
 
 /** Bao bì ra lẻ đúng loại: thuốc dùng ngoài phải đựng trong bao dễ phân biệt với thuốc uống. */
 export function baoDung(d) {
+  if (d.cabinetId === 'side_herbal') return 'pink';   // tủ thuốc kiểm soát đặc biệt: bao xanh
   const f = bo(`${d.form} ${d.category}`);
   if (/kem|gel|mỡ|bôi|dùng ngoài|nhỏ mắt|nhỏ mũi|xịt|đặt âm đạo|thụt|dán/.test(f) && !/uống/.test(bo(d.form))) return 'yellow';
   return 'white';

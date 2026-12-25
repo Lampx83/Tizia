@@ -11,9 +11,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CABINETS, ALL_DRUGS, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { DRUG_PLACEMENT } from './drug-placement.js?v=ph1226';
 import { createCharacter } from './character.js?v=ph1226';
-import { mauHop, veMatTruoc, veMatSau, veMatBen, veNhanBao } from './nhan-hop.js?v=ph1227';
-import { dungBao, CO_BAO } from './mon-ra-le.js?v=ph1227';
-import { HOP_MO } from './ra-le.js?v=ph1227';
+import { mauHop, veMatTruoc, veMatSau, veMatBen, veNhanBao, veLogo } from './nhan-hop.js?v=ph1228';
+import { dungBao, CO_BAO } from './mon-ra-le.js?v=ph1228';
+import { dungHopRaLe, dungKhayBaoBi } from './khu-ra-le.js?v=ph1228';
+import { HOP_MO } from './ra-le.js?v=ph1228';
 
 const MODELS_BASE = './models/pharmacy/';
 
@@ -1336,38 +1337,12 @@ export function buildScene(canvas, opts = {}) {
 
   // ── P② Props BÁN LẺ trên mặt quầy (chỗ vừa giải phóng) ─────────────────────
   const propY = COUNTER_H + 0.04; // mặt quầy
-  const propLabel = (text, w, bg, x, y, z, tiltX = -0.5) => {
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, w * 0.16),
-      new THREE.MeshStandardMaterial({
-        map: makeTextTexture(text, { w: 512, h: 96, bg, color: '#ffffff', fontSize: 54 }),
-        transparent: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
-      })
-    );
-    m.position.set(x, y, z); m.rotation.x = tiltX; scene.add(m);
-  };
-
   // Yêu cầu thầy #8: ĐÃ BỎ "GIỎ RA LẺ" riêng — gom chức năng vào KHAY BÁN HÀNG
   // (nay tạo dáng giỏ hở, xem khối pickTray bên dưới). Đơn vị ra lẻ cho vào BAO
-  // BÌ RA LẺ (trắng/vàng/hồng/kín khí) rồi ghi nhãn.
+  // BÌ RA LẺ (trắng/vàng/xanh/kín khí) rồi ghi nhãn.
 
-  // HỘP RA LẺ — hộp kính trong, bên trong có khay inox + thanh gạt; nhãn "HỘP RA LẺ".
-  const dispense = new THREE.Group();
-  dispense.position.set(-1.5, propY, COUNTER_Z - 0.02);
-  (() => {
-    const glass = Decor.clearGlass({ opacity: 0.16 });
-    const dw = 0.32, dh = 0.17, dd = 0.22, gt = 0.006;
-    const mk = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glass); m.position.set(x, y, z); dispense.add(m); };
-    mk(dw, gt, dd, 0, gt / 2, 0);          // đáy
-    mk(dw, gt, dd, 0, dh, 0);              // nóc
-    mk(dw, dh, gt, 0, dh / 2, dd / 2);     // trước
-    mk(dw, dh, gt, 0, dh / 2, -dd / 2);    // sau
-    mk(gt, dh, dd, -dw / 2, dh / 2, 0);    // trái
-    mk(gt, dh, dd, dw / 2, dh / 2, 0);     // phải
-    const inox = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7, roughness: 0.3 });
-    const tray = new THREE.Mesh(new THREE.BoxGeometry(dw * 0.7, 0.012, dd * 0.6), inox); tray.position.set(0, 0.02, 0); dispense.add(tray);
-    const spatula = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, dw * 0.5, 8), inox); spatula.rotation.z = Math.PI / 2; spatula.position.set(0, 0.035, dd * 0.18); dispense.add(spatula);
-  })();
+  // HỘP RA LẺ và KHAY 4 BAO BÌ (mẫu của giảng viên 24/12, xem khu-ra-le.js). Đặt cạnh nhau để không che nhau.
+  const dispense = dungHopRaLe(); dispense.position.set(-1.76, propY, COUNTER_Z - 0.02);
   dispense.traverse(o => { if (o.isMesh) o.userData = { labelClick: true }; });
   dispense.userData = { labelClick: true };
   scene.add(dispense);
@@ -1377,43 +1352,13 @@ export function buildScene(canvas, opts = {}) {
     [...hopDangMo.children].forEach(c => { hopDangMo.remove(c); c.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); });
     const ds = [...HOP_MO.keys()].map(id => ALL_DRUGS.find(d => d.id === id)).filter(Boolean).slice(-3);
     ds.forEach((d, i) => {
-      const st = getBoxStyle(d), k = Math.min(1, 0.09 / st.w, 0.145 / st.h, 0.18 / st.d), b = buildSingleDrugBox(d, st, true, true, false);
-      b.scale.setScalar(k); b.position.set((i - (ds.length - 1) / 2) * 0.1, st.h * k / 2 + 0.002, 0); b.rotation.y = Math.PI;   // nhãn quay về phía dược sĩ
+      const st = getBoxStyle(d), k = Math.min(1, 0.115 / st.w, 0.2 / st.h, 0.1 / st.d), b = buildSingleDrugBox(d, st, true, true, false);
+      b.scale.setScalar(k); b.position.set((i - (ds.length - 1) / 2) * 0.125, st.h * k / 2 + 0.002, -0.085); b.rotation.y = Math.PI;   // nhãn quay về phía dược sĩ
       b.traverse(o => { o.userData.raLeDrug = d.id; }); hopDangMo.add(b);
     });
   }
-  propLabel('HỘP RA LẺ', 0.26, '#16a34a', -1.5, propY + 0.205, COUNTER_Z - 0.02, 0);
-
-  // BAO BÌ RA LẺ — 1 KHAY trên quầy chứa 4 loại RIÊNG BIỆT: phong bì trắng/vàng/hồng
-  // (có nhãn in theo mẫu, click để ghi nhãn + đựng vỉ/gói/viên/ống) + túi zip kín khí.
-  const PKG_DEFS = [
-    { type: 'white',  color: 0xffffff, hex: '#ffffff', outline: 0xcbd5e1, special: '' },
-    { type: 'yellow', color: 0xfde68a, hex: '#fde68a', outline: 0xd97706, special: 'THUỐC DÙNG NGOÀI' },
-    { type: 'pink',   color: 0xfbcfe8, hex: '#fbcfe8', outline: 0xbe185d, special: 'KIỂM SOÁT ĐẶC BIỆT' },
-    { type: 'zip',    color: 0xcffafe, hex: '#cffafe', outline: 0x0891b2, airtight: true }
-  ];
-  // Yêu cầu thầy #7: trước đây tray bao bì ra lẻ nằm NGAY TRƯỚC "HỘP RA LẺ"
-  // (cùng x=-1.5) → che mất. Dời sang BÊN CẠNH (lệch phải, sát mép trước quầy)
-  // để không che hộp ra lẻ.
-  const PKG_TRAY_X = -1.02, PKG_TRAY_Z = COUNTER_Z + 0.30;
-  const pkgTray = new THREE.Mesh(
-    new THREE.BoxGeometry(0.56, 0.012, 0.20),
-    new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.6 })
-  );
-  pkgTray.position.set(PKG_TRAY_X, propY + 0.006, PKG_TRAY_Z);
-  pkgTray.receiveShadow = true;
-  scene.add(pkgTray);
-  PKG_DEFS.forEach((p, i) => {
-    const g = new THREE.Group();
-    g.position.set(PKG_TRAY_X + (i - 1.5) * 0.13, propY + 0.012, PKG_TRAY_Z + 0.02);
-    g.rotation.x = -0.42; // dựng nghiêng ra trước để thấy mặt nhãn
-    const bao = dungBao(p.type, veNhanBao(p.type, null, PHARMACY_INFO, CO_BAO.w / CO_BAO.h, 2), { ty: 0.95 });
-    bao.position.y = CO_BAO.h * 0.475; g.add(bao);
-    g.traverse(o => { if (o.isMesh) o.userData = { packageClick: true, packageType: p.type }; });
-    g.userData = { packageClick: true, packageType: p.type };
-    scene.add(g);
-  });
-  propLabel('BAO BÌ RA LẺ', 0.20, '#7c3aed', PKG_TRAY_X, propY + 0.20, PKG_TRAY_Z);
+  const khayBao = dungKhayBaoBi(PHARMACY_INFO, { SS: matchMedia('(pointer: coarse)').matches ? 2 : 3 });
+  khayBao.position.set(-0.99, propY, COUNTER_Z + 0.19); scene.add(khayBao);
 
   // POS computer — port theo upstream: T-base + trụ + khớp xoay + 2 màn back-to-back
   // (15.6" cho dược sĩ, CFD 10" cho khách) + bàn phím nghiêng + chuột.
@@ -3343,7 +3288,7 @@ export function buildScene(canvas, opts = {}) {
     // "Nhà thuốc Thực hành" + "35 Đoàn Thị Điểm" + "ĐT:0972560xxx" trên nhãn.
     ctx.fillStyle = '#7c2d12'; ctx.textAlign = 'center';
     ctx.font = `bold 15px ${FONT}`;
-    ctx.fillText(PHARMACY_INFO.name, HDSD_W / 2, y);
+    ctx.fillText(PHARMACY_INFO.name, HDSD_W / 2, y); veLogo(ctx, HDSD_W / 2 - ctx.measureText(PHARMACY_INFO.name).width / 2 - 18, y, 12);
     y += 17;
     let addrFs = 11; const addrLine = `${PHARMACY_INFO.address} · ĐT ${PHARMACY_INFO.phone}`;
     ctx.font = `${addrFs}px ${FONT}`;

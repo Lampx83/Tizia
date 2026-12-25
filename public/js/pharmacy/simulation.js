@@ -1,11 +1,11 @@
 // SimulationClient — port từ Pharmacy-AI/src/components/SimulationClient.tsx.
 // Wire chat panel + actions → /api/pharmacy/* + scoring panel.
-import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor, loHan } from './scene.js?v=ph1227';
+import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor, loHan } from './scene.js?v=ph1228';
 import { loadDrugs, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { initMobileUI } from './mobile-ui.js?v=ph1224';
-import { quyCach } from './quy-cach.js?v=ph1227';
-import { mauHop } from './nhan-hop.js?v=ph1227';
-import { moBanRaLe, tomTatHop, traVeHop } from './ra-le.js?v=ph1227';
+import { quyCach } from './quy-cach.js?v=ph1228';
+import { mauHop } from './nhan-hop.js?v=ph1228';
+import { moBanRaLe, tomTatHop, traVeHop } from './ra-le.js?v=ph1228';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -33,8 +33,8 @@ function swapUnitToGlb(group, file, sizeRef) {
     group.add(m);
   }).catch(() => { /* giữ procedural làm fallback */ });
 }
-import { openPosTerminal } from './pos.js?v=ph1227';
-import { openHdsdEditor, openPackageEditor, PACKAGE_TYPES, RETAIL_FORMS } from './label-editor.js?v=ph1227';
+import { openPosTerminal } from './pos.js?v=ph1228';
+import { openHdsdEditor, openPackageEditor, PACKAGE_TYPES, RETAIL_FORMS } from './label-editor.js?v=ph1228';
 import { STAGE_LABEL } from './rubric.js';
 // #142 — lưu bền vững hội thoại + thao tác 3D vào DB (trước đây chỉ nằm trong
 // bộ nhớ máy chủ nên mất sạch mỗi lần khởi động lại).
