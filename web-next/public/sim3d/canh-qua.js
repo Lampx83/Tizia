@@ -16,7 +16,7 @@ const V3 = (p) => new THREE.Vector3(...p), cong = (p, d, k) => p.map((x, i) => x
 function xen(o, y0) {
   o.updateWorldMatrix(true, true); const p = new THREE.Vector3(), nguoc = new THREE.Matrix4();
   o.traverse((m) => {
-    if (!m.isMesh) return; nguoc.copy(m.matrixWorld).invert();
+    if (!m.isMesh) return; nguoc.copy(m.matrixWorld).invert(); m.geometry = m.geometry.clone(); // hình có thể dùng chung cho nhiều lá, nhiều hoa
     const a = m.geometry.attributes.position, i = m.geometry.index.array, thap = new Uint8Array(a.count), out = [];
     for (let k = 0; k < a.count; k++) { p.fromBufferAttribute(a, k).applyMatrix4(m.matrixWorld); if (p.y < y0) { thap[k] = 1; p.y = y0; p.applyMatrix4(nguoc); a.setXYZ(k, p.x, p.y, p.z); } }
     for (let k = 0; k < i.length; k += 3) if (!(thap[i[k]] && thap[i[k + 1]] && thap[i[k + 2]])) out.push(i[k], i[k + 1], i[k + 2]);
@@ -38,6 +38,8 @@ function quaK(id, { giu, k = 0.45, mo = 0, son = {}, loc, dy = 0 } = {}) {
     o.updateMatrixWorld(true); o.traverse((m) => { if (!m.isMesh) return; const t = son[g.part] || m.material, key = son[g.part] ? g.part : [t.map?.uuid, t.color.getHex(), t.roughness, t.side].join(); if (!G.has(key)) G.set(key, { mat: t, gs: [] }); G.get(key).gs.push(m.geometry.clone().applyMatrix4(m.matrixWorld).applyMatrix4(L)); }); });
   return [...G.values()].map(({ mat, gs }) => ({ geo: merge(gs), mat }));
 }
+/** Dời khuôn cho điểm gần gốc toạ độ nhất về đúng gốc, để đầu cuống chạm quả. */
+const chamGoc = (tpl) => { const p = new THREE.Vector3(), g = new THREE.Vector3(0, 1e3, 0); tpl.forEach(({ geo }) => { const a = geo.attributes.position; for (let i = 0; i < a.count; i++) if (p.fromBufferAttribute(a, i).lengthSq() < g.lengthSq()) g.copy(p); }); tpl.forEach(({ geo }) => geo.translate(-g.x, -g.y, -g.z)); return tpl; };
 const mot = (geo, mat) => manh([geo, mat]), xoayY = (tpl, a) => tpl.map(({ geo, mat }) => ({ geo: geo.clone().rotateY(a * RAD), mat }));
 const vanV = (a, b, c, o = {}) => van([[0, a], [0.55, b], [1, c]], { veins: 9, vein: 'rgba(90,120,50,0.22)', rough: 0.5, coat: 0.2, ...o });
 /** Gom quả chín, quả non và cuống của cụm quả nhiều nhánh. */
@@ -92,17 +94,17 @@ function caPhe() { // quả chụm ở nách từng cặp lá, đốt dưới ch
 }
 function dauTam() {
   const b = goc('dau-tam:canh', []), G = ['dai-nac', 'truc', 'cuong'], K = (c) => quaK('dau-tam:qua', { giu: G, k: 0.55, dy: 0.8, son: { 'dai-nac': mau(c, { coat: 0.8, rough: 0.25, glow: 0.06 }) } }), tim = K(0x3d1230), doQ = K(0xb3202c), luc = K(0xc3cf86);
-  [[-9.6, 124, tim, tim], [-6.9, 238, tim, doQ], [-4.2, 118, tim, doQ], [-1.6, 242, doQ, tim], [0.9, 126, doQ, luc], [3.2, 236, luc, luc]].forEach(([y, th, A, B], i) => [[22, A], [62, B]].forEach(([q0, K0], j) => { if (i === 5 && j) return; const q = th < 180 ? q0 : -q0, h = th + q; b.dat(K0 === luc ? 'qua-non' : 'qua-chin', K0, [sin(h * RAD) * 0.2, y + 0.1, -cos(h * RAD) * 0.2], huong(th + q * 1.1, 118 - j * 10), K0 === luc ? 0.72 : 1 - 0.06 * j); }));
+  [[-9.6, 124, tim, tim], [-6.9, 238, tim, doQ], [-4.2, 118, tim, doQ], [-1.6, 242, doQ, tim], [0.9, 126, doQ, luc], [3.2, 236, luc, luc]].forEach(([y, th, A, B], i) => [[22, A], [62, B]].forEach(([q0, K0], j) => { if (i === 5 && j) return; const q = th < 180 ? q0 : -q0, h = th + q; b.dat(K0 === luc ? 'qua-non' : 'qua-chin', K0, [b.tam(y)[0] + sin(h * RAD) * 0.1, y + 0.1, b.tam(y)[1] - cos(h * RAD) * 0.1], huong(th + q * 1.1, 118 - j * 10), K0 === luc ? 0.72 : 1 - 0.06 * j); }));
   return b;
 }
 
 // ── Quả xếp dọc trục ────────────────────────────────────────────────────────
 function dauVan() {
-  const b = goc('dau-van-trang:canh', ['qua', 'cuong']), T = xanh(0x86a050), giu = ['manh-vo', 'mo-qua'], X = quaK('dau-van-trang:qua', { giu, k: 0.4 }), vang = quaK('dau-van-trang:qua', { giu, k: 0.4, son: { 'manh-vo': tissue({ tex: { stops: [[0, '#d2c283'], [0.5, '#e2d49c'], [1, '#cdb978']], veins: 11, vein: 'rgba(150,120,60,0.3)' }, rough: 0.7, glow: 0.12 }) } });
+  const b = goc('dau-van-trang:canh', ['qua', 'cuong']), T = xanh(0x86a050), giu = ['manh-vo', 'mo-qua'], X = chamGoc(quaK('dau-van-trang:qua', { giu, k: 0.4 })), vang = chamGoc(quaK('dau-van-trang:qua', { giu, k: 0.4, son: { 'manh-vo': tissue({ tex: { stops: [[0, '#d2c283'], [0.5, '#e2d49c'], [1, '#cdb978']], veins: 11, vein: 'rgba(150,120,60,0.3)' }, rough: 0.7, glow: 0.12 }) } }));
   b.add({ part: 'truc', w: 'U', fixed: true }, mesh(blob(0.1, 0.24, 0.1, [0, 8.75, 0], 10), T));
   // quả đính ở các mấu, treo chếch xuống; gốc chùm chín trước, ngọn còn quả lép
   const Y = [[-3.4, 118, 142, 1], [-3.4, 246, 146, 0.96], [-2.1, 190, 150, 0.98], [-0.7, 78, 134, 1], [-0.7, 292, 136, 0.98], [0.75, 150, 140, 0.94], [2.2, 262, 132, 0.95], [2.2, 98, 130, 0.88], [3.6, 196, 128, 0.8], [4.85, 300, 122, 0.66], [4.85, 76, 122, 0.6], [5.9, 180, 112, 0.42], [6.75, 250, 100, 0.3], [7.4, 110, 90, 0.22]];
-  treo(b, Y.map(([y, th, a, k], i) => { const h = huong(th, 76), R = 0.75 - 0.03 * i; return [i < 5 ? 'qua-chin' : 'qua-non', i < 5 ? vang : X, [0, y, 0], [h[0] * R, y + 0.12, h[2] * R], huong(th, a), k]; }), 0.055, T);
+  treo(b, Y.map(([y, th, a, k], i) => { const h = huong(th, 76), R = 0.75 - 0.03 * i, t = b.tam(y); return [i < 5 ? 'qua-chin' : 'qua-non', i < 5 ? vang : X, [0, y, 0], [t[0] + h[0] * R, y + 0.12, t[1] + h[2] * R], huong(th, a), k]; }), 0.055, T);
   return b.cuong([[[0, -9.1, -0.4], [-6.4, -4.4, 0.2], [-0.12, 1, 0.1]], [[5.8, -8.9, -0.4], [7, -2.4, -0.6], [0.14, 1, 0.1]], [[-7.2, -9.5, -0.5], [-6.6, 3.4, -3.4], [-0.1, 1, 0.1]]], 0.06, T);
 }
 function caiCanh() { // trục chùm dài ra, quả thưa dần xuống dưới, chín từ dưới lên
