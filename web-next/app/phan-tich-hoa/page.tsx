@@ -99,11 +99,7 @@ export default function Page() {
   const [toast, say] = useSimToast(4200);
   const box = React.useRef<HTMLDivElement>(null), lab = React.useRef<Lab | null>(null), t0 = React.useRef(Date.now());
   const sBar = React.useRef<HTMLElement>(null), sTxt = React.useRef<HTMLSpanElement>(null);
-  const hang = React.useRef<HTMLDivElement>(null);
   const m = items?.find((x) => x.id === id) || null;
-  React.useEffect(() => { // loài đang chọn luôn nằm trong tầm nhìn của hàng tên
-    const h = hang.current, e = h?.querySelector<HTMLElement>(`.${css.on}`); if (h && e) h.scrollTo({ left: h.scrollLeft + e.getBoundingClientRect().left - h.getBoundingClientRect().left - (h.clientWidth - e.offsetWidth) / 2, behavior: 'smooth' });
-  }, [id, an, items]);
   const hangMau = React.useRef<HTMLSpanElement>(null);
   React.useEffect(() => { const h = hangMau.current, e = h?.querySelector<HTMLElement>(`.${css.segOn}`); if (h && e) h.scrollLeft += e.getBoundingClientRect().left - h.getBoundingClientRect().left - (h.clientWidth - e.offsetWidth) / 2; }, [mauId]);
 
@@ -157,6 +153,8 @@ export default function Page() {
   const mo = React.useCallback((x: Mau, blind: boolean) => {
     setId(x.id); setMauId(x.mau[0].id); setAn(blind); setP({}); setDia(''); setDuong([1]); setHoKq(''); setCham(false); setNgang(false); setThe('phieu'); setQ({}); setChamQ(false); setTheQ('phieu'); t0.current = Date.now();
   }, []);
+  const theoTen = React.useMemo(() => (items || []).slice().sort((a, b) => a.ten.localeCompare(b.ten, 'vi')), [items]);
+  const mauAnDanh = () => { if (items) mo(tron(items.filter((x) => x.id !== id))[0], true); };
   React.useEffect(() => { if (!items || !m) return; setDias(tron([m, ...tron(items.filter((x) => x.id !== m.id)).slice(0, 3)])); }, [items, m]);
 
   const luaCua = React.useMemo(() => {
@@ -210,12 +208,13 @@ export default function Page() {
       <div className={css.room}>
         <div className={css.stage}>
           <div className={css.top}>
-            <div className={css.chips} ref={hang}>
-              <button type="button" className={`${css.chip} ${an ? css.on : ''}`} onClick={() => items && mo(tron(items.filter((x) => x.id !== id))[0], true)}>🎲 Mẫu ẩn danh</button>
-              {items?.map((x) => <button key={x.id} type="button" className={`${css.chip} ${!an && x.id === id ? css.on : ''} ${xong.includes(x.id) ? css.done : ''}`} onClick={() => mo(x, false)}>{x.ten}</button>)}
-            </div>
             {m ? <div className={css.name}>
-              {hien ? <><b>{m.ten}</b> <i>{m.la}</i></> : <b>Mẫu ẩn danh</b>}
+              <select className={css.chon} aria-label="Chọn mẫu hoa" value={an ? '_an' : id} onChange={(e) => { const x = items?.find((y) => y.id === e.target.value); if (x) mo(x, false); else mauAnDanh(); }}>
+                <option value="_an">Mẫu ẩn danh</option>
+                <optgroup label="Chọn loài">{theoTen.map((x) => <option key={x.id} value={x.id}>{x.ten}{xong.includes(x.id) ? ' ✓' : ''}</option>)}</optgroup>
+              </select>
+              {an ? <button type="button" className={css.doi} onClick={mauAnDanh}>Đổi mẫu khác</button> : null}
+              {hien ? <i>{an ? `${m.ten}, ` : ''}{m.la}</i> : null}
               {hien && m.mau.length > 1 ? <span className={css.seg} ref={hangMau}>{m.mau.map((v) => <button key={v.id} type="button" className={mauId === v.id ? css.segOn : ''} onClick={() => setMauId(v.id)}>{v.ten}</button>)}</span> : null}
             </div> : null}
           </div>
