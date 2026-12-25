@@ -6,8 +6,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildFlower } from './flowers.js';
+import './flowers-2.js';
 import './canh.js';
+import './canh-2.js';
 import './qua-hat.js';
+import './qua-hat-2.js';
 import { clearTex, rng } from './botany.js';
 
 const VIEW = 6;                       // hoa luôn được phóng về ~6 đơn vị cảnh
@@ -155,11 +158,11 @@ class FlowerLab {
     if (!this.board.visible) { this.board.visible = true; this.drawBoard(); this.view('cahai'); }
     o.userData.out = true; const t = this.slot(o); this.board.updateMatrixWorld(true); this.board.attach(o);
     if (o.userData.open) { o.userData.open.visible = true; o.userData.body.visible = false; }
-    o.traverse((m) => { if (m.material) { m.material.clippingPlanes = null; m.material.needsUpdate = true; } });
+    o.traverse((m) => { if (m.material) { m.material.clippingPlanes = null; m.material.needsUpdate = true; m.userData.bong ??= m.castShadow; m.castShadow = false; } }); // trên bảng không đổ bóng: bóng rơi sang hàng dưới, dễ nhầm là một bộ phận
     this.fly(o, t.pos, t.quat, t.s, quiet ? 0.35 : 0.9); this.syncSection(); this.report(); return true;
   }
   putBack(o) {
-    if (!o.userData.out) return; o.userData.out = false; this.bloom.root.attach(o);
+    if (!o.userData.out) return; o.userData.out = false; this.bloom.root.attach(o); o.traverse((m) => { if (m.userData.bong !== undefined) m.castShadow = m.userData.bong; });
     if (o.userData.open) { o.userData.open.visible = false; o.userData.body.visible = true; }
     this.fly(o, this.exploded(o), this.quat(o), 1, 0.7, () => { this.applyClip(); }); this.syncSection(); this.report();
   }

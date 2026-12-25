@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────
-// Quả và hạt của 15 loài trong phòng Phân tích hoa (mã "<loài>:qua", "<loài>:hat").
+// Quả và hạt của 15 loài đầu trong phòng Phân tích hoa (9 loài nữa ở qua-hat-2.js) (mã "<loài>:qua", "<loài>:hat").
 // Mọi phần là KHỐI ĐẶC KÍN để dao cắt được cả dọc lẫn ngang (flower-lab.js tự tô mặt cắt).
 // Đơn vị cm thật; +Y dọc trục quả; dao dọc đi qua x = 0. Kích thước theo Flora of China.
 // ─────────────────────────────────────────────────────────────────────────
@@ -389,3 +389,4 @@ Object.assign(FLOWERS, {
   'tieu-hoi:qua': hoiQua, 'tieu-hoi:hat': hoiHat, 'sen:qua': senQua, 'sen:qua-gia': senGia, 'sen:hat': senHat, 'muop-dang:qua': muopQua, 'muop-dang:hat': muopHat,
   'buoi:qua': buoiQua, 'buoi:hat': buoiHat, 'dao:qua': daoQua, 'dao:hat': daoHat, 'lay-on:qua': layQua, 'lay-on:hat': layHat,
 });
+export { tron, than, doi, dac, vong, vo, vach, dat, que, cuc, mau, van, hat, Qua };

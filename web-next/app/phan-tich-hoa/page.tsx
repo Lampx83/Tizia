@@ -6,15 +6,15 @@ import { fetchContent, markSpaceDone, submitAttempt } from '@/lib/sim';
 import { CumHoa, FloralDiagram, Formula, Ovary, type Cat, type Phieu, type SoDo } from './figures';
 import css from './phan-tich-hoa.module.css';
 
-// Phòng "Phân tích hoa": mô hình 3D dựng bằng mã trong public/sim3d (flowers.js, canh.js, qua-hat.js,
+// Phòng "Phân tích hoa": mô hình 3D dựng bằng mã trong public/sim3d (flowers*.js, canh*.js, qua-hat*.js,
 // flower-lab.js), số liệu và đáp án ở DB collection pharm-phan-tich-hoa.
 
 type Dap = { doiXung: string | string[]; gioi: string; K?: string[]; C?: string[]; P?: string[]; A: string[]; G: string[]; bau: string; o: string[]; dinhNoan: string };
 type Qua = { ten: string; mo: string; hat: string; dung?: string; dap: Record<string, string[]>; bo: Record<string, { ten: string; mo: string }>; luuY: string[]; nguon: string[] };
 type Mau = {
   id: string; ten: string; la: string; ho: string; hoVi: string; lop: string; he?: string; mua: string; boPhanDung: string;
-  mau: { id: string; ten: string }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh: string; epi?: boolean; phu?: { E?: string };
-  so: SoDo; cat: Cat; dauHieu: string[]; luuY: string[]; nguon: string[]; qua?: Qua;
+  mau: { id: string; ten: string }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh?: string; epi?: boolean; phu?: { E?: string };
+  vong?: Record<string, string>; so: SoDo; cat: Cat; dauHieu: string[]; luuY: string[]; nguon: string[]; qua?: Qua;
 };
 type Buoc = { id: number; goi?: string; a: [string, string | number]; b: [string, string | number] };
 type Khoa = { id: string; loai: 'khoa'; buoc: Buoc[] };
@@ -27,8 +27,8 @@ type Lab = {
 declare global { interface Window { TiziaFlowerLab?: { create(el: HTMLElement, cb: object): Lab } } }
 
 const VONG: Record<string, string> = { E: 'Đài phụ', B: 'Lá bắc', K: 'Đài', P: 'Bao hoa', C: 'Tràng', A: 'Nhị', D: 'Đĩa mật', G: 'Nhụy' };
-const VONG_QUA: Record<string, string> = { Q1: 'Vỏ quả', Q2: 'Vỏ quả giữa', Q3: 'Phần trong', Q4: 'Vách, trục', X1: 'Phần phụ của hạt', X2: 'Hạt, vỏ hạt', X3: 'Nội nhũ, ngoại nhũ', X4: 'Cây mầm' };
-const TREN_CANH: Record<string, string> = { hoa: 'Hoa đã nở', 'hoa-duc': 'Hoa đực', 'hoa-cai': 'Hoa cái', nu: 'Nụ', la: 'Lá', truc: 'Trục mang hoa', mau: 'Mấu trên trục', cuong: 'Cuống hoa', 'tan-con': 'Tán con', 'cuong-la': 'Cuống lá', qua: 'Quả non', 'la-bac': 'Lá bắc', 'tua-cuon': 'Tua cuốn', 'choi-la': 'Chồi lá chưa mở', gai: 'Gai ở nách lá', 'mat-nuoc': 'Mặt nước', guong: 'Gương sen (đế hoa lớn lên)', giot: 'Giọt nước đọng trên lá' };
+const VONG_QUA: Record<string, string> = { B: 'Mày hoa', K: 'Bao hoa còn lại', Q1: 'Vỏ quả', Q2: 'Vỏ quả giữa', Q3: 'Phần trong', Q4: 'Vách, trục', X1: 'Phần phụ của hạt', X2: 'Hạt, vỏ hạt', X3: 'Nội nhũ, ngoại nhũ', X4: 'Cây mầm' };
+const TREN_CANH: Record<string, string> = { hoa: 'Hoa đã nở', 'hoa-duc': 'Hoa đực', 'hoa-cai': 'Hoa cái', nu: 'Nụ', la: 'Lá', truc: 'Trục mang hoa', mau: 'Mấu trên trục', cuong: 'Cuống hoa', 'tan-con': 'Tán con', 'cuong-la': 'Cuống lá', qua: 'Quả non', 'la-bac': 'Lá bắc', 'tua-cuon': 'Tua cuốn', 'choi-la': 'Chồi lá chưa mở', gai: 'Gai ở nách lá', 'mat-nuoc': 'Mặt nước', coc: 'Cọc cho dây quấn', 'be-chia': 'Bẹ chìa (lá kèm dính thành ống)', 'la-kem': 'Lá kèm', cu: 'Rễ củ, thân rễ', mo: 'Mo', than: 'Thân', 'be-la': 'Bẹ lá', guong: 'Gương sen (đế hoa lớn lên)', giot: 'Giọt nước đọng trên lá' };
 const LUA: Record<string, [string, string][]> = {
   doiXung: [['deu', 'Hoa đều *'], ['khong-deu', 'Hoa không đều ↑']],
   gioi: [['luong', 'Lưỡng tính ⚥'], ['duc', 'Đực ♂'], ['cai', 'Cái ♀']],
@@ -51,7 +51,7 @@ const CAU: { k: keyof Phieu; hoi: string; goi: string }[] = [
   { k: 'dinhNoan', hoi: 'Đính noãn', goi: 'Noãn bám vào đâu: trục giữa, vách, mép, gốc hay nóc?' },
 ];
 const LUA_QUA: Record<string, [string, string][]> = {
-  loai: [['hach', 'Quả hạch'], ['mong', 'Quả mọng'], ['cam', 'Quả loại cam'], ['bi', 'Quả loại bí'], ['dai', 'Quả đại'], ['dau', 'Quả loại đậu'], ['cai', 'Quả loại cải'], ['hop', 'Quả hộp'], ['nang', 'Quả nang'], ['be', 'Quả đóng (quả bế)'], ['be-doi', 'Quả đóng đôi'], ['hach-nho', 'Bốn quả hạch nhỏ'], ['thoc', 'Quả thóc'], ['tu', 'Quả tụ']],
+  loai: [['hach', 'Quả hạch'], ['mong', 'Quả mọng'], ['cam', 'Quả loại cam'], ['bi', 'Quả loại bí'], ['dai', 'Quả đại'], ['dau', 'Quả loại đậu'], ['cai', 'Quả loại cải'], ['hop', 'Quả hộp'], ['nang', 'Quả nang'], ['be', 'Quả đóng (quả bế)'], ['be-doi', 'Quả đóng đôi'], ['hach-nho', 'Bốn quả hạch nhỏ'], ['thoc', 'Quả thóc'], ['tu', 'Quả tụ'], ['kep', 'Quả kép']],
   vo: [['kho', 'Khô (quả khô)'], ['nac', 'Nạc, mọng nước (quả thịt)']],
   mo: [['co', 'Tự mở'], ['khong', 'Không tự mở']],
   soHat: [['1', '1 hạt'], ['2', '2 hạt'], ['vai', 'Vài hạt (3–5)'], ['nhieu', 'Nhiều hạt']],
@@ -136,7 +136,7 @@ export default function Page() {
     window.addEventListener('tizia-flower-lab', start);
     if (window.TiziaFlowerLab) start();
     else if (!document.getElementById('tizia-flower-lab')) {
-      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=15';
+      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=16';
       sc.onerror = () => setLoi('Không tải được phần dựng hình 3D. Kiểm tra mạng rồi tải lại trang.'); document.head.appendChild(sc);
     }
     return () => { huy = true; window.removeEventListener('tizia-flower-lab', start); lab.current?.dispose(); lab.current = null; setReady(false); };
@@ -146,8 +146,8 @@ export default function Page() {
     if (!ready || !mauId || !lab.current) return;
     const quaHat = /:(qua|qua-gia|hat)$/.test(mauId);
     setPick(null); setCut(false); setNo(0); if (quaHat) setNgang(false); if (/:canh$|^tieu-hoi:cum$/.test(mauId)) { setTool('xem'); setNgang(false); }
-    try { lab.current.load(mauId, an ? { E: 'Vòng 1', B: 'Vòng', K: 'Vòng', P: 'Vòng', C: 'Vòng', A: 'Vòng', D: 'Vòng', G: 'Vòng trong cùng' } : quaHat ? VONG_QUA : VONG); } catch { setLoi('Mẫu này chưa dựng được, hãy chọn mẫu khác.'); }
-  }, [ready, mauId, an]);
+    try { lab.current.load(mauId, an ? { E: 'Vòng 1', B: 'Vòng', K: 'Vòng', P: 'Vòng', C: 'Vòng', A: 'Vòng', D: 'Vòng', G: 'Vòng trong cùng' } : quaHat ? VONG_QUA : { ...VONG, ...items?.find((x) => x.id === id)?.vong }); } catch { setLoi('Mẫu này chưa dựng được, hãy chọn mẫu khác.'); }
+  }, [ready, mauId, an, id, items]);
   React.useEffect(() => { lab.current?.setTool(tool); }, [tool, ready]);
 
   const mo = React.useCallback((x: Mau, blind: boolean) => {
@@ -303,7 +303,7 @@ export default function Page() {
 
             {!laQua && the === 'kq' && cham && m ? <>
               <p className={css.text}><b>{m.ten}</b>, {m.hoVi} ({m.ho}). {m.mua}. Bộ phận dùng: {m.boPhanDung}.</p>
-              <div className={css.fig}><FloralDiagram so={m.so} cat={m.cat} size={230} label={`Hoa đồ ${m.ten}`} />Tiền khai hoa của tràng: {TKH[m.tkh]}</div>
+              <div className={css.fig}><FloralDiagram so={m.so} cat={m.cat} size={230} label={`Hoa đồ ${m.ten}`} />{m.tkh ? `Tiền khai hoa của tràng: ${TKH[m.tkh]}` : null}</div>
               <div className={css.formula}><Formula p={chuan(m)} E={m.phu?.E} noi={m.epi} /></div>
               <p className={css.text}><b>{m.lop.charAt(0).toUpperCase() + m.lop.slice(1)}</b> ({m.lop === 'lớp Hành' ? 'Liliopsida' : 'Magnoliopsida'}){m.he ? `, ${m.he}` : null}. Dấu hiệu nhận ra họ:</p><ul className={css.list}>{m.dauHieu.map((t) => <li key={t}>{t}</li>)}</ul>
               <p className={css.text}><b>Lưu ý</b></p><ul className={css.list}>{m.luuY.map((t) => <li key={t}>{t}</li>)}</ul>

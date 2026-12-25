@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────
-// 15 mẫu hoa cây thuốc dựng bằng mã, kích thước centimet thật.
+// Mẫu hoa cây thuốc dựng bằng mã (9 loài nữa ở flowers-2.js), kích thước centimet thật.
 //
 // Số lượng, kiểu dính, vị trí bầu và kích thước theo mô tả loài/chi trong Flora
 // of China (và Flora of North America với dâm bụt); hướng của từng vòng so với
@@ -18,7 +18,7 @@ import {
 } from './botany.js';
 
 const RAD = Math.PI / 180;
-const ring = (n, start = 0) => Array.from({ length: n }, (_, i) => (start + (360 / n) * i) % 360);
+export const ring = (n, start = 0) => Array.from({ length: n }, (_, i) => (start + (360 / n) * i) % 360);
 
 export class Bloom {
   constructor({ tilt = 0, stem = 3, view } = {}) {
@@ -46,12 +46,12 @@ export class Bloom {
 const GREEN = '#7ea653';
 const greenTex = (a = '#5f8f3c', b = '#8fb860') => ({ stops: [[0, a], [1, b]], veins: 5, vein: 'rgba(230,245,190,0.35)' });
 export const green = (a, b, o = {}) => tissue({ tex: greenTex(a, b), sheen: 0.25, glow: 0.05, ...o });
-const wall = () => tissue({ color: 0xdcebb0, rough: 0.8, bump: 0.3, glow: 0.22, sheen: 0 });
-const pith = () => tissue({ color: 0xeef3d2, rough: 0.85, bump: 0.3, glow: 0.22, sheen: 0 });
-const ovuleMat = () => tissue({ color: 0xfffbe6, rough: 0.35, coat: 0.5, glow: 0.3 });
-const pedicel = (b, r, len, col = '#6f9a45', bend = 0.25) =>
+export const wall = () => tissue({ color: 0xdcebb0, rough: 0.8, bump: 0.3, glow: 0.22, sheen: 0 });
+export const pith = () => tissue({ color: 0xeef3d2, rough: 0.85, bump: 0.3, glow: 0.22, sheen: 0 });
+export const ovuleMat = () => tissue({ color: 0xfffbe6, rough: 0.35, coat: 0.5, glow: 0.3 });
+export const pedicel = (b, r, len, col = '#6f9a45', bend = 0.25) =>
   b.add({ part: 'cuong', w: 'S', fixed: true }, mesh(sweep([[0, 0, 0], [0, -len * 0.4, 0], [0, -len * 0.75, bend * 0.4], [0, -len, bend]], (t) => r * (1.15 - 0.2 * t), 16, 12), tissue({ color: col, glow: 0.05 })));
-const ovulesAt = (list, r, mat = ovuleMat()) => mesh(merge(list.map(([u, y, k = 1]) => blob(r * 0.8, r * 1.15 * k, r, [0.001, y, -u], 10))), mat);
+export const ovulesAt = (list, r, mat = ovuleMat()) => mesh(merge(list.map(([u, y, k = 1]) => blob(r * 0.8, r * 1.15 * k, r, [0.001, y, -u], 10))), mat);
 
 // ── 1. Dâm bụt — Malvaceae ────────────────────────────────────────────────
 function damBut() {

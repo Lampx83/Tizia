@@ -321,3 +321,4 @@ Object.assign(FLOWERS, {
   'dam-but:canh': damBut, 'dua-can:canh': duaCan, 'ca-doc-duoc:canh': caDocDuoc, 'dau-van-trang:canh': dauVan, 'cai-canh:canh': caiCanh, 'ich-mau:canh': ichMau, 'bach-hop:canh': bachHop,
   'rieng:canh': rieng, 'cuc-hoa-vang:canh': cucHoaVang, 'sen:canh': sen, 'muop-dang:canh': muopDang, 'buoi:canh': buoi, 'dao:canh': dao, 'lay-on:canh': layOn,
 });
+export { khuon, manh, nuHoa, gop, cong, Canh, laXoe, doi, vang, xanh, huong, theDat };

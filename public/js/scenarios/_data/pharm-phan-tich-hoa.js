@@ -1,4 +1,4 @@
-// DATA seed source — 15 mẫu hoa cho phòng "Phân tích hoa" (/phan-tich-hoa).
+// DATA seed source — 24 mẫu hoa cho phòng "Phân tích hoa" (/phan-tich-hoa).
 // Collection DB: pharm-phan-tich-hoa
 //
 // ⚠️ NGUỒN. CHUẨN là Giáo trình Lý thuyết Thực vật dược, Trường Cao đẳng Y tế Hà Nội (GT):
@@ -19,6 +19,7 @@
 //   Hoa thức: K đài · C tràng · P bao hoa · A bộ nhị · G bộ nhụy · ( ) dính liền · ∞ trên 10
 
 import { FLOWER_FRUITS } from './pharm-phan-tich-hoa-qua.js';
+import { FLOWER_SPECIMENS_2, FLOWER_FRUITS_2 } from './pharm-phan-tich-hoa-2.js'; // 9 loài thêm theo bài 6 của giáo trình
 
 const GT = (tr) => `Giáo trình Lý thuyết Thực vật dược, Trường Cao đẳng Y tế Hà Nội, tr. ${tr}`;
 const FOC = 'Flora of China';
@@ -323,20 +324,22 @@ export const FLOWER_SPECIMENS = [
   },
 ];
 
+FLOWER_SPECIMENS.push(...FLOWER_SPECIMENS_2);
+
 for (const s of FLOWER_SPECIMENS) { // bốn mục, mỗi mục một mô hình; mẫu phân tích là 'Hoa' (mã trùng id của loài)
-  s.qua = FLOWER_FRUITS[s.id];
+  s.qua = FLOWER_FRUITS[s.id] || FLOWER_FRUITS_2[s.id];
   s.mau = [{ id: s.canh.id, ten: 'Cành mang hoa' }, { id: s.id, ten: 'Hoa' }, { id: `${s.id}:${s.qua.mau || 'qua'}`, ten: 'Quả' }, { id: `${s.id}:hat`, ten: 'Hạt' }];
 }
 
-// Khoá lưỡng phân định họ — chỉ dùng cho 15 mẫu của phòng này.
+// Khoá lưỡng phân định họ — chỉ dùng cho 24 mẫu của phòng này.
 export const FLOWER_KEY = {
   id: '_khoa', loai: 'khoa',
   buoc: [
-    { id: 1, goi: 'Mỗi "bông" là một hoa, hay nhiều hoa nhỏ chung một đế?', a: ['Hoa tụ thành cụm hoa đầu, bao phấn dính thành ống quanh vòi', 'Asteraceae'], b: ['Không như vậy', 2] },
-    { id: 2, goi: 'Đếm số mảnh ở từng vòng.', a: ['Hoa mẫu 3', 3], b: ['Hoa mẫu 4, mẫu 5 hoặc nhiều', 4] },
+    { id: 1, goi: 'Mỗi "bông" là một hoa, hay nhiều hoa nhỏ chung một đế?', a: ['Hoa tụ thành cụm hoa đầu, bao phấn dính thành ống quanh vòi', 'Asteraceae'], b: ['Không như vậy', 15] },
+    { id: 2, goi: 'Đếm số mảnh ở từng vòng.', a: ['Hoa mẫu 3', 17], b: ['Hoa mẫu 4, mẫu 5 hoặc nhiều', 4] },
     { id: 3, goi: 'Đếm nhị, rồi bổ dọc hoa xem bầu nằm trên hay dưới.', a: ['6 nhị, hoa đều, bầu trên', 'Liliaceae'], b: ['1 hoặc 3 nhị, bầu dưới', 14] },
-    { id: 4, goi: 'Bổ dọc hoa: bầu nằm trên hay dưới chỗ đính đài, tràng?', a: ['Bầu dưới', 5], b: ['Bầu trên', 6] },
-    { id: 5, goi: 'Có đủ cả nhị và nhụy không? Đếm số lá noãn.', a: ['Hoa đơn tính, 3 lá noãn, dây leo có tua cuốn', 'Cucurbitaceae'], b: ['Hoa lưỡng tính, 2 lá noãn, cụm hoa tán', 'Apiaceae'] },
+    { id: 4, goi: 'Bổ dọc hoa: bầu nằm trên hay dưới chỗ đính đài, tràng?', a: ['Bầu dưới', 5], b: ['Bầu trên', 20] },
+    { id: 5, goi: 'Có đủ cả nhị và nhụy không? Đếm số lá noãn.', a: ['Hoa đơn tính, 3 lá noãn, dây leo có tua cuốn', 'Cucurbitaceae'], b: ['Hoa lưỡng tính, 2 lá noãn', 21] },
     { id: 6, goi: 'Gắp hết cánh và nhị: các lá noãn rời nhau hay dính nhau?', a: ['Nhiều lá noãn rời, vùi trong đế hoa hình nón ngược', 'Nelumbonaceae'], b: ['Không như vậy', 7] },
     { id: 7, goi: 'Gắp bộ nhị: ra nguyên một ống hay ra từng phần? Ngoài đài còn vòng đài phụ không?', a: ['Tất cả chỉ nhị dính thành một ống bao quanh vòi, có đài phụ', 'Malvaceae'], b: ['Không như vậy', 8] },
     { id: 8, goi: 'Gắp tràng: ra cả khối hay ra từng cánh?', a: ['Tràng liền: các cánh hoa dính nhau thành ống', 9], b: ['Tràng rời, hoặc chỉ dính 2 cánh', 11] },
@@ -346,6 +349,15 @@ export const FLOWER_KEY = {
     { id: 12, goi: 'Các cánh giống nhau, hay có cánh cờ, cánh bên, cánh thìa?', a: ['Tràng hình bướm, nhị (9)+1', 'Fabaceae'], b: ['Hoa đều, nhị nhiều', 13] },
     { id: 14, goi: 'Đếm số nhị có bao phấn.', a: ['3 nhị, không có cánh môi', 'Iridaceae'], b: ['1 nhị hữu thụ, có cánh môi', 'Zingiberaceae'] },
     { id: 13, goi: 'Bổ dọc hoa xem đế hoa; cắt ngang bầu đếm số ô.', a: ['Có đĩa mật, bầu nhiều ô, cánh có túi tinh dầu', 'Rutaceae'], b: ['Đế hoa hình chén, 1 lá noãn', 'Rosaceae'] },
+    { id: 15, goi: 'Tìm lá đài và cánh hoa quanh nhị, nhụy.', a: ['Không có đài, không có tràng: hoa trần hoặc chỉ có mày', 16], b: ['Có đài, có tràng hoặc có bao hoa', 2] },
+    { id: 16, goi: 'Cái gì bọc bên ngoài hoa?', a: ['Bông mo nạc, không phân nhánh, một mo lớn bao ngoài', 'Araceae'], b: ['Bông nhỏ, mỗi hoa nằm giữa các mày', 'Poaceae'] },
+    { id: 17, goi: 'Có đủ cả nhị mang phấn và nhụy không?', a: ['Hoa đơn tính', 18], b: ['Hoa lưỡng tính', 19] },
+    { id: 18, goi: 'Bổ dọc hoa: bầu nằm trên hay dưới chỗ đính bao hoa?', a: ['Bầu dưới, dây leo bằng thân quấn', 'Dioscoreaceae'], b: ['Bầu trên, thân cột, bông mo phân nhánh', 'Arecaceae'] },
+    { id: 19, goi: 'Đếm nhị rồi phóng to bao phấn.', a: ['9 nhị, bao phấn mở bằng lỗ có nắp', 'Lauraceae'], b: ['Không quá 6 nhị, bao phấn không có nắp', 3] },
+    { id: 20, goi: 'Gắp lần lượt: có cánh hoa ở trong đài không?', a: ['Chỉ có đài, không có cánh hoa', 23], b: ['Có đủ đài và cánh hoa', 6] },
+    { id: 21, goi: 'Gắp tràng: ra cả khối hay ra từng cánh?', a: ['Tràng liền, lá mọc đối có lá kèm', 'Rubiaceae'], b: ['Tràng rời, cụm hoa tán', 22] },
+    { id: 22, goi: 'Xem Cành mang hoa và Quả.', a: ['Tán đơn, quả mọng', 'Araliaceae'], b: ['Tán kép, quả đóng đôi', 'Apiaceae'] },
+    { id: 23, goi: 'Có đủ cả nhị và nhụy không? Bầu có cạnh không?', a: ['Hoa đơn tính, đài 4', 'Moraceae'], b: ['Hoa lưỡng tính, bầu 3 cạnh', 'Polygonaceae'] },
   ],
 };
 

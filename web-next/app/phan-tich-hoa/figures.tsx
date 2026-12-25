@@ -5,6 +5,7 @@ import * as React from 'react';
 type Ring = { n: number; start: number; dinh?: boolean; kieu?: string; tieu?: boolean; moi?: boolean };
 export type SoDo = {
   bract: boolean;
+  lua?: boolean; // họ Lúa: vẽ mày hoa và mày cực nhỏ thay đài, tràng
   E?: { n: number; start: number };
   K?: Partial<Ring> & { at?: [number, number][] };
   C?: Partial<Ring> & { co?: boolean; xoan?: number };
@@ -13,7 +14,7 @@ export type SoDo = {
   D?: number[] | string;
   G?: { start?: number; roi?: number };
 };
-export type Cat = { n: number; kieu: string; noan: number; gia?: boolean; roi?: boolean; motO?: boolean; xien?: number; start?: number };
+export type Cat = { n: number; kieu: string; noan: number; gia?: boolean; roi?: boolean; motO?: boolean; xien?: number; start?: number; tam?: boolean; phat?: number };
 
 const R = Math.PI / 180;
 const pt = (th: number, r: number, cx = 0, cy = 0): [number, number] => [cx + r * Math.sin(th * R), cy - r * Math.cos(th * R)];
@@ -85,6 +86,11 @@ export function Ovary({ cat, r, start = 0 }: { cat: Cat; r: number; start?: numb
         : <g key={a}>{seg(a, r * 0.82, r * 0.22, 's')}<path d={crescent(a, 30, r * 0.32, r * 0.13)} fill={W} />{[-34, 34].flatMap((d) => [0.42, 0.6].map((q) => { const p = pt(a + d * (0.42 / q) * 0.9, r * q); return ov(p[0], p[1], d + '-' + q, 0.095); }))}</g>)}</>);
   }
   if (cat.kieu === 'day') {
+    if (cat.tam) { // bầu 3 cạnh, 1 ô
+      const canh3 = (k: number) => 'M' + Array.from({ length: 60 }, (_, i) => pt(i * 6, r * k * (1 + 0.2 * Math.cos(3 * i * 6 * R))).map(f).join(',')).join('L') + 'Z';
+      return <g><path d={canh3(0.86)} fill={W} /><path d={canh3(0.66)} fill={H} />{ov(0, 0, 1, 0.3)}</g>;
+    }
+    if (cat.phat) return wall(<>{Array.from({ length: n }, (_, i) => seg(st + 180 / n + (i * 360) / n, 0, r * 0.85, 'v' + i))}{Array.from({ length: n }, (_, i) => { const p = pt(st + (i * 360) / n, r * 0.45); return ov(p[0], p[1], i, i === 1 ? 0.24 : 0.09); })}</>);
     if (cat.motO) return wall(ov(0, 0, 1, 0.34));
     return <g>{[45, 135, 225, 315].map((a) => { const [x, y] = pt(a, r * 0.52); return <g key={a} transform={`translate(${f(x)} ${f(y)})`}><circle r={r * 0.47} fill={W} /><circle r={r * 0.3} fill={H} />{ov(0, 0, 1, 0.17)}</g>; })}<circle r={r * 0.14} fill="#e9d5e6" /></g>;
   }
@@ -114,6 +120,7 @@ export function FloralDiagram({ so, cat, size = 260, label }: { so: SoDo; cat: C
       <circle cy={-156} r={6} fill="#cbd5e1" />
       {so.bract ? <path d={crescent(180, 24, 150, 8, 0, 9)} fill="#4d7f35" /> : null}
       {so.E ? <Whorl w={{ n: so.E.n, start: so.E.start, kieu: 'van-manh', dinh: true }} r={138} fill="#4d7f35" thick={7} /> : null}
+      {so.lua ? <g stroke="#0b1220" strokeWidth={0.8}><path d={crescent(180, 78, 112, 10, 0, 9)} fill={K} /><path d={crescent(0, 46, 96, 8)} fill={K} />{[-34, 34].map((d) => { const [x, y] = pt(d, 100); return <circle key={d} cx={f(x)} cy={f(y)} r={4.5} fill={K} />; })}{[142, 218].map((a) => <path key={a} d={crescent(a, 15, 86, 9)} fill={P} />)}</g> : null}
       {so.K?.at ? so.K.at.map(([th, v], i) => <path key={i} d={crescent(th, 44, 112 + v * 12, 10, 0, 8)} fill={K} />) : so.K ? <Whorl w={so.K} r={118} fill={K} thick={10} keel={8} /> : null}
       {so.P ? so.P.map((w, i) => <Whorl key={i} w={{ ...w, kieu: 'le' }} r={i ? 92 : 112} fill={P} thick={11} />) : null}
       {co ? <g fill={C} stroke="#0b1220" strokeWidth={0.8}><path d={crescent(0, 86, 100, 11)} /><path d={crescent(100, 46, 88, 10)} /><path d={crescent(260, 46, 88, 10)} /><path d={crescent(153, 32, 77, 9)} /><path d={crescent(207, 32, 77, 9)} /><path d={arc(172, 188, 77)} fill="none" stroke={C} strokeWidth={2.5} /></g>
@@ -174,6 +181,13 @@ export function CumHoa({ so }: { so: string }) {
   else if (so === 'ngu') { truc(116, 24); [[92, 14], [92, 106], [76, 29], [76, 91], [60, 44], [60, 76]].forEach(([y, x]) => nhanh(60, y, x, 26, 6)); o.push([60, 22, 7]); }
   else if (so === 'tan') { truc(116, 72); [[18, 46], [102, 46], [38, 26], [82, 26], [60, 18]].forEach(([x, y], i) => nhanh(60, 72, x, y, 8 - i)); }
   else if (so === 'tan-kep') { truc(116, 80); [-58, -29, 0, 29, 58].forEach((a) => { const x = 60 + 44 * Math.sin(a * R), y = 80 - 44 * Math.cos(a * R); L.push(`M60 80L${f(x)} ${f(y)}`); [-50, -17, 17, 50].forEach((b) => nhanh(x, y, x + 13 * Math.sin((a + b) * R), y - 13 * Math.cos((a + b) * R), 2.6)); }); }
+  else if (so === 'chum-kep') { truc(116, 8); [94, 76, 58, 41, 26].forEach((y, i) => { const s = i % 2 ? -1 : 1, d = 40 - i * 6, x = 60 + d * s, yy = y - 14 + i; L.push(`M60 ${y}L${x} ${yy}`); [0.45, 0.72].forEach((t, j) => nhanh(60 + d * s * t, y + (yy - y) * t, 60 + d * s * t + 3 * s, y + (yy - y) * t + (j ? 9 : -10), 4.4 - i * 0.4)); o.push([x, yy, 3.6 - i * 0.4]); }); o.push([60, 8, 2.4]); }
+  else if (so === 'duoi-soc') { L.push('M14 14H106', 'M38 14V104', 'M84 14V58'); for (let i = 0; i < 9; i++) o.push([38 + (i % 2 ? 6 : -6), 30 + i * 8.6, 4.4, '#ffd24a']); for (let i = 0; i < 6; i++) o.push([84 + (i % 2 ? 6 : -6), 28 + i * 5.6, 5, '#f08bb4']); }
+  else if (so === 'xim-co') { truc(116, 6); [92, 54].forEach((y, i) => { doi(y, 1.15 - i * 0.25); [[-9, -9, 6.4], [9, -9, 6.4], [-16, -2, 4.6], [16, -2, 4.6], [0, -13, 5]].forEach(([x, dy, r]) => o.push([60 + x, y + dy, r - i])); }); }
+  else if (so === 'bong') { truc(116, 6); [100, 88, 76, 64, 52, 40, 28, 17].forEach((y, i) => o.push([60 + (i % 2 ? -5 : 5), y, 6.4 - i * 0.55])); }
+  else if (so === 'bong-mo') { L.push('M60 118V20'); la.push('M60 106Q30 96 36 60Q38 34 22 14', 'M60 106Q90 96 84 60Q82 34 98 14'); for (let i = 0; i < 6; i++) o.push([60 + (i % 2 ? 5 : -5), 96 - Math.floor(i / 2) * 8, 4.6]); for (let i = 0; i < 8; i++) o.push([60 + (i % 2 ? 4 : -4), 62 - Math.floor(i / 2) * 6, 3, '#ffd24a']); }
+  else if (so === 'bong-mo-nhanh') { truc(116, 12); la.push('M60 112Q100 104 108 60'); [[92, -44, 66], [92, 34, 62], [70, -34, 38], [70, 28, 34], [48, 0, 10]].forEach(([y, dx, y1]) => { L.push(`M60 ${y}L${60 + dx} ${y1}`); [0.22, 0.45, 0.62, 0.78, 0.94].forEach((t, j) => o.push([60 + dx * t, y + (y1 - y) * t, j ? 2.8 : 5.6, j ? '#ffd24a' : undefined])); }); }
+  else if (so === 'bong-kep') { truc(116, 16); [96, 80, 64, 48, 32].forEach((y) => [-1, 0, 1].forEach((s) => { const x = 60 + s * 9; L.push(`M${x} ${y - 4}L${x + s * 9} ${y - 26}`); o.push([x, y, 4.6, '#b6c878']); })); }
   return (
     <svg viewBox="0 0 120 120" width={104} height={104} role="img" aria-label="Sơ đồ cụm hoa">
       <path d={L.join('')} fill="none" stroke="#a9c58a" strokeWidth={2} strokeLinecap="round" /><path d={la.join('')} fill="none" stroke="#5fae52" strokeWidth={5} strokeLinecap="round" />
