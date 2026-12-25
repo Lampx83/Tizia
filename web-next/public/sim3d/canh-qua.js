@@ -27,7 +27,7 @@ function xen(o, y0) {
 function goc(id, bo, y0, boLa) {
   const b = FLOWERS[id](), het = ['hoa', 'nu', 'hoa-duc', 'hoa-cai', ...bo];
   b.organs = b.organs.filter((o) => { const g = o.userData.organ; if (het.includes(g.part) || (g.part === 'la' && o.position.y === boLa) || (y0 !== undefined && g.part === 'la' && o.position.y < y0 && o.position.y !== 0)) { o.removeFromParent(); return false; } return true; });
-  if (y0 !== undefined) b.organs.forEach((o) => { if (['truc', 'la', 'cuong'].includes(o.userData.organ.part) && (o.userData.organ.part !== 'la' || !o.position.y)) xen(o, y0); });
+  if (y0 !== undefined) b.organs.forEach((o) => { if (['truc', 'la', 'la-kem', 'cuong'].includes(o.userData.organ.part) && (o.userData.organ.part !== 'la' || !o.position.y)) xen(o, y0); });
   return b;
 }
 /** Quả làm khuôn: gốc ở (0,0,0), đỉnh quả theo +Y. giu: các phần cần giữ; mo: độ bung của mảnh vỏ (0–1); son: đổi chất liệu theo tên phần; loc: chọn theo thứ tự. */

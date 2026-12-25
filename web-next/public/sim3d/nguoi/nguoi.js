@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const NOI = '/sim3d/nguoi/', BAN = '1', V = (x, y, z) => new THREE.Vector3(x, y, z), { PI, sin, cos, min, max, abs, floor } = Math;
+const NOI = '/sim3d/nguoi/', BAN = '2', V = (x, y, z) => new THREE.Vector3(x, y, z), { PI, sin, cos, min, max, abs, floor } = Math;
 // vị trí khớp của ba bộ xương (mét)
 const NU = { vai: [0.172, 1.38, -0.061], khuyu: [0.359, 1.21, -0.063], tay: [0.524, 1.063, 0.031], hang: [0.088, 0.923, 0], goi: [0.104, 0.499, -0.032], co: [0.118, 0.1, -0.063], dau: [0, 1.522, -0.056], cao: 1.736 };
 const NAM = { vai: [0.21, 1.428, -0.025], khuyu: [0.416, 1.23, -0.019], tay: [0.588, 1.046, 0.081], hang: [0.088, 0.895, 0], goi: [0.109, 0.497, 0.016], co: [0.117, 0.102, -0.015], dau: [0, 1.587, 0.008], cao: 1.826 };

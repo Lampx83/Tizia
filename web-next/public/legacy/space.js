@@ -37,11 +37,7 @@ document.title=`${S.emoji} ${S.name} · ${DOMAIN_TITLES[dom]||'Tizia'}`;
 // (/space) lẫn Next (SpaceMount) mà KHÔNG cần rebuild Next.
 if(!document.getElementById('mb-code-style')){
   const _st=document.createElement('style'); _st.id='mb-code-style';
-  // Kèm luôn fix nền modal phòng (req #111 Enderboy): bản Next để modal-card nền
-  // hsl(var(--card)) ~ trong suốt → chữ lẫn nền trang phía sau, khó đọc. Ép nền tối
-  // đặc bằng !important (thắng .space-root .modal-card), không cần rebuild Next.
-  _st.textContent='.mb-code{background:#0b1220;border:1px solid rgba(255,255,255,.12);border-left:3px solid #38bdf8;border-radius:8px;padding:11px 14px;margin:4px 0 14px;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#d6e4ff;white-space:pre;overflow-x:auto;tab-size:2}'
-    +'.modal-card{background:linear-gradient(180deg,#1b2438,#141c2e)!important}';
+  _st.textContent='.mb-code{background:#0b1220;border:1px solid rgba(255,255,255,.12);border-left:3px solid #38bdf8;border-radius:8px;padding:11px 14px;margin:4px 0 14px;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#d6e4ff;white-space:pre;overflow-x:auto;tab-size:2}';
   document.head.appendChild(_st);
 }
 
@@ -373,7 +369,7 @@ function initPiano(body,b){
     piano.appendChild(k); });
   body.appendChild(piano);
   const row=document.createElement('div'); row.className='pr-row';
-  const tgt=document.createElement('div'); tgt.style.flex='1'; tgt.style.fontSize='13px'; tgt.innerHTML='🎼 Câu mẫu (<b>'+esc(songName)+'</b>): '+song.map(n=>'<span style="display:inline-block;margin:0 2px;padding:1px 7px;border-radius:7px;background:rgba(255,255,255,.08);font-weight:700">'+esc(n)+'</span>').join('');
+  const tgt=document.createElement('div'); tgt.style.flex='1'; tgt.style.fontSize='13px'; tgt.innerHTML='🎼 Câu mẫu (<b>'+esc(songName)+'</b>): '+song.map(n=>'<span style="display:inline-block;margin:0 2px;padding:1px 7px;border-radius:7px;background:hsl(var(--foreground) / .1);font-weight:700">'+esc(n)+'</span>').join('');
   const btnPlay=document.createElement('button'); btnPlay.className='pr-btn'; btnPlay.textContent='▶ Nghe mẫu';
   const btnTry=document.createElement('button'); btnTry.className='pr-btn ghost'; btnTry.textContent='🎯 Tập chơi';
   row.appendChild(tgt); row.appendChild(btnPlay); row.appendChild(btnTry);
@@ -560,7 +556,7 @@ function renderQuiz(){
   const newCount = _currentBatch.filter(c => c._badge==='new').length;
   const stateNote = _srsState && _srsState.source==='local'
     ? 'Đang lưu ở thiết bị này (bé chưa đăng nhập).'
-    : 'Đồng bộ theo tài khoản của bé. 📡';
+    : 'Đồng bộ theo tài khoản của bạn. 📡';
   quizEl.innerHTML = `
     <div class="quiz-meta">
       <span>🧠 Bộ câu hôm nay: <b>${dueCount}</b> ôn lại · <b>${newCount}</b> câu mới · ${stateNote}</span>
@@ -744,7 +740,7 @@ async function refreshSkillChips(){
   try{
     const res = await fetch(`/api/skills/space?domain=${encodeURIComponent(dom)}&space_id=${encodeURIComponent(id)}`, { credentials:'same-origin' });
     if (!res.ok) {
-      if (res.status === 401 && meta) meta.innerHTML = '<a href="/login" style="color:var(--accent);text-decoration:none">🔐 Đăng nhập</a> để theo dõi kỹ năng đã đạt theo khung GDPT 2018';
+      if (res.status === 401 && meta) meta.innerHTML = '<a href="/login" style="color:inherit;font-weight:700;text-decoration:underline">🔐 Đăng nhập</a> để theo dõi kỹ năng đã đạt theo khung GDPT 2018';
       return; // giữ nguyên chip pending
     }
     const data = await res.json();

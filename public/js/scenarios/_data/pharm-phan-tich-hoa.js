@@ -29,7 +29,7 @@ export const FLOWER_SPECIMENS = [
   {
     id: 'dam-but', ten: 'Dâm bụt', la: 'Hibiscus rosa-sinensis L.', ho: 'Malvaceae', hoVi: 'họ Bông', lop: 'lớp Ngọc lan', he: 'phân lớp Sổ, bộ Bông (Malvales)', mua: 'Hoa đỏ, rộng khoảng 10 cm',
     boPhanDung: 'Hoa, lá, vỏ rễ (kinh nghiệm dân gian)',
-    canh: { id: 'dam-but:canh', kieu: 'Hoa đơn độc ở nách lá', so: 'don-nach', mo: 'Mỗi nách lá gần ngọn cành mang một hoa, thường rủ xuống. Lá mọc cách.' },
+    canh: { id: 'dam-but:canh', kieu: 'Hoa đơn độc ở nách lá', so: 'don-nach', mo: 'Mỗi nách lá gần ngọn cành mang một hoa, thường rủ xuống. Lá mọc cách, hình trứng, gân toả từ gốc; mép có răng cưa, gần gốc mép nguyên. Gốc cuống có đôi lá kèm hình sợi.' },
     canhQua: { id: 'dam-but:canh-qua', kieu: 'Quả đơn độc ở nách lá', mo: 'Mỗi quả nang đứng trên cuống dài, đài và đài phụ còn lại ôm gốc. Khi khô, quả nứt lưng thành 5 mảnh. Cây trồng làm cảnh hiếm khi đậu quả.' },
     bo: {
       'dai-phu': { ten: 'Đài phụ', mo: '6–7 mảnh hẹp, dính nhau ở gốc, nằm ngoài đài chính.' },

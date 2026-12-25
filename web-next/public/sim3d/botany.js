@@ -108,7 +108,7 @@ export function spine(L, ang, N = 48) {
  */
 export function petal(o) {
   const { L, W, claw = 0.2, m = 0.6, e = 0.6, er = 0.3, ek = 2.2, notch = 0, thuy, cup = 0.1, twist = 0, skew = 0,
-    ruf = 0, rn = 3, ph = 0, teeth = 0, tn = 3, fold = 0, wp = 1, crisp = 0.007, wave = 0.03, pleat = 0.006, pn = 9, serr = 0, sn = 14 } = o;
+    ruf = 0, rn = 3, ph = 0, teeth = 0, tn = 3, fold = 0, wp = 1, crisp = 0.007, wave = 0.03, pleat = 0.006, pn = 9, serr = 0, sn = 14, st = [0.04, 0.2] } = o; // st: răng cưa bắt đầu và rõ hẳn ở đâu (0 gốc lá, 1 ngọn)
   const nu = luoi((o.nu ?? 26) * 1.35, 8), nv = luoi((o.nv ?? 18) * 1.9, 8);
   const sp = spine(L, o.ang ?? 30), rnd = rng('canh' + ph + L + W), P = Array.from({ length: 16 }, () => rnd() * 6.283);
   const w = (t) => t < m
@@ -126,7 +126,7 @@ export function petal(o) {
     edge -= crisp * (0.5 + ns(v, 7, 0) + 0.35 * (1 + Math.sin(v * 21 + P[3] + 1.5 * Math.sin(v * 5 + P[4]))));
     const t = u * edge, s = sp(t);
     let hw = w(t) * W / 2 * (1 + 1.6 * crisp * ns(t * (v < 0 ? 1 : 1.13) + (v < 0 ? 0 : 3), 11, 5) * smooth(0.25, 0.7, t));
-    if (serr) { const z = t * sn - Math.floor(t * sn); hw *= 1 - serr * (z < 0.8 ? 1 - z / 0.8 : (z - 0.8) / 0.2) * smooth(0.5, 1, av) * smooth(0.04, 0.2, t); }
+    if (serr) { const z = t * sn - Math.floor(t * sn); hw *= 1 - serr * (z < 0.8 ? 1 - z / 0.8 : (z - 0.8) / 0.2) * smooth(0.5, 1, av) * smooth(st[0], st[1], t); }
     if (thuy) hw *= 1 - thuy[1] * (0.5 - 0.5 * Math.cos(2 * Math.PI * thuy[0] * t)) * smooth(0.02, 0.15, t) * smooth(1, 0.8, t); // lá xẻ thuỳ: [số thuỳ, độ sâu]
     const x = v * hw, fi = Math.atan2(v, (u - 0.2) * 1.3), rim = Math.max(Math.pow(av, 2.6) * smooth(0.12, 0.6, t), Math.pow(u, 5));
     let off = cup * hw * v * v * 1.6 + twist * x
@@ -398,8 +398,8 @@ export const mirror = (prof) => {
 export const oval = (cu, cy, ru, ry, n = 28) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI; return [cu + Math.cos(a) * ru, cy + Math.sin(a) * ry]; });
 
 /** Lá: phiến có gân lông chim + mạng gân nhỏ, thịt lá phồng giữa các gân. */
-export function leafTex(base, vein = 'rgba(225,245,190,0.55)', n = 9) {
-  const key = 'leaf' + base + vein + n; if (texCache.has(key)) return texCache.get(key);
+export function leafTex(base, vein = 'rgba(225,245,190,0.55)', n = 9, goc = 0) { // goc: số đôi gân lớn cùng toả từ gốc lá
+  const key = 'leaf' + base + vein + n + (goc ? 'g' + goc : ''); if (texCache.has(key)) return texCache.get(key);
   const S = 1024, a = canvas(S), b = canvas(S), x = a.getContext('2d'), z = b.getContext('2d', { willReadFrequently: true }), rnd = rng(key), [r, g, bl, al] = rgba(vein), col = `${r},${g},${bl}`;
   x.fillStyle = base; x.fillRect(0, 0, S, S); z.fillStyle = '#707070'; z.fillRect(0, 0, S, S); x.lineCap = z.lineCap = 'round';
   const dab = (c, px, py, R, k0, k1) => { const q = c.createRadialGradient(px, py, 0, px, py, R); q.addColorStop(0, k0); q.addColorStop(1, k1); c.fillStyle = q; c.fillRect(px - R, py - R, 2 * R, 2 * R); };
@@ -408,9 +408,10 @@ export function leafTex(base, vein = 'rgba(225,245,190,0.55)', n = 9) {
   const seg = (p, w0, w1, k) => { for (let i = 1; i < p.length; i++) { const t = i / p.length, w = lerp(w0, w1, t); for (const [c, st, m] of [[x, `rgba(${col},${al * 0.35 * k})`, 2.6], [x, `rgba(${col},${Math.min(1, al * 1.3 * k)})`, 1], [z, `rgba(0,0,0,${0.35 * k})`, 3.4], [z, `rgba(0,0,0,${0.4 * k})`, 1.4]]) { c.strokeStyle = st; c.lineWidth = w * m; c.beginPath(); c.moveTo(p[i - 1][0], p[i - 1][1]); c.lineTo(p[i][0], p[i][1]); c.stroke(); } } };
   const curve = (x0, y0, x1, y1, bow, N = 14) => Array.from({ length: N + 1 }, (_, i) => { const t = i / N; return [lerp(x0, x1, t) + (rnd() - 0.5) * 3, lerp(y0, y1, t) - Math.sin(Math.PI * t) * bow * 0.2 + bow * (t - t * t) + (rnd() - 0.5) * 3]; });
   for (let i = 0; i < n; i++) for (const d of [-1, 1]) {
-    const y0 = S * (0.97 - i * 0.88 / n) - (d > 0 ? S * 0.03 : 0), y1 = y0 - S * 0.21, p = curve(S / 2, y0, S / 2 + d * S * 0.5, y1, S * 0.07); seg(p, 5, 1.6, 1);
+    const y0 = S * ((goc ? 0.68 : 0.97) - i * (goc ? 0.6 : 0.88) / n) - (d > 0 ? S * 0.03 : 0), y1 = y0 - S * 0.21, p = curve(S / 2, y0, S / 2 + d * S * 0.5, y1, S * 0.07); seg(p, 5, 1.6, 1);
     for (let k = 1; k < 9; k++) { const q = p[Math.min(14, 1 + Math.round(k * 1.5))], h = S * 0.88 / n; seg(curve(q[0], q[1], q[0] + d * (10 + rnd() * 26), q[1] - h * (0.7 + rnd() * 0.35), 10, 5), 1.8, 1, 0.42); }
   }
+  for (let i = 0; i < goc; i++) for (const d of [-1, 1]) seg(curve(S / 2 + d * 3, S * 0.985, S / 2 + d * S * [0.47, 0.49][i], S * [0.56, 0.8][i], S * 0.12), 7 - 2 * i, 1.8, 1);
   seg(curve(S / 2, S, S / 2, 4, 0, 24), 11, 3, 1);
   const map = new THREE.CanvasTexture(a); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
   const res = { map, normal: toNormal(b, 3) }; texCache.set(key, res); return res;
@@ -431,7 +432,7 @@ export function laSenMat(n = 21) {
   return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.66, side: THREE.DoubleSide, trans: 0.55, lung: 0.5, sheen: 0.35, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xa8dccb), emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.05, envMapIntensity: 0.75 });
 }
 export function leafMat(base, opt = {}) {
-  const t = leafTex(base, opt.vein, opt.n), k = opt.bump ?? 0.7;
+  const t = leafTex(base, opt.vein, opt.n, opt.goc), k = opt.bump ?? 0.7;
   return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(k, k), roughness: opt.rough ?? 0.5, side: THREE.DoubleSide, trans: opt.trans ?? 0.35, lung: opt.lung ?? 0.4, clearcoat: opt.coat ?? 0.12, clearcoatRoughness: 0.35, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.03, envMapIntensity: 0.8 });
 }
 

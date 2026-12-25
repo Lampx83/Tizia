@@ -137,10 +137,10 @@ export default function SpaceMount() {
   .space-root .q { margin:0 0 14px; }
   .space-root .q .qt { font-weight:700; margin-bottom:8px; font-size:14.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .space-root .q .qb { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; line-height:1.5; white-space:nowrap; }
-  .space-root .q .qb.lapse { background:rgba(251,113,133,.18); color:#e11d48; border:1px solid rgba(251,113,133,.4); }
-  .space-root .q .qb.due   { background:rgba(34,197,94,.18);  color:#16a34a; border:1px solid rgba(34,197,94,.4); }
-  .space-root .q .qb.new   { background:rgba(56,189,248,.18); color:#0284c7; border:1px solid rgba(56,189,248,.4); }
-  .space-root .q .qb.review-early { background:rgba(167,139,250,.18); color:#7c3aed; border:1px solid rgba(167,139,250,.4); }
+  .space-root .q .qb.lapse { background:rgba(251,113,133,.18); color:color-mix(in srgb, #e11d48 60%, hsl(var(--foreground))); border:1px solid rgba(251,113,133,.4); }
+  .space-root .q .qb.due   { background:rgba(34,197,94,.18);  color:color-mix(in srgb, #16a34a 60%, hsl(var(--foreground))); border:1px solid rgba(34,197,94,.4); }
+  .space-root .q .qb.new   { background:rgba(56,189,248,.18); color:color-mix(in srgb, #0284c7 60%, hsl(var(--foreground))); border:1px solid rgba(56,189,248,.4); }
+  .space-root .q .qb.review-early { background:rgba(167,139,250,.18); color:color-mix(in srgb, #7c3aed 60%, hsl(var(--foreground))); border:1px solid rgba(167,139,250,.4); }
   .space-root .q .opt { display:block; width:100%; text-align:left; background:hsl(var(--foreground) / .05); border:1px solid var(--border); color:hsl(var(--foreground)); padding:9px 13px; border-radius:10px; margin:6px 0; cursor:pointer; font-family:inherit; font-size:13.5px; transition:background .12s; }
   .space-root .q .opt:hover { background:hsl(var(--foreground) / .12); }
   .space-root .q .opt.correct { background:rgba(16,185,129,.35); border-color:#10b981; }
@@ -154,7 +154,7 @@ export default function SpaceMount() {
   .space-root #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   .space-root .modal { position:fixed; inset:0; background:rgba(8,11,22,.66); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
   .space-root .modal.show { display:flex; }
-  .space-root .modal-card { background:linear-gradient(180deg,#1b2438,#141c2e); border:1px solid var(--border); border-radius:18px; width:100%; max-width:640px; max-height:86vh; display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,.5); animation:space-pop .18s ease; }
+  .space-root .modal-card { background:hsl(var(--popover)); color:hsl(var(--popover-foreground)); border:1px solid var(--border); border-radius:18px; width:100%; max-width:640px; max-height:86vh; display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,.5); animation:space-pop .18s ease; }
   @keyframes space-pop { from{transform:scale(.96);opacity:0} to{transform:scale(1);opacity:1} }
   .space-root .modal-head { display:flex; align-items:center; gap:12px; padding:18px 20px 14px; border-bottom:1px solid var(--border); }
   .space-root .modal-head .mh-ic { font-size:30px; }
@@ -162,7 +162,7 @@ export default function SpaceMount() {
   .space-root .modal-x { background:hsl(var(--foreground) / .08); border:none; color:hsl(var(--foreground)); width:34px; height:34px; border-radius:9px; font-size:16px; cursor:pointer; }
   .space-root .modal-x:hover { background:hsl(var(--foreground) / .18); }
   .space-root .modal-body { padding:18px 20px 22px; overflow:auto; line-height:1.6; }
-  .space-root .modal-body h4 { margin:18px 0 8px; font-size:15px; color:var(--accent); }
+  .space-root .modal-body h4 { margin:18px 0 8px; font-size:15px; color:color-mix(in srgb, var(--accent) 55%, hsl(var(--foreground))); }
   .space-root .modal-body h4:first-child { margin-top:0; }
   .space-root .modal-body p { margin:0 0 10px; opacity:.92; font-size:14px; }
   .space-root .modal-body ul, .space-root .modal-body ol { margin:0 0 12px; padding-left:20px; }
@@ -176,7 +176,7 @@ export default function SpaceMount() {
   .space-root .mb-card .more::before { content:'👆 Bấm xem thêm'; }
   .space-root .mb-card.flipped { background: linear-gradient(135deg, rgba(99,102,241,.18), rgba(34,197,94,.12)); border-color: #22c55e; }
   .space-root .mb-card.flipped .ci { transform: scale(1.3) rotate(-8deg); }
-  .space-root .mb-card.flipped .more::before { content:'✓ Đã ghi nhớ — bấm lại để gập'; color:#86efac; }
+  .space-root .mb-card.flipped .more::before { content:'✓ Đã ghi nhớ — bấm lại để gập'; color:hsl(var(--success)); }
   .space-root .mb-card.flipped::after { content:'⭐'; position:absolute; top:6px; right:8px; font-size:14px; animation: space-cardStar .5s cubic-bezier(.2,.9,.3,1.6); }
   @keyframes space-cardStar { 0%{transform:scale(0) rotate(0)} 60%{transform:scale(1.3) rotate(20deg)} 100%{transform:scale(1) rotate(0)} }
   .space-root .timeline { list-style:none; padding:0; margin:4px 0 8px; }
