@@ -3,7 +3,7 @@
 // cụm hoa theo Flora of China; vị trí từng hoa là phần dựng hình. Hoa chỉ vài milimet
 // thì trên cành dùng khuôn giản lược (đủ số cánh, số nhị) cho nhẹ.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, laTrungTim, laDauMat, petal, tube, teeth, sweep, blob, merge, tissue, mesh, twoSided, rng, lerp, thuyLa, uon, lathe, spine, placed, fuzz, antherGeo } from './botany.js';
+import { THREE, laLongNao, laLongNaoMat, laTrungTim, laDauMat, petal, tube, teeth, sweep, blob, merge, tissue, mesh, twoSided, rng, lerp, thuyLa, uon, lathe, spine, placed, fuzz, antherGeo } from './botany.js';
 import { FLOWERS, green, ring } from './flowers.js';
 import { moBanHa, trucBanHa, cauDuc } from './flowers-2.js';
 import { khuon, manh, nuHoa, gop, Canh, laXoe, xanh, huong, laMat, ngon, moDau, moMat } from './canh.js';
@@ -34,8 +34,9 @@ const xep = (b, ra, C) => { b.dat('hoa', gop(ra.h), [0, 0, 0], [0, 1, 0]); if (r
 function longNao() {
   const b = new Canh({ tilt: 4, lean: -6, dir: [0.1, 0.45, 1] }), rnd = rng('long nao canh'), ra = { h: [], n: [], c: [] }, C = xanh(0x9fb765), T = xanh(0x7d9a4c);
   b.truc([[0.4, -9.5, 0], [0, -4, 0.1], [0, 3.6, 0]], (t) => 0.19 - 0.09 * t, T);
-  const M = laMat('#4f7d2f', { n: 3, coat: 0.55, rough: 0.35, vein: 'rgba(214,226,140,0.5)' }), non = laMat('#8fae46', { non: true, n: 3, coat: 0.5, rough: 0.4, vein: 'rgba(230,238,170,0.5)' });
-  [[-8.4, 110, 9.5, 4.2], [-6.6, 250, 10, 4.5], [-4.8, 25, 9.6, 4.2], [-3.1, 165, 9, 4], [-1.6, 300, 8.6, 3.7], [-0.3, 80, 7.8, 3.3], [1, 215, 7, 2.8], [2.1, 345, 5.6, 2.2], [3, 130, 4, 1.4]].forEach(([y, th, L, W], i) => b.la(i > 6 ? non : M, { L, W, pet: 2.3 * L / 9.5, th, y, r: 0.12, a: 54 - 20 * cos(th * RAD), cong: 34, nga: 40 * sin(th * RAD), claw: 0.2, m: 0.42, e: 0.03, er: 0.02, ek: 1, wave: 0.04, cup: 0.14, rp: 0.055 }));
+  const M = laLongNaoMat(), Mv = laLongNaoMat('#7ba63c', { rough: 0.4 }), non = laMat('#8fae46', { non: true, n: 3, coat: 0.5, rough: 0.4, vein: 'rgba(230,238,170,0.5)' });
+  // lá mọc cách, cuống mảnh vàng lục, phiến rủ xuống
+  [[-8.4, 110, 9.5, 5.5], [-6.6, 250, 10, 5.8], [-4.8, 25, 9.6, 5.5], [-3.1, 165, 9, 5.2], [-1.6, 300, 8.6, 4.9], [-0.3, 80, 7.8, 4.3], [1, 215, 7, 3.7], [2.1, 345, 5.6, 2.8], [3, 130, 4, 1.8]].forEach(([y, th, L, W], i) => { const k = L / 9.5; b.laUon(i > 6 ? Mv : M, { geo: laLongNao(L, W, { ph: i * 2.3, lech: i % 2 ? 0.07 : -0.06 }), L, ang: i > 6 ? [[0, 48], [0.5, 62], [1, 84]] : [[0, 74], [0.35, 96], [0.75, 124], [1, 134]], nga: 52 * sin(th * RAD), pet: 3.1 * k, th, y, r: 0.11, rp: 0.062, col: 0xb9c25c, mang: 0.13 }); });
   b.dat('choi-la', ngon(non, { L: 2.2, W: 0.7 }), [0, 3.55, 0], [0, 1, 0.05]);
   const mt = tissue({ tex: { stops: [[0, '#cbd68c'], [0.4, '#eff0c8'], [1, '#faf8e0']], veins: 1, vein: 'rgba(170,180,90,0.2)' }, glow: 0.28 }), F = hoaNho({ n: 6, L: 0.22, W: 0.15, a: 62, mat: mt, nhi: 9, nL: 0.15, na: 34, r: 0.09, chi: mau(0xeeebc0), bao: mau(0xe2b93e), giua: [blob(0.045, 0.09, 0.045, [0, 0.03, 0], 7), mau(0xb6cc74)] }), N = manh([blob(0.085, 0.12, 0.085, [0, 0.08, 0], 9), mau(0xc9d58c)]);
   [[-3.1, 165, 6.2], [-1.6, 300, 6.6], [-0.3, 80, 6.2], [1, 215, 5.4], [2.1, 345, 4.8], [-4.8, 25, 5.6]].forEach(([y, th, L]) => { const d = huong(th, 34), e = huong(th, 22); chumKep([[d[0] * 0.15, y + 0.1, d[2] * 0.15], [d[0] * L * 0.5, y + d[1] * L * 0.5, d[2] * L * 0.5], [d[0] * L * 0.5 + e[0] * L * 0.5, y + (d[1] + e[1]) * L * 0.5, d[2] * L * 0.5 + e[2] * L * 0.5]], { nh: 8, L: 1.5, hoa: 4, R: 0.18, F, N, rnd, tu: 0.45, nuTu: 0.86 }, ra); });

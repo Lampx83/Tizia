@@ -210,18 +210,37 @@ function cau() { // buồng quả thưa, xoè ngang ngay dưới bẹ lá; đầ
   }
   b.add({ part: 'cuong', w: 'U', fixed: true }, mesh(merge(nh), T)); b.add({ part: 'nhanh-kho', w: 'U', fixed: true }, mesh(merge(tua), xanh(0x8f7a55, { rough: 0.95 }))); return b;
 }
-function sen() { // gương sen ở nhiều tuổi, giữ nguyên lá và mặt nước của cảnh đầm
-  const b = goc('sen:canh', ['guong', 'cuong']), rnd = rng('dam guong'), T = xanh(0x84a05a, { rough: 0.7 }), cg = [], xanhG = quaK('sen:qua', { giu: ['de', 'qua-be'], k: 0.5 }), gia = quaK('sen:qua-gia', { giu: ['de', 'qua-be', 'qua-lep'], k: 0.5 });
-  [['guong-gia', gia, [6, 1], [9, 28.5, 4], [0.22, 0.75, 1], 1.02], ['guong-gia', gia, [-20, -9], [-21, 26, -7], [-0.35, 0.8, 0.9], 0.95], ['guong', xanhG, [-6, 1], [-6.6, 30.5, 3], [-0.06, 1, 0.55], 1], ['guong', xanhG, [23, -10], [25, 27, -10], [0.15, 1, 0.45], 0.85], ['guong', xanhG, [-1, 6], [-0.8, 19, 8], [0.05, 1, 0.5], 0.55]].forEach(([part, K, g, p, d, k]) => {
-    b.dat(part, K, p, d, k); const u = V3(d).normalize(), e = V3(p).addScaledVector(u, 0.2), n = V3(p).addScaledVector(u, -2.4 * k), r = 0.36 * (0.75 + 0.25 * k), c = new THREE.CatmullRomCurve3([V3([g[0], 0, g[1]]), V3([lerp(g[0], p[0], 0.45) + (rnd() - 0.5) * 2, p[1] * 0.5, lerp(g[1], p[2], 0.5)]), n, e]);
-    cg.push(sweep(c.points.map((q) => q.toArray()), r, 34, 10)); for (let i = 0; i < 46; i++) { const q = c.getPointAt(0.04 + 0.86 * rnd()), a = rnd() * 6.283; cg.push(blob(0.07, 0.05, 0.07, [q.x + cos(a) * r, q.y, q.z + sin(a) * r], 5)); } // gai nhỏ trên cuống
+/** Gắn gương sen kèm cuống có gai vào đầm. ds: [bộ phận, khuôn, gốc cuống (x z), chỗ gương, hướng mặt gương, cỡ]. */
+function ganGuong(b, ds, rnd) {
+  const T = xanh(0x84a05a, { rough: 0.7 }), KH = xanh(0x8a7a4c, { rough: 0.8 }), cg = [], ck = [];
+  ds.forEach(([part, K, g, p, d, k]) => {
+    b.dat(part, K, p, d, k); const u = V3(d).normalize(), e = V3(p).addScaledVector(u, 0.2), n = V3(p).addScaledVector(u, -2.4 * k), r = 0.36 * (0.75 + 0.25 * k), c = new THREE.CatmullRomCurve3([V3([g[0], 0, g[1]]), V3([lerp(g[0], p[0], 0.45) + (rnd() - 0.5) * 2, p[1] * 0.5, lerp(g[1], p[2], 0.5)]), n, e]), L = part === 'guong-gia' ? ck : cg;
+    L.push(sweep(c.points.map((q) => q.toArray()), r, 34, 10)); for (let i = 0; i < 46; i++) { const q = c.getPointAt(0.04 + 0.86 * rnd()), a = rnd() * 6.283; L.push(blob(0.07, 0.05, 0.07, [q.x + cos(a) * r, q.y, q.z + sin(a) * r], 5)); } // gai nhỏ trên cuống
   });
-  b.add({ part: 'cuong', w: 'U', fixed: true }, mesh(merge(cg), T)); return b;
+  [[cg, T], [ck, KH]].forEach(([l, m]) => { if (l.length) b.add({ part: 'cuong', w: 'U', fixed: true }, mesh(merge(l), m)); }); return b;
+}
+const guongXanh = () => quaK('sen:qua', { giu: ['de', 'qua-be'], k: 0.5 }), guongGia = () => quaK('sen:qua-gia', { giu: ['de', 'qua-be', 'qua-lep'], k: 0.5 });
+/** Gương non: cánh vừa rụng, đế hoa còn nhỏ, vàng lục, quả mới ló, vành nhị héo rủ quanh gốc. */
+function guongNon() {
+  const rnd = rng('nhi heo'), de = tissue({ tex: { stops: [[0, '#b9c05a'], [0.3, '#cdd06a'], [0.58, '#d6d67a'], [0.64, '#c3c768'], [0.75, '#d0d27c'], [1, '#d4d683']], veins: 21, parallel: true, vein: 'rgba(130,150,50,0.35)' }, rough: 0.7, glow: 0.08 });
+  const chi = [], bao = []; for (let i = 0; i < 90; i++) { const a = i * 2.39996, r = 0.55 + 0.5 * rnd(), L = 1.9 + rnd() * 1.5, o = 0.7 + rnd() * 0.9, x = sin(a), z = cos(a), y = 0.25 + 0.5 * rnd(), q = [x * (r + o), y - L, z * (r + o)]; chi.push(sweep([[x * r * 0.8, y, z * r * 0.8], [x * (r + o * 0.75), y - 0.1 * L, z * (r + o * 0.75)], q], 0.05, 6, 4)); bao.push(sweep([q, [q[0] + x * 0.06, q[1] - 0.35, q[2] + z * 0.06], [q[0] + (rnd() - 0.5) * 0.3, q[1] - 0.75, q[2] + (rnd() - 0.5) * 0.3]], 0.085, 4, 5)); }
+  return [...quaK('sen:qua', { giu: ['de', 'qua-be'], k: 0.45, son: { de } }), { geo: merge(chi), mat: tissue({ color: 0xd9c98a, rough: 0.8 }) }, { geo: merge(bao), mat: tissue({ color: 0xb98a3c, rough: 0.9 }) }];
+}
+/** Gương trong đầm có hoa: [tuổi, gốc cuống, chỗ, hướng mặt, cỡ]. Vườn dược liệu dùng lại để đặt mẫu nhẹ. */
+export const GUONG_DAM = [['guong-non', [-13, -14], [-14.2, 36, -10], [-0.1, 1, 0.42], 0.6], ['guong-non', [-13, 5], [-17.5, 21.5, 5], [-0.16, 1, 0.4], 0.52], ['guong', [14, -14], [18.5, 37, -10], [0.12, 1, 0.6], 0.88], ['guong-gia', [2, -11], [1, 41, -10], [0.16, 0.42, 1], 0.95], ['guong-gia', [20, 4], [24.5, 24, 5], [0.5, -0.2, 0.9], 0.85]];
+const damHoa = FLOWERS['sen:canh'];
+/** Đầm sen đủ các tuổi: nụ, hoa, gương non, gương xanh, gương già ngả nghiêng. */
+function damSen() {
+  const K = { 'guong-non': guongNon(), guong: guongXanh(), 'guong-gia': guongGia() }; return ganGuong(damHoa(), GUONG_DAM.map(([p, ...r]) => [p, K[p], ...r]), rng('dam guong hoa'));
+}
+function sen() { // gương sen ở nhiều tuổi, giữ nguyên lá và mặt nước của cảnh đầm
+  const b = damHoa(); b.organs = b.organs.filter((o) => { if (!['hoa', 'nu', 'cuong'].includes(o.userData.organ.part)) return true; o.removeFromParent(); return false; }); const xanhG = guongXanh(), gia = guongGia();
+  return ganGuong(b, [['guong-gia', gia, [6, 1], [9, 28.5, 4], [0.22, 0.75, 1], 1.02], ['guong-gia', gia, [-20, -9], [-21, 26, -7], [-0.35, 0.8, 0.9], 0.95], ['guong', xanhG, [-6, 1], [-6.6, 30.5, 3], [-0.06, 1, 0.55], 1], ['guong', xanhG, [23, -10], [25, 27, -10], [0.15, 1, 0.45], 0.85], ['guong-non', guongNon(), [-1, 6], [-0.8, 19, 8], [0.05, 1, 0.5], 0.55]], rng('dam guong'));
 }
 
 Object.assign(FLOWERS, {
   'dam-but:canh-qua': damBut, 'dua-can:canh-qua': duaCan, 'ca-doc-duoc:canh-qua': caDocDuoc, 'dau-van-trang:canh-qua': dauVan, 'cai-canh:canh-qua': caiCanh, 'ich-mau:canh-qua': () => ichMau(true),
-  'bach-hop:canh-qua': bachHop, 'rieng:canh-qua': rieng, 'cuc-hoa-vang:canh-qua': cucHoaVang, 'tieu-hoi:canh-qua': tieuHoi, 'sen:canh-qua': sen, 'muop-dang:canh-qua': muopDang,
+  'bach-hop:canh-qua': bachHop, 'rieng:canh-qua': rieng, 'cuc-hoa-vang:canh-qua': cucHoaVang, 'tieu-hoi:canh-qua': tieuHoi, 'sen:canh': damSen, 'sen:canh-qua': sen, 'muop-dang:canh-qua': muopDang,
   'buoi:canh-qua': buoi, 'dao:canh-qua': dao, 'lay-on:canh-qua': layOn, 'long-nao:canh-qua': longNao, 'ha-thu-o:canh-qua': haThuO, 'dau-tam:canh-qua': dauTam,
   'ca-phe:canh-qua': caPhe, 'nhan-sam:canh-qua': nhanSam, 'ban-ha-nam:canh-qua': banHaNam, 'cu-mai:canh-qua': cuMai, 'cau:canh-qua': cau, 'dai-mach:canh-qua': () => daiMach(true),
 });
