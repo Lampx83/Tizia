@@ -9,11 +9,11 @@ import css from './phan-tich-hoa.module.css';
 // Phòng "Phân tích hoa": mô hình 3D dựng bằng mã trong public/sim3d (flowers.js, canh.js, qua-hat.js,
 // flower-lab.js), số liệu và đáp án ở DB collection pharm-phan-tich-hoa.
 
-type Dap = { doiXung: string; gioi: string; K?: string[]; C?: string[]; P?: string[]; A: string[]; G: string[]; bau: string; o: string[]; dinhNoan: string };
+type Dap = { doiXung: string | string[]; gioi: string; K?: string[]; C?: string[]; P?: string[]; A: string[]; G: string[]; bau: string; o: string[]; dinhNoan: string };
 type Qua = { ten: string; mo: string; hat: string; dung?: string; dap: Record<string, string[]>; bo: Record<string, { ten: string; mo: string }>; luuY: string[]; nguon: string[] };
 type Mau = {
-  id: string; ten: string; la: string; ho: string; hoVi: string; lop: string; mua: string; boPhanDung: string;
-  mau: { id: string; ten: string; mo?: string; bo?: Record<string, string> }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh: string; phu?: { E?: string };
+  id: string; ten: string; la: string; ho: string; hoVi: string; lop: string; he?: string; mua: string; boPhanDung: string;
+  mau: { id: string; ten: string; mo?: string; bo?: Record<string, string> }[]; canh?: { id: string; kieu: string; so: string; mo: string }; bo: Record<string, { ten: string; mo: string }>; dap: Dap; tkh: string; epi?: boolean; phu?: { E?: string };
   so: SoDo; cat: Cat; dauHieu: string[]; luuY: string[]; nguon: string[]; qua?: Qua;
 };
 type Buoc = { id: number; goi?: string; a: [string, string | number]; b: [string, string | number] };
@@ -26,36 +26,36 @@ type Lab = {
 };
 declare global { interface Window { TiziaFlowerLab?: { create(el: HTMLElement, cb: object): Lab } } }
 
-const VONG: Record<string, string> = { E: 'Đài phụ', B: 'Lá bắc', K: 'Đài', P: 'Bao hoa', C: 'Tràng', A: 'Nhị', D: 'Đĩa mật', G: 'Nhuỵ' };
-const VONG_QUA: Record<string, string> = { Q1: 'Vỏ quả', Q2: 'Vỏ quả giữa', Q3: 'Phần trong', Q4: 'Vách, trục', X1: 'Phần phụ của hạt', X2: 'Hạt, vỏ hạt', X3: 'Mô dự trữ', X4: 'Phôi' };
+const VONG: Record<string, string> = { E: 'Đài phụ', B: 'Lá bắc', K: 'Đài', P: 'Bao hoa', C: 'Tràng', A: 'Nhị', D: 'Đĩa mật', G: 'Nhụy' };
+const VONG_QUA: Record<string, string> = { Q1: 'Vỏ quả', Q2: 'Vỏ quả giữa', Q3: 'Phần trong', Q4: 'Vách, trục', X1: 'Phần phụ của hạt', X2: 'Hạt, vỏ hạt', X3: 'Nội nhũ, ngoại nhũ', X4: 'Cây mầm' };
 const TREN_CANH: Record<string, string> = { hoa: 'Hoa đã nở', 'hoa-duc': 'Hoa đực', 'hoa-cai': 'Hoa cái', nu: 'Nụ', la: 'Lá', truc: 'Trục mang hoa', mau: 'Mấu trên trục', cuong: 'Cuống hoa', 'cuong-la': 'Cuống lá', qua: 'Quả non', 'la-bac': 'Lá bắc', 'tua-cuon': 'Tua cuốn', 'choi-la': 'Chồi lá chưa mở', gai: 'Gai ở nách lá', 'mat-nuoc': 'Mặt nước', guong: 'Gương sen (đế hoa lớn lên)', giot: 'Giọt nước đọng trên lá' };
 const LUA: Record<string, [string, string][]> = {
-  doiXung: [['deu', 'Đều ✶'], ['khong-deu', 'Không đều ↑']],
+  doiXung: [['deu', 'Hoa đều *'], ['khong-deu', 'Hoa không đều ↑']],
   gioi: [['luong', 'Lưỡng tính ⚥'], ['duc', 'Đực ♂'], ['cai', 'Cái ♀']],
-  bh: [['kc', 'Có đài và tràng'], ['p', 'Giống nhau (P)']],
-  bau: [['tren', 'Bầu trên'], ['duoi', 'Bầu dưới']],
-  dinhNoan: [['trung-tru', 'Trung trụ'], ['ben', 'Bên (vách bầu)'], ['mep', 'Mép'], ['day', 'Đáy'], ['noc', 'Nóc (treo)']],
+  bh: [['kc', 'Có đài và tràng'], ['p', 'Giống nhau, bao hoa (P)']],
+  bau: [['tren', 'Bầu trên'], ['duoi', 'Bầu dưới'], ['giua', 'Bầu giữa']],
+  dinhNoan: [['trung-tru', 'Trung trụ'], ['ben', 'Bên (vách bầu)'], ['mep', 'Mép'], ['day', 'Gốc (đáy)'], ['noc', 'Nóc (treo)']],
 };
 const TKH: Record<string, string> = { van: 'vặn', 'van-manh': 'van', lop: 'lợp', co: 'cờ' };
 const CAU: { k: keyof Phieu; hoi: string; goi: string }[] = [
   { k: 'doiXung', hoi: 'Đối xứng', goi: 'Nhìn từ trên: có mấy mặt phẳng chia hoa thành hai nửa giống nhau?' },
-  { k: 'gioi', hoi: 'Giới tính', goi: 'Có đủ cả nhị và nhuỵ không?' },
+  { k: 'gioi', hoi: 'Giới tính', goi: 'Có đủ cả nhị và nhụy không?' },
   { k: 'bh', hoi: 'Đài và tràng', goi: 'Hai vòng ngoài khác nhau, hay giống nhau?' },
   { k: 'K', hoi: 'Đài (K)', goi: 'Đếm lá đài. Dính nhau thì ghi trong ngoặc.' },
   { k: 'C', hoi: 'Tràng (C)', goi: 'Gắp ra: rời từng cánh hay ra cả khối?' },
   { k: 'P', hoi: 'Bao hoa (P)', goi: 'Đếm số phiến từng vòng.' },
-  { k: 'A', hoi: 'Bộ nhị (A)', goi: 'Đếm nhị. Trên 12 thì ghi ∞. Dính nhau thì ghi trong ngoặc.' },
+  { k: 'A', hoi: 'Bộ nhị (A)', goi: 'Đếm nhị. Trên 10 thì ghi ∞. Dính nhau thì ghi trong ngoặc.' },
   { k: 'G', hoi: 'Lá noãn (G)', goi: 'Đếm số núm, số thuỳ bầu; xem mặt cắt ngang.' },
   { k: 'bau', hoi: 'Vị trí bầu', goi: 'Bổ dọc hoa: bầu nằm trên hay dưới chỗ đính đài, tràng?' },
   { k: 'o', hoi: 'Số ô của bầu', goi: 'Đếm trên mặt cắt ngang.' },
-  { k: 'dinhNoan', hoi: 'Đính noãn', goi: 'Noãn bám vào đâu: trục giữa, vách, mép, đáy hay nóc?' },
+  { k: 'dinhNoan', hoi: 'Đính noãn', goi: 'Noãn bám vào đâu: trục giữa, vách, mép, gốc hay nóc?' },
 ];
 const LUA_QUA: Record<string, [string, string][]> = {
-  loai: [['nang', 'Quả nang'], ['dai', 'Quả đại'], ['dau', 'Quả loại đậu'], ['cai', 'Quả loại cải'], ['be', 'Quả bế'], ['be-doi', 'Quả bế đôi'], ['hach-nho', 'Bốn quả hạch nhỏ'], ['hach', 'Quả hạch'], ['cam', 'Quả loại cam'], ['bi', 'Quả mọng loại bí']],
-  vo: [['kho', 'Khô'], ['nac', 'Nạc, mọng nước']],
+  loai: [['hach', 'Quả hạch'], ['mong', 'Quả mọng'], ['cam', 'Quả loại cam'], ['bi', 'Quả loại bí'], ['dai', 'Quả đại'], ['dau', 'Quả loại đậu'], ['cai', 'Quả loại cải'], ['hop', 'Quả hộp'], ['nang', 'Quả nang'], ['be', 'Quả đóng (quả bế)'], ['be-doi', 'Quả đóng đôi'], ['hach-nho', 'Bốn quả hạch nhỏ'], ['thoc', 'Quả thóc'], ['tu', 'Quả tụ']],
+  vo: [['kho', 'Khô (quả khô)'], ['nac', 'Nạc, mọng nước (quả thịt)']],
   mo: [['co', 'Tự mở'], ['khong', 'Không tự mở']],
   soHat: [['1', '1 hạt'], ['2', '2 hạt'], ['vai', 'Vài hạt (3–5)'], ['nhieu', 'Nhiều hạt']],
-  phu: [['khong', 'Không có'], ['ao-hat', 'Áo hạt hoặc mồng'], ['canh', 'Cánh']],
+  phu: [['khong', 'Không có'], ['mong', 'Mồng'], ['mao', 'Mào'], ['the-dau', 'Thể dầu'], ['canh', 'Cánh'], ['ao-hat', 'Áo hạt'], ['long', 'Lông']],
   noiNhu: [['co', 'Có'], ['khong', 'Không có']],
   laMam: [['1', '1 lá mầm'], ['2', '2 lá mầm']],
 };
@@ -65,7 +65,7 @@ const CAU_QUA: { k: string; hoi: string; goi: string }[] = [
   { k: 'mo', hoi: 'Cách mở', goi: 'Chín rồi, hạt có tự ra ngoài được không?' },
   { k: 'soHat', hoi: 'Số hạt một quả', goi: 'Đếm khi bổ dọc hoặc tách tầng.' },
   { k: 'phu', hoi: 'Phần phụ của hạt', goi: 'Chuyển sang Hạt: ngoài vỏ hạt còn lớp hay viền nào không?' },
-  { k: 'noiNhu', hoi: 'Nội nhũ', goi: 'Bổ dọc hạt: quanh phôi còn mô dự trữ riêng không?' },
+  { k: 'noiNhu', hoi: 'Nội nhũ', goi: 'Bổ dọc hạt: quanh cây mầm còn lớp dự trữ riêng không?' },
   { k: 'laMam', hoi: 'Số lá mầm', goi: 'Tách tầng hạt rồi đếm.' },
 ];
 // đường đi đúng trong khoá tới một họ: danh sách bước, phần tử cuối là tên họ
@@ -75,7 +75,7 @@ const duongToi = (k: Khoa | null, ho: string, tu: string | number = 1): (string 
   for (const [, d] of [b.a, b.b]) { const r = duongToi(k, ho, d); if (r) return [tu, ...r]; }
   return null;
 };
-const chuan = (m: Mau): Phieu => ({ doiXung: m.dap.doiXung, gioi: m.dap.gioi, bh: m.dap.P ? 'p' : 'kc', K: m.dap.K?.[0], C: m.dap.C?.[0], P: m.dap.P?.[0], A: m.dap.A[0], G: m.dap.G[0], bau: m.dap.bau, o: m.dap.o[0], dinhNoan: m.dap.dinhNoan });
+const chuan = (m: Mau): Phieu => ({ doiXung: [m.dap.doiXung].flat()[0], gioi: m.dap.gioi, bh: m.dap.P ? 'p' : 'kc', K: m.dap.K?.[0], C: m.dap.C?.[0], P: m.dap.P?.[0], A: m.dap.A[0], G: m.dap.G[0], bau: m.dap.bau, o: m.dap.o[0], dinhNoan: m.dap.dinhNoan });
 const dung = (m: Mau, k: keyof Phieu, v?: string) => {
   if (!v) return false; const c = chuan(m); if (k === 'bh') return v === c.bh;
   const d = m.dap[k as keyof Dap]; return Array.isArray(d) ? d.includes(v) : d === v;
@@ -140,7 +140,7 @@ export default function Page() {
     window.addEventListener('tizia-flower-lab', start);
     if (window.TiziaFlowerLab) start();
     else if (!document.getElementById('tizia-flower-lab')) {
-      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=14';
+      const sc = document.createElement('script'); sc.id = 'tizia-flower-lab'; sc.type = 'module'; sc.src = '/sim3d/flower-lab.js?v=15';
       sc.onerror = () => setLoi('Không tải được phần dựng hình 3D. Kiểm tra mạng rồi tải lại trang.'); document.head.appendChild(sc);
     }
     return () => { huy = true; window.removeEventListener('tizia-flower-lab', start); lab.current?.dispose(); lab.current = null; setReady(false); };
@@ -205,8 +205,8 @@ export default function Page() {
   return (
     <SimShell full accent="#f08bb4" backHref="/space?b=garden&domain=pharmacy" backLabel="Vườn dược liệu" title="🌸 Phân tích hoa"
       status={laQua ? (chamQ ? { text: `${okQ}/${cauQ.length} mục đúng`, tone: okQ / cauQ.length >= 0.7 ? 'ok' : 'warn' } : undefined) : cham ? { text: `${kq.ok}/${kq.all} mục đúng`, tone: kq.ok / kq.all >= 0.7 ? 'ok' : 'warn' } : undefined} toast={toast}
-      hint={<>Chọn một mẫu, xoay để quan sát, dùng kẹp tách từng vòng từ ngoài vào trong, bổ dọc và cắt ngang bầu. Mỗi loài còn có Quả và Hạt để bổ dọc, cắt ngang, tách lớp và điền phiếu riêng. Sau đó điền phiếu, chọn hoa đồ và tra khoá để định họ. Gạch dưới chữ G là bầu trên, gạch trên là bầu dưới; ngoặc đơn là dính liền.</>}
-      source={<><b>Nguồn mô tả:</b> Flora of China; Watson &amp; Dallwitz, <i>The Families of Flowering Plants</i>; riêng dâm bụt có thêm Flora of North America. Mô hình 3D dựng theo số đo trong các mô tả này; độ cong, sắc độ và số hạt phấn là phần vẽ thêm cho giống mẫu tươi. Thuật ngữ tiếng Việt và cách viết hoa thức <b>chưa đối chiếu</b> với giáo trình Thực vật dược của trường.</>}>
+      hint={<>Chọn một mẫu, xoay để quan sát, dùng kẹp tách từng vòng từ ngoài vào trong, bổ dọc và cắt ngang bầu. Mỗi loài còn có Quả và Hạt để bổ dọc, cắt ngang, tách lớp và điền phiếu riêng. Sau đó điền phiếu, chọn hoa đồ và tra khoá để định họ. Gạch dưới chữ G là bầu trên, gạch trên là bầu dưới; ngoặc đơn là dính liền; ∞ là trên 10.</>}
+      source={<><b>Đáp án, thuật ngữ và ký hiệu:</b> <i>Giáo trình Lý thuyết Thực vật dược</i>, Trường Cao đẳng Y tế Hà Nội, NXB Y học. <b>Kích thước, chi tiết từng loài:</b> Flora of China; Watson &amp; Dallwitz, <i>The Families of Flowering Plants</i>; riêng dâm bụt có thêm Flora of North America. Mô hình 3D dựng theo số đo trong các mô tả này; độ cong, sắc độ và số hạt phấn là phần vẽ thêm cho giống mẫu tươi.</>}>
       <div className={css.room}>
         <div className={css.stage}>
           <div className={css.top}>
@@ -289,7 +289,7 @@ export default function Page() {
 
             {!laQua && the === 'dia' ? <>
               <div className={css.dias}>{dias.map((x, i) => <button key={x.id} type="button" disabled={cham} aria-pressed={dia === x.id} className={`${css.dia} ${dia === x.id ? css.diaOn : ''} ${cham && m && x.id === m.id ? css.diaOk : ''} ${cham && m && dia === x.id && x.id !== m.id ? css.diaBad : ''}`} onClick={() => setDia(x.id)}><FloralDiagram so={x.so} cat={x.cat} size={170} label={`Hoa đồ ${i + 1}`} /></button>)}</div>
-              <details className={css.muted}><summary>Chú giải</summary>Vòng tròn nhỏ phía trên là trục cụm hoa, vạch dưới cùng là lá bắc. Lục: đài. Hồng: tràng hoặc bao hoa. Vàng: nhị. Đường tròn mảnh nối các phần: dính nhau. Vạch nối nhị với tràng: nhị đính trên tràng. Dấu ×: nhị tiêu giảm.</details>
+              <details className={css.muted}><summary>Chú giải</summary>Chấm tròn phía trên: trục mang hoa. Tam giác dẹp dưới cùng: lá bắc. Tam giác dẹp màu lục: lá đài. Lưỡi liềm hồng: cánh hoa hoặc bao hoa. Vàng: nhị, hình chữ B là bao phấn hai ô, chữ D là một ô. Giữa: mặt cắt bầu, vòng tròn nhỏ là noãn. Đường tròn mảnh nối các phần: dính nhau. Vạch nối nhị với tràng: nhị đính trên tràng. Dấu ×: nhị tiêu giảm.</details>
             </> : null}
 
             {tab === 'tach' ? <>
@@ -302,8 +302,8 @@ export default function Page() {
             {!laQua && the === 'kq' && cham && m ? <>
               <p className={css.text}><b>{m.ten}</b>, {m.hoVi} ({m.ho}). {m.mua}. Bộ phận dùng: {m.boPhanDung}.</p>
               <div className={css.fig}><FloralDiagram so={m.so} cat={m.cat} size={230} label={`Hoa đồ ${m.ten}`} />Tiền khai hoa của tràng: {TKH[m.tkh]}</div>
-              <div className={css.formula}><Formula p={chuan(m)} E={m.phu?.E} /></div>
-              <p className={css.text}><b>{m.lop}.</b> Dấu hiệu nhận ra họ:</p><ul className={css.list}>{m.dauHieu.map((t) => <li key={t}>{t}</li>)}</ul>
+              <div className={css.formula}><Formula p={chuan(m)} E={m.phu?.E} noi={m.epi} /></div>
+              <p className={css.text}><b>{m.lop.charAt(0).toUpperCase() + m.lop.slice(1)}</b> ({m.lop === 'lớp Hành' ? 'Liliopsida' : 'Magnoliopsida'}){m.he ? `, ${m.he}` : null}. Dấu hiệu nhận ra họ:</p><ul className={css.list}>{m.dauHieu.map((t) => <li key={t}>{t}</li>)}</ul>
               <p className={css.text}><b>Lưu ý</b></p><ul className={css.list}>{m.luuY.map((t) => <li key={t}>{t}</li>)}</ul>
               <p className={css.muted}>Nguồn: {m.nguon.join('; ')}.</p>
             </> : null}

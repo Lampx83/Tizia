@@ -44,8 +44,24 @@ test('khoá định họ: đặc điểm của từng loài dẫn tới đúng h
   for (const s of FLOWER_SPECIMENS) { let d = 1; while (typeof d === 'number') d = by.get(d)[HOI[d](s.dap, s) ? 'a' : 'b'][1]; assert.equal(d, s.ho, `${s.ten}: khoá ra ${d}`); }
 });
 
+// Hoa thức họ in trong Giáo trình Lý thuyết Thực vật dược (Cao đẳng Y tế Hà Nội), bài 6 và hình 4.4: cách viết đó luôn phải được tính đúng.
+test('hoa thức theo giáo trình được phiếu chấp nhận', () => {
+  const GT = {
+    Nelumbonaceae: ['deu', { K: '2', C: '∞', A: '∞', G: '∞' }, 'tren'], Rosaceae: ['deu', { K: '5', C: '5', A: '∞', G: '1' }, 'tren'],
+    Fabaceae: ['khong-deu', { K: '(5)', C: '5', A: '(9)+1', G: '1' }, 'tren'], Rutaceae: ['deu', { K: '4', C: '4', A: '(∞)', G: '(∞)' }, 'tren'],
+    Solanaceae: ['deu', { K: '(5)', C: '(5)', A: '5', G: '(2)' }, 'tren'], Lamiaceae: ['khong-deu', { K: '(5)', C: '(5)', A: '4', G: '(2)' }, 'tren'],
+    Apiaceae: ['deu', { K: '5', C: '5', A: '5', G: '(2)' }, 'duoi'], Asteraceae: ['khong-deu', { K: '∞', C: '(5)', A: '(5)', G: '(2)' }, 'duoi'],
+    Zingiberaceae: ['khong-deu', { K: '(3)', C: '(3)', A: '1', G: '(3)' }, 'duoi'], Iridaceae: ['khong-deu', { P: '(3+3)', A: '3', G: '(3)' }, 'duoi'],
+  };
+  for (const [ho, [dx, ct, bau]] of Object.entries(GT)) {
+    const { dap } = FLOWER_SPECIMENS.find((s) => s.ho === ho);
+    assert.ok([dap.doiXung].flat().includes(dx) && dap.bau === bau, `${ho}: đối xứng hoặc vị trí bầu`);
+    for (const [k, v] of Object.entries(ct)) assert.ok(dap[k]?.includes(v), `${ho}: ${k}${v} chưa được chấp nhận`);
+  }
+});
+
 test('mỗi loài có quả và hạt, mọi bộ phận trong mô hình đều có tên', () => {
-  const LUA = { loai: ['dai', 'nang', 'dau', 'cai', 'be', 'be-doi', 'hach-nho', 'cam', 'bi', 'hach'], vo: ['kho', 'nac'], mo: ['co', 'khong'], soHat: ['1', '2', 'vai', 'nhieu'], phu: ['khong', 'ao-hat', 'canh'], noiNhu: ['co', 'khong'], laMam: ['1', '2'] };
+  const LUA = { loai: ['dai', 'nang', 'dau', 'cai', 'be', 'be-doi', 'hach-nho', 'cam', 'bi', 'hach', 'tu'], vo: ['kho', 'nac'], mo: ['co', 'khong'], soHat: ['1', '2', 'vai', 'nhieu'], phu: ['khong', 'mong', 'ao-hat', 'canh'], noiNhu: ['co', 'khong'], laMam: ['1', '2'] };
   // tên bộ phận của từng hàm dựng: khoi('…') hoặc part: '…'; các hạt dựng bằng hat({…}) có thêm vỏ hạt, nội nhũ, lá mầm, phôi
   const than = (ten) => { const i = quaHat.indexOf(`function ${ten}(`); return quaHat.slice(i, quaHat.indexOf('\n}', i)); };
   const HAM = Object.fromEntries([...quaHat.slice(quaHat.indexOf('Object.assign(FLOWERS')).matchAll(/'([\w-]+:[\w-]+)': (\w+)/g)].map((m) => [m[1], m[2]]));
@@ -53,7 +69,7 @@ test('mỗi loài có quả và hạt, mọi bộ phận trong mô hình đều 
     const q = s.qua; assert.ok(q?.ten && q.mo && q.hat && q.nguon.length, `${s.id}: thiếu mô tả quả, hạt`);
     for (const k of ['loai', 'laMam']) assert.ok(q.dap[k]?.length, `${s.id}: thiếu ${k}`);
     for (const [k, v] of Object.entries(q.dap)) v.forEach((x) => assert.ok(LUA[k]?.includes(x), `${s.id}: ${k}=${x} không có trong lựa chọn`));
-    assert.equal(q.dap.laMam[0], s.lop === 'Một lá mầm' ? '1' : '2', `${s.id}: số lá mầm lệch với lớp`);
+    assert.equal(q.dap.laMam[0], s.lop === 'lớp Hành' ? '1' : '2', `${s.id}: số lá mầm lệch với lớp`);
     for (const v of ['qua', ...(q.gia ? ['qua-gia'] : []), 'hat']) {
       const src = than(HAM[`${s.id}:${v}`]), parts = [...src.matchAll(/khoi\('([\w-]+)'|part: '([\w-]+)'/g)].map((m) => m[1] || m[2]);
       if (/\.cuong\(/.test(src)) parts.push('cuong'); if (/hat\(\{/.test(src)) { parts.push('vo-hat'); if (/nhu: /.test(src)) parts.push('noi-nhu'); if (/phoi: /.test(src)) parts.push('phoi'); if (/la: /.test(src)) parts.push('la-mam'); if (/truc: /.test(src)) parts.push('choi-re'); }

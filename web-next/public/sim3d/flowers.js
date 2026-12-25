@@ -343,11 +343,11 @@ function hoiTan() {
 }
 
 // ── 11. Sen — Nelumbonaceae ───────────────────────────────────────────────
-/** Các tầng phiến bao hoa: [số phiến, dài, rộng, độ nghiêng theo chiều dài, loại]. Nụ → hé → nở. */
+/** Hai lá đài (loại 'ngoai') rồi tới các tầng cánh hoa: [số phiến, dài, rộng, độ nghiêng theo chiều dài, loại]. Nụ → hé → nở. */
 const TANG_SEN = {
-  nu: [[4, 5, 3.3, [[0, 84], [0.25, 28], [1, -20]], 'ngoai'], [4, 7.6, 4.3, [[0, 76], [0.25, 17], [1, -35]], 'vo'], [5, 8.1, 4.1, [[0, 64], [0.25, 12], [1, -36]], 'dam']],
-  he: [[3, 4, 2.7, [[0, 104], [0.4, 74], [1, 40]], 'ngoai'], [4, 7.2, 5, [[0, 90], [0.25, 46], [1, 2]], 'vo'], [5, 8.4, 4.9, [[0, 78], [0.25, 32], [1, -12]], 'dam'], [6, 8.8, 4.7, [[0, 62], [0.25, 21], [1, -16]], 'dam'], [5, 8.6, 4.2, [[0, 48], [0.3, 12], [1, -14]], 'dam']],
-  no: [[4, 3.6, 2.3, [[0, 118], [0.4, 106], [1, 82]], 'ngoai'], [5, 8.4, 4.5, [[0, 94], [0.35, 82], [1, 36]], 'nhat'], [6, 9.2, 4.8, [[0, 80], [0.35, 62], [1, 18]], 'nhat'], [6, 9.1, 4.6, [[0, 64], [0.35, 45], [1, 4]], 'nhat'], [5, 7.8, 3.7, [[0, 52], [0.35, 32], [1, -4]], 'nhat']],
+  nu: [[2, 5, 3.3, [[0, 84], [0.25, 28], [1, -20]], 'ngoai'], [4, 7.6, 4.3, [[0, 76], [0.25, 17], [1, -35]], 'vo'], [5, 8.1, 4.1, [[0, 64], [0.25, 12], [1, -36]], 'dam']],
+  he: [[2, 4, 2.7, [[0, 104], [0.4, 74], [1, 40]], 'ngoai'], [4, 7.2, 5, [[0, 90], [0.25, 46], [1, 2]], 'vo'], [5, 8.4, 4.9, [[0, 78], [0.25, 32], [1, -12]], 'dam'], [6, 8.8, 4.7, [[0, 62], [0.25, 21], [1, -16]], 'dam'], [5, 8.6, 4.2, [[0, 48], [0.3, 12], [1, -14]], 'dam']],
+  no: [[2, 3.6, 2.3, [[0, 118], [0.4, 106], [1, 82]], 'ngoai'], [5, 8.4, 4.5, [[0, 94], [0.35, 82], [1, 36]], 'nhat'], [6, 9.2, 4.8, [[0, 80], [0.35, 62], [1, 18]], 'nhat'], [6, 9.1, 4.6, [[0, 64], [0.35, 45], [1, 4]], 'nhat'], [5, 7.8, 3.7, [[0, 52], [0.35, 32], [1, -4]], 'nhat']],
 };
 const MAU_SEN = { // [mặt trong, mặt ngoài]
   nhat: [[[0, '#fbf3cf'], [0.16, '#fdeef0'], [0.5, '#f9d3e2'], [0.82, '#f0a0c4'], [1, '#df5f97']], [[0, '#f6ecc6'], [0.2, '#fde6ec'], [0.6, '#f8c4da'], [0.9, '#ee93bb'], [1, '#dc5a92']]],
@@ -359,10 +359,10 @@ const MAU_SEN = { // [mặt trong, mặt ngoài]
 const muiSen = (L, ang, g) => { const e = spine(L, ang)(0.985), m = blob(0.055, 0.17, 0.05, [0, 0.06, 0], 8); m.rotateX(-e.a); m.translate(0, e.y, -e.r); return merge([g, m]); };
 export function sen(kieu = 'no') {
   const b = new Bloom({ tilt: 42, stem: 5 }); pedicel(b, 0.42, 4.5, '#7a9a55', 0.3);
-  const G = 137.508; let k = 0;
+  const G = 137.508; let k = 2;
   const mau = (l) => MAU_SEN[l].map((stops, i) => ({ tex: { stops, veins: 19, parallel: true, vw: 1.2, vein: l === 'ngoai' ? 'rgba(90,110,50,0.3)' : i ? 'rgba(180,24,92,0.3)' : 'rgba(206,60,122,0.34)', fade: 0.9 }, glow: l === 'ngoai' ? 0.08 : l === 'nhat' ? 0.5 : 0.24, trans: 0.8, sheen: 0.5, sheenColor: 0xffc6da }));
   TANG_SEN[kieu].forEach(([n, L, W, ang, loai], q) => {
-    const [tr, ng] = mau(loai); for (let i = 0; i < n; i++, k++) { const z = 1 + 0.05 * Math.sin(k * 2.7), d = 5 * Math.sin(k * 1.9) * (kieu === 'no' ? 1 : 0.3); b.add({ part: loai === 'ngoai' ? 'bao-ngoai' : 'bao-hoa', w: 'P', th: (k * G) % 360, r: 0.62, y: 0.02 + q * 0.11, ang: ang[1][1] - 6 }, twoSided(muiSen(L * z, ang.map(([t, a], e) => [t, a + (e ? d : 0)]), petal({ L: L * z, W, claw: 0.36, m: 0.5, e: 0.3, er: 0.24, ek: 1.35, ang: ang.map(([t, a], e) => [t, a + (e ? d : 0)]), cup: kieu === 'no' ? 0.5 : 0.42, ruf: kieu === 'no' ? 0.035 : 0.012, rn: 2, wave: 0.02, ph: k, nu: 30, nv: 20 })), tr, ng)); }
+    const [tr, ng] = mau(loai); for (let i = 0; i < n; i++, k++) { const z = 1 + 0.05 * Math.sin(k * 2.7), d = 5 * Math.sin(k * 1.9) * (kieu === 'no' ? 1 : 0.3); b.add({ part: loai === 'ngoai' ? 'bao-ngoai' : 'bao-hoa', w: loai === 'ngoai' ? 'K' : 'C', th: loai === 'ngoai' ? 90 + i * 180 : (k * G) % 360, r: 0.62, y: 0.02 + q * 0.11, ang: ang[1][1] - 6 }, twoSided(muiSen(L * z, ang.map(([t, a], e) => [t, a + (e ? d : 0)]), petal({ L: L * z, W, claw: 0.36, m: 0.5, e: 0.3, er: 0.24, ek: 1.35, ang: ang.map(([t, a], e) => [t, a + (e ? d : 0)]), cup: kieu === 'no' ? 0.5 : 0.42, ruf: kieu === 'no' ? 0.035 : 0.012, rn: 2, wave: 0.02, ph: k, nu: 30, nv: 20 })), tr, ng)); }
   });
   if (kieu !== 'no') return b; // nụ và hoa hé: nhị, gương còn khuất trong bao hoa
   const nhi = [], rnd = rng('sen');
