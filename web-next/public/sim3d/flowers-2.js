@@ -6,7 +6,7 @@
 // của Đại học Nông nghiệp Kerala). Hướng của vòng hoa so với trục ở long não, hà thủ ô là
 // phần dựng hình. Hoa chỉ vài milimet thì dựng theo mm rồi thu về cm ở cuối (hàm mm).
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, petal, tube, teeth, lathe, sweep, blob, antherGeo, merge, placed, fuzz, tissue, mesh, twoSided, stamen, cutFace, mirror, spine, rng, grid, leafMat, smooth, lerp } from './botany.js';
+import { THREE, petal, tube, teeth, lathe, sweep, blob, antherGeo, merge, placed, fuzz, tissue, mesh, twoSided, stamen, cutFace, mirror, spine, rng, grid, luoi, keys, leafMat, smooth, lerp } from './botany.js';
 import { Bloom, FLOWERS, green, ring, wall, pith, pedicel, ovulesAt, ovuleMat } from './flowers.js';
 
 const RAD = Math.PI / 180;
@@ -120,13 +120,16 @@ function nhanSam() {
 // ── Bán hạ nam (bông mo) — Araceae ────────────────────────────────────────
 /** Mo: phần dưới cuộn thành ống, thắt lại ở đỉnh ống; phần trên là phiến rộng. k thu nhỏ, gap: độ hé trước. */
 export function moBanHa(k = 1) {
-  const ngoai = { stops: [[0, '#8fae5c'], [0.2, '#7f9f55'], [0.6, '#8a8f58'], [1, '#9a7a58']], veins: 11, vein: 'rgba(90,60,60,0.35)', parallel: true }, trong = { stops: [[0, '#c9b38f'], [0.18, '#7a2f4c'], [0.3, '#561130'], [0.8, '#6b1737'], [1, '#7c2a44']], veins: 11, parallel: true, vein: 'rgba(40,4,20,0.4)' };
+  const ngoai = { stops: [[0, '#8fae5c'], [0.2, '#7f9f55'], [0.6, '#8a8f58'], [1, '#9a7a58']], veins: 11, vein: 'rgba(90,60,60,0.35)', parallel: true }, trong = { stops: [[0, '#c9b38f'], [0.1, '#8a4a55'], [0.2, '#6a1430'], [0.8, '#74152f'], [1, '#5d2a35']], veins: 11, parallel: true, vein: 'rgba(40,4,20,0.4)' };
   const ong = grid(34, 60, (u, v) => { const th = (188 + 372 * v) * RAD, y = 3 * u, r = (0.42 + 0.3 * Math.sin(Math.PI * Math.min(1, u * 1.06)) + 0.1 * u) * (1 + 0.1 * v); return [r * Math.sin(th) * k, y * k, -r * Math.cos(th) * k]; });
-  const phien = petal({ L: 15 * k, W: 6.6 * k, claw: 0.19, m: 0.4, e: 0.02, er: 0.02, ek: 1, ang: [[0, 2], [0.16, 16], [0.5, 34], [0.82, 46], [1, 62]], cup: 0.34, ruf: 0.03, rn: 2, crisp: 0.002, wave: 0.03, pleat: 0.012, pn: 9, nu: 50, nv: 34 }).translate(0, 2.7 * k, -0.42 * k);
+  // phiến: gốc còn ôm nối tiếp ống, giữa mở rộng lõm như lòng thuyền, đầu thon thành đuôi dài hơi xoắn
+  const sp = spine(15, [[0, -4], [0.12, 13], [0.45, 23], [0.75, 14], [1, 34]]), RO = keys([[0, 1.95], [0.1, 2.3], [0.22, 3.2], [0.36, 3.7], [0.5, 3.25], [0.64, 2.15], [0.76, 1.05], [0.88, 0.36], [1, 0.03]]), OM = keys([[0, 2.75], [0.1, 1.95], [0.22, 1.35], [0.36, 1.05], [0.6, 0.95], [0.8, 0.8], [1, 0.3]]);
+  const phien = grid(luoi(64, 22), luoi(34, 8), (u, v) => { const q = sp(u), w = RO(u), f = OM(u), R = w / f, a = (2 * v - 1) * f, m = Math.abs(1 - 2 * v), mep = m ** 5, x0 = R * Math.sin(a), z0 = R * (1 - Math.cos(a)) - 0.55 * mep * smooth(0.12, 0.3, u) * Math.min(1, w / 2) + 0.1 * mep * w * Math.sin(u * 23 + (v > 0.5 ? 1.8 : 0)), xo = 1.1 * smooth(0.62, 1, u), c = Math.cos(xo), s = Math.sin(xo), x = x0 * c - z0 * s, n = x0 * s + z0 * c; return [(x + 0.5 * smooth(0.6, 1, u)) * k, (2.7 + q.y + n * Math.sin(q.a)) * k, (0.42 + 0.35 - q.r + n * Math.cos(q.a) - 1.15 + 0.0) * k]; });
+  if (luoi(100, 1) < 30) return [mesh(ong, mau(0x8aa65a)), mesh(phien, mau(0x7a1733))]; // bản nhẹ trong vườn gộp lưới, không tách được hai mặt mo
   return [twoSided(ong, { tex: { ...trong, stops: [[0, '#d8cba2'], [0.6, '#a86a72'], [1, '#6b1d3c']] }, glow: 0.1 }, { tex: { ...ngoai, stops: [[0, '#9dba6a'], [1, '#86a55a']] }, glow: 0.08 }), twoSided(phien, { tex: trong, glow: 0.1, sheen: 0.7, sheenColor: 0xb06080 }, { tex: ngoai, glow: 0.08 })];
 }
 /** Trục hoa trên phần cái và phần đực: [phần phụ]. */
-const phuBanHa = (k = 1) => lathe([[0.1, 5.05], [0.12, 5.3], [0.3, 5.5], [0.34, 5.9], [0.28, 8.5], [0.18, 11.8], [0.07, 13.8], [0, 14]].map(([r, y]) => [r * k, y * k]), 26);
+const phuBanHa = (k = 1) => lathe([[0.1, 5.05], [0.12, 5.3], [0.3, 5.5], [0.33, 5.9], [0.26, 7.8], [0.17, 10.2], [0.07, 11.9], [0, 12.1]].map(([r, y]) => [r * k, y * k]), 26);
 export const trucBanHa = (k = 1) => { // thu gọn cho cảnh cả cây
   const rnd = rng('ban ha nho'), cai = [], num = [], duc = [], soi = [];
   for (let i = 0; i < 44; i++) { const y = 0.14 + 0.78 * i / 44; cai.push(placed(blob(0.09, 0.1, 0.12, [0, 0, 0], 6), i * 137.5, 0.36, y, 1)); num.push(placed(blob(0.05, 0.05, 0.03, [0, 0, 0], 5), i * 137.5, 0.47, y + 0.02)); }

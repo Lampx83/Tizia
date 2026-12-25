@@ -386,7 +386,7 @@ function sen(M, c) {
   nut.forEach(([x, z]) => { C.them(blob(r * 0.6, r * 0.6, r * 0.6, [x, day - r * 0.6, z], 12), '#b98d5a'); reCon(C, () => V(x, day - r, z), 14, 0.14, '#9a7a50', rnd, 0.0012); }); return C.xong();
 }
 /** Bán hạ nam: mẫu cành đã đủ lá, hoa, thân củ và rễ. */
-function banHa(M) { const C = new Cay(M), m = layMau('ban-ha-nam:canh', M, { nganSach: M.nhe ? 3200 : M.tong }), rnd = rng('ban ha'); (M.nhe ? [[0, 0], [0.34, 0.1], [-0.3, 0.16], [0.08, 0.36], [-0.14, -0.3]] : [[0, 0]]).forEach(([x, z], i) => C.dat(m.tpl, khung(V(x, 0, z), UP, i * 97 + rnd() * 30, i ? 0.8 + rnd() * 0.3 : 1))); return C.xong(); }
+function banHa(M) { const C = new Cay(M), m = layMau('ban-ha-nam:canh', M.nhe ? M : { ...M, ct: 0.85 }, { nganSach: M.nhe ? 4000 : M.tong }), rnd = rng('ban ha'); (M.nhe ? [[0, 0], [0.34, 0.1], [-0.3, 0.16], [0.08, 0.36], [-0.14, -0.3]] : [[0, 0]]).forEach(([x, z], i) => C.dat(m.tpl, khung(V(x, 0, z), UP, i * 97 + rnd() * 30, i ? 0.8 + rnd() * 0.3 : 1))); return C.xong(); }
 /** Phiến lá hình tim (dài 1, rộng w), cuống đính ở (0,0,0), mọc về −z: hai tai tròn ở gốc, đầu thon thành mũi nhọn. */
 const MEP_TIM = [[0, 0], [0.1, -0.075], [0.3, -0.15], [0.58, -0.14], [0.83, -0.03], [0.98, 0.13], [1, 0.29], [0.88, 0.47], [0.65, 0.64], [0.4, 0.78], [0.2, 0.88], [0.08, 0.95], [0, 1]];
 function laTimPhang(w, N, M, mang, gon, ph) {

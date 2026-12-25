@@ -3,7 +3,7 @@
 // cụm hoa theo Flora of China; vị trí từng hoa là phần dựng hình. Hoa chỉ vài milimet
 // thì trên cành dùng khuôn giản lược (đủ số cánh, số nhị) cho nhẹ.
 // ─────────────────────────────────────────────────────────────────────────
-import { laCaPhe, laCaPheMat, laSam, laSamMat, THREE, laLongNao, laLongNaoMat, laTrungTim, laDauMat, petal, tube, teeth, sweep, blob, merge, tissue, mesh, twoSided, rng, lerp, thuyLa, uon, lathe, spine, placed, fuzz, antherGeo } from './botany.js';
+import { laBanHa, laBanHaMat, laCaPhe, laCaPheMat, laSam, laSamMat, THREE, laLongNao, laLongNaoMat, laTrungTim, laDauMat, petal, tube, teeth, sweep, blob, merge, tissue, mesh, twoSided, rng, lerp, thuyLa, uon, lathe, spine, placed, fuzz, antherGeo } from './botany.js';
 import { FLOWERS, green, ring } from './flowers.js';
 import { moBanHa, trucBanHa, cauDuc } from './flowers-2.js';
 import { khuon, manh, nuHoa, gop, Canh, laXoe, xanh, huong, laMat, ngon, moDau, moMat } from './canh.js';
@@ -102,14 +102,26 @@ function nhanSam() {
 }
 
 // Bán hạ nam: cả cây, lá xẻ 3 thuỳ sâu, bông mo mọc sát gốc
-function banHaNam() {
-  const b = new Canh({ tilt: 2, dir: [0.1, 0.24, 1] }), M = laMat('#3f7330', { n: 8, coat: 0.3, rough: 0.45, vein: 'rgba(190,214,140,0.4)' }), T = xanh(0x86a058);
-  b.add({ part: 'cu', w: 'T', fixed: true }, mesh(blob(1.5, 1.15, 1.5, [0, -1.1, 0], 22), xanh(0x9b7a55, { rough: 0.95 })), mesh(merge(Array.from({ length: 16 }, (_, i) => { const d = huong(i * 23, 100 + (i % 4) * 12); return sweep([[d[0] * 1.2, -0.7, d[2] * 1.2], [d[0] * 2.1, -1.4 - (i % 3) * 0.3, d[2] * 2.1], [d[0] * 2.7, -2.9 - (i % 3) * 0.5, d[2] * 2.7]], 0.05, 8, 5); })), xanh(0xd9c9a4, { rough: 0.9 })));
-  const la = (k) => [{ d: 0, th: 0, L: 13 * k, W: 8.4 * k, claw: 0.3, m: 0.44, e: 0.03, er: 0.02, nu: 40, nv: 18 }, ...[1, -1].map((s) => ({ d: 0.15, th: s * 76, L: 10.5 * k, W: 6 * k, claw: 0.42, m: 0.4, e: 0.04, er: 0.03, skew: 0, nu: 34, nv: 16 }))];
-  [[112, 20, 1, 30], [252, 18, 0.92, 33], [18, 27, 0.9, 16]].forEach(([th, P, k, a]) => { const d = huong(th, a), e = [d[0] * P, d[1] * P, d[2] * P], sau = cos(th * RAD), g0 = uon(thuyLa(la(k)), 13 * k, [[0, 92 - 34 * sau], [0.4, 104 - 34 * sau], [1, 124 - 34 * sau]], 0.1), tr = (99 - 34 * sau) * RAD, g = g0.applyMatrix4(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(0, cos(tr), -sin(tr)), 52 * sin(th * RAD) * RAD)).rotateY(-th * RAD).translate(...e); b.add({ part: 'la', w: 'L', fixed: true }, mesh(g, M)); b.add({ part: 'cuong-la', w: 'U', fixed: true }, mesh(sweep([[d[0] * 0.5, -0.3, d[2] * 0.5], [e[0] * 0.34, e[1] * 0.52, e[2] * 0.34], e], (t) => 0.42 - 0.22 * t, 22, 10), T)); });
-  const O = [0.4, 5.2, 1.6], g = new THREE.Group(); g.position.set(...O); g.rotation.set(0.1, 0, -0.03); const g2 = g.clone();
+function banHaNam() { // lá ba thuỳ trên cuống dài, gốc cuống phình thành bẹ trắng ôm nhau; mo mọc thấp giữa các bẹ; củ là chùm củ con sần sùi đầy rễ
+  const b = new Canh({ tilt: 2, dir: [0.1, 0.2, 1] }), M = ['#3b7d2c', '#468a31'].map((c) => laBanHaMat(c)), rnd = rng('ban ha nam'), V = (...a) => new THREE.Vector3(...a);
+  // củ: khối tròn méo, vỏ kem loang nâu, mắt sần
+  const cu = [[], []], re = [], mat = [], vo = [['#8a6536', '#c9ae74', '#dcc78f', '#cdb67f'], ['#5d3f20', '#8c6838', '#c2a468', '#a98450']].map((m) => tissue({ tex: { stops: m.map((x, i) => [i / 3, x]), veins: 0, crepe: true, spots: { n: 420, from: 0, to: 1, color: 'rgba(96,62,28,0.2)', r: 13 } }, rough: 0.92, bump: 1.4, glow: 0.07 }));
+  [[0.1, -1.7, 0.1, 1.5], [-2.3, -1.9, 0.7, 1.4], [2.1, -2.3, 0.5, 1.5], [0.4, -2.9, 1.6, 1.15], [-0.7, -2.2, -1.7, 1.25]].forEach(([x, y, z, R], c) => {
+    const g = blob(R, R * 0.88, R, [0, 0, 0], 38), p = g.attributes.position, h = c * 2.3; for (let i = 0; i < p.count; i++) { const v = V().fromBufferAttribute(p, i), n = v.clone().normalize(), d = 0.2 * sin(n.x * 4 + h) * cos(n.y * 3 + n.z * 4 + h) + 0.09 * sin(n.y * 8 + n.x * 4 + h) + 0.055 * sin(n.x * 13 + h) * sin(n.z * 12 + n.y * 9 + h) + 0.03 * sin(n.x * 23 + n.y * 19) * sin(n.z * 21 + h); v.addScaledVector(n, d * R); p.setXYZ(i, v.x + x, v.y + y, v.z + z); } g.computeVertexNormals(); cu[c > 2 ? 1 : 0].push(g);
+    for (let i = 0; i < 6; i++) { const d = huong(i * 137.5 + c * 40, 35 + (i * 47) % 110), q = [x + d[0] * R * 0.98, y + d[1] * R * 0.86, z + d[2] * R * 0.98]; mat.push(sweep([q, cong3(q, d, 0.2), [q[0] + d[0] * 0.34, q[1] + d[1] * 0.2 + 0.3, q[2] + d[2] * 0.34]], (t) => (0.2 + 0.1 * (i % 3)) * (1 - 0.92 * t * t), 7, 8)); }
+    for (let i = 0; i < 20; i++) { const d = huong(i * 137.5 + c * 71, 45 + 75 * rnd()), l = 2 + 3.8 * rnd(), q = [x + d[0] * R * 0.9, y + d[1] * R * 0.8, z + d[2] * R * 0.9], w = () => (rnd() - 0.5) * 1.1; re.push(sweep([q, [q[0] + d[0] * l * 0.35 + w() * 0.4, q[1] + d[1] * l * 0.2 - 0.2, q[2] + d[2] * l * 0.35 + w() * 0.4], [q[0] + d[0] * l * 0.65 + w(), q[1] - l * 0.4, q[2] + d[2] * l * 0.65 + w()], [q[0] + d[0] * l * 0.8 + w(), q[1] - l * 0.8, q[2] + d[2] * l * 0.8 + w()]], (t) => (0.045 + 0.05 * (i % 3 === 0)) * (1.15 - 0.85 * t), 14, 5)); }
+  });
+  b.add({ part: 'cu', w: 'T', fixed: true }, ...cu.map((g, i) => mesh(merge(g), vo[i])), mesh(merge(mat), xanh(0xeadfbf, { rough: 0.8 })), mesh(merge(re), xanh(0xd8c08a, { rough: 0.9 })));
+  // lá: phiến ngả ra ngoài, mặt trên ngửa về phía sáng
+  const CUONG = tissue({ tex: { stops: [[0, '#efeedd'], [0.09, '#dfe4b8'], [0.22, '#a9c26f'], [0.45, '#7fa04a'], [1, '#86a552']], veins: 14, parallel: true, vein: 'rgba(60,90,30,0.2)' }, rough: 0.5, coat: 0.15, glow: 0.08 });
+  [[112, 27, 31, 1.02, 30], [246, 23, 40, 1.05, 34], [306, 30, 24, 0.94, 22], [38, 32, 19, 0.96, 18]].forEach(([th, P, a, k, chuc], i) => {
+    const d = huong(th, a), e = [d[0] * P, d[1] * P * 1.02, d[2] * P], r0 = huong(th, 90), g = laBanHa(k, { ru: 0.75 + 0.5 * rnd(), gon: 0.8 + 0.6 * rnd(), ph: i * 1.9 }), F = V(r0[0] * cos(chuc * RAD), -sin(chuc * RAD), r0[2] * cos(chuc * RAD)), U = V(0, 1, 0.5).addScaledVector(F, -V(0, 1, 0.5).dot(F)).normalize(), X = F.clone().cross(U);
+    g.applyMatrix4(new THREE.Matrix4().makeBasis(X, F, U).setPosition(...e)); b.add({ part: 'la', w: 'L', fixed: true }, mesh(g, M[i % 2]));
+    const ngoai = [e[0] - F.x * 0.5, e[1] - 1.1, e[2] - F.z * 0.5]; b.add({ part: 'cuong-la', w: 'U', fixed: true }, mesh(sweep([[d[0] * 0.3, -1.1, d[2] * 0.3], [r0[0] * 0.62, 1.1, r0[2] * 0.62], [e[0] * 0.3 + r0[0] * 0.2, e[1] * 0.42, e[2] * 0.3 + r0[2] * 0.2], [e[0] * 0.72, e[1] * 0.8, e[2] * 0.72], ngoai, e], (t) => 0.24 + 0.2 * (1 - t) + 0.5 * Math.exp(-((t * P / 3.4) ** 2)), 34, 14), CUONG));
+  });
+  const O = [0.35, 3.4, 1.1], g = new THREE.Group(); g.position.set(...O); g.rotation.set(0.1, 0.12, -0.05); const g2 = g.clone();
   g.add(...moBanHa(0.95)); trucBanHa(0.95).forEach(([q, m]) => g2.add(mesh(q, m))); b.add({ part: 'mo', w: 'H', fixed: true }, g); b.add({ part: 'hoa', w: 'H', fixed: true }, g2);
-  b.add({ part: 'cuong', w: 'U', fixed: true }, mesh(sweep([[0.1, -0.3, 0.5], [0.3, 2.5, 1.3], O], 0.33, 14, 12), T)); return b;
+  b.add({ part: 'cuong', w: 'U', fixed: true }, mesh(sweep([[0.05, -0.9, 0.3], [0.2, 1.4, 0.9], O], (t) => 0.4 - 0.04 * t, 14, 12), xanh(0xa9bf78))); return b;
 }
 
 // Củ mài, cây cái: thân quấn sang phải, lá hình tim nhiều gân gốc, bông hoa cái thưa rủ xuống
