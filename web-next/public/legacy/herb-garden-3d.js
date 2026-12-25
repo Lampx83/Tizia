@@ -30,7 +30,7 @@ const CHO = {
   // giàn leo
   'dau-van-trang': [-6.4, -4, 0.4, 0.5, 0], 'muop-dang': [-4.4, -4, 0.4, 0.5, 0], 'ha-thu-o': [-2.4, -4, 0.4, 0.5, 0], 'cu-mai': [-0.4, -4, 0.4, 0.5, 0],
   // cây gỗ phía sau
-  cau: [-9.8, -3, 0.6, 0.6, 0], buoi: [-6.6, -8.4, 0.9, 1.6, 0], dao: [-1.4, -8.6, 0.9, 1.5, 0], 'dau-tam': [2.7, -6.2, 0.7, 1.1, 0], 'dam-but': [10.6, 1, -1.35, 1, 0], 'long-nao': [8.5, -5.4, -0.95, 0.75, 0],
+  cau: [-12.6, -9.6, 0.6, 0.6, 0], buoi: [-6.6, -8.4, 0.9, 1.6, 0], dao: [-1.4, -8.6, 0.9, 1.5, 0], 'dau-tam': [2.7, -6.2, 0.7, 1.1, 0], 'dam-but': [10.6, 1, -1.35, 1, 0], 'long-nao': [8.5, -5.4, -0.95, 0.75, 0],
 };
 // Trồng thêm vài khóm cùng loài cho luống đầy đặn: [lệch x, lệch z, cỡ, xoay]. Dùng chung lưới với khóm chính.
 const HAI = [[-0.42, -0.2, 0.9, 70], [0.4, -0.28, 0.84, 200]];
@@ -39,10 +39,10 @@ const AO = { x: -7.4, z: 0.5, rx: 2.15, rz: 1.9 }, CAT = { x: 6.7, z: 2.15, rx: 
 const trong = (o, x, z, k = 1) => ((x - o.x) / o.rx / k) ** 2 + ((z - o.z) / o.rz / k) ** 2 < 1;
 
 // ── Khung vẽ ───────────────────────────────────────────────────────────────
-const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, NHO ? 1.5 : 2)); renderer.setSize(innerWidth, CAO_KHUNG());
+const renderer = new THREE.WebGLRenderer({ antialias: true }); const NET = () => Math.min(devicePixelRatio, 2); renderer.setPixelRatio(NET()); renderer.setSize(innerWidth, CAO_KHUNG());
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; document.body.appendChild(renderer.domElement);
 const cv = renderer.domElement, env = (() => { const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(new RoomEnvironment(renderer), 0.04).texture; pm.dispose(); return t; })();
-let canVe = 2, cham = 0, daGiam = false; const ve = (n = 2) => { canVe = Math.max(canVe, n); };
+let canVe = 2, cham = 0, yeu = false, veCuoi = 0; const ve = (n = 2) => { canVe = Math.max(canVe, n); };
 
 const vuon = new THREE.Scene(); vuon.background = new THREE.Color(0xbfe0f0); vuon.fog = new THREE.Fog(0xcfe6dc, 26, 90); vuon.environment = env;
 vuon.add(new THREE.HemisphereLight(0xeaf6ff, 0x6b8f4e, 0.55));
@@ -82,8 +82,8 @@ function nenDat() {
   for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r() * 0.05, q = 1.02 + r() * 0.05, s = 0.09 + r() * 0.07; M.position.set(AO.x + Math.cos(a) * AO.rx * q, -0.02 + r() * 0.03, AO.z + Math.sin(a) * AO.rz * q); M.rotation.set(r() * 0.4, r() * 6, r() * 0.4); M.scale.set(s * 1.5, s * 0.75, s * 1.1); M.updateMatrix(); I.setMatrixAt(i, M.matrix); I.setColorAt(i, k.setHSL(0.09, 0.04 + r() * 0.08, 0.17 + r() * 0.16)); } I.castShadow = I.receiveShadow = true; I.raycast = () => {}; vuon.add(I);
   vetDat({ x: -5.1, z: 1.8, rx: 1.45, rz: 1.9 }, '#5a4a30', ['#443821', '#75623f', '#36301c'], 1, 0, AO); // bờ ao ẩm
   vetDat(MUN, '#4b3a26', ['#2f2415', '#6f5636', '#87683f', '#5b4a22'], 2); vetDat(CAT, '#cdb486', ['#e2cda0', '#a98f62', '#bfa474', '#efe0bb'], 3, 420);
-  for (const o of [{ x: 0, z: 0.27, rx: 4.6, rz: 0.55 }, { x: 0, z: 3.15, rx: 5, rz: 0.55 }, { x: 0, z: 6.6, rx: 0.85, rz: 4 }]) vetDat(o, '#b9a27c', ['#d2bf9a', '#8d7854', '#a48e66'], 4); // lối đi giữa hai luống
-  for (const [x, z, rx, rz] of [[-6.4, -4], [-4.4, -4], [-2.4, -4], [-0.4, -4]].map(([x, z]) => [x, z, 0.95, 0.4]).concat([[-9.8, -3, 0.7, 0.6], [-6.6, -8.4, 1.3, 1], [-1.4, -8.6, 1.2, 0.9], [2.7, -6.2, 1, 0.8], [10.6, 1, 1.2, 0.9]])) vetDat({ x, z, rx, rz }, '#5b4129', ['#3f2a17', '#7a5a3a', '#8e6e4a'], 5);
+  for (const o of [{ x: 0, z: 0.27, rx: 3.75, rz: 0.55 }, { x: 0, z: 3.15, rx: 3.7, rz: 0.55 }, { x: 0, z: 6.6, rx: 0.85, rz: 4 }]) vetDat(o, '#b9a27c', ['#d2bf9a', '#8d7854', '#a48e66'], 4); // lối đi giữa hai luống
+  for (const [x, z, rx, rz] of [[-6.4, -4], [-4.4, -4], [-2.4, -4], [-0.4, -4]].map(([x, z]) => [x, z, 0.95, 0.4]).concat([[-12.6, -9.6, 0.8, 0.7], [-6.6, -8.4, 1.3, 1], [-1.4, -8.6, 1.2, 0.9], [2.7, -6.2, 1, 0.8], [10.6, 1, 1.2, 0.9]])) vetDat({ x, z, rx, rz }, '#5b4129', ['#3f2a17', '#7a5a3a', '#8e6e4a'], 5);
   // hai luống đóng thành gỗ
   const dat = chat(groundTex('dat', 6, 1)), go = chat(groundTex('go', 3, 0.3), { roughness: 0.85 }), hop = (w, h, d, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), go); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; vuon.add(b); };
   for (const z of [-0.9, 1.5]) { const T = new THREE.PlaneGeometry(7.4, 1.3, 110, 22); T.rotateX(-Math.PI / 2); const p = T.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0.014 * Math.sin(p.getX(i) * 9) * Math.cos(p.getZ(i) * 11 + p.getX(i)) + 0.008 * Math.sin(p.getX(i) * 23 + p.getZ(i) * 17)); T.computeVertexNormals(); const m = new THREE.Mesh(T, dat); m.position.set(0, LUONG, z); m.receiveShadow = true; vuon.add(m); hop(7.5, 0.26, 0.05, 0, 0.13, z - 0.67); hop(7.5, 0.26, 0.05, 0, 0.13, z + 0.67); hop(0.05, 0.26, 1.3, -3.72, 0.13, z); hop(0.05, 0.26, 1.3, 3.72, 0.13, z); }
@@ -92,7 +92,7 @@ function nenDat() {
   { const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.fillStyle = '#23402f'; for (let i = 0; i < S; i += 8) { x.fillRect(i, 0, 5, S); x.fillRect(0, i, S, 5); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 4); t.colorSpace = THREE.SRGBColorSpace; const L = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 1.56), new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1 })); L.rotation.x = -Math.PI / 2 + 0.06; L.position.set(sx, 1.12, sz); L.castShadow = true; L.raycast = () => {}; vuon.add(L); }
   // cỏ ngoài các luống và khu đất trồng
   const nc = NHO ? 9000 : 26000, la = new THREE.BufferGeometry(); la.setAttribute('position', new THREE.Float32BufferAttribute([-0.007, 0, 0, 0.007, 0, 0, -0.004, 0.05, -0.012, 0.004, 0.05, -0.012, 0, 0.09, -0.04], 3)); la.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]); la.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(5).fill([0, 1, 0.2]).flat(), 3));
-  const C = new THREE.InstancedMesh(la, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.4 }), nc), q = rng('co vuon'); for (let i = 0; i < nc;) { const x = (q() - 0.5) * 28, z = 8 - 19 * Math.sqrt(q()) * q() - 2 * q(); if (trong(AO, x, z, 1.06) || trong(CAT, x, z, 0.95) || trong(MUN, x, z, 0.9) || (Math.abs(x) < 3.9 && z > -1.7 && z < 2.3) || trong({ x: -5.1, z: 1.8, rx: 1.45, rz: 1.9 }, x, z, 0.85) || (Math.abs(x) < 4.3 && z > 2.75 && z < 3.55) || (Math.abs(x) < 0.7 && z > 3)) continue; M.position.set(x, 0, z); M.rotation.set(0, q() * 6.28, 0); M.scale.setScalar(0.6 + q() * 0.9); M.updateMatrix(); C.setMatrixAt(i, M.matrix); C.setColorAt(i, k.setHSL(0.24 + q() * 0.06, 0.42 + q() * 0.15, 0.24 + q() * 0.14)); i++; }
+  const C = new THREE.InstancedMesh(la, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.4 }), nc), q = rng('co vuon'); for (let i = 0; i < nc;) { const x = (q() - 0.5) * 28, z = 8 - 19 * Math.sqrt(q()) * q() - 2 * q(); if (trong(AO, x, z, 1.06) || trong(CAT, x, z, 0.95) || trong(MUN, x, z, 0.9) || (Math.abs(x) < 3.9 && z > -1.7 && z < 2.3) || trong({ x: -5.1, z: 1.8, rx: 1.45, rz: 1.9 }, x, z, 0.85) || (Math.abs(x) < 3.7 && z > 2.75 && z < 3.55) || (Math.abs(x) < 0.7 && z > 3)) continue; M.position.set(x, 0, z); M.rotation.set(0, q() * 6.28, 0); M.scale.setScalar(0.6 + q() * 0.9); M.updateMatrix(); C.setMatrixAt(i, M.matrix); C.setColorAt(i, k.setHSL(0.24 + q() * 0.06, 0.42 + q() * 0.15, 0.24 + q() * 0.14)); i++; }
   C.receiveShadow = true; C.raycast = () => {}; vuon.add(C);
 }
 
@@ -205,13 +205,15 @@ function lap(t) {
   if (!song) return; requestAnimationFrame(lap); const dt = Math.min(0.05, (t - truocT) / 1000); truocT = t; if (document.hidden) return;
   if (bayV) { bayV.t = Math.min(1, bayV.t + dt / 0.6); const k = em(bayV.t); mayV.position.lerpVectors(bayV.tu.p, bayV.den.p, k); lai.target.lerpVectors(bayV.tu.t, bayV.den.t, k); mayV.lookAt(lai.target); if (bayV.t === 1) bayV = null; ve(); } else if (!xem.cay) lai.update();
   if (xem.cay) { if (xem.bay) { const b = xem.bay; b.t = Math.min(1, b.t + dt / 0.55); const k = em(b.t); mayX.position.lerpVectors(b.tu.p, b.den.p, k); laiX.target.lerpVectors(b.tu.t, b.den.t, k); if (b.t === 1) xem.bay = null; ve(); } if (xem.xoay) { xem.cay.g.rotation.y += dt * 0.25; ve(); } laiX.update(); }
-  if (canVe > 0) { canVe--; // máy yếu: vẽ liên tục mà dưới 20 hình một giây thì giảm độ nét
-    if (!daGiam && $('dang-trong').hidden && !xem.dang) { cham = dt > 0.049 ? cham + 1 : Math.max(0, cham - 1); if (cham > 14) { daGiam = true; renderer.setPixelRatio(1); khomThem.forEach((g) => { g.visible = false; }); renderer.shadowMap.needsUpdate = true; } }
+  // Máy yếu (vẽ liên tục mà dưới 20 hình một giây): chỉ bớt nét TRONG LÚC đang xoay; dừng tay là vẽ lại đủ nét, không để hình mờ.
+  if (yeu && !canVe && t - veCuoi > 160 && renderer.getPixelRatio() < NET()) { renderer.setPixelRatio(NET()); canVe = 1; veCuoi = Infinity; }
+  if (canVe > 0) { canVe--; if (veCuoi === Infinity) veCuoi = t; else { veCuoi = t; if (yeu) { const n = xem.cay ? NET() : Math.max(1, NET() * 0.62); if (renderer.getPixelRatio() !== n) renderer.setPixelRatio(n); } }
+    if (!yeu && $('dang-trong').hidden && !xem.dang) { cham = dt > 0.049 ? cham + 1 : Math.max(0, cham - 1); if (cham > 14) { yeu = true; khomThem.forEach((g) => { g.visible = false; }); renderer.shadowMap.needsUpdate = true; } }
     if (xem.cay) { thuoc(); renderer.render(phong, mayX); } else renderer.render(vuon, mayV); }
 }
 const chua = () => mayV.setViewOffset(innerWidth, CAO_KHUNG(), 0, -46, innerWidth, CAO_KHUNG()); chua();
-const doiCo = () => { const w = innerWidth, h = CAO_KHUNG(); renderer.setSize(w, h); mayV.aspect = mayX.aspect = w / h; chua(); mayX.updateProjectionMatrix(); if (xem.cay) { xem.moi = true; canh('cay'); } ve(); }; addEventListener('resize', doiCo);
-window.__vuon = { xem, moCay, veVuon, canh, renderer, batDo, tra, do_, mayV, lai, ve }; // để thử
+const doiCo = () => { const w = innerWidth, h = CAO_KHUNG(); renderer.setPixelRatio(NET()); renderer.setSize(w, h); mayV.aspect = mayX.aspect = w / h; chua(); mayX.updateProjectionMatrix(); if (xem.cay) { xem.moi = true; canh('cay'); } ve(); }; addEventListener('resize', doiCo);
+window.__vuon = { xem, moCay, veVuon, canh, renderer, batDo, tra, do_, mayV, lai, ve, epYeu: () => { yeu = true; } }; // để thử
 window.__vuonDong = () => { song = false; removeEventListener('resize', doiCo); removeEventListener('keydown', phim); renderer.dispose(); };
 
 (async () => {
