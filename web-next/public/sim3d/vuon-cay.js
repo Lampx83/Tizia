@@ -5,7 +5,7 @@
 // Quy tắc: mọi rễ, củ, thân rễ bắt đầu TỪ TRONG gốc thân; mọi ngọn cắm đúng đầu thân.
 // Hai mức: NHẸ cho cả vườn (lưới thưa, màu nằm ở đỉnh lưới, một chất liệu); RÕ khi xem riêng một cây.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, vanNhe, clearTex, chiTiet, petal, sweep, blob, merge, tissue, rng, lerp, leafMat, uon } from './botany.js';
+import { THREE, vanNhe, clearTex, chiTiet, petal, sweep, blob, merge, tissue, rng, lerp, leafMat, uon, spine, placed } from './botany.js';
 import { FLOWERS } from './flowers.js';
 import './flowers-2.js';
 import './canh.js';
@@ -280,6 +280,13 @@ function laTimPhang(w, N, M, mang, gon, ph) {
   for (const s of [-1, 1]) { const g0 = P.length / 3; for (let i = 0; i <= N; i++) { const t = i / N, q = c.getPoint(t), x = q.x * w / 2, m = max(0, q.y - 0.55 * x); for (let j = 0; j <= M; j++) { const k = j / M; P.push(s * x * k, mang * x * k + 0.03 * sin(k * PI) + gon * k * k * sin(t * 13 + ph + s), -lerp(m, q.y, k)); U.push(0.5 + s * q.x * k * 0.47, (lerp(m, q.y, k) + 0.15) / 1.17); if (i < N && j < M) { const a = g0 + i * (M + 1) + j, b = a + M + 1; if (s > 0) I.push(a, a + 1, b, a + 1, b + 1, b); else I.push(a, b, a + 1, a + 1, b, b + 1); } } } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
+/** Vân vỏ thân rễ diếp cá: nền kem, lấm chấm nâu li ti, vài vệt đất. */
+let _lamTam; function vanLamTam() {
+  if (_lamTam) return _lamTam; const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng('lam tam'); x.fillStyle = '#e9d3ae'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 60; i++) { const X = r() * S, Y = r() * S, R = 20 + r() * 60, g = x.createRadialGradient(X, Y, 0, X, Y, R); g.addColorStop(0, r() > 0.5 ? 'rgba(255,240,215,0.35)' : 'rgba(190,140,90,0.3)'); g.addColorStop(1, 'rgba(210,170,120,0)'); x.fillStyle = g; x.fillRect(X - R, Y - R, 2 * R, 2 * R); }
+  for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(${95 + r() * 60},${60 + r() * 35},35,${0.35 + r() * 0.5})`; x.beginPath(); x.ellipse(r() * S, r() * S, 1.5 + r() * 4, 0.6 + r() * 1.1, 0, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return (_lamTam = t);
+}
 /** Diếp cá: lá hình tim mọc cách, cuống dài, mặt dưới tím; bông vàng trên bốn lá bắc trắng như cánh hoa; thân rễ trắng có đốt bò ngang, mỗi thân đứng mọc lên từ một đốt. */
 function diepCa(M, c, id) {
   const C = new Cay(M), rnd = rng(id), nhe = M.nhe, don = (geo, mau) => [{ geo: gom([{ geo, mat: { color: new THREE.Color(mau) } }], 0, true), mat: chatChung }], ma = (p, d, th, k, nghieng = 0) => new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromAxisAngle(UP, -th).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), nghieng)), V(k, k, k));
@@ -292,9 +299,9 @@ function diepCa(M, c, id) {
   const tru = ong([[0, -0.05, 0], [0, 0.9, 0], [0, 1.86, 0]], (t) => 0.22 * (1 - 0.35 * t), nhe ? 2 : 10, nhe ? 6 : 14), HOA = nhe ? [{ geo: gom([{ geo: bac, mat: { color: new THREE.Color('#f7f5ee') } }, { geo: merge([tru, ...nho]), mat: { color: new THREE.Color('#dcb93c') } }], 0, true), mat: chatChung }] : [{ geo: bac, mat: tissue({ color: '#d6d3cc', tex: { stops: [[0, '#cfdaa6'], [0.25, '#ece9dc'], [1, '#f1ece6']], veins: 9, vein: 'rgba(150,140,125,0.35)' }, glow: 0.16, trans: 0.8, rough: 0.55 }) }, { geo: tru, mat: tissue({ color: '#b9b35a' }) }, { geo: merge(xanhB), mat: tissue({ color: '#b7bd62' }) }, { geo: merge(nho), mat: tissue({ color: '#e3b62e', glow: 0.08, rough: 0.7 }) }];
   const THAN = { color: '#ffffff', rough: 0.6, tex: { stops: [[0, '#ece2c8'], [0.12, '#dcc3a4'], [0.24, '#a5694f'], [0.5, '#8c6a42'], [0.72, '#7a8a41'], [1, '#7fa348']], veins: 7, parallel: true, vein: 'rgba(90,50,30,0.18)' } }, RE = '#ece3cb';
   /** Một thân đứng mọc từ đốt q (dưới đất). */
-  const than = (q, H, huong, coHoa, no) => {
+  const than = (vao, H, huong, coHoa, no) => { const Q = Array.isArray(vao) ? vao : [vao], q = Q[Q.length - 1]; // vào: đoạn dưới đất uốn từ thân rễ lên
     const xien = 0.1 + 0.16 * rnd(), X = V(sin(huong), 0, -cos(huong)), dot = [], n = 6 + (H > 0.22 ? 1 : 0), mat = V(q.x + X.x * 0.006, 0, q.z + X.z * 0.006); for (let i = 0; i <= n; i++) { const t = i / n, zz = (i % 2 ? 1 : -1) * 0.0028 * (i ? 1 : 0), y = H * t ** 0.88; dot.push(V(mat.x + X.x * xien * y * (0.3 + 0.7 * t) + X.z * zz, y, mat.z + X.z * xien * y * (0.3 + 0.7 * t) - X.x * zz)); }
-    C.them(ong([q, ...dot], (t) => 0.0025 * (1.12 - 0.54 * t), nhe ? 8 : 40, nhe ? 4 : 9), '#86773f', THAN); const lech = rnd() * 6.283;
+    C.them(ong([...Q, ...dot], (t) => 0.0025 * (1.12 - 0.54 * t), nhe ? 8 : 56, nhe ? 4 : 10), '#86773f', THAN); const lech = rnd() * 6.283;
     for (let i = 1; i <= n; i++) { const t = i / n, p = dot[i], th = lech + i * PI + (rnd() - 0.5) * 0.9 + i * 0.25, dinh = i === n; if (dinh && !coHoa) { C.dat(LN, ma(p.clone().add(V(0, -0.001, 0)), 0, th, 0.034)); C.dat(LN, ma(p, 0, th + 2.6, 0.022)); continue; } if (dinh) break;
       const k = (0.056 + 0.032 * sin(PI * min(1, t * 1.15 + 0.1))) * (0.88 + 0.24 * rnd()) * (i === n - 1 ? 0.74 : 1), cu = (0.036 - 0.018 * t) * (0.8 + 0.4 * rnd()), a = (32 + 14 * rnd()) * RAD, D = V(sin(th), 0, -cos(th)), e = p.clone().addScaledVector(D, cu * sin(a) * 1.15).add(V(0, cu * cos(a), 0));
       C.them(ong([p, p.clone().addScaledVector(D, cu * 0.35).add(V(0, cu * 0.5 * cos(a), 0)), e], 0.0011, nhe ? 2 : 8, nhe ? 3 : 7), i < 3 ? '#96684a' : '#83984a'); C.dat(rnd() < (i < 3 ? 0.3 : 0.08) ? LA[2] : LA[rnd() < 0.5 ? 0 : 1], ma(e, 0, th + (rnd() - 0.5) * 0.4, k, (rnd() - 0.35) * 0.35)); }
@@ -302,14 +309,76 @@ function diepCa(M, c, id) {
     if (coHoa) { const p = dot[n]; hoa(p, V(sin(no), 0.2, -cos(no)).normalize(), 0.028, 1.02); if (rnd() < 0.55) hoa(dot[n - 1], V(sin(no + 2.2), 0.3, -cos(no + 2.2)).normalize(), 0.034, 0.82); }
   };
   if (nhe) { for (let i = 0; i < 40; i++) { const a = i * 2.39996, r = 0.5 * sqrt((i + 0.5) / 40); than(V(cos(a) * r, -0.02, sin(a) * r * 0.85), 0.15 + 0.12 * rnd(), rnd() * 6.283, i % 5 < 2, PI + (rnd() - 0.5) * 2.4); } return C.xong(); }
-  // thân rễ: một trục bò ngang, hai nhánh rẽ ra từ đốt của trục; đốt có vòng sẹo và chùm rễ con; đầu là chồi nhọn
-  const bo = (P0, h, L, so) => { const P = [P0.clone()], D = V(cos(h), 0, sin(h)), N = V(-D.z, 0, D.x); for (let i = 1; i <= so; i++) P.push(P0.clone().addScaledVector(D, L * i / so).addScaledVector(N, (rnd() - 0.5) * 0.016).setY(P0.y + sin(i * 1.7) * 0.004 - 0.002 * rnd())); const cv = new THREE.CatmullRomCurve3(P); C.them(ong(cv.getPoints(so * 6), (t) => 0.0034 * (t > 0.95 ? max(0.12, (1 - t) / 0.05) : 1), so * 9, 10), RE, { rough: 0.6 });
-    P.slice(0, -1).forEach((p, i) => { const T = cv.getTangent(i / so), v = new THREE.TorusGeometry(0.0034, 0.0007, 6, 14); v.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), T)); v.translate(p.x, p.y, p.z); C.them(v, '#c9a783'); reCon(C, () => V(p.x, p.y - 0.001, p.z), 6, 0.05, '#dccdaa', rnd, 0.0005); }); return P; };
-  const A = bo(V(-0.15, -0.036, 0.02), 0.05, 0.32, 10), B = bo(A[3], 0.95, 0.14, 5), D = bo(A[6], -0.95, 0.13, 5); // tám thân đứng, mỗi thân từ một đốt
-  [[A[0], 0.19, 3.7, 1, 3.6], [A[2], 0.25, 5.6, 0, 0], [A[4], 0.29, 0.4, 1, 3.4], [A[6], 0.22, 2.2, 0, 0], [A[8], 0.27, 1.4, 1, 2.6], [B[2], 0.2, 3.2, 1, 3], [B[4], 0.17, 2.6, 0, 0], [D[2], 0.26, 0, 1, 3.9], [D[4], 0.2, 0.6, 0, 0]].forEach(([q, H, h, f, no]) => than(q, H, h, f, no));
+  // thân rễ là đoạn thân nối dài dưới đất: màu kem lấm chấm nâu, đốt dài hơi phình, mỗi đốt một chùm rễ nhỏ nâu toả quanh; đầu già gãy cụt, đầu kia uốn lên thành thân đứng
+  const vo = tissue({ color: '#ffffff', rough: 0.8, bump: 0.5 }); vo.map = vanLamTam(); const R0 = 0.0031, rn = rng('re diep ca');
+  const reDot = (p, T) => { const A = Math.abs(T.y) > 0.9 ? V(1, 0, 0) : new THREE.Vector3().crossVectors(T, UP).normalize(), B = new THREE.Vector3().crossVectors(A, T).normalize();
+    for (let i = 0; i < 17; i++) { const a = i * 2.4 + rn(), D = A.clone().multiplyScalar(cos(a)).addScaledVector(B, sin(a)).addScaledVector(T, (rn() - 0.5) * 0.9).normalize(), l = (0.016 + 0.03 * rn()) * (D.y > 0.4 ? 0.5 : 1), P = [p.clone().addScaledVector(D, R0 * 0.7)]; for (let k = 1; k <= 4; k++) { const t = k / 4; P.push(p.clone().addScaledVector(D, R0 + l * t).add(V((rn() - 0.5) * 0.007 * t, -l * 0.55 * t * t + (rn() - 0.5) * 0.003, (rn() - 0.5) * 0.007 * t))); }
+      const mau = i % 3 ? '#a27f56' : '#86643f'; C.them(ong(P, (t) => 0.00052 * (1.1 - 0.85 * t), 10, 5), mau); for (let k = 0; k < 3; k++) { const o = P[1 + k % 3], L = 0.006 + 0.009 * rn(), e = V(rn() - 0.5, -0.35 - rn() * 0.4, rn() - 0.5).normalize(); C.them(ong([o, o.clone().addScaledVector(e, L * 0.5).add(V(0.001, 0, 0.001)), o.clone().addScaledVector(e, L)], (t) => 0.00024 * (1.1 - 0.7 * t), 4, 4), mau); } } };
+  /** pts: đường đi (m); so: số đốt. Trả về các đốt [vị trí, hướng]. */
+  const bo = (pts, so) => { const c = new THREE.CatmullRomCurve3(pts.map((p) => V(...p)), false, 'centripetal'), vt = Array.from({ length: so }, (_, i) => (i + 0.32 + 0.3 * rn()) / so), g = ong(c.getSpacedPoints(24), (t) => R0 * (1 + vt.reduce((a, q) => a + 0.3 * Math.exp(-(((t - q) * c.getLength() / 0.0022) ** 2)), 0) + 0.05 * sin(t * 47)), 190, 14);
+    C.dat([{ geo: g, mat: vo }], new THREE.Matrix4()); const e = c.getPoint(0), T0 = c.getTangent(0); C.them(blob(R0 * 0.99, R0 * 0.99, R0 * 0.35, [0, 0, 0], 14).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), T0)).translate(e.x, e.y, e.z), '#b08a5c', { rough: 0.95 }); // chỗ gãy
+    return vt.map((t) => { const p = c.getPointAt(t), T = c.getTangentAt(t).normalize(); reDot(p, T); const v = new THREE.TorusGeometry(R0 * 1.24, 0.00032, 5, 20); v.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), T)); v.translate(p.x, p.y, p.z); C.them(v, '#a07a4e'); return [p, T]; }); };
+  const choi = ([p, T], ben) => { const N = V(-T.z, 0, T.x).normalize().multiplyScalar(ben); return [p.clone(), p.clone().addScaledVector(T, 0.005).addScaledVector(N, 0.004).add(V(0, 0.004, 0)), p.clone().addScaledVector(T, 0.012).addScaledVector(N, 0.007).add(V(0, 0.018, 0))]; }; // chồi bên uốn dần lên khỏi đốt
+  const cuoi = (P) => P.slice(-3).map((p) => V(...p));
+  const P1 = [[-0.185, -0.05, 0.05], [-0.12, -0.043, 0.025], [-0.04, -0.05, 0.035], [0.04, -0.044, 0.015], [0.1, -0.04, 0.02], [0.118, -0.028, 0.02], [0.124, -0.012, 0.02]], P2 = [[0.16, -0.075, 0.075], [0.1, -0.062, 0.065], [0.03, -0.055, 0.075], [-0.04, -0.045, 0.07], [-0.062, -0.032, 0.066], [-0.068, -0.013, 0.065]], P3 = [[-0.1, -0.06, -0.075], [-0.03, -0.048, -0.06], [0.03, -0.046, -0.07], [0.05, -0.03, -0.068], [0.055, -0.012, -0.067]];
+  const A = bo(P1, 7), B = bo(P2, 5), D = bo(P3, 4); // chín thân đứng: ba thân là đầu của thân rễ, sáu thân là chồi mọc ở đốt
+  [[cuoi(P1), 0.27, 1.4, 1, 2.6], [cuoi(P2), 0.25, 5.6, 1, 3.5], [cuoi(P3), 0.29, 0.4, 1, 3.4], [choi(A[1], 1), 0.19, 3.7, 1, 3.6], [choi(A[3], -1), 0.23, 2.2, 0, 0], [choi(A[5], 1), 0.2, 0.6, 0, 0], [choi(B[1], -1), 0.18, 2.6, 0, 0], [choi(B[3], 1), 0.21, 3.2, 1, 3], [choi(D[1], -1), 0.25, 0, 1, 3.9]].forEach((x) => than(...x));
   return C.xong();
 }
-/** Bốn cây của vườn cũ: gừng, bạc hà, cam thảo, diếp cá; đưa về đúng cỡ thật. */
+/** Lá chét của bản nhẹ: hình bầu dục bốn tam giác, gập nhẹ theo gân giữa. */
+const chetNhe = (L, W) => { const g = new THREE.BufferGeometry(), w = W / 2; g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, -w, 0.1, -L * 0.42, w, 0.1, -L * 0.42, -w * 0.72, 0.06, -L * 0.74, w * 0.72, 0.06, -L * 0.74, 0, -0.05, -L], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0.5, 0, 0, 0.42, 1, 0.42, 0.14, 0.74, 0.86, 0.74, 0.5, 1], 2)); g.setIndex([0, 2, 1, 1, 2, 4, 1, 4, 3, 3, 4, 5]); g.computeVertexNormals(); return g; };
+/** Vỏ rễ nhăn dọc: đẩy đỉnh ống theo pháp tuyến thành các rãnh chạy dọc, hơi vặn. */
+function nhanDoc(g, seg, canh, r, ph = 0) {
+  const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i <= seg; i++) for (let j = 0; j <= canh; j++) { const k = i * (canh + 1) + j, a = (j % canh) / canh * 6.2832, t = i / seg, d = r * (0.07 * sin(a * 7 + 1.4 * sin(t * 9 + ph)) + 0.055 * sin(a * 12 - t * 6 + ph) + 0.05 * sin(t * 31 + ph + 2 * sin(a + ph))); p.setXYZ(k, p.getX(k) + n.getX(k) * d, p.getY(k) + n.getY(k) * d, p.getZ(k) + n.getZ(k) * d); }
+  g.computeVertexNormals(); return g;
+}
+/** Mặt cắt rễ cam thảo: ruột vàng, tia toả tròn, vòng tầng phát sinh, lõi nhỏ hình sao, viền vỏ nâu. */
+let _catRe; function matCatRe() {
+  if (_catRe) return _catRe; const S = 256, c = document.createElement('canvas'), h = S / 2, x = (c.width = c.height = S, c.getContext('2d')), r = rng('cat re'); x.fillStyle = '#e6cc78'; x.fillRect(0, 0, S, S);
+  for (let i = 0; i < 150; i++) { const a = i / 150 * 6.2832 + r() * 0.03, u = r() > 0.5; x.strokeStyle = u ? 'rgba(255,244,190,0.55)' : 'rgba(165,120,45,0.42)'; x.lineWidth = 0.8 + r() * 1.4; x.beginPath(); x.moveTo(h + cos(a) * h * 0.12, h + sin(a) * h * 0.12); x.lineTo(h + cos(a) * h * 0.95, h + sin(a) * h * 0.95); x.stroke(); }
+  x.strokeStyle = 'rgba(150,105,40,0.75)'; x.lineWidth = 3; x.beginPath(); x.arc(h, h, h * 0.7, 0, 7); x.stroke(); x.strokeStyle = '#6a4027'; x.lineWidth = 15; x.beginPath(); x.arc(h, h, h - 6, 0, 7); x.stroke(); x.fillStyle = '#8a5f28'; x.beginPath(); for (let i = 0; i < 10; i++) { const q = i % 2 ? 5 : 14; x.lineTo(h + cos(i * 0.628) * q, h + sin(i * 0.628) * q); } x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (_catRe = new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, side: THREE.DoubleSide }));
+}
+/** Cam thảo bắc: thân đứng, lá kép lông chim lẻ mọc cách, lá chét bầu dục; chùm hoa tím hồng trên cuống dài ở kẽ lá; chùm quả nhọn cong; rễ dài vỏ nâu đỏ nhăn dọc, ruột vàng. */
+function camThao(M, c, id) {
+  const C = new Cay(M), rnd = rng(id), nhe = M.nhe, don = (geo, mau) => [{ geo: gom([{ geo, mat: { color: new THREE.Color(mau) } }], 0, true), mat: chatChung }], ma = (p, th, k, ng = 0) => new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromAxisAngle(UP, -th).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), ng)), V(k, k, k));
+  // ── lá (cm): cuống chung cong, các đôi lá chét mọc đối, một lá chét ở ngọn
+  const xanh = (mau, sac) => { const m = leafMat(mau, { n: 8, vein: 'rgba(200,225,150,0.3)', rough: 0.4, coat: 0.18, lung: 0.3, trans: 0.24 }); m.color.setRGB(...sac); m.emissive.setRGB(...sac); return m; };
+  const laKep = (doi, Lr, k, ang, ph) => { const sp = spine(Lr, ang), r = rng(`la ${ph}`), la = [], q = (t) => { const w = sp(t); return V(0, w.y, -w.r); };
+    const chet = (t, e, kk) => { const L = 3.1 * k * kk, W = L * 0.54, g = nhe ? chetNhe(L, W) : petal({ L, W, claw: 0.16, m: 0.44, e: 0.1, er: 0.05, ek: 1.15, ang: [[0, 80], [0.5, 92], [1, 104]], cup: 0.16, crisp: 0.002, wave: 0.05, pleat: 0.004, nu: 15, nv: 6, ph: ph * 20 + t * 9 + e }), a = sp(t).a, o = q(t); if (e) g.rotateZ(-e * (0.1 + r() * 0.16)); g.translate(0, 0, -0.16); g.rotateY(-e * (72 - 24 * t + (r() - 0.5) * 10) * RAD); g.rotateX(PI / 2 - a); g.translate(o.x, o.y, o.z); la.push(g); };
+    for (let i = 0; i < doi; i++) { const t = 0.24 + 0.68 * i / (doi - 1), kk = 0.78 + 0.26 * sin(PI * (0.15 + 0.7 * i / (doi - 1))); chet(t, 1, kk); chet(t + 0.012, -1, kk); } chet(1, 0, 1.02);
+    const cu = ong([0, 0.33, 0.66, 1].map(q), (t) => 0.085 * (1.15 - 0.55 * t), nhe ? 3 : 16, nhe ? 3 : 7); return { la: merge(la), cu }; };
+  if (!nhe) chiTiet(0.55); const LA = [[5, 11.5, 1, [[0, 36], [0.5, 62], [1, 84]]], [6, 14.5, 1, [[0, 42], [0.5, 72], [1, 98]]], [6, 13.5, 0.94, [[0, 28], [0.5, 52], [1, 74]]], [4, 5.6, 0.5, [[0, 24], [0.5, 44], [1, 66]]]].map(([d, L, k, a], i) => { const { la, cu } = laKep(d, L, k, a, i + 1), non = i === 3; return nhe ? [...don(la, ['#3f7d2f', '#38732b', '#478636', '#86b34c'][i]), ...don(cu, '#7f9a4a')] : [{ geo: la, mat: xanh(non ? '#8cbb50' : i === 1 ? '#44853a' : '#4b8e3c', non ? [0.6, 0.8, 0.46] : [0.46, 0.76, 0.4]) }, { geo: cu, mat: tissue({ color: '#86a04e' }) }]; });
+  // ── chùm hoa (cm): cuống trần rồi hoa đậu xếp xoắn dày, dưới nở trước, ngọn còn nụ
+  const chum = (n, tran, dai) => { const co = [], tr = [], dai2 = [], truc = ong([[0, 0, 0], [0.1, (tran + dai) * 0.5, 0], [0, tran + dai, 0]], (t) => 0.09 * (1.1 - 0.6 * t), nhe ? 3 : 14, nhe ? 3 : 7);
+    for (let i = 0; i < n; i++) { const t = i / (n - 1), th = i * 137.5, y = tran + dai * t, k = lerp(1.1, 0.42, t ** 1.5), no = t < 0.68, a = lerp(74, 26, t); const dat = (g, ds) => { g.rotateX((90 - a) * RAD); ds.push(placed(g, th, 0.1, y, k)); };
+      if (nhe) { const g = chetNhe(1.7, 0.9); dat(g, co); dai2.push(placed(blob(0.2, 0.2, 0.36, [0, 0, -0.3], 4).rotateX((90 - a) * RAD), th, 0.1, y, k)); continue; }
+      dat(tube_(0.24, 0.62), dai2); // đài hình ống
+      if (no) { const c = petal({ L: 1.35, W: 0.95, claw: 0.4, m: 0.6, e: 0.6, er: 0.2, ek: 2.2, ang: [[0, 88], [0.45, 74], [1, 28]], cup: -0.18, fold: 0.18, nu: 7, nv: 5, ph: i }); c.translate(0, 0.08, -0.4); dat(c, co); for (const e of [-1, 1]) { const w = petal({ L: 1.15, W: 0.42, claw: 0.35, m: 0.6, e: 0.5, er: 0.2, ek: 2, ang: [[0, 92], [1, 84]], cup: 0.2, nu: 5, nv: 3, ph: i + e }); w.rotateZ(e * 1.15); w.translate(e * 0.13, -0.02, -0.4); dat(w, tr); } }
+      else { dat(blob(0.17, 0.19, 0.5, [0, 0, -0.72], 7), co); } }
+    const m = (mau) => ({ color: new THREE.Color(mau) }); return nhe ? [{ geo: gom([{ geo: merge(co), mat: m('#e294e2') }, { geo: merge([truc, ...dai2]), mat: m('#7d8c52') }], 0, true), mat: chatChung }] : [{ geo: merge(co), mat: tissue({ tex: { stops: [[0, '#f2dcec'], [0.35, '#d99ad6'], [1, '#b765bd']], veins: 9, vein: 'rgba(130,50,140,0.35)' }, glow: 0.2 }) }, { geo: merge(tr), mat: tissue({ color: '#e6bde2', glow: 0.2 }) }, { geo: merge([truc, ...dai2]), mat: tissue({ color: '#84935a' }) }]; };
+  const tube_ = (r, L) => ong([[0, 0, 0], [0, 0.03, -L * 0.5], [0, 0.05, -L]], (t) => r * (0.45 + 0.55 * min(1, t * 2.2)), 5, 7);
+  const HOA = [chum(nhe ? 15 : 34, 4.4, 5), chum(nhe ? 12 : 26, 3.4, 3.8)];
+  const quaDau = (() => { const L = [], n = nhe ? 7 : 11, tr = ong([[0, 0, 0], [0, 4.2, 0]], 0.1, 3, nhe ? 3 : 7); for (let i = 0; i < n; i++) { const g = ong([[0, 0, 0], [0, 0.1, -0.9], [0, 0.55, -1.9], [0, 1.45, -2.7]], (t) => 0.04 + 0.3 * sin(PI * min(1, t * 0.93 + 0.06)) ** 0.8 * (nhe ? 1 : 1 + 0.12 * sin(t * 34)), nhe ? 4 : 26, nhe ? 4 : 10); g.scale(0.62, 1, 1); L.push(placed(g, i * 137.5, 0.05, 2.5 + 1.7 * i / n, 0.8 + 0.3 * rnd())); } return nhe ? don(merge([tr, ...L]), '#8f7a45') : [{ geo: merge(L), mat: tissue({ color: '#94814a', rough: 0.9, bump: 1.4 }) }, { geo: tr, mat: tissue({ color: '#84935a' }) }]; })();
+  chiTiet(1);
+  // ── thân (m): mọc từ một cổ rễ, nhiều thân đứng, có cành ngắn mang lá
+  const THAN = { color: '#ffffff', rough: 0.7, tex: { stops: [[0, '#8a6a44'], [0.18, '#8d8a50'], [1, '#86a850']], veins: 9, parallel: true, vein: 'rgba(80,70,30,0.2)' } }, X = (th) => V(sin(th), 0, -cos(th));
+  const than = (goc, H, huong, xoe, n, chinh) => { const P = [], D = X(huong); for (let i = 0; i <= n; i++) { const t = i / n, zz = (i % 2 ? 1 : -1) * 0.0035 * (i ? 1 : 0) * (chinh ? 1 : 0.6); P.push(goc.clone().add(V(D.x * xoe * t ** 1.4 + D.z * zz, H * t, D.z * xoe * t ** 1.4 - D.x * zz))); }
+    const r0 = chinh ? 0.0044 : 0.0021; C.them(ong(chinh ? [goc.clone().add(V(-goc.x * 0.6, -0.03, -goc.z * 0.6)), ...P] : P, (t) => r0 * (1.1 - 0.72 * t), nhe ? n + 1 : n * 5, nhe ? 4 : 9), chinh ? '#86924c' : '#86a850', chinh ? THAN : {});
+    const lech = rnd() * 6.283; for (let i = chinh ? 2 : 1; i <= n; i++) { const t = i / n, p = P[i], th = lech + i * 2.4 + (rnd() - 0.5) * 0.4, dinh = i === n; if (dinh) { C.dat(LA[3], ma(p, th, 0.0115, 0)); C.dat(LA[3], ma(p, th + 2.4, 0.0085, 0.3)); C.dat(LA[3], ma(p, th + 4.6, 0.0055, 0.55)); break; }
+      const k = (chinh ? 0.72 + 0.42 * sin(PI * (0.12 + 0.72 * t)) : 0.78) * (0.9 + 0.2 * rnd()) * (i === n - 1 ? 0.5 : i === n - 2 ? 0.7 : 1); C.dat(LA[Math.floor(rnd() * 2.99)], ma(p, th, 0.01 * k, (rnd() - 0.45) * 0.25));
+      if (!chinh) continue; if (t > 0.42 && (i + (lech > 3 ? 1 : 0)) % 2) C.dat(HOA[t > 0.75 ? 1 : 0], new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(UP, X(th + 0.25).multiplyScalar(0.62).add(UP).normalize()), V(0.01, 0.01, 0.01).multiplyScalar(0.92 + 0.2 * rnd())));
+      else if (t > 0.25 && t < 0.5 && rnd() < 0.5) C.dat(quaDau, new THREE.Matrix4().compose(p, new THREE.Quaternion().setFromUnitVectors(UP, X(th + 0.3).multiplyScalar(0.8).add(UP).normalize()), V(0.01, 0.01, 0.01)));
+      if (t > 0.15 && t < 0.72 && i % 3 === 0) than(p, 0.1 + 0.09 * rnd(), th + 0.3, 0.07 + 0.05 * rnd(), 4, false); } };
+  [[0, 0, 0.62, 0.4, 0.03], [0.02, 0.012, 0.56, 1.9, 0.16], [-0.02, 0.012, 0.6, 4.4, 0.15], [0.004, -0.02, 0.5, 0.1, 0.17], [-0.006, 0.022, 0.46, 3.2, 0.16]].forEach(([x, z, H, h, xo]) => than(V(x, 0.004, z), H, h, xo, H > 0.55 ? 17 : 14, true));
+  // ── rễ: cổ rễ, rễ cái dài, rễ bên và thân ngầm; ba đầu cắt ngang cho thấy ruột vàng
+  const VO = { color: '#ffffff', rough: 0.95, bump: 1.6, tex: { stops: [[0, '#5e3521'], [0.5, '#79452b'], [1, '#6a3c26']], veins: 15, parallel: true, vein: 'rgba(35,16,8,0.5)' } }, cat = [];
+  const re = (pts, r0, r1, ph, cutt) => { const cv = new THREE.CatmullRomCurve3(pts.map((p) => V(...p))), seg = nhe ? 10 : 70, canh = nhe ? 5 : 30, g = ong(pts, (t) => lerp(r0, r1, t ** 0.8), seg, canh); if (!nhe) nhanDoc(g, seg, canh, r0, ph); C.them(g, '#6f4029', VO); if (cutt) { const d = new THREE.CircleGeometry(r1 * 0.99, nhe ? 6 : 36); d.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 0, 1), cv.getTangent(1))); const e = cv.getPoint(1); d.translate(e.x, e.y, e.z); cat.push(d); } if (!nhe) reCon(C, (s) => cv.getPointAt(0.15 + 0.8 * s), 9, 0.06, '#8a5a3c', rnd, 0.0007); return cv; };
+  C.them(blob(0.027, 0.016, 0.025, [0, -0.006, 0], nhe ? 6 : 26), '#6f4029', VO);
+  re([[0, 0, 0], [0.004, -0.12, 0.004], [-0.01, -0.26, 0.012], [0.012, -0.44, 0.05]], 0.0175, 0.0105, 0, true); re([[0.004, -0.02, 0.002], [0.08, -0.05, 0.03], [0.17, -0.062, 0.075], [0.235, -0.075, 0.15]], 0.0115, 0.0085, 2, true); re([[-0.004, -0.05, 0.002], [-0.055, -0.11, 0.025], [-0.12, -0.19, 0.05], [-0.15, -0.29, 0.1]], 0.0115, 0.0078, 4, true); re([[0.002, -0.17, 0.006], [0.05, -0.25, 0.0], [0.085, -0.36, -0.02], [0.09, -0.47, -0.02]], 0.007, 0.0012, 1); re([[-0.002, -0.02, -0.004], [-0.08, -0.05, -0.05], [-0.18, -0.06, -0.08]], 0.008, 0.0015, 5);
+  C.dat(nhe ? don(merge(cat), '#e2c566') : [{ geo: merge(cat), mat: matCatRe() }], new THREE.Matrix4()); return C.xong();
+}
+/** Cây của vườn cũ: gừng, bạc hà; đưa về đúng cỡ thật. */
 function vuonCu(M, c) {
   const { g } = buildHerb(c.cu); g.updateMatrixWorld(true); const K = new THREE.Matrix4().makeScale(c.s, c.s, c.s); if (!M.nhe) { g.applyMatrix4(K); const n = new THREE.Group(); n.add(g); return n; }
   const ds = []; g.traverse((m) => { if (m.isMesh) ds.push({ geo: m.geometry.clone().applyMatrix4(m.matrixWorld), mat: m.material }); }); let e = 0.012, geo; for (;;) { geo = gom(ds, e, true); if (soTG(geo) < c.ns || e > 0.09) break; geo.dispose(); e *= 1.3; } geo.applyMatrix4(K);
@@ -329,7 +398,7 @@ const CAY = {
   'cuc-hoa-vang': [thao, { mau: 'cuc-hoa-vang:canh', H: 0.7, n: 8, nRo: 5, R: 0.26, chia: 0.08, thap: 0.7, mauThan: '#75854e', ns: 3200, to: 1.6, la: { kieu: 'sole', buoc: 0.03, tu: 0.05, k0: 1.15, k1: 1.05 }, re: (C, r, [g], rnd) => { reCoc(C, r, 0.18, V_NAU, rnd, g, 8); reChum(C, r * 0.9, 0.2, V_NAU, rnd, g, 22); } }],
   'cai-canh': [thao, { mau: 'cai-canh:canh', H: 0.85, n: 6, nRo: 5, R: 0.2, chia: 0.42, thap: 0.74, mauThan: '#8fb35c', ns: 2200, to: 2.6, la: { kieu: 'sole', buoc: 0.055, tu: 0.02, k0: 6, k1: 1.6, ns: 160 }, re: (C, r, [g], rnd) => reCoc(C, r * 1.15, 0.2, '#efe6cc', rnd, g, 12) }],
   // đất cát khô
-  'cam-thao': [vuonCu, { cu: 'licorice', s: 0.33, ns: 15000 }],
+  'cam-thao': [camThao, {}],
   'dua-can': [thao, { mau: 'dua-can:canh', H: 0.42, n: 9, nRo: 6, R: 0.17, chia: 0.07, thap: 0.66, mauThan: '#8a8c5a', ns: 2200, to: 1.6, la: { kieu: 'doi', buoc: 0.028, tu: 0.06, k0: 1, k1: 1.05 }, re: (C, r, [g], rnd) => reCoc(C, r, 0.2, '#cbb383', rnd, g, 12) }],
   // ao và bờ ao
   sen: [sen, { nuoc: 0.42 }],
@@ -362,6 +431,25 @@ export function dungCay(id, { ro = false, tong = 700000, thua = 1 } = {}) {
   try { g = f(M, c, id); } finally { chiTiet(1); vanNhe(false); if (!ro) { M.kho.clear(); } }
   g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g); return { g, top: b.max.y, depth: -b.min.y, rong: max(b.max.x, -b.min.x, b.max.z, -b.min.z), hop: b };
 }
+/** Lưới thưa hơn cho cây đứng xa: gộp các đỉnh cùng ô `o` mét và cùng hướng mặt. Dùng lại đỉnh cũ nên không tốn thêm bộ nhớ. */
+export function gomLuoi(geo, o) {
+  if (geo.groups.length > 1 || !geo.attributes.normal) return geo; const p = geo.attributes.position, n = geo.attributes.normal, N = p.count, ve = new Uint32Array(N), kho = new Map(); geo.computeBoundingBox(); const b = geo.boundingBox.min; { const k = geo.boundingBox.max.clone().sub(b).toArray().sort((x, y) => y - x); o = min(o, k[0] / 4, k[1] / 2.2); } // cánh hoa, lá nhỏ vẫn giữ đủ bề ngang
+  for (let i = 0; i < N; i++) { const k = (((p.getX(i) - b.x) / o + 0.5) | 0) + (((p.getY(i) - b.y) / o + 0.5) | 0) * 2048 + (((p.getZ(i) - b.z) / o + 0.5) | 0) * 4194304 + ((n.getX(i) > 0 ? 1 : 0) + (n.getY(i) > 0 ? 2 : 0) + (n.getZ(i) > 0 ? 4 : 0)) * 8589934592, j = kho.get(k); if (j === undefined) { kho.set(k, i); ve[i] = i; } else ve[i] = j; }
+  const cu = geo.index, m = cu ? cu.count : N, moi = []; for (let i = 0; i < m; i += 3) { const x = ve[cu ? cu.getX(i) : i], y = ve[cu ? cu.getX(i + 1) : i + 1], z = ve[cu ? cu.getX(i + 2) : i + 2]; if (x !== y && y !== z && x !== z) moi.push(x, y, z); }
+  if (moi.length > m * 0.9) return geo; const g = new THREE.BufferGeometry(); for (const t in geo.attributes) g.setAttribute(t, geo.attributes[t]); g.setIndex(moi); return g;
+}
+/** Cỡ ô tính theo mét thật: lá, hoa lặp lại thì mẫu gốc nhỏ to tuỳ loại nên phải chia cho độ phóng trung bình của chúng. */
+export function luoiXa(m, o) {
+  if (!m.isInstancedMesh) return gomLuoi(m.geometry, o); let t = 0; const n = min(m.count, 40), v = new THREE.Vector3(); for (let i = 0; i < n; i++) { m.getMatrixAt(i, nhanCay.t); v.setFromMatrixScale(nhanCay.t); t += max(v.x, v.y, v.z); } return gomLuoi(m.geometry, o / (t / n || 1));
+}
+/** Trồng thêm nhiều cây cùng loài trong một lệnh vẽ. ds: ma trận đặt từng cây; o: cỡ ô gộp lưới (m). */
+export function nhanCay(goc, ds, o) {
+  const g = new THREE.Group(), nguoc = new THREE.Matrix4(), A = new THREE.Matrix4(), B = new THREE.Matrix4(), c = new THREE.Color(); goc.updateMatrixWorld(true); nguoc.copy(goc.matrixWorld).invert();
+  goc.traverse((m) => { if (!m.isMesh || !m.visible) return; const k = m.isInstancedMesh ? m.count : 1, I = new THREE.InstancedMesh(luoiXa(m, o), m.material, k * ds.length); A.multiplyMatrices(nguoc, m.matrixWorld); let i = 0;
+    for (const d of ds) for (let j = 0; j < k; j++) { B.multiplyMatrices(d, A); if (m.isInstancedMesh) { m.getMatrixAt(j, nhanCay.t); B.multiply(nhanCay.t); if (m.instanceColor) { m.getColorAt(j, c); I.setColorAt(i, c); } } I.setMatrixAt(i++, B); }
+    I.castShadow = m.castShadow; I.receiveShadow = m.receiveShadow; I.renderOrder = m.renderOrder; I.raycast = () => {}; I.computeBoundingSphere(); I.userData = { k, n: ds.length }; g.add(I); }); return g;
+}
+nhanCay.t = new THREE.Matrix4();
 /** Bỏ vân của mẫu đã đóng. */
 export const donVan = () => clearTex();
 export { chatChung };

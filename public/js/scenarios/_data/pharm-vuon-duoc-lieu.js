@@ -64,7 +64,7 @@ const CONG_DUNG = {
 const THEM = {
   gung: { ten: 'Gừng', la: 'Zingiber officinale Roscoe', ho: 'Zingiberaceae', hoVi: 'họ Gừng', boPhanDung: 'Thân rễ' },
   'bac-ha': { ten: 'Bạc hà', la: 'Mentha arvensis L.', ho: 'Lamiaceae', hoVi: 'họ Bạc hà', boPhanDung: 'Lá' },
-  'cam-thao': { ten: 'Cam thảo', la: 'Glycyrrhiza uralensis Fisch.', ho: 'Fabaceae', hoVi: 'họ Đậu', boPhanDung: 'Rễ' },
+  'cam-thao': { ten: 'Cam thảo bắc', la: 'Glycyrrhiza uralensis Fisch.', ho: 'Fabaceae', hoVi: 'họ Đậu', boPhanDung: 'Rễ' },
   'diep-ca': { ten: 'Diếp cá', la: 'Houttuynia cordata Thunb.', ho: 'Saururaceae', hoVi: 'họ Lá giấp', boPhanDung: 'Lá' },
 };
 const HOA = Object.fromEntries(PHARM_PHAN_TICH_HOA.map((x) => [x.id, x]));
