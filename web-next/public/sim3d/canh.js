@@ -6,7 +6,7 @@
 // Trục +Y là chiều mọc của cành; mỗi hoa lấy từ mẫu hoa đơn ở flowers.js, giảm
 // lưới, dùng chung hình và chất liệu nên cả cành vẫn nhẹ.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, petal, tube, teeth, sweep, blob, merge, tissue, mesh, leafMat, rng, lerp, chiTiet, mucChiTiet, thuyLa, uon, laSenMat, lathe, spine, grid } from './botany.js';
+import { THREE, laCa, laCaMat, petal, tube, teeth, sweep, blob, merge, tissue, mesh, leafMat, rng, lerp, chiTiet, mucChiTiet, thuyLa, uon, laSenMat, lathe, spine, grid } from './botany.js';
 import { Bloom, FLOWERS, green, sen as hoaSen } from './flowers.js';
 
 const RAD = Math.PI / 180, V = (p) => new THREE.Vector3(...p);
@@ -114,11 +114,10 @@ function duaCan() {
   return b.cuong([[[0, 1, 0], q[0], d1], [[0, -2.2, 0], q[1], d2], [[0, -2.2, 0], q[2], d3]], 0.05, T);
 }
 function caDocDuoc() {
-  const b = new Canh({ tilt: 4, dir: [0, 0.36, 1] }), F = khuon('ca-doc-duoc', 0.6), M = laMat('#3f612a', { n: 5, rough: 0.6, coat: 0.05, vein: 'rgba(186,190,140,0.38)' }), T = xanh(0x5d4766, { rough: 0.5 });
+  const b = new Canh({ tilt: 4, dir: [0, 0.36, 1] }), F = khuon('ca-doc-duoc', 0.6), M = laCaMat(), Mv = laCaMat('#4d7f3a'), T = xanh(0x65664a, { rough: 0.55 });
   b.truc([[0, -17, 0], [0.2, -8, 0], [0, 0, 0]], (t) => 0.7 - 0.15 * t, T).truc([[0, -0.4, 0], [-3.4, 3, -0.6], [-7.6, 9, -1.4], [-9.4, 13.4, -1.6]], (t) => 0.46 - 0.2 * t, T).truc([[0, -0.4, 0], [3.4, 2.6, -0.8], [7.8, 7.6, -1.8], [10, 12, -2]], (t) => 0.46 - 0.2 * t, T);
-  const o = { crisp: 0.008, wave: 0.03, thuy: [3.4, 0.17], ruf: 0.03, claw: 0.5, m: 0.32, e: 0.1, er: 0.04, rp: 0.14, col: 0x7a6a72, cong: 52, nu: 50, nv: 16 };
-  b.la(M, { ...o, L: 13, W: 8.6, pet: 4, th: 240, y: -8, a: 58 }).la(M, { ...o, L: 12, W: 8, pet: 3.6, th: 118, y: -5, a: 60 }).la(M, { ...o, L: 9, W: 5.6, pet: 2.6, th: 185, y: -1.4, r: 0.3, a: 78 })
-    .la(M, { ...o, L: 9, W: 5.4, pet: 2.4, th: 262, y: 9, x: -7.6, z: -1.4, a: 46 }).la(M, { ...o, L: 8.4, W: 5, pet: 2.2, th: 92, y: 7.6, x: 7.8, z: -1.8, a: 48 }).la(M, { ...o, L: 11, W: 7, pet: 3, th: 30, y: -10.5, a: 56 }).la(M, { ...o, L: 6, W: 3.4, pet: 1.6, th: 300, y: 5.4, x: -5.4, z: -1, a: 40 });
+  // lá hình trứng, gốc lệch, răng thưa nhọn, cuống dài, phiến hơi rủ
+  [[14, 10, 5.4, 240, -8], [13, 9.4, 5, 118, -5], [9, 6.4, 3.4, 185, -1.4], [9.6, 6.8, 3.4, 262, 9, -7.6, -1.4], [9, 6.2, 3.2, 92, 7.6, 7.8, -1.8], [12, 8.6, 4.4, 30, -10.5], [6.4, 4.2, 2, 300, 5.4, -5.4, -1]].forEach(([L, W, pet, th, y, x = 0, z = 0], i) => b.laUon(L < 9.5 ? Mv : M, { geo: laCa(L, W, { ph: i * 1.9, lech: i % 2 ? 0.12 : -0.12 }), L, ang: [[0, 74], [0.4, 92], [1, 118]], nga: 50 * Math.sin(th * RAD), pet, th, y, x, z, r: 0.3, rp: 0.14, col: 0x8a9560, mang: 0.12 }));
   const bud = nuHoa({ r: 0.8, L: 6, m: 0.35, xoan: 1.2, y0: 3.4, tex: vang([[0, '#dbe6b4'], [1, '#f2f1e2']], 'rgba(160,175,120,0.25)'), dai: { prof: [[0.34, 0], [0.82, 0.5], [0.9, 2.6], [0.88, 5.2]], sau: 0.18, mat: green('#6f9550', '#93b56a') } });
   b.dat('hoa', F, [0.2, 0.9, 0.5], [0.04, 1, 0.16]).dat('nu', bud, [-9.4, 14.1, -1.6], [-0.15, 1, 0.15], 0.85).dat('nu', bud, [10, 12.6, -2], [0.2, 1, 0.1], 0.55);
   return b.cuong([[[0, -0.3, 0.1], [0.2, 0.9, 0.5], [0.04, 1, 0.16]], [[-9.3, 13, -1.6], [-9.4, 14.3, -1.6], [-0.15, 1, 0.15]], [[9.9, 11.7, -2], [10, 12.8, -2], [0.2, 1, 0.1]]], 0.26, T);

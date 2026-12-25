@@ -31,7 +31,7 @@ function goc(id, bo, y0, boLa) {
   return b;
 }
 /** Quả làm khuôn: gốc ở (0,0,0), đỉnh quả theo +Y. giu: các phần cần giữ; mo: độ bung của mảnh vỏ (0–1); son: đổi chất liệu theo tên phần; loc: chọn theo thứ tự. */
-function quaK(id, { giu, k = 0.45, mo = 0, son = {}, loc, dy = 0 } = {}) {
+export function quaK(id, { giu, k = 0.45, mo = 0, son = {}, loc, dy = 0 } = {}) {
   const c0 = mucChiTiet(); chiTiet(k * c0); const b = FLOWERS[id](); chiTiet(c0); const G = new Map(), L = new THREE.Matrix4(); if (b.treo) L.makeRotationX(PI); L.premultiply(new THREE.Matrix4().makeTranslation(0, dy, 0));
   b.organs.forEach((o, i) => { const g = o.userData.organ; if ((giu && !giu.includes(g.part)) || (loc && !loc(g, i))) return;
     if (mo && g.quay) o.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), g.quay * mo * RAD));
@@ -59,7 +59,7 @@ function duaCan() {
   return treo(b, [['qua-chin', xoayY(chin, 78), [0, -4.8, 0], [-0.75, -4.1, 0.75], [-0.5, 1, 0.5]], ['qua-non', xoayY(non, 60), [0, -2.2, 0], [0.5, -1.7, 0.85], [0.7, 0.9, 0.8], 0.95], ['qua-non', xoayY(non, 90), [0, 0.9, 0], [0.05, 1.7, 0.12], [-0.1, 1, 0.12], 0.72]], 0.055, T);
 }
 function caDocDuoc() { // cuống cong xuống nên quả rủ; quả ở chạc dưới chín trước
-  const b = goc('ca-doc-duoc:canh', ['cuong'], -9.5, -1.4), T = xanh(0x6d5a62, { rough: 0.55 }), n = ngon(laMat('#4a7030', { n: 5, rough: 0.6, coat: 0.05 }), { L: 3.6, W: 1.7, r: 0.24 }), chin = quaK('ca-doc-duoc:qua-gia', { giu: ['manh-vo', 'vach', 'hat', 'dai'], k: 0.6 }), non = quaK('ca-doc-duoc:qua', { giu: ['manh-vo', 'dai'], k: 0.55 });
+  const b = goc('ca-doc-duoc:canh', ['cuong'], -9.5, -1.4), T = xanh(0x6f7050, { rough: 0.55 }), n = ngon(laMat('#4a7030', { n: 5, rough: 0.6, coat: 0.05 }), { L: 3.6, W: 1.7, r: 0.24 }), chin = quaK('ca-doc-duoc:qua-gia', { giu: ['manh-vo', 'vach', 'hat', 'dai'], k: 0.6 }), non = quaK('ca-doc-duoc:qua', { giu: ['manh-vo', 'dai'], k: 0.55 });
   b.dat('choi-la', n, [-9.4, 13.2, -1.6], [-0.35, 1, 0.1]).dat('choi-la', n, [10, 11.8, -2], [0.4, 1, 0.1]);
   return treo(b, [['qua-chin', chin, [0, -0.3, 0.2], [0.3, -0.9, 3], [0.05, -0.62, 1], 1.1], ['qua-non', non, [-5.6, 6, -1], [-5.3, 4.9, 1.5], [-0.05, -1, 0.35], 1], ['qua-non', non, [7.4, 7.1, -1.7], [7.5, 6.2, 0.7], [0.08, -1, 0.35], 0.85], ['qua-non', non, [-9.4, 13.3, -1.6], [-9.9, 13, 0.1], [-0.3, -1, 0.5], 0.45]], 0.2, T);
 }

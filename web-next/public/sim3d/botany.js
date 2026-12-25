@@ -475,6 +475,42 @@ export function laDauMat(base = '#3f7430', opt = {}) {
   const t = texCache.get(key), k = opt.bump ?? 0.9;
   return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(k, k), color: opt.color ?? 0xb4d49a, roughness: opt.rough ?? 0.42, side: THREE.DoubleSide, trans: 0.3, lung: 0.3, clearcoat: opt.coat ?? 0.35, clearcoatRoughness: 0.35, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.02, envMapIntensity: 0.8 });
 }
+// Mép lá cà độc dược: mỗi bên ba, bốn răng to, thưa, nhọn; giữa hai răng lõm vào
+const MEP_CA = [[0, 0], [0.26, -0.015], [0.58, 0.035], [0.85, 0.13], [1, 0.26], [0.86, 0.34], [0.8, 0.42], [0.85, 0.53], [0.62, 0.6], [0.53, 0.67], [0.53, 0.76], [0.32, 0.83], [0.2, 0.89], [0.09, 0.95], [0, 1]];
+/** Điểm trên mép, t từ 0 (gốc) tới 1 (ngọn); mỗi đoạn hơi võng vào để răng nhọn. */
+const mepCa = (t) => { const n = MEP_CA.length - 1, i = Math.min(n - 1, Math.floor(t * n)), k = t * n - i, a = MEP_CA[i], b = MEP_CA[i + 1], v = (i > 3 ? -0.016 : 0.02) * Math.sin(k * Math.PI); return [lerp(a[0], b[0], k) + v * 2, lerp(a[1], b[1], k)]; };
+/** Lá cà độc dược: hình trứng, gốc lệch, răng thưa. Dựng phẳng để uốn bằng uon. */
+export function laCa(L, W, { lech = 0.12, gon = 0.035, ph = 0 } = {}) {
+  const nz = CT < 0.3 ? 1 : 4, N = (MEP_CA.length - 1) * nz, M = luoi(10, 2), pos = [], uv = [], idx = [];
+  for (const s of [-1, 1]) {
+    const k = s > 0 ? 1 : 1 - Math.abs(lech), goc = pos.length / 3, tut = (s > 0) === (lech > 0) ? 0 : 0.045;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, p = mepCa(t), X = p[0] * W / 2 * k, Y = (p[1] + tut * Math.sin(Math.min(1, p[0]) * Math.PI) * (1 - p[1])) * L, m = Math.max(0, Y - 0.5 * X);
+      for (let j = 0; j <= M; j++) { const q = j / M, y = lerp(m, Y, q); pos.push(s * X * q, W * (0.05 * Math.sin(q * Math.PI) + gon * q * q * (Math.sin(t * 10 + ph + s * 1.7) + 0.4 * Math.sin(t * 23 + ph * 2))), -y); uv.push(s * p[0] * q / 2 / 1.08 + 0.5, (y / L + 0.04) / 1.06); }
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = goc + i * (M + 1) + j, b = a + M + 1; if (s > 0) idx.push(a, a + 1, b, a + 1, b + 1, b); else idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/** Vân lá cà độc dược: gân giữa to, năm, sáu đôi gân bên chạy ra đầu răng, mạng gân nhỏ. */
+export function laCaMat(base = '#3a6733', opt = {}) {
+  const key = 'laca' + base; if (!texCache.has(key)) {
+    const S = 1024, a = canvas(S), b = canvas(S), x = a.getContext('2d'), z = b.getContext('2d', { willReadFrequently: true }), rnd = rng(key), X = (u) => (u / 2 / 1.08 + 0.5) * S, Y = (v) => (1 - (v + 0.04) / 1.06) * S;
+    x.fillStyle = base; x.fillRect(0, 0, S, S); z.fillStyle = '#8a8a8a'; z.fillRect(0, 0, S, S); x.lineCap = z.lineCap = 'round';
+    for (let i = 0; i < 260; i++) { const px = rnd() * S, py = rnd() * S, r = 20 + rnd() * 90, q = x.createRadialGradient(px, py, 0, px, py, r), c = rnd() > 0.5 ? '180,215,130' : '0,28,14'; q.addColorStop(0, `rgba(${c},0.06)`); q.addColorStop(1, `rgba(${c},0)`); x.fillStyle = q; x.fillRect(px - r, py - r, 2 * r, 2 * r); }
+    const net = (p, w0, w1, k) => { for (let i = 1; i < p.length; i++) { const w = lerp(w0, w1, i / p.length); for (const [c, st, m] of [[x, `rgba(14,40,18,${0.16 * k})`, 3.4], [x, `rgba(190,212,140,${0.72 * k})`, 1], [z, `rgba(0,0,0,${0.24 * k})`, 5], [z, `rgba(0,0,0,${0.28 * k})`, 2]]) { c.strokeStyle = st; c.lineWidth = w * m; c.beginPath(); c.moveTo(X(p[i - 1][0]), Y(p[i - 1][1])); c.lineTo(X(p[i][0]), Y(p[i][1])); c.stroke(); } } };
+    const di = (P, n = 14) => new THREE.CatmullRomCurve3(P.map(([u, v]) => new THREE.Vector3(u, v, 0))).getPoints(n).map((q) => [q.x, q.y]);
+    for (const s of [-1, 1]) [[0.03, 0.5, 0.045], [0.06, 0.96, 0.255], [0.21, 0.81, 0.525], [0.4, 0.5, 0.755], [0.57, 0.28, 0.845], [0.71, 0.16, 0.915]].forEach(([v0, u1, v1], g) => {
+      const o = s > 0 ? 0.02 : 0, p = di([[0, v0 + o], [s * u1 * 0.5, lerp(v0, v1, 0.42) + o], [s * u1, v1]]); net(p, 6.5 - g * 0.7, 1.2, 0.95);
+      for (let j = 3; j < 12; j += 2) { const q = p[j], e = j % 4 === 3 ? 1 : -1; net(di([q, [q[0] + s * 0.07, q[1] + 0.05 * e + 0.015], [q[0] + s * 0.13, q[1] + 0.075 * e + 0.03]], 6), 2.2, 0.8, 0.45); }
+    });
+    for (let i = 0; i < 1300; i++) { const u = rnd() * 2 - 1, v = rnd(), th = rnd() * 6.28, r = 0.012 + rnd() * 0.02; net([[u, v], [u + Math.cos(th) * r * 1.6, v + Math.sin(th) * r]], 0.9, 0.9, 0.15); }
+    net(di([[0, -0.03], [0.004, 0.5], [0, 0.995]], 24), 13, 2, 1);
+    const map = new THREE.CanvasTexture(a); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; texCache.set(key, { map, normal: toNormal(b, 3) });
+  }
+  const t = texCache.get(key), k = opt.bump ?? 0.8;
+  return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(k, k), color: opt.color ?? 0xffffff, roughness: opt.rough ?? 0.6, side: THREE.DoubleSide, trans: 0.26, lung: 0.3, clearcoat: 0.06, clearcoatRoughness: 0.4, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.02, envMapIntensity: 0.75 });
+}
 const MEP_NAO = [[0, 0], [0.2, 0.015], [0.5, 0.075], [0.8, 0.18], [0.97, 0.3], [1, 0.4], [0.93, 0.53], [0.74, 0.67], [0.48, 0.79], [0.24, 0.885], [0.09, 0.95], [0, 1]];
 /** Lá long não: trứng rộng, gốc tròn hay hơi nhọn, mép nguyên lượn sóng, đầu thon thành mũi nhọn. Dựng phẳng để uốn bằng uon. */
 export function laLongNao(L, W, { lech = 0.05, gon = 0.05, ph = 0 } = {}) {
