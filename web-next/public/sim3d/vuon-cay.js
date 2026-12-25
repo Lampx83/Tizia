@@ -620,7 +620,7 @@ const MUC_NHE = { nhe: true, ct: 0.1, kho: new Map() };
 export function dungCay(id, { ro = false, tong = 700000, thua = 1 } = {}) {
   const [f, c] = CAY[id], M = ro ? { nhe: false, ct: 0.34, kho: new Map(), tong } : Object.assign(MUC_NHE, { thua }); let g; vanNhe(!ro);
   try { g = f(M, c, id); } finally { chiTiet(1); vanNhe(false); if (!ro) { M.kho.clear(); } }
-  g.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(g); return { g, top: b.max.y, depth: -b.min.y, rong: max(b.max.x, -b.min.x, b.max.z, -b.min.z), hop: b };
+  g.updateMatrixWorld(true); const phu = g.children.find((o) => o.userData.xemRieng); if (phu) g.remove(phu); const b = new THREE.Box3().setFromObject(g); if (phu) g.add(phu); /* vật để xem riêng không tính vào cỡ cây */ return { g, top: b.max.y, depth: -b.min.y, rong: max(b.max.x, -b.min.x, b.max.z, -b.min.z), hop: b };
 }
 /** Lưới thưa hơn cho cây đứng xa: gộp các đỉnh cùng ô `o` mét và cùng hướng mặt. Dùng lại đỉnh cũ nên không tốn thêm bộ nhớ. */
 export function gomLuoi(geo, o) {
