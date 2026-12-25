@@ -52,7 +52,7 @@ export const FLOWER_SPECIMENS_2 = [
   {
     id: 'dau-tam', ten: 'Dâu tằm', la: 'Morus alba L.', ho: 'Moraceae', hoVi: 'họ Dâu tằm', lop: NL, he: 'phân lớp Sổ, bộ Gai (Urticales)', mua: 'Hoa đơn tính, lục nhạt, rất nhỏ; mẫu này là hoa cái',
     boPhanDung: 'Lá (Tang diệp), vỏ rễ (Tang bạch bì), cành (Tang chi), quả (Tang thầm)',
-    canh: { id: 'dau-tam:canh', kieu: 'Đuôi sóc: hoa đực và hoa cái ở cụm riêng', so: 'duoi-soc', mo: 'Cụm hoa đực dài 2–3,5 cm, rủ xuống; cụm hoa cái ngắn 1–2 cm. Lá mọc so le, mép răng thô. Bẻ cuống lá thấy nhựa mủ trắng.' },
+    canh: { id: 'dau-tam:canh', kieu: 'Đuôi sóc: hoa đực và hoa cái ở cụm riêng', so: 'duoi-soc', mo: 'Cụm hoa đực dài 2–3,5 cm, rủ xuống; cụm hoa cái ngắn 1–2 cm. Lá mọc so le; phiến hình trứng rộng, gốc hình tim, ba gân toả từ gốc, mép có răng cưa. Bẻ cuống lá thấy nhựa mủ trắng.' },
     canhQua: { id: 'dau-tam:canh-qua', kieu: 'Quả kép ở nách lá, rủ xuống', mo: 'Mỗi quả dâu là cả một bông hoa cái: từng hạt mọng do 4 lá đài nạc lên bọc lấy quả thật. Quả đổi từ xanh, sang đỏ, rồi tím đen.' },
     bo: {
       dai: b('Lá đài', '4 lá đài úp sát bầu, mép có lông. Khi chín thành phần nạc ăn được của quả dâu.'),

@@ -59,8 +59,8 @@ class Canh extends Bloom {
     this.add({ part, w: part === 'hoa' ? 'H' : 'N', fixed: true }, g); return this;
   }
   /** Lá xẻ thuỳ hay lá dải: dựng phẳng rồi uốn theo một cung; ang [[t, độ so với trục]…]. */
-  laUon(mat, { list, L, ang, pet = 0.3, th = 0, y = 0, r = 0.1, x = 0, z = 0, rp = 0.06, col = 0x86a357, mang = 0.12, nga = 0, ...o }) {
-    const a = ang[0][1] * RAD, e = [0, pet * Math.cos(a), -pet * Math.sin(a)], g = uon(thuyLa(list, o), L, ang, mang), tr = (ang[0][1] * 0.4 + ang[ang.length >> 1][1] * 0.6) * RAD; if (nga) g.applyMatrix4(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(0, Math.cos(tr), -Math.sin(tr)), nga * RAD)); g.translate(...e);
+  laUon(mat, { list, geo, L, ang, pet = 0.3, th = 0, y = 0, r = 0.1, x = 0, z = 0, rp = 0.06, col = 0x86a357, mang = 0.12, nga = 0, ...o }) {
+    const a = ang[0][1] * RAD, e = [0, pet * Math.cos(a), -pet * Math.sin(a)], g = uon(geo || thuyLa(list, o), L, ang, mang), tr = (ang[0][1] * 0.4 + ang[ang.length >> 1][1] * 0.6) * RAD; if (nga) g.applyMatrix4(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(0, Math.cos(tr), -Math.sin(tr)), nga * RAD)); g.translate(...e);
     const h = this.add({ part: 'la', w: 'L', fixed: true, th, r, y }, mesh(g, mat), mesh(sweep([[0, 0, 0], [0, e[1] * 0.5, e[2] * 0.5], e], rp, 6, 7), tissue({ color: col }))); h.position.x += x; h.position.z += z; return this;
   }
   /** Cuống cong từ a tới gốc hoa p, vào hoa theo hướng d. */

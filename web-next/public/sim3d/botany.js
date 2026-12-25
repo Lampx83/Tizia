@@ -23,7 +23,7 @@ const RAD = Math.PI / 180;
 let CT = 1;
 /** Mức chi tiết lưới (1 = hoa đơn xem gần; nhỏ hơn khi vẽ cả cành nhiều hoa). */
 export const chiTiet = (k) => { CT = k; };
-export const luoi = (n, min = 4) => Math.max(Math.min(n, min), Math.round(n * CT));
+export const luoi = (n, min = 4) => Math.max(Math.round(Math.min(n, min)), Math.round(n * CT));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -430,6 +430,45 @@ export function laSenMat(n = 21) {
   }
   const t = texCache.get(key);
   return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.66, side: THREE.DoubleSide, trans: 0.55, lung: 0.5, sheen: 0.35, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xa8dccb), emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.05, envMapIntensity: 0.75 });
+}
+/** Đường mép nửa phải của lá hình trứng gốc tim, đi từ chỗ đính cuống tới ngọn: [ngang / nửa rộng, dọc / dài]. */
+const MEP_TIM = [[0, 0], [0.16, -0.075], [0.42, -0.095], [0.72, -0.03], [0.93, 0.1], [1, 0.25], [0.955, 0.41], [0.8, 0.57], [0.56, 0.725], [0.3, 0.855], [0.12, 0.94], [0, 1]];
+/** Lá hình trứng rộng, gốc tim, mép răng cưa, một phiến liền (dâu tằm). Dựng phẳng như thuyLa để uốn bằng uon. */
+export function laTrungTim(L, W, { rang = 21, sau = 0.025, lech = 0.07, gon = 0.02, ph = 0 } = {}) {
+  const Z = [0, 0.3, 0.55, 0.76], nz = CT < 0.3 ? 2 : 4, N = rang * nz, M = luoi(9, 4), P = new THREE.CatmullRomCurve3(MEP_TIM.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal'), pos = [], uv = [], idx = [];
+  for (const s of [-1, 1]) {
+    const k = s > 0 ? 1 : 1 - lech, goc = pos.length / 3;
+    for (let i = 0; i <= N; i++) {
+      const z = i === N ? 0 : nz === 4 ? Z[i % 4] : [0, 0.74][i % 2], t = i === N ? 1 : (Math.floor(i / nz) + z) / rang, p = P.getPoint(t), tg = P.getTangent(t), nx = -tg.y, ny = tg.x, r = sau * Math.min(1, z / 0.74) ** 0.85 * smooth(0.06, 0.2, t) * (1 - 0.55 * smooth(0.8, 1, t));
+      const X = (p.x * W / 2 - nx * r * L * (nx < 0 ? 1 : -1) * 1) * k, Y = p.y * L * (s < 0 && p.y < 0 ? 1.25 : 1) + Math.abs(ny) * r * L * 0.4 + r * L * 0.5, m = Math.max(0, Y - 0.62 * X); // răng chĩa về phía ngọn; hàng lưới chạy theo hướng gân bên
+      for (let j = 0; j <= M; j++) { const q = j / M, x = s * X * q, y = lerp(m, Y, q); pos.push(x, 0.05 * W * Math.sin(q * Math.PI) * 0.5 + gon * W * q * q * Math.sin(t * 9 + ph + s), -y); uv.push(x / (W * 1.12) + 0.5, (y / L + 0.14) / 1.16); }
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = goc + i * (M + 1) + j, b = a + M + 1; if (s > 0) idx.push(a, a + 1, b, a + 1, b + 1, b); else idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+/** Vân lá dâu tằm vẽ đúng toạ độ của laTrungTim: ba gân toả từ gốc, gân bên chạy tới răng, mạng gân nhỏ; gân vàng nhạt nổi rõ. */
+export function laDauMat(base = '#3f7430', opt = {}) {
+  const key = 'ladau' + base; if (!texCache.has(key)) {
+    const S = 1024, a = canvas(S), b = canvas(S), x = a.getContext('2d'), z = b.getContext('2d', { willReadFrequently: true }), rnd = rng(key), X = (u) => (u / 2 / 1.12 + 0.5) * S, Y = (v) => (1 - (v + 0.14) / 1.16) * S; // u: ngang / nửa rộng, v: dọc / dài
+    x.fillStyle = base; x.fillRect(0, 0, S, S); z.fillStyle = '#8a8a8a'; z.fillRect(0, 0, S, S); x.lineCap = z.lineCap = 'round';
+    for (let i = 0; i < 260; i++) { const px = rnd() * S, py = rnd() * S, r = 20 + rnd() * 90, up = rnd() > 0.5, q = x.createRadialGradient(px, py, 0, px, py, r), c = up ? '214,240,130' : '0,34,10'; q.addColorStop(0, `rgba(${c},0.07)`); q.addColorStop(1, `rgba(${c},0)`); x.fillStyle = q; x.fillRect(px - r, py - r, 2 * r, 2 * r); }
+    const net = (p, w0, w1, k) => { for (let i = 1; i < p.length; i++) { const w = lerp(w0, w1, i / p.length); for (const [c, st, m] of [[x, `rgba(20,52,14,${0.2 * k})`, 3.2], [x, `rgba(206,222,138,${0.85 * k})`, 1], [z, `rgba(0,0,0,${0.3 * k})`, 5], [z, `rgba(0,0,0,${0.3 * k})`, 2]]) { c.strokeStyle = st; c.lineWidth = w * m; c.beginPath(); c.moveTo(X(p[i - 1][0]), Y(p[i - 1][1])); c.lineTo(X(p[i][0]), Y(p[i][1])); c.stroke(); } } };
+    const duong = (u0, v0, u1, v1, bow, N = 12) => Array.from({ length: N + 1 }, (_, i) => { const t = i / N; return [lerp(u0, u1, t) + bow * t * (1 - t), lerp(v0, v1, t) - Math.abs(bow) * 0.5 * t * (1 - t)]; });
+    for (const s of [-1, 1]) {
+      const G = [[0, 0, 0.94, 0.45, 9], [0, 0, 0.8, 0.02, 4.5], ...[0.2, 0.33, 0.46, 0.58, 0.69, 0.79, 0.88].map((v, i) => [0, v + (s > 0 ? 0.02 : 0), [0.86, 0.7, 0.54, 0.4, 0.29, 0.19, 0.1][i], v + [0.36, 0.33, 0.29, 0.25, 0.2, 0.155, 0.1][i], 6 - i * 0.6])];
+      G.forEach(([u0, v0, u1, v1, w], g) => {
+        const p = duong(u0, v0, s * u1, v1, s * 0.16); net(p, w, 1.4, 1);
+        const nh = g === 0 ? 6 : g === 1 ? 3 : 2; for (let j = 1; j <= nh; j++) { const q = p[Math.round((0.18 + 0.72 * j / nh) * 11)]; net(duong(q[0], q[1], q[0] + s * (g === 0 ? 0.42 - 0.04 * j : 0.17), q[1] - (g === 0 ? 0.03 - 0.035 * j : -0.075), s * 0.06, 6), 2.6, 1, 0.7); } // nhánh phía ngoài chạy ra răng cưa
+        for (let j = 1; j < 11; j++) { const q = p[j]; net(duong(q[0], q[1], q[0] + s * 0.015, q[1] + (0.1 - 0.004 * j) * (0.8 + rnd() * 0.4), s * 0.05, 5), 1.3, 0.8, 0.34); }
+      });
+    }
+    for (let i = 0; i < 900; i++) { const u = rnd() * 2 - 1, v = rnd() * 1.1 - 0.1, th = rnd() * 6.28, r = 0.02 + rnd() * 0.02; net([[u, v], [u + Math.cos(th) * r * 1.3, v + Math.sin(th) * r]], 0.9, 0.9, 0.16); }
+    net(duong(0, -0.02, 0, 0.995, 0.012, 24), 12, 2.4, 1);
+    const map = new THREE.CanvasTexture(a); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; texCache.set(key, { map, normal: toNormal(b, 3) });
+  }
+  const t = texCache.get(key), k = opt.bump ?? 0.9;
+  return new TissueMaterial({ map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(k, k), color: opt.color ?? 0xb4d49a, roughness: opt.rough ?? 0.42, side: THREE.DoubleSide, trans: 0.3, lung: 0.3, clearcoat: opt.coat ?? 0.35, clearcoatRoughness: 0.35, emissive: 0xffffff, emissiveMap: t.map, emissiveIntensity: 0.02, envMapIntensity: 0.8 });
 }
 export function leafMat(base, opt = {}) {
   const t = leafTex(base, opt.vein, opt.n, opt.goc), k = opt.bump ?? 0.7;
