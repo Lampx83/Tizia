@@ -280,7 +280,7 @@ export default function Page() {
               {hoKq && m ? <>
                 <p className={css.text}>{!hien ? <>Theo các lựa chọn của bạn: <b>{hoKq}</b> ({hoTen(hoKq)}).</>
                   : hoSai ? <><b>{m.ten} không thuộc {hoTen(hoKq)}.</b> {buocSai >= 0 ? `Bước ${buocSai + 1} chọn chưa đúng.` : null}{cham ? ` Mẫu này thuộc ${m.hoVi} (${m.ho}).` : null}</>
-                    : <>Đúng: {m.ten} thuộc <b>{m.ho}</b> ({m.hoVi}).</>}</p>
+                    : <>Đúng: {m.ten} thuộc <b>{m.ho}</b>, {m.hoVi}.</>}</p>
                 <ol className={css.duong}>{daChon.map((t, i) => <li key={i}><button type="button" disabled={cham} className={i === buocSai ? css.duongSai : ''} onClick={() => veBuoc(i)}>{t}</button></li>)}</ol>
               </>
                 : buoc ? <><p className={css.muted}>Bước {duong.length}. {buoc.goi || 'Hoa của bạn thuộc bên nào?'}</p>{[buoc.a, buoc.b].map(([t, d]) => <SimButton key={t} className={css.keyBtn} onClick={() => chonKhoa(d)}>{t}</SimButton>)}</> : null}
