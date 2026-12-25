@@ -69,6 +69,7 @@ const REGISTRY = [
   { collection: 'pharm-do-on-dinh', file: 'pharm-do-on-dinh.js', export: 'PHARM_DO_ON_DINH' },
   { collection: 'pharm-kinh-hien-vi', file: 'pharm-kinh-hien-vi.js', export: 'MICROSCOPE_SLIDES' },
   { collection: 'pharm-phan-tich-hoa', file: 'pharm-phan-tich-hoa.js', export: 'PHARM_PHAN_TICH_HOA' },
+  { collection: 'pharm-vuon-duoc-lieu', file: 'pharm-vuon-duoc-lieu.js', export: 'PHARM_VUON_DUOC_LIEU' },
   { collection: 'thi-nghiem', file: 'thi-nghiem.js', export: 'THI_NGHIEM_ITEMS' },
   { collection: 'pharm-doc-pho', file: 'pharm-doc-pho.js', export: 'SPECTRA' },
   { collection: 'driving-sat-hach', file: 'driving-sat-hach.js', export: 'SAT_HACH' },

@@ -23,6 +23,7 @@ const RAD = Math.PI / 180;
 let CT = 1;
 /** Mức chi tiết lưới (1 = hoa đơn xem gần; nhỏ hơn khi vẽ cả cành nhiều hoa). */
 export const chiTiet = (k) => { CT = k; };
+export const mucChiTiet = () => CT;
 export const luoi = (n, min = 4) => Math.max(Math.round(Math.min(n, min)), Math.round(n * CT));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -244,13 +245,16 @@ export function fuzz(geo, n, len, color, seed = 'fuzz', filter) {
 }
 
 // ── Chất liệu và vân ──────────────────────────────────────────────────────
-const texCache = new Map();
+let texCache = new Map(), khoVan = null, VAN = 1;
+/** Vân nhỏ, bỏ vân nổi: dùng khi dựng cả vườn (chỉ lấy màu). Kho vân tách riêng, không lẫn với mẫu xem gần. */
+export function vanNhe(bat) { if (bat === (VAN < 1)) return; const k = khoVan || new Map(); khoVan = texCache; texCache = k; VAN = bat ? 0.0625 : 1; }
 /** Bỏ vân của mẫu cũ (gọi trước khi dựng mẫu mới) để máy yếu không đầy bộ nhớ. */
 export function clearTex() { texCache.forEach((t) => { t.map?.dispose(); t.normal?.dispose(); t.bump?.dispose(); }); texCache.clear(); }
-const canvas = (S) => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
+const canvas = (S) => { const c = document.createElement('canvas'); c.width = c.height = S * VAN; if (VAN < 1) c.getContext('2d', { willReadFrequently: true }).scale(VAN, VAN); return c; };
 
 /** Ảnh độ cao xám → normal map (có làm mượt nhẹ để không lộ bậc 8 bit). */
 function toNormal(c, k = 3) {
+  if (VAN < 1) return null;
   const S = c.width, x = c.getContext('2d'), im = x.getImageData(0, 0, S, S), d = im.data, h = new Float32Array(S * S), f = new Float32Array(S * S);
   for (let i = 0; i < h.length; i++) h[i] = d[i * 4] / 255;
   const at = (a, X, Y) => a[((Y + S) % S) * S + ((X + S) % S)];
@@ -317,6 +321,7 @@ export function petalTex(o) {
 
 /** Hạt li ti cho bao phấn, núm nhuỵ, mặt cắt mô: chỉ là normal map lặp lại. */
 function grainTex() {
+  if (VAN < 1) return null;
   if (texCache.has('hat')) return texCache.get('hat').normal;
   const S = 256, c = canvas(S), z = c.getContext('2d', { willReadFrequently: true }), rnd = rng('hat'); z.fillStyle = '#505050'; z.fillRect(0, 0, S, S);
   for (let i = 0; i < 900; i++) { const px = rnd() * S, py = rnd() * S, r = 3 + rnd() * 6; for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { if (px + dx < -r || px + dx > S + r || py + dy < -r || py + dy > S + r) continue; const q = z.createRadialGradient(px + dx, py + dy, 0, px + dx, py + dy, r); q.addColorStop(0, 'rgba(255,255,255,0.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); z.fillStyle = q; z.beginPath(); z.arc(px + dx, py + dy, r, 0, 7); z.fill(); } }

@@ -6,7 +6,7 @@
 // Trục +Y là chiều mọc của cành; mỗi hoa lấy từ mẫu hoa đơn ở flowers.js, giảm
 // lưới, dùng chung hình và chất liệu nên cả cành vẫn nhẹ.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, petal, tube, teeth, sweep, blob, merge, tissue, mesh, leafMat, rng, lerp, chiTiet, thuyLa, uon, laSenMat, lathe, spine, grid } from './botany.js';
+import { THREE, petal, tube, teeth, sweep, blob, merge, tissue, mesh, leafMat, rng, lerp, chiTiet, mucChiTiet, thuyLa, uon, laSenMat, lathe, spine, grid } from './botany.js';
 import { Bloom, FLOWERS, green, sen as hoaSen } from './flowers.js';
 
 const RAD = Math.PI / 180, V = (p) => new THREE.Vector3(...p);
@@ -25,7 +25,7 @@ const ngon = (M, { L = 2.4, W = 1.2, n = 3, a = 12, fold = 0.75, r = 0.13, ...o 
 
 /** Lấy một hoa đơn làm khuôn: gộp mọi bộ phận theo chất liệu. */
 function khuon(id, k = 0.45) {
-  chiTiet(k); const b = typeof id === 'function' ? id() : FLOWERS[id](); chiTiet(1); b.root.updateMatrixWorld(true); const G = new Map();
+  const c0 = mucChiTiet(); chiTiet(k * c0); const b = typeof id === 'function' ? id() : FLOWERS[id](); chiTiet(c0); b.root.updateMatrixWorld(true); const G = new Map();
   b.organs.forEach((o) => { if (o.userData.organ.w === 'S') return; (o.userData.body || o).traverse((m) => { if (!m.isMesh) return; const t = m.material, key = [t.map?.uuid, t.color.getHex(), t.roughness, t.side].join(); if (!G.has(key)) G.set(key, { mat: t, gs: [] }); G.get(key).gs.push(m.geometry.clone().applyMatrix4(m.matrixWorld)); }); });
   return [...G.values()].map(({ mat, gs }) => { mat.emissiveIntensity = Math.max(0.06, mat.emissiveIntensity * 2); return { geo: merge(gs), mat }; }); // hoa che bóng nhau: bù sáng cho cánh khỏi xám
 }
@@ -69,7 +69,7 @@ class Canh extends Bloom {
   }
   /** Cuống cong từ a tới gốc hoa p, vào hoa theo hướng d. */
   cuong(list, r, mat) { list = list.map(([a, p, d]) => { const [x, z, R] = this.tam(a[1]); return [this.than && Math.hypot(a[0] - x, a[2] - z) < R + 0.6 ? [x, a[1], z] : a, p, d]; }); this.add({ part: 'cuong', w: 'U', fixed: true }, mesh(merge(list.map(([a, p, d]) => { const l = V(a).distanceTo(V(p)), q = V(p).addScaledVector(V(d).normalize(), -l * 0.35); return sweep([a, V(a).lerp(q, 0.55), q, V(p).addScaledVector(V(d).normalize(), l * 0.02)], r, l > 2 ? 22 : 10, 7); })), mat)); return this; }
-  truc(pts, r, mat, sides = 12) { if (!this.than && Math.abs(pts.at(-1)[1] - pts[0][1]) > 5) { const c = new THREE.CatmullRomCurve3(pts.map(V)); this.than = Array.from({ length: 121 }, (_, i) => { const p = c.getPointAt(i / 120); return [p.x, p.y, p.z, typeof r === 'function' ? r(i / 120) : r]; }); } this.add({ part: 'truc', w: 'T', fixed: true }, mesh(sweep(pts, r, 40, sides), mat)); return this; }
+  truc(pts, r, mat, sides = 12) { (this.cacTruc ??= []).push(pts); if (!this.than && Math.abs(pts.at(-1)[1] - pts[0][1]) > 5) { const c = new THREE.CatmullRomCurve3(pts.map(V)); this.than = Array.from({ length: 121 }, (_, i) => { const p = c.getPointAt(i / 120); return [p.x, p.y, p.z, typeof r === 'function' ? r(i / 120) : r]; }); } this.add({ part: 'truc', w: 'T', fixed: true }, mesh(sweep(pts, r, 40, sides), mat)); return this; }
   /** Lá có cuống, đính ở góc θ, cao y trên trục đứng. canh: cuống có cánh (họ Cam). */
   la(mat, o) { // lá hướng về phía sau trục thì vểnh hơn, đỡ che hoa; nga: ngả phiến quanh gân giữa (độ), dương là ngả sang phải
     const { L, W, pet = 1, th = 0, y = 0, r = 0.1, a = 50, cong = 38, rp = 0.06, col = 0x86a357, x = 0, z = 0, canh, nga = 0, ...q } = o, e = [0, pet * Math.cos(a * RAD), -pet * Math.sin(a * RAD)];

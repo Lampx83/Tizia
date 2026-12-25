@@ -52,15 +52,17 @@ function ginger() {
 /** Bạc hà: thân vuông ánh tía, lá mọc đối chéo chữ thập, răng cưa; hoa tím nhạt thành vòng ở nách lá. */
 function mint() {
   const g = new THREE.Group(), rnd = rng('bacha'), st = [], lv = [], fl = [], rz = [];
-  const lf = leaf({ L: 0.5, W: 0.25, ang: [[0, 48], [0.5, 74], [1, 100]], m: 0.38, base: 0.2, tip: 0.03, serr: 0.16, sn: 11, cup: 0.12, wave: 0.006, nu: 33, nv: 6 }), dot = petal({ L: 0.05, W: 0.035, claw: 0.4, ang: 50, nu: 4, nv: 4 });
-  [[0, 0, 1.75], [-0.42, 0.16, 1.4], [0.4, 0.12, 1.5], [0.1, -0.34, 1.3], [-0.2, 0.42, 1.05]].forEach(([x, z, H], k) => {
+  const lf = leaf({ L: 0.3, W: 0.15, ang: [[0, 48], [0.5, 74], [1, 100]], m: 0.38, base: 0.2, tip: 0.03, serr: 0.16, sn: 11, cup: 0.12, wave: 0.006, nu: 33, nv: 6 }), dot = petal({ L: 0.05, W: 0.035, claw: 0.4, ang: 50, nu: 4, nv: 4 });
+  const goc = [[0, 0, 1.75], [-0.42, 0.16, 1.4], [0.4, 0.12, 1.5], [0.1, -0.34, 1.3], [-0.2, 0.42, 1.05], [0.3, 0.42, 1.2], [-0.3, -0.24, 1.55], [0.52, -0.2, 1.1]];
+  goc.forEach(([x, z, H], k) => {
     const lx = (rnd() - 0.5) * 0.35, lz = (rnd() - 0.5) * 0.3, at = (t) => new V3(x + lx * t * t, -0.05 + H * t, z + lz * t * t);
-    st.push(sweep([0, 0.35, 0.7, 1].map(at), (t) => 0.032 * (1.2 - 0.7 * t), 14, 4));
-    const N = Math.round(H * 6.3); for (let i = 1; i <= N; i++) { const t = i / N, p = at(t), s = 1.1 * Math.sin(Math.PI * (0.16 + 0.72 * t)) + 0.08; for (const d of [0, 180]) { const h = placed(lf, k * 37 + (i % 2) * 90 + d, 0.02, 0, s); h.translate(p.x, p.y, p.z); lv.push(h); }
-      if (t > 0.45 && t < 0.9) for (let q = 0; q < 26; q++) { const a = q * 137.5, h = placed(dot, a, 0.035 + 0.035 * rnd(), (rnd() - 0.3) * 0.075, 1.15); h.translate(p.x, p.y, p.z); fl.push(h); } }
+    st.push(sweep([0, 0.35, 0.7, 1].map(at), (t) => 0.017 * (1.25 - 0.95 * t), 14, 4));
+    const N = Math.round(H * 9.5); for (let i = 1; i <= N; i++) { const t = i / N, p = at(t), s = 1.1 * Math.sin(Math.PI * (0.16 + 0.72 * t)) + 0.08; for (const d of [0, 180]) { const h = placed(lf, k * 37 + (i % 2) * 90 + d, 0.02, 0, s); h.translate(p.x, p.y, p.z); lv.push(h); }
+      if (i === N) for (const d of [45, 135, 225, 315]) { const h = placed(lf, k * 37 + d, 0.004, 0, 0.32); h.translate(p.x, p.y - 0.01, p.z); lv.push(h); }
+      if (t > 0.45 && t < 0.9) for (let q = 0; q < 26; q++) { const a = q * 137.5, h = placed(dot, a, 0.018 + 0.04 * rnd(), (rnd() - 0.3) * 0.075, 1.15); h.translate(p.x, p.y, p.z); fl.push(h); } }
   });
-  for (let i = 0; i < 5; i++) { const a = i * 72 + 10; rz.push(sweep([P(0.05, a, -0.06), P(0.3, a + 10, -0.13), P(0.62, a + 26, -0.1)], 0.024, 14, 6)); }
-  g.add(mesh(merge(st), tissue({ color: 0x7a5a52, glow: 0.04 })), mesh(merge(lv), leafMat('#3f9a45', { n: 7 })), mesh(merge(fl), tissue({ color: 0xc9a2df, glow: 0.12 })), mesh(merge([...rz, ...rootlets(() => P(0.1 + rnd() * 0.45, rnd() * 360, -0.12), 26, 0.34, rnd, 0.009)]), tissue({ color: 0xe5dcc0, rough: 1 })));
+  goc.slice(1).forEach(([x, z]) => rz.push(sweep([[0, -0.03, 0], [x * 0.45 + 0.03, -0.13, z * 0.45], [x * 0.9, -0.12, z * 0.9], [x, -0.055, z], [x, -0.02, z]], (t) => 0.021 - 0.009 * t ** 3, 18, 7))); // thân ngầm nối các gốc thân
+  g.add(mesh(merge(st), tissue({ color: 0x7a5a52, glow: 0.04 })), mesh(merge(lv), leafMat('#3f9a45', { n: 7 })), mesh(merge(fl), tissue({ color: 0xc9a2df, glow: 0.12 })), mesh(merge([...rz, ...rootlets(() => { const [x, z] = goc[1 + Math.floor(rnd() * 7)], u = 0.35 + 0.55 * rnd(); return new V3(x * u + 0.015, -0.125, z * u); }, 34, 0.34, rnd, 0.009)]), tissue({ color: 0xe5dcc0, rough: 1 })));
   return { g, top: 1.85, depth: 0.5 };
 }
 
@@ -79,6 +81,7 @@ function licorice() {
       if (t > 0.45 && i % 2) { const hl = 0.42, c = (s) => P(0.05 + 0.14 * s, th + 40, hl * s).add(o); st.push(sweep([0, 0.5, 1].map(c), 0.009, 8, 5)); for (let j = 0; j < 30; j++) { const s = 0.3 + 0.7 * j / 30, h = placed(bl, j * 137.5, 0.01, 0, 1.15 - 0.55 * s), w = c(s); h.translate(w.x, w.y, w.z); fl.push(h); } }
     }
   });
+  [[-0.22, 0.1], [0.24, 0.06]].forEach(([x, z]) => rt.push(sweep([[0, -0.1, 0], [x * 0.55, -0.13, z * 0.5], [x, -0.05, z], [x, 0.03, z + 0.002]], (t) => 0.052 - 0.007 * t, 14, 10))); // cổ rễ nối các thân
   const tap = (pts, r) => rt.push(sweep(pts.map((p) => new V3(...p)), (t) => r * (1.08 - 0.62 * t) * (1 + 0.05 * Math.sin(t * 40)), 40, 12));
   tap([[0, 0.02, 0], [0.03, -0.35, 0.02], [-0.05, -0.75, 0.05], [0.02, -1.12, 0.02]], 0.085); tap([[0, -0.08, 0], [0.3, -0.2, 0.05], [0.62, -0.26, 0.1]], 0.045); tap([[0, -0.12, 0], [-0.26, -0.32, 0.06], [-0.46, -0.62, 0.05]], 0.05); tap([[0.02, -0.4, 0], [0.2, -0.62, 0.04], [0.32, -0.92, 0]], 0.036);
   const c1 = new THREE.CircleGeometry(0.03, 18); c1.rotateY(Math.PI / 2); c1.translate(0.625, -0.26, 0.1); cut.push(c1);
@@ -129,9 +132,9 @@ function fishmint() {
     st.push(sweep([0, 0.35, 0.7, 1].map(at), (t) => 0.024 * (1.2 - 0.5 * t), 12, 8));
     for (let i = 1; i <= 5; i++) { const t = 0.2 + 0.72 * i / 5, p = at(t), th = a + i * 180 + (rnd() - 0.5) * 60, pe = spine(0.17, [[0, 30], [1, 58]]), q = (s) => { const w = pe(s); return P(w.r, th, w.y).add(p); }; st.push(sweep([0, 0.5, 1].map(q), 0.0095, 6, 5)); const e = q(1), h = placed(lf, th, 0, 0, 1.08 - 0.42 * t); h.translate(e.x, e.y, e.z); lv.push(h); }
     if (k % 2 === 0) { const t = at(1), u = t.clone().add(new V3(0, 0.17, 0)); st.push(sweep([t, u], 0.011, 3, 6)); for (let i = 0; i < 4; i++) { const h = placed(bc, i * 90 + a, 0.012, 0); h.translate(u.x, u.y, u.z); br.push(h); } for (let i = 0; i < 80; i++) { const y = i / 80, c = blob(0.0105, 0.0105, 0.0105, [0, 0, 0], 5), w = P(0.024 * (1 - 0.35 * y), i * 137.5, 0.015 + 0.17 * y); c.translate(u.x + w.x, u.y + w.y, u.z + w.z); sp.push(c); } }
-    if (k) rz.push(sweep([P(0, a, -0.08), P(r * 0.5, a + 14, -0.14), b.clone().setY(-0.07)], 0.02, 14, 6));
+    if (k) rz.push(sweep([P(0, a, -0.08), P(r * 0.5, a + 14, -0.14), P(r * 0.95, a, -0.08), b.clone().setY(-0.02), b.clone().setY(0.02)], 0.021, 20, 7));
   }
-  g.add(mesh(merge(st), tissue({ color: 0x9a5a4e })), mesh(merge(lv), leafMat('#4d9348', { vein: 'rgba(235,190,170,.5)', n: 4 })), mesh(merge(br), tissue({ color: 0xf6f5ea, glow: 0.16 })), mesh(merge(sp), tissue({ color: 0xe6d977, glow: 0.1 })), mesh(merge([...rz, ...rootlets(() => P(rnd() * 0.75, rnd() * 360, -0.1), 34, 0.28, rnd, 0.009)]), tissue({ color: 0xeee3c8, rough: 1 })));
+  g.add(mesh(merge(st), tissue({ color: 0x9a5a4e })), mesh(merge(lv), leafMat('#4d9348', { vein: 'rgba(235,190,170,.5)', n: 4 })), mesh(merge(br), tissue({ color: 0xf6f5ea, glow: 0.16 })), mesh(merge(sp), tissue({ color: 0xe6d977, glow: 0.1 })), mesh(merge([...rz, ...rootlets(() => { const k = 1 + Math.floor(rnd() * 8), u = 0.1 + 0.8 * rnd(); return P((0.2 + 0.09 * k) * u, k * 137.5 + 14 * Math.sin(Math.PI * u), -0.08 - 0.055 * Math.sin(Math.PI * u)); }, 40, 0.28, rnd, 0.009)]), tissue({ color: 0xeee3c8, rough: 1 })));
   return { g, top: 1.25, depth: 0.45 };
 }
 

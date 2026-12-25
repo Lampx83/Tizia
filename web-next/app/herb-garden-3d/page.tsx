@@ -2,50 +2,43 @@
 
 import { useEffect } from 'react';
 
-// Wrap-mount trang Next /herb-garden-3d (Three.js vườn dược liệu 3D nặng).
-// Chiến lược WRAP-MOUNT: KHÔNG viết lại engine. Ở đây chỉ:
-//  1) Dựng lại đúng khung DOM tĩnh của <body> gốc (topbar/quest/info/toast/loading)
-//     + CSS gốc chèn nguyên văn vào <head> — engine append <canvas> thẳng vào
-//     document.body nên CSS phải ở phạm vi document, KHÔNG scope container.
-//  2) Inject <script type="importmap"> (map bare specifier `three` + `three/addons/`
-//     sang CDN) TRƯỚC khi nạp module — importmap phải có mặt trước khi module resolve import.
-//  3) Nạp public/legacy/herb-garden-3d.js dạng <script type="module"> (giữ đúng loại
-//     vì script gốc dùng `import ...`).
-// Effect chạy sau paint → skeleton đã render → engine querySelector/append an toàn.
-
-// CSS gốc (public/herb-garden-3d.html) — nguyên văn. Engine append <canvas> thẳng
-// vào document.body nên để ở phạm vi document, không scope container.
+// Vườn dược liệu 3D: trang chỉ dựng khung tĩnh (thanh trên, bảng thông tin, ô đố vui) và CSS,
+// rồi nạp module /legacy/herb-garden-3d.js để dựng cảnh. Module gắn <canvas> thẳng vào <body>
+// nên CSS để ở phạm vi document. importmap phải có mặt trước khi module chạy.
 const LEGACY_CSS = `
-  :root { --accent:#5bbd7c; --ok:#10b981; --err:#ef4444; }
   * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; font-family:'Inter',system-ui,sans-serif; color:#fff; overflow:hidden; background:#0f172a; }
+  html,body { margin:0; height:100%; font-family:'Inter',system-ui,sans-serif; color:#17301f; overflow:hidden; background:#bfe0f0; }
   body > canvas { position:fixed; inset:0; display:block; touch-action:none; }
+  .vuon [hidden] { display:none !important; }
   /* menu Tizia dính ở trên cùng cao 57px → thanh của phòng nằm ngay dưới */
-  .topbar { position:fixed; top:57px; left:0; right:0; z-index:10; display:flex; gap:14px; align-items:center; padding:10px 16px;
-    background:rgba(0,0,0,.35); backdrop-filter:blur(10px); border-bottom:1px solid rgba(255,255,255,.08); font-size:13px; }
-  .topbar a { color:#fff; opacity:.8; text-decoration:none; } .topbar a:hover { opacity:1; }
-  .topbar .title { font-weight:700; } .topbar .spacer { flex:1; }
-  .topbar .score { color:var(--accent); font-weight:800; }
-  .btn { background:var(--accent); color:#08311a; border:none; padding:8px 14px; border-radius:10px; font-family:inherit; font-weight:700; font-size:13px; cursor:pointer; }
-  .btn:hover { filter:brightness(1.08); }
-  .quest { position:fixed; top:122px; left:50%; transform:translateX(-50%); z-index:9; background:rgba(2,6,23,.78); backdrop-filter:blur(8px);
-    border:1px solid rgba(91,189,124,.5); border-radius:12px; padding:9px 16px; font-size:14px; display:none; max-width:92vw; text-align:center; }
-  .quest.show { display:block; }
-  .quest b { color:var(--accent); }
-  .info { position:fixed; left:92px; bottom:18px; z-index:9; width:300px; max-width:calc(100vw - 36px); background:rgba(2,6,23,.82);
-    backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.14); border-radius:16px; padding:16px 18px; transform:translateY(140%); transition:transform .3s; }
-  .info.show { transform:translateY(0); }
-  .info .ic { font-size:40px; } .info h3 { margin:4px 0 8px; font-size:20px; }
-  .info .kv { font-size:13.5px; margin:5px 0; } .info .kv b { color:var(--accent); }
-  .info .x { position:absolute; top:10px; right:12px; cursor:pointer; opacity:.6; font-size:18px; } .info .x:hover { opacity:1; }
-  .hint { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:8; font-size:12.5px; opacity:.7; text-align:center; pointer-events:none; }
-  .loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:16px; opacity:.8; z-index:20; }
-  .toast { position:fixed; top:176px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.85); color:#fff; padding:10px 18px;
-    border-radius:10px; font-size:14px; z-index:20; border-left:3px solid var(--accent); display:none; }
-  @media (max-width:720px){ .info{left:18px; bottom:92px; width:calc(100vw - 36px); transform:translateY(200%);} .hint{display:none;} }
+  .vuon .thanh { position:fixed; top:57px; left:0; right:0; z-index:10; display:flex; gap:10px; align-items:center; padding:8px 14px; background:rgba(255,255,255,.9); border-bottom:1px solid rgba(20,60,35,.14); }
+  .vuon a.lui { color:#17301f; font-weight:700; font-size:15px; text-decoration:none; white-space:nowrap; }
+  .vuon select, .vuon button, .vuon .nut { height:36px; border-radius:9px; border:1px solid #b9cbbf; background:#fff; color:#17301f; font:600 14px 'Inter',system-ui,sans-serif; padding:0 12px; cursor:pointer; }
+  .vuon select { min-width:190px; max-width:46vw; }
+  .vuon button:hover, .vuon .nut:hover { border-color:#2e7d4c; } .vuon :focus-visible { outline:3px solid #2e7d4c66; outline-offset:1px; }
+  .vuon .gian { flex:1; }
+  .vuon #ve-vuon, .vuon #phan, .vuon #the, .vuon #thuoc { display:none; }
+  body.xem .vuon #ve-vuon { display:inline-block; } body.xem .vuon a.lui, body.xem .vuon #nut-do { display:none; }
+  .vuon #the { position:fixed; left:0; top:109px; bottom:0; width:300px; z-index:9; padding:22px 20px 96px; overflow:auto; background:#f5f8f4; border-right:1px solid #dbe5dc; }
+  body.xem .vuon #the { display:block; }
+  .vuon #the h1 { margin:0; font-size:26px; line-height:1.2; } .vuon #x-la { font-style:italic; font-size:16px; margin:6px 0 2px; } .vuon #x-ho { font-size:15px; }
+  .vuon dl { margin:18px 0 0; } .vuon dt { font-size:13px; color:#4d6655; margin-top:12px; } .vuon dd { margin:2px 0 0; font-size:15px; line-height:1.45; }
+  .vuon #x-cao { margin:16px 0 0; font-size:14px; color:#4d6655; }
+  .vuon .cap { display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; } .vuon .nut { display:inline-flex; align-items:center; text-decoration:none; background:#2e7d4c; border-color:#2e7d4c; color:#fff; }
+  .vuon #phan { position:fixed; bottom:16px; left:calc(50% + 150px); transform:translateX(-50%); z-index:9; gap:6px; } body.xem .vuon #phan { display:flex; } .vuon #phan .on { background:#2e7d4c; border-color:#2e7d4c; color:#fff; }
+  .vuon #thuoc { position:fixed; right:18px; bottom:20px; z-index:8; width:160px; text-align:right; font-size:13px; pointer-events:none; } body.xem .vuon #thuoc { display:block; } .vuon #thuoc-v { height:7px; margin:3px 0 0 auto; border:solid #17301f; border-width:0 2px 2px; }
+  .vuon #do, .vuon #bao, .vuon #dang-trong { position:fixed; left:50%; transform:translateX(-50%); z-index:11; max-width:92vw; border-radius:10px; padding:9px 16px; font-size:16px; text-align:center; background:#fff; border:1px solid #b9cbbf; }
+  .vuon #do { top:118px; font-weight:600; } .vuon #bao { top:172px; background:#17301f; color:#fff; border:0; font-size:15px; } .vuon #dang-trong { bottom:16px; font-size:14px; padding:6px 14px; } body.xem .vuon #dang-trong { display:none; }
+  .vuon #man { position:fixed; inset:0; z-index:7; background:#fff; opacity:0; pointer-events:none; transition:opacity .18s; } .vuon #man.on { opacity:1; }
+  .vuon #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:16px; z-index:20; }
+  @media (max-width:760px){
+    .vuon select { min-width:0; flex:1; } .vuon .gian { display:none; }
+    .vuon #the { top:auto; right:0; width:auto; max-height:34vh; padding:12px 16px 14px; border:0; border-top:1px solid #dbe5dc; }
+    .vuon #the h1 { font-size:20px; } .vuon #x-la { font-size:15px; margin-top:2px; } .vuon dl { margin-top:4px; } .vuon dt { margin-top:7px; } .vuon #x-cao { margin-top:8px; } .vuon .cap { margin-top:10px; }
+    .vuon #phan { left:12px; transform:none; bottom:calc(34vh + 10px); } .vuon #thuoc { right:12px; bottom:calc(34vh + 14px); width:110px; }
+  }
 `;
 
-// importmap gốc trong public/herb-garden-3d.html — map bare specifier three CDN.
 const IMPORT_MAP = JSON.stringify({
   imports: {
     three: '/vendor/three-0.160/build/three.module.js',
@@ -53,30 +46,35 @@ const IMPORT_MAP = JSON.stringify({
   },
 });
 
-// Khung DOM tĩnh gốc (markup trong <body>) — giữ NGUYÊN mọi id/class để engine
-// querySelector trúng. <canvas> do engine tạo động rồi append vào document.body.
+// Giữ nguyên các id: module tìm phần tử theo id.
 const SKELETON = `
-<div class="topbar">
-  <a href="/space?b=garden&domain=pharmacy">← Vườn dược liệu</a>
-  <span class="title">🌿 Vườn dược liệu 3D</span>
-  <span class="spacer"></span>
-  <span id="score-wrap" style="display:none">🎯 <span class="score" id="score">0</span>/6</span>
-  <button class="btn" id="quest-btn">🎯 Đố vui</button>
+<div class="vuon">
+<div class="thanh">
+  <a class="lui" href="/space?b=garden&domain=pharmacy">← Vườn dược liệu</a>
+  <button type="button" id="ve-vuon">← Về vườn</button>
+  <select id="chon" aria-label="Chọn cây" disabled><option>Chọn cây…</option></select>
+  <span class="gian"></span>
+  <button type="button" id="nut-do">Đố vui</button>
 </div>
-
-<div class="quest" id="quest"></div>
-<div class="hint">🖱️ Kéo để xoay · cuộn để phóng to · bấm vào cây để nhổ lên xem rễ và thông tin</div>
-
-<div class="info" id="info">
-  <span class="x" id="info-x">✕</span>
-  <div class="ic" id="info-ic">🌿</div>
-  <h3 id="info-name">—</h3>
-  <div class="kv">🌱 Bộ phận dùng: <b id="info-part">—</b></div>
-  <div class="kv">💊 Công dụng: <b id="info-use">—</b></div>
+<div id="man"></div>
+<aside id="the" aria-live="polite">
+  <h1 id="x-ten"></h1>
+  <div id="x-la"></div>
+  <div id="x-ho"></div>
+  <dl id="x-kv"></dl>
+  <p id="x-cao"></p>
+  <div class="cap">
+    <button type="button" id="truoc">Cây trước</button><button type="button" id="sau">Cây sau</button>
+    <a class="nut" id="x-hoa" href="/phan-tich-hoa">Phân tích hoa</a>
+  </div>
+</aside>
+<div id="phan"><button type="button" data-p="cay" class="on">Cả cây</button><button type="button" data-p="ngon">Ngọn</button><button type="button" data-p="re">Gốc rễ</button></div>
+<div id="thuoc"><span id="thuoc-t"></span><div id="thuoc-v"></div></div>
+<div id="do" hidden></div>
+<div id="bao" role="status" hidden></div>
+<div id="dang-trong"></div>
+<div id="loading">Đang dựng vườn…</div>
 </div>
-
-<div class="toast" id="toast"></div>
-<div class="loading" id="loading">Đang dựng vườn dược liệu 3D…</div>
 `;
 
 export default function HerbGarden3DPage() {
@@ -105,6 +103,8 @@ export default function HerbGarden3DPage() {
     document.body.appendChild(script);
 
     return () => {
+      (window as unknown as { __vuonDong?: () => void }).__vuonDong?.();
+      document.body.classList.remove('xem');
       script.remove();
       style.remove();
       // <canvas> engine append thẳng vào body → dọn để re-mount sạch.

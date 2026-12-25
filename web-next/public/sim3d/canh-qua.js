@@ -3,7 +3,7 @@
 // Thân và lá lấy lại từ cành mang hoa, quả lấy lại từ mẫu Quả với lưới thưa hơn, nên cùng một loài
 // thì hai mục luôn khớp nhau. Cỡ quả, hướng quả theo Flora of China; số quả trên cành là phần dựng hình.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, petal, tube, sweep, blob, merge, tissue, mesh, rng, lerp, chiTiet, spine } from './botany.js';
+import { THREE, petal, tube, sweep, blob, merge, tissue, mesh, rng, lerp, chiTiet, mucChiTiet, spine } from './botany.js';
 import { FLOWERS } from './flowers.js';
 import { ichMau, laBuoi, manh, gop, Canh, xanh, huong, laMat, ngon, moDau, moMat } from './canh.js';
 import { chumKep, daiMach } from './canh-2.js';
@@ -32,7 +32,7 @@ function goc(id, bo, y0, boLa) {
 }
 /** Quả làm khuôn: gốc ở (0,0,0), đỉnh quả theo +Y. giu: các phần cần giữ; mo: độ bung của mảnh vỏ (0–1); son: đổi chất liệu theo tên phần; loc: chọn theo thứ tự. */
 function quaK(id, { giu, k = 0.45, mo = 0, son = {}, loc, dy = 0 } = {}) {
-  chiTiet(k); const b = FLOWERS[id](); chiTiet(1); const G = new Map(), L = new THREE.Matrix4(); if (b.treo) L.makeRotationX(PI); L.premultiply(new THREE.Matrix4().makeTranslation(0, dy, 0));
+  const c0 = mucChiTiet(); chiTiet(k * c0); const b = FLOWERS[id](); chiTiet(c0); const G = new Map(), L = new THREE.Matrix4(); if (b.treo) L.makeRotationX(PI); L.premultiply(new THREE.Matrix4().makeTranslation(0, dy, 0));
   b.organs.forEach((o, i) => { const g = o.userData.organ; if ((giu && !giu.includes(g.part)) || (loc && !loc(g, i))) return;
     if (mo && g.quay) o.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), g.quay * mo * RAD));
     o.updateMatrixWorld(true); o.traverse((m) => { if (!m.isMesh) return; const t = son[g.part] || m.material, key = son[g.part] ? g.part : [t.map?.uuid, t.color.getHex(), t.roughness, t.side].join(); if (!G.has(key)) G.set(key, { mat: t, gs: [] }); G.get(key).gs.push(m.geometry.clone().applyMatrix4(m.matrixWorld).applyMatrix4(L)); }); });
