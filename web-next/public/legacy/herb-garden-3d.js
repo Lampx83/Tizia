@@ -40,7 +40,7 @@ const KHOM = {
   'cam-thao': [[-0.75, -0.1], [-0.3, -0.55], [0.3, -0.6], [0.75, -0.3], [-0.45, 0.45], [0.15, 0.6]], 'dua-can': [[-0.5, 0.15], [0.1, -0.5], [-0.45, -0.42], [0.55, -0.35], [0.95, -0.05], [-0.35, 0.65], [0.15, 0.55], [0.35, 0.05], [1.05, 0.3], [-0.1, -0.85]],
   sen: [[-1.15, 0.1, 0.8], [0.95, 0.35, 0.8], [-0.2, 0.95, 0.7], [-0.4, -0.95, 0.7]], 'diep-ca': [[-0.95, 0.15], [-0.35, -0.75], [0.55, -0.55], [0.1, 0.55]], 'bac-ha': [[0.44, 0.08], [0.08, -0.44], [0.5, -0.4], [0.12, -0.88], [0.55, -0.86], [0.88, -0.16]],
   gung: [[-0.45, -0.7], [-0.85, -0.05], [-0.4, 0.5], [0.25, 0.6]], rieng: [[-0.75, -0.4], [0.6, -0.45], [1.1, 0.1], [0.15, -0.9], [-0.5, 0.45], [1.3, -0.7]], 'nhan-sam': [[-0.55, 0.35], [0.5, -0.4], [-0.5, -0.4], [0.55, 0.3], [0, 0.5], [0, -0.55]], 'ban-ha-nam': [[-0.75, -0.5], [0.3, -0.75], [-0.75, 0.3], [-0.2, 0.55], [0.75, -0.2], [-0.25, -1.15]], 'ca-phe': [[-1.1, 0.5, 0.75], [-1.05, -0.8], [0.45, -1.25, 0.85], [-1.9, -0.2, 0.8]],
-  'dau-van-trang': DAY, 'muop-dang': DAY, 'ha-thu-o': DAY, 'cu-mai': DAY,
+  'dau-van-trang': DAY, 'ha-thu-o': DAY, 'cu-mai': DAY,
   cau: [[1.9, -1.7, 0.92], [3.6, -3.2, 0.82], [-1.2, -3, 1.04]], buoi: [[-2.3, -4.7, 0.95], [3, -4.6, 0.9]], dao: [[2.5, -2.9, 0.92], [-1.3, -4.2, 1.05]], 'dau-tam': [[1.7, -2.6, 0.95], [-0.5, -4.6, 1.05], [3, -5, 0.9]], 'dam-but': [[2.4, -1, 0.9], [2.6, 1.8, 0.95], [0.2, 2.6, 0.85]], 'long-nao': [[7, -6.5, 0.9]],
 };
 const AO = { x: -7.4, z: 0.5, rx: 2.15, rz: 1.9 }, CAT = { x: 6.7, z: 2.15, rx: 2.1, rz: 1.25 }, MUN = { x: 8.3, z: -3.6, rx: 4.5, rz: 3 };
@@ -167,7 +167,7 @@ function trongThem(h, c, x, y, z) {
 const AN = new THREE.MeshBasicMaterial({ visible: false }); // vùng bấm
 async function trongVuon() {
   const thuTu = [...DS].sort((a, b) => (CHO[b.id][1] + (b.khu === 'go' ? -20 : 0)) - (CHO[a.id][1] + (a.khu === 'go' ? -20 : 0)));
-  DS.forEach((h) => { const [x, z, bx, bz, y = 0] = CHO[h.id], p = V(x + bx, y, z + bz); const b = cam(h, p, Math.atan2(-p.x, 14 - p.z) * 0.6, KHOM[h.id] === DAY ? 0.75 : z === -0.95 ? 0.22 : 0); bienV[h.id] = b; bat.push(b.b); }); renderer.shadowMap.needsUpdate = true; ve(); await nghi();
+  DS.forEach((h) => { const [x, z, bx, bz, y = 0] = CHO[h.id], p = V(x + bx, y, z + bz); const b = cam(h, p, Math.atan2(-p.x, 14 - p.z) * 0.6, h.khu === 'gian' ? 0.75 : z === -0.95 ? 0.22 : 0); bienV[h.id] = b; bat.push(b.b); }); renderer.shadowMap.needsUpdate = true; ve(); await nghi();
   for (let i = 0; i < thuTu.length && song; i++) {
     const h = thuTu[i], [x, z, , , y = 0, xoay = 0] = CHO[h.id]; $('dang-trong').textContent = `Đang trồng ${i + 1}/${thuTu.length}`;
     while (xem.dang && song) await new Promise((r) => setTimeout(r, 250)); // đang xem riêng một cây thì nhường máy
@@ -210,7 +210,7 @@ async function moCay(id) {
     boRo(); donVan(); const c = dungCay(id, { ro: true, tong: NHO ? 260000 : 700000 }); phong.add(c.g); xem.cay = c; c.g.traverse((o) => { if (o.userData.xemRieng) c.rieng = o.userData.xemRieng; });
     document.querySelector('#phan [data-p=rieng]')?.remove(); if (c.rieng) { const b = document.createElement('button'); b.type = 'button'; b.dataset.p = 'rieng'; b.textContent = c.rieng.ten; $('phan').append(b); }
     // vạch mặt đất: vòng mảnh màu nâu quanh gốc
-    const R = Math.min(c.rong * 1.02, Math.max(0.12, c.depth * 1.1)), v = new THREE.Mesh(new THREE.RingGeometry(R * 0.985, R, 90), new THREE.MeshBasicMaterial({ color: id === 'sen' ? 0x7fb0c4 : 0xb79a72, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })); v.rotation.x = -Math.PI / 2; phong.add(v); xem.vach = v; $('x-cao').textContent = id === 'sen' ? `Cao trên mặt nước ${met(c.top)}` : h.khu === 'gian' ? 'Giàn trong vườn cao 1,9 m' : `Cây trong vườn cao ${met(c.top)}`;
+    const R = Math.min(c.rong * 1.02, Math.max(0.12, c.depth * 1.1)), v = new THREE.Mesh(new THREE.RingGeometry(R * 0.985, R, 90), new THREE.MeshBasicMaterial({ color: id === 'sen' ? 0x7fb0c4 : 0xb79a72, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })); v.rotation.x = -Math.PI / 2; phong.add(v); xem.vach = v; $('x-cao').textContent = id === 'sen' ? `Cao trên mặt nước ${met(c.top)}` : h.khu === 'gian' ? `Giàn trong vườn cao ${h.id === 'muop-dang' ? '2' : '1,9'} m` : `Cây trong vườn cao ${met(c.top)}`;
   } catch (e) { console.error(e); $('x-cao').textContent = 'Không dựng được cây này, thử tải lại trang.'; }
   xem.moi = true; xem.xoay = !matchMedia('(prefers-reduced-motion: reduce)').matches; canh('cay'); $('man').classList.remove('on'); xem.ban = false;
 }

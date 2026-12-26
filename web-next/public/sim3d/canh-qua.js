@@ -7,7 +7,7 @@ import { THREE, laCaPhe, laCaPheMat, petal, tube, sweep, blob, merge, tissue, me
 import { FLOWERS } from './flowers.js';
 import { ichMau, laCaiCanh, laBuoi, manh, gop, Canh, xanh, huong, laMat, ngon, moDau, moMat } from './canh.js';
 import { chumKep, daiMach } from './canh-2.js';
-import { tron, dac, cuc, mau, van } from './qua-hat.js';
+import { tron, dac, cuc, mau, van, muopTrai } from './qua-hat.js';
 
 const RAD = Math.PI / 180, { sin, cos, PI, max, min } = Math, O = [0, 0, 0], Y1 = [0, 1, 0];
 const V3 = (p) => new THREE.Vector3(...p), cong = (p, d, k) => p.map((x, i) => x + d[i] * k);
@@ -65,8 +65,8 @@ function caDocDuoc() { // cuống cong xuống nên quả rủ; quả ở chạc
 }
 function muopDang() {
   const b = goc('muop-dang:canh', ['la-bac', 'cuong']), T = xanh(0x8aae5c), N = [[-8, 1.6, 0], [0, 0.4, 0.3], [8, 1.8, 0]];
-  const giu = ['manh-vo'], X = tissue({ tex: { stops: [[0, '#a9c85a'], [0.5, '#6fa238'], [1, '#5c9130']], veins: 0 }, rough: 0.4, coat: 0.35, glow: 0.1 }), chin = quaK('muop-dang:qua', { giu: ['manh-vo', 'ao-hat'], k: 0.55, mo: 1.1 }), non = quaK('muop-dang:qua', { giu, k: 0.5, son: { 'manh-vo': X } });
-  treo(b, [['qua-non', non, N[1], [1.4, -3.6, 1.6], [0.06, -1, 0.08], 0.92], ['qua-chin', chin, N[0], [-8.7, -2.6, 1.2], [-0.12, -1, 0.12], 0.8], ['qua-non', non, N[2], [9.2, -1.6, 1.2], [0.1, -1, 0.14], 0.36]], 0.11, T);
+  const nut = muopTrai('nut'), non = muopTrai('non'), nho = muopTrai('non', { L: 15, R: 1.75, cong: 1 });
+  treo(b, [['qua-non', non, N[1], [1.2, -4.4, 1.6], [0.05, -1, 0.06], 0.92], ['qua-chin', nut, N[0], [-9, -3.4, 1.2], [-0.05, -1, 0.1], 0.86], ['qua-non', nho, N[2], [9.4, -1.8, 1.2], [0.08, -1, 0.12], 0.5]], 0.11, T);
   return b.cuong([[N[0], [-9.4, 6.2, 1], [-0.3, 0.5, 1]], [N[1], [1.6, 5.2, 1.4], [0.1, 0.55, 1]], [N[2], [10, 6, 0.6], [0.35, 0.5, 1]]], 0.07, T); // cuống lá
 }
 function dao() { // quả sát cành, ra cùng lá

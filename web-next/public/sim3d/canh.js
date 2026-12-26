@@ -122,11 +122,16 @@ function caDocDuoc() {
   b.dat('hoa', F, [0.2, 0.9, 0.5], [0.04, 1, 0.16]).dat('nu', bud, [-9.4, 14.1, -1.6], [-0.15, 1, 0.15], 0.85).dat('nu', bud, [10, 12.6, -2], [0.2, 1, 0.1], 0.55);
   return b.cuong([[[0, -0.3, 0.1], [0.2, 0.9, 0.5], [0.04, 1, 0.16]], [[-9.3, 13, -1.6], [-9.4, 14.3, -1.6], [-0.15, 1, 0.15]], [[9.9, 11.7, -2], [10, 12.8, -2], [0.2, 1, 0.1]]], 0.26, T);
 }
+/** Lá mướp đắng: phiến chia thuỳ sâu kiểu chân vịt, gốc phiến ở (0,0,0). Dùng chung với vườn dược liệu. */
+const matMuop = () => laMat('#4f7a30', { n: 6, rough: 0.6, coat: 0.05, bump: 1.1, vein: 'rgba(204,222,150,0.4)' });
+export function laMuopDang(M = matMuop(), nu = 30, nv = 10) {
+  const tk = { serr: 0.2, sn: 4, claw: 0.34, m: 0.56, e: 0.16, er: 0.06, nu, nv }, ph = (L, W) => ({ L, W, ...tk, con: doi(L * 0.42, 40, L * 0.42, W * 0.46, tk) });
+  return manh([uon(thuyLa([{ th: 0, ...ph(5.6, 2.5) }, { th: 52, ...ph(5, 2.2) }, { th: -52, ...ph(5, 2.2) }, { th: 104, ...ph(3.8, 1.8) }, { th: -104, ...ph(3.8, 1.8) }, { th: 146, L: 2.2, W: 1.1, ...tk }, { th: -146, L: 2.2, W: 1.1, ...tk }]), 5.6, [[0, 84], [0.5, 92], [1, 112]], 0.05), M]);
+}
 function muopDang() {
-  const b = new Canh({ tilt: 0, dir: [0, 0.05, 1] }), D = khuon('muop-dang:duc', 0.6), C = khuon('muop-dang', 0.6), T = xanh(0x8aae5c), M = laMat('#4f7a30', { n: 6, rough: 0.6, coat: 0.05, bump: 1.1, vein: 'rgba(204,222,150,0.4)' });
+  const b = new Canh({ tilt: 0, dir: [0, 0.05, 1] }), D = khuon('muop-dang:duc', 0.6), C = khuon('muop-dang', 0.6), T = xanh(0x8aae5c), M = matMuop();
   const day = [[-14, -1.6, -1], [-8, 1.6, 0], [0, 0.4, 0.3], [8, 1.8, 0], [14, 0, -1]]; b.truc(day, 0.13, T, 7);
-  const tk = { serr: 0.2, sn: 4, claw: 0.34, m: 0.56, e: 0.16, er: 0.06 }, ph = (L, W) => ({ L, W, ...tk, con: doi(L * 0.42, 40, L * 0.42, W * 0.46, tk) });
-  const la = manh([uon(thuyLa([{ th: 0, ...ph(5.6, 2.5) }, { th: 52, ...ph(5, 2.2) }, { th: -52, ...ph(5, 2.2) }, { th: 104, ...ph(3.8, 1.8) }, { th: -104, ...ph(3.8, 1.8) }, { th: 146, L: 2.2, W: 1.1, ...tk }, { th: -146, L: 2.2, W: 1.1, ...tk }]), 5.6, [[0, 84], [0.5, 92], [1, 112]], 0.05), M]);
+  const la = laMuopDang(M);
   b.dat('choi-la', ngon(M, { L: 1.5, W: 0.8 }), [13.95, 0, -1], [1, -0.25, -0.2]);
   const c = [], N = [[-8, 1.6, 0], [0, 0.4, 0.3], [8, 1.8, 0]];
   [[-9.4, 6.2, 1], [1.6, 5.2, 1.4], [10, 6, 0.6]].forEach((p, i) => { const d = [[-0.3, 0.5, 1], [0.1, 0.55, 1], [0.35, 0.5, 1]][i]; b.dat('la', la, p, d, [1, 0.95, 0.85][i]); c.push([N[i], p, d]); });

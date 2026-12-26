@@ -313,13 +313,50 @@ function senHat() {
 }
 
 // ── 12. Mướp đắng: quả nạc có u, chín nứt 3 mảnh ────────────────────────────
+const M_HANG = 30, M_COT = 22, bam = (i, j, k) => { const x = Math.sin(i * 127.1 + ((j % M_COT) + M_COT) % M_COT * 311.7 + k * 74.7) * 43758.5453; return x - Math.floor(x); };
+/** U trên vỏ mướp đắng tại (t dọc quả 0–1, θ): u to kéo dài nối nhau thành gờ dọc, xen u nhỏ tròn, chỗ to chỗ nhỏ không đều hàng. → 0–1 */
+const uMuop = (t, th) => {
+  const y = t * M_HANG + 0.55 * sin(th * 3 + t * 5) + 0.3 * sin(th * 7 - t * 9), x = (((th / TAU) % 1 + 1) % 1 * M_COT + 0.5 * sin(t * 11 + 2 * th) + 0.28 * sin(t * 27 + th) + M_COT) % M_COT, i0 = Math.floor(y), j0 = Math.floor(x); let m = 0;
+  for (let i = i0 - 2; i <= i0 + 2; i++) for (let j = j0 - 1; j <= j0 + 1; j++) { const go = (((j % M_COT) + M_COT) % M_COT) % 3 === 0; if (go ? (i & 1) || bam(i, j, 6) < 0.12 : bam(i, j, 6) < 0.1) continue; const dai = go ? 1.15 + 0.75 * bam(i, j, 1) : 0.5 + 0.28 * bam(i, j, 1), rong = go ? 0.66 : 0.44 + 0.2 * bam(i, j, 2), dy = (y - i - 0.5 - (bam(i, j, 3) - 0.5) * 0.7) / dai, dx = (x - j - 0.5 - (bam(i, j, 4) - 0.5) * 0.45) / rong, d = dx * dx + dy * dy; if (d < 1) m = max(m, (go ? 1 : 0.3 + 0.55 * bam(i, j, 5)) * Math.pow(1 - d, 0.8)); }
+  return m;
+};
+const M_R = [[0, 0.05], [0.04, 0.22], [0.12, 0.5], [0.3, 0.88], [0.48, 1], [0.66, 0.9], [0.82, 0.6], [0.93, 0.27], [1, 0.02]], M_DANG = keo(M_R.map(([y, r]) => [r, y])), kMuop = {};
+/** Bán kính vỏ (theo R = 1) ở độ cao t. */
+const rMuop = (t) => { let a = 0, b = 1; for (let k = 0; k < 14; k++) { const m = (a + b) / 2; if (M_DANG(m)[1] < t) a = m; else b = m; } return M_DANG(a)[0]; };
+/** Vỏ mướp đắng. Vân trải theo (θ, t); dải trên cùng của vân là màu mặt trong. */
+function voMuop(chin) {
+  const k = chin ? 'chin' : 'non'; if (!kMuop[k]) {
+    const W = 256, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), I = x.createImageData(W, H), C = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)), [khe, dinh, dau, trong] = (chin ? ['#e27a0c', '#fdbb28', '#a9b83c', '#f6c25e'] : ['#477f2f', '#c6dd98', '#5f9a3c', '#e8efcd']).map(C);
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) { const t = (1 - (py + 0.5) / H) / 0.96, o = (py * W + px) * 4; let m = trong; if (t <= 1) { const b = Math.pow(uMuop(t, px / W * TAU), 0.75), g = chin ? 0.85 * max(0, 1 - t / 0.3) : 0.35 * max(0, 1 - t / 0.2), f = chin ? 0 : 0.18 * t; m = [0, 1, 2].map((n) => lerp(lerp(lerp(khe[n], dinh[n], b), dau[n], g), dinh[n], f)); } for (let n = 0; n < 3; n++) I.data[o + n] = m[n]; I.data[o + 3] = 255; }
+    x.putImageData(I, 0, 0); const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; T.wrapS = THREE.RepeatWrapping; T.anisotropy = 8; kMuop[k] = T;
+  }
+  const m = tissue({ color: 0xffffff, rough: 0.42, coat: 0.28, glow: 0.12 }); m.map = m.emissiveMap = kMuop[k]; m.emissive.set(0xffffff); return m;
+}
+const AO_DO = () => tissue({ color: 0xc51d1a, rough: 0.25, coat: 0.6, glow: 0.14 });
+/**
+ * Quả mướp đắng làm khuôn: gốc ở (0,0,0), đỉnh theo +Y, dài L, nửa rộng R (cm). kieu: 'non' xanh, 'chin' vàng cam còn kín,
+ * 'nut' chín nứt từ ngọn: nửa trên còn liền, ba mảnh cong ra ngoài, hạt bọc áo đỏ lộ ở khe. → [{ geo, mat }]
+ */
+export function muopTrai(kieu = 'non', { L = 17, R = 2.35, nu = 90, nv = 72, cong = 0.5, hat = 1 } = {}) {
+  const u = (t, th) => { const r = rMuop(t) * R; return r + 0.27 * uMuop(t, th) * min(1, r / (0.55 * R)); }, mat = voMuop(kieu !== 'non'), oan = (t) => cong * sin(PI * t);
+  if (kieu !== 'nut') return [{ geo: huong(weldSeam(grid(nu, nv, (t, s) => { const th = s * TAU, r = u(t, th); return [r * sin(th) + oan(t), t * L, -r * cos(th)]; }), nu, nv)), mat }].map((x) => { const a = x.geo.attributes.uv; for (let i = 0; i < a.count; i++) a.setY(i, a.getY(i) * 0.96); return x; });
+  const T0 = 0.4, N = 60, gs = [], nua3 = round3(nv), O = [[0, 1.05, 104], [120, 1, 82], [240, 0.94, 92]].map(([a, k, A]) => { const P = [[0, 0, 0]]; for (let i = 0; i < N; i++) { const t = (i + 0.5) / N, g = t < T0 ? 0 : A * RAD * Math.pow((t - T0) / (1 - T0), 1.15); P.push([P[i][0] + sin(g) * L * k / N, P[i][1] + cos(g) * L * k / N, g]); } return { a, P }; });
+  const tai = (P, t) => { const x = t * N, i = min(N - 1, Math.floor(x)), k = x - i; return [0, 1, 2].map((n) => lerp(P[i][n], P[i + 1][n], k)); };
+  O.forEach(({ a, P }) => { // mỗi mảnh: mặt ngoài sần, mặt trong nhạt, khép kín thành một dải
+    const m = nua3, cot = 2 * m + 3, g = grid(nu, cot, (t, s) => { const c = Math.round(s * cot), ngoai = c <= m, d = (ngoai ? lerp(-60, 60, c / m) : lerp(60, -60, min(1, max(0, (c - m - 1) / (m + 1))))) * (1 - 0.12 * max(0, (t - T0) / (1 - T0))), th = (a + d) * RAD, r = ngoai ? u(t, th) : max(0.01, rMuop(t) * R - 0.3 * min(1, rMuop(t) * 2)), [ox, oy, gg] = tai(P, t), rc = r * cos(d * RAD), rs = r * sin(d * RAD), x = ox + rc * cos(gg), y = oy - rc * sin(gg); return [x * sin(a * RAD) + rs * cos(a * RAD) + oan(min(t, T0)), y, -x * cos(a * RAD) + rs * sin(a * RAD)]; });
+    const U = g.attributes.uv; for (let i = 0; i < U.count; i++) { const c = i % (cot + 1), t = Math.floor(i / (cot + 1)) / nu; if (c <= m) U.setXY(i, (a + lerp(-60, 60, c / m)) / 360 + 1, t * 0.96); else U.setXY(i, 0.5, 0.985); } gs.push(huong(g)); });
+  const A = dac(than(1.7, 1.2, 0.8, { p: 0.7 }), 0, 12, 12), rnd = rng('hat do'), H = []; if (hat) { for (let i = 0; i < 9; i++) { const t = 0.42 + 0.036 * i, a = i * 137.5 + 60; H.push(dat(A, [sin(a * RAD) * 0.62 + oan(T0), t * L, -cos(a * RAD) * 0.62], [rnd() * 50 - 25, 90 - a, rnd() * 60 - 30], 0.85 + 0.25 * rnd())); }
+    O.forEach(({ a, P }, k) => [0.6, 0.76].slice(0, k === 2 ? 1 : 2).forEach((t) => { const [ox, oy, gg] = tai(P, t), r = rMuop(t) * R - 0.62, x = ox + r * cos(gg), y = oy - r * sin(gg); H.push(dat(A, [x * sin(a * RAD) + oan(T0), y, -x * cos(a * RAD)], [0, 90 - a, gg / RAD * -1], 0.85)); })); }
+  return [{ geo: merge(gs), mat }, ...(hat ? [{ geo: merge(H), mat: AO_DO() }] : [])];
+}
+const round3 = (nv) => max(5, Math.round(nv / 3));
 function muopQua() {
-  const b = new Qua({ dir: [0.55, 0.05, 1], ngangY: 6.1 }), H = 12.5, u8 = (y, th) => { const s = 8 * th, song = Math.pow(max(0, cos(s)), 4), xen = Math.pow(max(0, -cos(s)), 3); return 0.2 * song * (0.55 + 0.45 * cos(y * 5.2)) + 0.17 * xen * max(0, cos(y * 6.1 + 3 * sin(3 * th))); };
-  const S = tron([[0, 0], [0.5, 0.12], [1.35, 1.6], [2.1, 4.6], [2.15, 7], [1.5, 10], [0.55, 12], [0, H]], (r, y, u, th) => [r + u8(y, th) * min(1, r / 0.9), y]), V = tissue({ tex: { stops: [[0, '#c9b13a'], [0.35, '#e8a22a'], [1, '#ec7d1c']], veins: 0 }, rough: 0.35, coat: 0.4, glow: 0.12 });
-  [60, 180, 300].forEach((a) => b.khoi('manh-vo', 'Q1', [[vo(S, 0.36, a, 59.7, 150, 110), V, 0xf6cf78]], { a, quay: -26 }));
+  const H = 17, R = 2.35, b = new Qua({ dir: [0.55, 0.05, 1], ngangY: 8.2 }), S = tron(M_R.map(([y, r]) => [r * R, y * H]), (r, y, u, th) => [r + 0.27 * uMuop(y / H, th) * min(1, r / (0.55 * R)), y]), V = voMuop(true);
+  const vm = (a) => { const g = vo(S, 0.36, a, 59.7, 190, 120), U = g.attributes.uv, p = g.attributes.position; let cot = 1; while (U.getY(cot) === U.getY(0)) cot++; const n = (cot - 6) / 2; for (let i = 0; i < U.count; i++) { const c = i % cot; if (c <= n + 1 || c === cot - 1) U.setXY(i, (a + lerp(-59.7, 59.7, min(1, (c === cot - 1 ? 0 : c) / n))) / 360, p.getY(i) / H * 0.96); else U.setXY(i, 0.5, 0.985); } return g; };
+  [60, 180, 300].forEach((a) => b.khoi('manh-vo', 'Q1', [[vm(a), V, 0xf6cf78]], { a, quay: -26 }));
   const A = dac(than(1.75, 1.25, 0.6, { p: 0.7 }), 0, 20, 24), Hh = dac(than(1.5, 1.0, 0.34, { p: 0.6 }), 0, 16, 20);
-  [60, 180, 300].forEach((a, j) => { const ds = Array.from({ length: 6 }, (_, i) => { const y = 2.6 + i * 1.42 + j * 0.3, r = 0.86 * min(1, 0.4 + sin(PI * y / H) * 0.72); return [cuc(a, r, y), [0, 90 - a, 8 * (i % 2 ? 1 : -1)]]; }); b.khoi('ao-hat', 'X1', [[merge(ds.map(([p, r]) => dat(A, p, r))), tissue({ color: 0xc51d1a, rough: 0.25, coat: 0.6, glow: 0.14 }), 0xd4302a], [merge(ds.map(([p, r]) => dat(Hh, p, r))), mau(0xc9a368), 0xefe2bf, { part: 'hat', w: 'X2' }]], { a, n: 6, no: cuc(a, 0.13, 0) }); });
-  return b.cuong([[0, 0.05, 0], [0, -1, 0], [0.5, -2.3, 0]], 0.16).lat();
+  [60, 180, 300].forEach((a, j) => { const ds = Array.from({ length: 6 }, (_, i) => { const y = 3.9 + i * 1.72 + j * 0.35, r = min(0.86, (rMuop(y / H) * R - 0.36) * 0.52); return [cuc(a, r, y), [0, 90 - a, 8 * (i % 2 ? 1 : -1)]]; }); b.khoi('ao-hat', 'X1', [[merge(ds.map(([p, r]) => dat(A, p, r))), AO_DO(), 0xd4302a], [merge(ds.map(([p, r]) => dat(Hh, p, r))), mau(0xc9a368), 0xefe2bf, { part: 'hat', w: 'X2' }]], { a, n: 6, no: cuc(a, 0.13, 0) }); });
+  return b.cuong([[0, 0.05, 0], [0, -1.6, 0], [0.7, -3.6, 0]], 0.17).lat();
 }
 function muopHat() {
   const kh = (u, th) => 1 + 0.05 * cos(6 * PI * u) * Math.pow(abs(cos(th)), 6) + 0.035 * sin(u * 30) * Math.pow(abs(sin(th)), 2) * cos(4 * th), S = than(1.6, 1.05, 0.4, { p: 0.5, mod: kh }), A = than(1.85, 1.3, 0.68, { p: 0.65 });
