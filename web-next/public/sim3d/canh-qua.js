@@ -5,7 +5,7 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { THREE, laCaPhe, laCaPheMat, petal, tube, sweep, blob, merge, tissue, mesh, rng, lerp, chiTiet, mucChiTiet, spine } from './botany.js';
 import { FLOWERS } from './flowers.js';
-import { ichMau, laBuoi, manh, gop, Canh, xanh, huong, laMat, ngon, moDau, moMat } from './canh.js';
+import { ichMau, laCaiCanh, laBuoi, manh, gop, Canh, xanh, huong, laMat, ngon, moDau, moMat } from './canh.js';
 import { chumKep, daiMach } from './canh-2.js';
 import { tron, dac, cuc, mau, van } from './qua-hat.js';
 
@@ -118,7 +118,7 @@ function dauVan() {
 function caiCanh() { // trục chùm dài ra, quả thưa dần xuống dưới, chín từ dưới lên
   const b = new Canh({ tilt: 4, dir: [0, 0.1, 1] }), T = xanh(0xa3b566), rnd = rng('cai qua'), giu = ['manh-vo', 'mo-qua'], rom = van([[0, '#c2ad68'], [1, '#d6c384']], { veins: 5 }), D = [];
   b.truc([[0.3, -10, 0], [0, -3, 0], [0.1, 4, 0], [0, 9.4, 0]], (t) => 0.16 - 0.1 * t, T);
-  const M = laMat('#8aa552', { n: 7, rough: 0.6, vein: 'rgba(226,234,180,0.45)' }); b.la(M, { L: 5, W: 0.95, pet: 0.3, th: 100, y: -9.2, a: 50, cong: 50, serr: 0.08, sn: 6 }).la(M, { L: 4, W: 0.7, pet: 0.2, th: 262, y: -8, a: 46, cong: 46 });
+  laCaiCanh(b, [['t', 7.4, 2.8, 100, -9.3, 52, 118], ['n', 5.8, 1.35, 262, -8.2, 44, 104], ['n', 4, 0.9, 10, -7.2, 40, 90]]);
   const xanhK = quaK('cai-canh:qua', { giu, k: 0.4 }), chin = quaK('cai-canh:qua', { giu, k: 0.4, son: { 'manh-vo': rom, 'mo-qua': rom } }), nut = quaK('cai-canh:qua', { giu: [...giu, 'vach-gia', 'hat'], k: 0.45, mo: 0.62, son: { 'manh-vo': rom, 'mo-qua': rom } });
   for (let i = 0; i < 24; i++) { const t = i / 23, y = lerp(-6.8, 8.7, Math.pow(t, 0.86)), th = i * 137.5 + 70, e = huong(th, lerp(62, 40, t)), L = lerp(1.5, 0.7, t), p = [e[0] * L, y + e[1] * L, e[2] * L], no = i === 1 || i === 4, k = t > 0.8 ? lerp(0.85, 0.3, (t - 0.8) / 0.2) : 0.92 + 0.14 * rnd(); D.push([i < 9 ? 'qua-chin' : 'qua-non', no ? nut : i < 9 ? chin : xanhK, [0, y, 0], p, huong(th, lerp(46, 22, t)), k]); }
   return treo(b, D, 0.05, T);

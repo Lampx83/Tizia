@@ -6,7 +6,7 @@
 // Trục +Y là chiều mọc của cành; mỗi hoa lấy từ mẫu hoa đơn ở flowers.js, giảm
 // lưới, dùng chung hình và chất liệu nên cả cành vẫn nhẹ.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, laCa, laCaMat, petal, tube, teeth, sweep, blob, merge, tissue, mesh, leafMat, rng, lerp, chiTiet, mucChiTiet, thuyLa, uon, laSenMat, lathe, spine, grid } from './botany.js';
+import { THREE, laCa, laCaMat, petal, tube, teeth, sweep, blob, merge, tissue, mesh, leafMat, rng, lerp, chiTiet, mucChiTiet, thuyLa, uon, laSenMat, lathe, spine, grid, laGuom, laGuomTM, laCai, laCaiMat } from './botany.js';
 import { Bloom, FLOWERS, green, sen as hoaSen } from './flowers.js';
 
 const RAD = Math.PI / 180, V = (p) => new THREE.Vector3(...p);
@@ -63,9 +63,9 @@ class Canh extends Bloom {
     this.add({ part, w: part === 'hoa' ? 'H' : 'N', fixed: true }, g); return this;
   }
   /** Lá xẻ thuỳ hay lá dải: dựng phẳng rồi uốn theo một cung; ang [[t, độ so với trục]…]. */
-  laUon(mat, { list, geo, L, ang, pet = 0.3, th = 0, y = 0, r = 0.1, x = 0, z = 0, rp = 0.06, col = 0x86a357, mang = 0.12, nga = 0, ...o }) {
+  laUon(mat, { list, geo, L, ang, pet = 0.3, th = 0, y = 0, r = 0.1, x = 0, z = 0, rp = 0.06, col = 0x86a357, mang = 0.12, nga = 0, song, ...o }) {
     const a = ang[0][1] * RAD, e = [0, pet * Math.cos(a), -pet * Math.sin(a)], g = uon(geo || thuyLa(list, o), L, ang, mang), tr = (ang[0][1] * 0.4 + ang[ang.length >> 1][1] * 0.6) * RAD; if (nga) g.applyMatrix4(new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(0, Math.cos(tr), -Math.sin(tr)), nga * RAD)); g.translate(...e);
-    const h = this.add({ part: 'la', w: 'L', fixed: true, th, r, y }, mesh(g, mat), mesh(sweep([[0, 0, 0], [0, e[1] * 0.5, e[2] * 0.5], e], rp, 6, 7), tissue({ color: col }))); if (x || z) { h.position.x += x; h.position.z += z; } else this.bam(h, th, r, y); return this;
+    const h = this.add({ part: 'la', w: 'L', fixed: true, th, r, y }, mesh(g, mat), ...(song ? [mesh(uon(sweep([[0, 0, 0.1], [0, -song * 0.4, -L * 0.35], [0, -song * 0.1, -L * 0.72]], (t) => song * (1.05 - 0.8 * t), 16, 8), L, ang).translate(...e), tissue({ color: '#9dbb74', rough: 0.6 }))] : []), mesh(sweep([[0, 0, 0], [0, e[1] * 0.5, e[2] * 0.5], e], rp, 6, 7), tissue({ color: col }))); if (x || z) { h.position.x += x; h.position.z += z; } else this.bam(h, th, r, y); return this;
   }
   /** Cuống cong từ a tới gốc hoa p, vào hoa theo hướng d. */
   cuong(list, r, mat) { list = list.map(([a, p, d]) => { const [x, z, R] = this.tam(a[1]); return [this.than && Math.hypot(a[0] - x, a[2] - z) < R + 0.6 ? [x, a[1], z] : a, p, d]; }); this.add({ part: 'cuong', w: 'U', fixed: true }, mesh(merge(list.map(([a, p, d]) => { const l = V(a).distanceTo(V(p)), q = V(p).addScaledVector(V(d).normalize(), -l * 0.35); return sweep([a, V(a).lerp(q, 0.55), q, V(p).addScaledVector(V(d).normalize(), l * 0.02)], r, l > 2 ? 22 : 10, 7); })), mat)); return this; }
@@ -217,10 +217,12 @@ function dauVan() {
   b.add({ part: 'mau', w: 'T', fixed: true }, mesh(merge(Y.map((y, i) => blob(0.24 - i * 0.012, 0.15 - i * 0.006, 0.24 - i * 0.012, [b.tam(y)[0], y, b.tam(y)[1]], 10))), T));
   return b.cuong(c, 0.05, T);
 }
+/** Lá trên cành cải canh, cùng dáng với cây ở Vườn dược liệu: lá thân hình mũi mác rộng có răng, càng lên ngọn càng hẹp. */
+export const laCaiCanh = (b, ds) => { ds.forEach(([k, L, W, th, y, a, c], i) => b.laUon(laCaiMat(k, k === 't' ? '#4d7f3c' : '#5a8d45'), { geo: laCai(k, L, W, { ph: i * 2.3 + 0.7 }), L, ang: [[0, a], [0.45, (a + c) / 2], [1, c]], pet: 0.25, th, y, rp: 0.07, col: 0xa9c084, song: k === 't' ? 0.1 : 0.06, mang: 0.1 })); return b; };
 function caiCanh() {
   const b = new Canh({ tilt: 16, dir: [0, 0.14, 1] }), F = khuon('cai-canh', 0.4), T = xanh(0x8db557), c = [], qua = [];
   b.truc([[0.2, -7.6, 0], [0, -3, 0], [0, 0.9, 0]], (t) => 0.13 - 0.06 * t, T);
-  const M = laMat('#6d9a48', { n: 7, rough: 0.55, vein: 'rgba(220,234,180,0.45)' }); b.la(M, { L: 4.6, W: 0.95, pet: 0.3, th: 105, y: -6.6, a: 46, cong: 46, serr: 0.08, sn: 6 }).la(M, { L: 3.6, W: 0.7, pet: 0.2, th: 262, y: -5.9, a: 42, cong: 42 });
+  laCaiCanh(b, [['t', 7.6, 3, 105, -6.9, 48, 112], ['n', 6, 1.45, 262, -6.1, 40, 96], ['n', 4.2, 0.95, 20, -4.9, 34, 78]]);
   for (let i = 0; i < 6; i++) { const y = -5.6 + i * 0.62, th = i * 137.5 + 60, d = huong(th, 58), e = V(d).multiplyScalar(1.15).add(V([0, y, 0])), L = lerp(2.6, 1, i / 5), u = huong(th, 34), q = V(u).multiplyScalar(L).add(e); c.push([[0, y, 0], e.toArray(), u]); qua.push(sweep([e, e.clone().lerp(q, 0.5), q], (t) => 0.075 * (t < 0.04 ? 0.6 : t > 0.8 ? 0.45 * (1.15 - t) / 0.35 : 1), 18, 8)); }
   b.add({ part: 'qua', w: 'N', fixed: true }, mesh(merge(qua), xanh(0x9dbb5a)));
   for (let i = 0; i < 11; i++) { const y = -1.9 + i * 0.2, th = i * 137.5, a = lerp(64, 34, i / 10), d = huong(th, a), R = 1.55, p = [d[0] * R, y + d[1] * R, d[2] * R]; b.dat('hoa', F, p, huong(th, a * 0.75)); c.push([[0, y, 0], p, huong(th, a * 0.75)]); }
@@ -336,10 +338,10 @@ function tieuHoi() {
 }
 // Lay ơn: bông ở ngọn, hoa không cuống, mỗi hoa hai lá bắc, nở từ dưới lên; lá hình gươm xếp hai dãy
 function layOn() {
-  const b = new Canh({ tilt: 0, dir: [-0.22, 0.05, 1] }), F = khuon('lay-on', 0.36), T = xanh(0x7f9f56), M = laMat('#4f7d35', { n: 1, coat: 0.2, rough: 0.5, vein: 'rgba(205,224,150,0.3)' });
+  const b = new Canh({ tilt: 0, dir: [-0.22, 0.05, 1] }), F = khuon('lay-on', 0.36), T = xanh(0x7f9f56);
   b.truc([[0.2, -24, 0], [0, -8, 0], [0.1, 8, 0], [-0.2, 21, 0.2]], (t) => 0.46 - 0.3 * t, T);
-  // lá gươm: phiến nằm trong cùng một mặt phẳng, gốc ôm thân
-  [[-26, 26, 2.5, 16], [-25.4, 28, 2.7, -13], [-24.4, 25, 2.5, 9], [-23, 21, 2.2, -8], [-20, 13, 1.6, 6]].forEach(([y, L, W, a], i) => { const g = petal({ L, W, claw: 0.72, m: 0.4, e: 0.06, er: 0.03, ek: 1, fold: 0.16, cup: 0, crisp: 0.002, wave: 0.02, pleat: 0.01, pn: 7, ang: [[0, 0], [1, 5]], nu: 40, nv: 14, ph: i }); g.rotateZ(-a * RAD); g.translate(Math.sign(a) * 0.12, y, -0.5 + i * 0.18); b.add({ part: 'la', w: 'L', fixed: true }, mesh(g, M)); });
+  // lá gươm: cùng một hàm dựng với cây ở Vườn dược liệu; bẹ ôm thân, xếp hai dãy, lá trên ngắn và hẹp dần
+  [[-1, 31, 3.1, 6, 24, 0.95, 0, 8], [1, 34, 3.4, 8.5, 20, 0.86, 0, -10], [-1, 32, 3.2, 11, 15, 0.78, 0, 6], [1, 30, 2.9, 13.5, 12, 0.7, 0, 12], [-1, 17, 2.1, 6, 15, 0.56, 10.5, -8]].forEach(([s, L, W, hs, A, rs, y, van], i) => { const g = laGuom({ s, L: L / 100, W: W / 100, hs: hs / 100, A, rs: rs / 100, rz: rs * 0.0082, y0: 0, lz: (i - 2) * 0.0011, ru: [16, 5, 10, 3, 6][i], van }, 60, 22), q = g.attributes.uv; for (let k = 0; k < q.count; k++) q.setY(k, 0.16 + 0.84 * q.getY(k)); g.scale(100, 100, 100).translate(0.2 - 0.0125 * y, y - 24.6, 0); b.add({ part: 'la', w: 'L', fixed: true }, mesh(g, tissue(laGuomTM(['#ffffff', '#e4f0dc', '#f7ffe4'][i % 3])))); });
   const xb = tissue({ tex: { stops: [[0, '#7d9f50'], [0.7, '#8fae60'], [1, '#a98f68']], veins: 13, parallel: true, vein: 'rgba(225,238,180,0.28)' }, glow: 0.06 }), bac = (L, W) => merge([[180, L, W], [0, L * 0.86, W * 0.9]].map(([th, l, w]) => petal({ L: l, W: w, claw: 0.7, m: 0.32, e: 0.1, er: 0.05, ek: 1, cup: 0.75, ang: [[0, 14], [0.4, 0], [1, -5]], nu: 18, nv: 10 }).translate(0, 0, -0.3).rotateY(-th * RAD)));
   const mau = tissue({ tex: vang([[0, '#dfe6bd'], [0.3, '#f4c3a6'], [0.7, '#ee8468'], [1, '#d84c48']], 'rgba(180,50,45,0.3)'), glow: 0.22, trans: 0.5, bump: 1 });
   const hoaNu = (L, r) => tube({ prof: [[0.2, 0.6], [r * 0.5, L * 0.35], [r, L * 0.68], [r * 0.72, L * 0.88], [0.02, L]], nu: 26, nv: 50, mod: (t, th, q, y) => { const z = ((th / (2 * Math.PI)) * 3 + t * 0.8) % 1; return [q * (1 + 0.16 * z - 0.12 * Math.exp(-((Math.min(z, 1 - z) / 0.06) ** 2))), y]; } });

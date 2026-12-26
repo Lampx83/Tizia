@@ -642,6 +642,15 @@ export function thuyLa(list, o = {}) {
   di(list, new THREE.Matrix4(), 0); return merge(out);
 }
 
+/** Màu lá lay ơn dọc theo chiều dài: gốc trắng ngà, bẹ lục nhạt, phiến xanh, ngọn ngả vàng. */
+export const LAY = [[0, '#e9e2bd'], [0.07, '#ccd096'], [0.17, '#7fa653'], [0.45, '#4b8a3b'], [0.85, '#4f8d3c'], [1, '#8aa650']];
+export const laGuomTM = (k = '#ffffff') => ({ color: k, rough: 0.5, coat: 0.1, glow: 0.1, trans: 0.42, bump: 1.1, tex: { stops: LAY, veins: 19, parallel: true, vein: 'rgba(206,226,150,0.3)' } });
+/** Lá hình gươm (lay ơn), gốc gấp đôi thành bẹ dẹt, trên là phiến đứng. s bên trái/phải, L dài, W rộng, hs cao bẹ, A độ ngả, rs/rz nửa rộng và nửa dày của bẹ, y0 chỗ bắt đầu, lz lệch lớp, ru độ rủ ngọn, van độ vặn (mét, độ). */
+export function laGuom({ s, L, W, hs, A, rs, rz, y0, lz, ru, van }, nu, nv) {
+  const N = 60, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, P = [[0, y0]], G = [0]; for (let i = 0; i < N; i++) { const l = (i + 0.5) / N * L, a = (A * ss(hs * 0.45, hs + 0.16, l) + ru * ss(0.55, 1, l / L)) * RAD; P.push([P[i][0] + Math.sin(a) * L / N, P[i][1] + Math.cos(a) * L / N]); G.push(a); }
+  return grid(nu, nv, (u, v) => { const l = u * L, k = u * N, i = Math.min(N - 1, Math.floor(k)), f = k - i, cx = lerp(P[i][0], P[i + 1][0], f), cy = lerp(P[i][1], P[i + 1][1], f), a = lerp(G[i], G[i + 1], f), nhon = u < 0.6 ? 1 : 1 - ((u - 0.6) / 0.4) ** 1.9, w = lerp(rs, W / 2, ss(hs * 0.6, hs + 0.2, l)) * Math.max(0.012, nhon), be = 1 - ss(hs * 0.72, hs + 0.045, l), c = 2 * v - 1, q = 1 - 2 * Math.abs(c), dau = c < 0 ? -1 : 1;
+    const x = w * q + w * 0.92 * ss(hs * 0.7, hs + 0.05, l), z = dau * (rz * be * Math.sqrt(Math.max(0, 1 - q * q)) + (1 - be) * nhon * (0.00035 * (1 - q ** 4) + 0.0009 * Math.exp(-((q / 0.13) ** 2)) + 0.00022 * Math.cos(q * 22) * (1 - Math.abs(q)))) + lz * (1 - be) + w * q * Math.sin(van * RAD * ss(0.2, 1, u)); return [s * (cx + x * Math.cos(a)), cy - x * Math.sin(a), z]; });
+}
 /** Giải phóng bộ nhớ GPU của một nhóm (vân dùng chung thì giữ lại). */
 export function disposeTree(root) {
   root.traverse((o) => { o.geometry?.dispose?.(); const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((k) => k.dispose()); });

@@ -5,7 +5,7 @@
 // Quy tắc: mọi rễ, củ, thân rễ bắt đầu TỪ TRONG gốc thân; mọi ngọn cắm đúng đầu thân.
 // Hai mức: NHẸ cho cả vườn (lưới thưa, màu nằm ở đỉnh lưới, một chất liệu); RÕ khi xem riêng một cây.
 // ─────────────────────────────────────────────────────────────────────────
-import { THREE, grid, vanNhe, clearTex, chiTiet, petal, sweep, blob, merge, tissue, rng, lerp, leafMat, uon, spine, placed, laCa, laCaMat, laCaPhe, laCaPheMat, laGung, laGungMat, laBacHa, laBacHaMat, laCai, laCaiMat } from './botany.js';
+import { THREE, grid, vanNhe, clearTex, chiTiet, petal, sweep, blob, merge, tissue, rng, lerp, leafMat, uon, spine, placed, laCa, laCaMat, laCaPhe, laCaPheMat, laGung, laGungMat, laBacHa, laBacHaMat, laCai, laCaiMat, laGuom, laGuomTM, LAY } from './botany.js';
 import { FLOWERS } from './flowers.js';
 import './flowers-2.js';
 import { khuon, nuHoa } from './canh.js';
@@ -530,20 +530,14 @@ function caiCanhCay(M, c, id) {
  * Lay ơn: khóm gồm nhiều chồi, mỗi chồi mọc từ một giò. Lá hình gươm xếp hai dãy trong một mặt phẳng như nan quạt:
  * phần gốc gấp đôi thành bẹ dẹt ôm nhau, lên trên hai nửa dính liền thành phiến đứng, gân song song, có sống giữa. Trục hoa vươn lên từ giữa quạt lá.
  */
-const LAY = [[0, '#e9e2bd'], [0.07, '#ccd096'], [0.17, '#7fa653'], [0.45, '#4b8a3b'], [0.85, '#4f8d3c'], [1, '#8aa650']], LAYC = LAY.map(([t, m]) => [t, new THREE.Color(m)]);
+const LAYC = LAY.map(([t, m]) => [t, new THREE.Color(m)]);
 const mauLay = (k) => (u, v) => { let i = 1; while (i < LAYC.length - 1 && v > LAYC[i][0]) i++; _m.copy(LAYC[i - 1][1]).lerp(LAYC[i][1], min(1, max(0, (v - LAYC[i - 1][0]) / (LAYC[i][0] - LAYC[i - 1][0])))); return [_m.r * k, _m.g * k, _m.b * k]; };
-/** Một lá: s bên trái/phải, L dài, W rộng, hs cao bẹ, A độ ngả, rs/rz nửa rộng và nửa dày của bẹ, y0 chỗ bắt đầu, lz lệch lớp, ru độ rủ ngọn, van độ vặn (mét, độ). */
-function laGuom({ s, L, W, hs, A, rs, rz, y0, lz, ru, van }, nu, nv) {
-  const N = 60, ss = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, P = [[0, y0]], G = [0]; for (let i = 0; i < N; i++) { const l = (i + 0.5) / N * L, a = (A * ss(hs * 0.45, hs + 0.16, l) + ru * ss(0.55, 1, l / L)) * RAD; P.push([P[i][0] + sin(a) * L / N, P[i][1] + cos(a) * L / N]); G.push(a); }
-  return grid(nu, nv, (u, v) => { const l = u * L, k = u * N, i = min(N - 1, Math.floor(k)), f = k - i, cx = lerp(P[i][0], P[i + 1][0], f), cy = lerp(P[i][1], P[i + 1][1], f), a = lerp(G[i], G[i + 1], f), nhon = u < 0.6 ? 1 : 1 - ((u - 0.6) / 0.4) ** 1.9, w = lerp(rs, W / 2, ss(hs * 0.6, hs + 0.2, l)) * max(0.012, nhon), be = 1 - ss(hs * 0.72, hs + 0.045, l), c = 2 * v - 1, q = 1 - 2 * Math.abs(c), dau = c < 0 ? -1 : 1;
-    const x = w * q + w * 0.92 * ss(hs * 0.7, hs + 0.05, l), z = dau * (rz * be * sqrt(max(0, 1 - q * q)) + (1 - be) * nhon * (0.00035 * (1 - q ** 4) + 0.0009 * Math.exp(-((q / 0.13) ** 2)) + 0.00022 * cos(q * 22) * (1 - Math.abs(q)))) + lz * (1 - be) + w * q * sin(van * RAD * ss(0.2, 1, u)); return [s * (cx + x * cos(a)), cy - x * sin(a), z]; });
-}
 function layOnCay(M, c, id) {
   const C = new Cay(M), rnd = rng(id), nhe = M.nhe, e = (k) => (rnd() - 0.5) * k, CHOI = c.choi, HOA = layMau('lay-on:canh', M, { bo: ['la'], nganSach: nhe ? 4200 : round(M.tong * 0.8 / CHOI.filter((x) => x[2]).length) }), rh = HOA.goc[3] * 0.01, caoHoa = (HOA.cao - HOA.goc[1]) * 0.01, Y = -0.07;
-  const LA = (k) => ({ color: k, rough: 0.5, coat: 0.1, glow: 0.1, trans: 0.42, bump: 1.1, tex: { stops: LAY, veins: 19, parallel: true, vein: 'rgba(206,226,150,0.3)' } }), TONG = [['#ffffff', 1], ['#e4f0dc', 0.88], ['#f7ffe4', 1.08]];
+  const TONG = [['#ffffff', 1], ['#e4f0dc', 0.88], ['#f7ffe4', 1.08]];
   CHOI.forEach(([px, pz, hoa, co, R], i) => {
     const th = e(1.5), S = new THREE.Matrix4().compose(V(px, 0, pz), new THREE.Quaternion().setFromUnitVectors(UP, V(px * 0.9 + e(0.05), 1, pz * 0.9 + e(0.05)).normalize()).multiply(new THREE.Quaternion().setFromAxisAngle(UP, th)), V(1, 1, 1)), day = Y + R * 0.2, n = hoa ? 7 : 6, d0 = rnd() < 0.5 ? 1 : -1;
-    const dat = (o, m) => { const [mau, dam] = TONG[m % 3], g = laGuom(o, nhe ? 6 : 46, nhe ? 4 : 20); if (o.xanh) { const q = g.attributes.uv; for (let k = 0; k < q.count; k++) q.setY(k, 0.2 + 0.8 * q.getY(k)); } C.them(g.applyMatrix4(S), mau, nhe ? { ham: mauLay(dam), k: dam } : LA(mau)); };
+    const dat = (o, m) => { const [mau, dam] = TONG[m % 3], g = laGuom(o, nhe ? 6 : 46, nhe ? 4 : 20); if (o.xanh) { const q = g.attributes.uv; for (let k = 0; k < q.count; k++) q.setY(k, 0.2 + 0.8 * q.getY(k)); } C.them(g.applyMatrix4(S), mau, nhe ? { ham: mauLay(dam), k: dam } : laGuomTM(mau)); };
     for (let j = 0; j < n; j++) { const t = j / (n - 1), trong = 1 - 0.55 * t; // lá ngoài thấp và ngả nhiều, lá trong cao và đứng
       dat({ s: j % 2 ? d0 : -d0, L: co * (j ? lerp(0.5, 0.76, Math.sqrt(t)) * (0.93 + 0.14 * rnd()) : 0.26), W: co ** 0.5 * (j ? 0.034 + 0.008 * sin(t * 3) + e(0.004) : 0.02), hs: 0.075 + 0.115 * t, A: j ? lerp(24, 5, t) + e(7) : 9, rs: (0.0085 * trong + 0.0022) * lerp(0.72, 1, co), rz: (0.0062 * trong + 0.0012) * lerp(0.72, 1, co), y0: day, lz: (j - n / 2) * 0.0011, ru: j && rnd() < 0.55 ? 6 + 20 * rnd() * (1 - 0.6 * t) : 2, van: e(34) }, i + j); }
     if (hoa) { const h = hoa - caoHoa, T = [V(0, day, 0), V(0.001, h * 0.4, 0), V(0, h, 0)]; C.them(ong(T, (t) => lerp(0.0054, rh, t), nhe ? 3 : 20, nhe ? 5 : 14).applyMatrix4(S), '#7fa056', nhe ? {} : { color: '#ffffff', rough: 0.55, tex: { stops: [[0, '#d9d6a4'], [0.25, '#86a75b'], [1, '#7f9f56']], veins: 15, parallel: true, vein: 'rgba(60,95,40,0.25)' } });
