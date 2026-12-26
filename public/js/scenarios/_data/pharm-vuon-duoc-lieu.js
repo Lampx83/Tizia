@@ -1,7 +1,7 @@
 // DATA seed source — 28 cây của Vườn dược liệu 3D (/herb-garden-3d).
 // Collection DB: pharm-vuon-duoc-lieu
 //
-// Tên, họ, bộ phận dùng của 24 loài lấy từ bộ mẫu Phân tích hoa để hai phòng luôn khớp.
+// Tên, họ, bộ phận dùng của cả 28 loài lấy từ bộ mẫu Phân tích hoa để hai phòng luôn khớp.
 //   khu        khu trồng theo điều kiện sống (mục _khu)
 //   noiSong    nơi sống, ánh sáng, đất
 //   cao        chiều cao ngoài đời (cây leo: chiều dài dây), theo nguồn ở `nguon`; không có nguồn thì bỏ trống
@@ -60,20 +60,13 @@ const CONG_DUNG = {
   'nhan-sam': 'Bồi bổ khí', 'cuc-hoa-vang': 'Mát gan, sáng mắt', 'diep-ca': 'Kháng khuẩn, lợi tiểu',
 };
 
-// Bốn cây chưa có trong phòng Phân tích hoa
-const THEM = {
-  gung: { ten: 'Gừng', la: 'Zingiber officinale Roscoe', ho: 'Zingiberaceae', hoVi: 'họ Gừng', boPhanDung: 'Thân rễ' },
-  'bac-ha': { ten: 'Bạc hà', la: 'Mentha arvensis L.', ho: 'Lamiaceae', hoVi: 'họ Bạc hà', boPhanDung: 'Lá' },
-  'cam-thao': { ten: 'Cam thảo bắc', la: 'Glycyrrhiza uralensis Fisch.', ho: 'Fabaceae', hoVi: 'họ Đậu', boPhanDung: 'Rễ' },
-  'diep-ca': { ten: 'Diếp cá', la: 'Houttuynia cordata Thunb.', ho: 'Saururaceae', hoVi: 'họ Lá giấp', boPhanDung: 'Lá' },
-};
 const HOA = Object.fromEntries(PHARM_PHAN_TICH_HOA.map((x) => [x.id, x]));
 
 export const PHARM_VUON_DUOC_LIEU = [
   ...CAY.map(([id, khu, cao, noiSong, nguon]) => {
-    const s = THEM[id] || HOA[id];
+    const s = HOA[id];
     if (!s) throw new Error(`Vườn dược liệu: thiếu tên cây ${id}`);
-    return { id, ten: s.ten, la: s.la, ho: s.ho, hoVi: s.hoVi, boPhanDung: s.boPhanDung.startsWith('chưa') ? '' : s.boPhanDung, congDung: CONG_DUNG[id] || '', khu, noiSong, cao, nguon, phanTichHoa: !THEM[id] };
+    return { id, ten: s.ten, la: s.la, ho: s.ho, hoVi: s.hoVi, boPhanDung: s.boPhanDung.startsWith('chưa') ? '' : s.boPhanDung, congDung: CONG_DUNG[id] || '', khu, noiSong, cao, nguon, phanTichHoa: true };
   }),
   { id: '_khu', ds: KHU },
 ];

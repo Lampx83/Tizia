@@ -14,7 +14,7 @@ export type SoDo = {
   D?: number[] | string;
   G?: { start?: number; roi?: number };
 };
-export type Cat = { n: number; kieu: string; noan: number; gia?: boolean; roi?: boolean; motO?: boolean; xien?: number; start?: number; tam?: boolean; phat?: number };
+export type Cat = { n: number; kieu: string; noan: number; gia?: boolean; roi?: boolean; motO?: boolean; xien?: number; start?: number; tam?: boolean; phat?: number; tuong?: boolean };
 
 const R = Math.PI / 180;
 const pt = (th: number, r: number, cx = 0, cy = 0): [number, number] => [cx + r * Math.sin(th * R), cy - r * Math.cos(th * R)];
@@ -81,7 +81,7 @@ export function Ovary({ cat, r, start = 0 }: { cat: Cat; r: number; start?: numb
   if (cat.kieu === 'ben') {
     const b = Array.from({ length: n }, (_, i) => st + 180 / n + (i * 360) / n);
     return wall(<>{cat.gia ? <line x1={f(pt(b[0], r * 0.8)[0])} y1={f(pt(b[0], r * 0.8)[1])} x2={f(pt(b[1], r * 0.8)[0])} y2={f(pt(b[1], r * 0.8)[1])} stroke={W} strokeWidth={sw * 1.6} strokeDasharray={`${sw * 3} ${sw * 2}`} /> : null}
-      {b.map((a) => cat.gia
+      {b.map((a) => cat.gia || cat.tuong
         ? <g key={a}><path d={crescent(a, 16, r * 0.76, r * 0.2)} fill={W} />{[-22, 22].map((d) => { const p = pt(a + d, r * 0.55); return ov(p[0], p[1], d, 0.15); })}</g>
         : <g key={a}>{seg(a, r * 0.82, r * 0.22, 's')}<path d={crescent(a, 30, r * 0.32, r * 0.13)} fill={W} />{[-34, 34].flatMap((d) => [0.42, 0.6].map((q) => { const p = pt(a + d * (0.42 / q) * 0.9, r * q); return ov(p[0], p[1], d + '-' + q, 0.095); }))}</g>)}</>);
   }
@@ -185,6 +185,8 @@ export function CumHoa({ so }: { so: string }) {
   else if (so === 'duoi-soc') { L.push('M14 14H106', 'M38 14V104', 'M84 14V58'); for (let i = 0; i < 9; i++) o.push([38 + (i % 2 ? 6 : -6), 30 + i * 8.6, 4.4, '#ffd24a']); for (let i = 0; i < 6; i++) o.push([84 + (i % 2 ? 6 : -6), 28 + i * 5.6, 5, '#f08bb4']); }
   else if (so === 'xim-co') { truc(116, 6); [92, 54].forEach((y, i) => { doi(y, 1.15 - i * 0.25); [[-9, -9, 6.4], [9, -9, 6.4], [-16, -2, 4.6], [16, -2, 4.6], [0, -13, 5]].forEach(([x, dy, r]) => o.push([60 + x, y + dy, r - i])); }); }
   else if (so === 'bong') { truc(116, 6); [100, 88, 76, 64, 52, 40, 28, 17].forEach((y, i) => o.push([60 + (i % 2 ? -5 : 5), y, 6.4 - i * 0.55])); }
+  else if (so === 'bong-bac') { L.push('M60 118V12'); la.push('M60 74Q34 78 14 62', 'M60 74Q86 78 106 62', 'M60 74Q40 92 30 98', 'M60 74Q80 92 90 98'); for (let i = 0; i < 16; i++) o.push([60 + [-7, 0, 7, 0][i % 4], 66 - i * 3.4, 3.8 - i * 0.08, '#ffd24a']); }
+  else if (so === 'bong-can') { L.push('M12 112H108', 'M34 112V26', 'M82 112V60'); la.push('M34 82Q18 74 10 58', 'M34 66Q50 58 56 42', 'M34 48Q20 40 14 24', 'M34 34Q46 26 50 12'); for (let i = 0; i < 11; i++) o.push([82 + (i % 2 ? 6 : -6) * (1 - i * 0.05), 60 - i * 4, 6 - i * 0.28, '#b6c878']); o.push([98, 34, 4.5], [67, 24, 4]); }
   else if (so === 'bong-mo') { L.push('M60 118V20'); la.push('M60 106Q30 96 36 60Q38 34 22 14', 'M60 106Q90 96 84 60Q82 34 98 14'); for (let i = 0; i < 6; i++) o.push([60 + (i % 2 ? 5 : -5), 96 - Math.floor(i / 2) * 8, 4.6]); for (let i = 0; i < 8; i++) o.push([60 + (i % 2 ? 4 : -4), 62 - Math.floor(i / 2) * 6, 3, '#ffd24a']); }
   else if (so === 'bong-mo-nhanh') { truc(116, 12); la.push('M60 112Q100 104 108 60'); [[92, -44, 66], [92, 34, 62], [70, -34, 38], [70, 28, 34], [48, 0, 10]].forEach(([y, dx, y1]) => { L.push(`M60 ${y}L${60 + dx} ${y1}`); [0.22, 0.45, 0.62, 0.78, 0.94].forEach((t, j) => o.push([60 + dx * t, y + (y1 - y) * t, j ? 2.8 : 5.6, j ? '#ffd24a' : undefined])); }); }
   else if (so === 'bong-kep') { truc(116, 16); [96, 80, 64, 48, 32].forEach((y) => [-1, 0, 1].forEach((s) => { const x = 60 + s * 9; L.push(`M${x} ${y - 4}L${x + s * 9} ${y - 26}`); o.push([x, y, 4.6, '#b6c878']); })); }

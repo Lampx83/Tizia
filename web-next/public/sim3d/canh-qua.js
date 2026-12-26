@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────
-// CÀNH MANG QUẢ của 24 loài (mã "<loài>:canh-qua"): quả đính ở đâu, hướng nào, chín theo thứ tự nào.
+// CÀNH MANG QUẢ của 24 loài, bốn loài còn lại ở canh-3.js (mã "<loài>:canh-qua"): quả đính ở đâu, hướng nào, chín theo thứ tự nào.
 // Thân và lá lấy lại từ cành mang hoa, quả lấy lại từ mẫu Quả với lưới thưa hơn, nên cùng một loài
 // thì hai mục luôn khớp nhau. Cỡ quả, hướng quả theo Flora of China; số quả trên cành là phần dựng hình.
 // ─────────────────────────────────────────────────────────────────────────

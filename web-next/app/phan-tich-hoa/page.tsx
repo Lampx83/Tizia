@@ -28,7 +28,7 @@ declare global { interface Window { TiziaFlowerLab?: { create(el: HTMLElement, c
 
 const VONG: Record<string, string> = { E: 'Đài phụ', B: 'Lá bắc', K: 'Đài', P: 'Bao hoa', C: 'Tràng', A: 'Nhị', D: 'Đĩa mật', G: 'Nhụy' };
 const VONG_QUA: Record<string, string> = { B: 'Mày hoa', K: 'Bao hoa còn lại', Q1: 'Vỏ quả', Q2: 'Vỏ quả giữa', Q3: 'Phần trong', Q4: 'Vách, trục', X1: 'Phần phụ của hạt', X2: 'Hạt, vỏ hạt', X3: 'Nội nhũ, ngoại nhũ', X4: 'Cây mầm' };
-const TREN_CANH: Record<string, string> = { hoa: 'Hoa đã nở', 'hoa-duc': 'Hoa đực', 'hoa-cai': 'Hoa cái', nu: 'Nụ', la: 'Lá', truc: 'Trục mang hoa', mau: 'Mấu trên trục', cuong: 'Cuống hoa', 'tan-con': 'Tán con', 'cuong-la': 'Cuống lá', qua: 'Quả non', 'la-bac': 'Lá bắc', 'tua-cuon': 'Tua cuốn', 'choi-la': 'Chồi ngọn, lá non', gai: 'Gai ở nách lá', 'mat-nuoc': 'Mặt nước', coc: 'Cọc cho dây quấn', 'be-chia': 'Bẹ chìa (lá kèm dính thành ống)', 'la-kem': 'Lá kèm', cu: 'Rễ củ, thân rễ', mo: 'Mo', than: 'Thân', 'be-la': 'Bẹ lá', nhanh: 'Nhánh của cụm hoa', 'seo-mo': 'Vết sẹo của mo đã rụng', guong: 'Gương sen xanh (đế hoa lớn lên)', 'guong-non': 'Gương sen non, cánh vừa rụng', 'guong-gia': 'Gương sen già', giot: 'Giọt nước đọng trên lá' };
+const TREN_CANH: Record<string, string> = { hoa: 'Hoa đã nở', 'hoa-duc': 'Hoa đực', 'hoa-cai': 'Hoa cái', nu: 'Nụ', la: 'Lá', truc: 'Trục mang hoa', mau: 'Mấu trên trục', cuong: 'Cuống hoa', 'tan-con': 'Tán con', 'cuong-la': 'Cuống lá', qua: 'Quả non', 'la-bac': 'Lá bắc', 'tua-cuon': 'Tua cuốn', 'choi-la': 'Chồi ngọn, lá non', gai: 'Gai ở nách lá', 'mat-nuoc': 'Mặt nước', coc: 'Cọc cho dây quấn', 'be-chia': 'Bẹ chìa (lá kèm dính thành ống)', 'la-kem': 'Lá kèm', cu: 'Rễ củ, thân rễ', mo: 'Mo', than: 'Thân', re: 'Rễ', 'be-la': 'Bẹ lá', nhanh: 'Nhánh của cụm hoa', 'seo-mo': 'Vết sẹo của mo đã rụng', guong: 'Gương sen xanh (đế hoa lớn lên)', 'guong-non': 'Gương sen non, cánh vừa rụng', 'guong-gia': 'Gương sen già', giot: 'Giọt nước đọng trên lá' };
 // Trên cành mang quả, vài bộ phận đổi tên so với lúc còn hoa
 const TREN_CANH_QUA: Record<string, string> = { ...TREN_CANH, 'qua-chin': 'Quả chín', 'qua-non': 'Quả non', cuong: 'Cuống quả', truc: 'Trục mang quả', dai: 'Đài khô còn lại', dau: 'Đế và tổng bao còn lại', mo: 'Phần mo khô còn lại', 'la-bac': 'Lá bắc khô', 'nhanh-kho': 'Đầu nhánh, chỗ hoa đực đã rụng' };
 const LUA: Record<string, [string, string][]> = {
@@ -160,7 +160,7 @@ export default function Page() {
   }, []);
   const theoTen = React.useMemo(() => (items || []).slice().sort((a, b) => a.ten.localeCompare(b.ten, 'vi')), [items]);
   const mauAnDanh = () => { if (items) mo(tron(items.filter((x) => x.id !== id))[0], true); };
-  React.useEffect(() => { if (!items || !m) return; setDias(tron([m, ...tron(items.filter((x) => x.id !== m.id)).slice(0, 3)])); }, [items, m]);
+  React.useEffect(() => { if (!items || !m) return; const ho = new Set([m.ho]); setDias(tron([m, ...tron(items).filter((x) => !ho.has(x.ho) && ho.add(x.ho)).slice(0, 3)])); /* mỗi họ một hoa đồ: hai loài cùng họ có khi giống hệt nhau */ }, [items, m]);
 
   const luaCua = React.useMemo(() => {
     const u: Record<string, [string, string][]> = { ...LUA };

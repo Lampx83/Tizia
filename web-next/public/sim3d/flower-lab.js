@@ -12,6 +12,7 @@ import './canh-2.js';
 import './qua-hat.js';
 import './qua-hat-2.js';
 import './canh-qua.js';
+import './canh-3.js';
 import { clearTex, rng } from './botany.js';
 
 const VIEW = 6;                       // hoa luôn được phóng về ~6 đơn vị cảnh
