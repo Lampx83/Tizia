@@ -1,6 +1,7 @@
 // Khu giảng viên Pharmacomm (req #143 mục 2). Chỉ là lớp hiển thị — MỌI quyền do
 // máy chủ kiểm (requireTeacher → 403). Ẩn/hiện ở đây chỉ để dễ dùng, không phải
 // biện pháp bảo mật: gõ thẳng URL API mà chưa đăng nhập vẫn bị 403.
+import { moPrompt } from './prompt-ui.js?v=ph1231';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const api = async (path, opt) => {
@@ -23,7 +24,7 @@ const statusPill = (s) => {
 };
 
 let ME = null;
-let tab = 'classes';
+let tab = new URLSearchParams(location.search).get('muc') === 'prompt' ? 'prompt' : 'classes';
 const filters = { class: '', q: '', kind: 'STUDENT' };
 
 // ---- đăng nhập ------------------------------------------------------
@@ -72,7 +73,7 @@ $('pw-save').addEventListener('click', async () => {
     body: JSON.stringify({ oldPassword: $('pw-old').value, newPassword: $('pw-new').value }),
   });
   if (!r.ok) { msg.textContent = r.data?.error || 'Không đổi được mật khẩu.'; return; }
-  msg.className = 'ok'; msg.textContent = '✓ Đã đổi mật khẩu.';
+  msg.className = 'ok'; msg.textContent = 'Đã đổi mật khẩu.';
   $('pw-old').value = $('pw-new').value = '';
 });
 
@@ -97,6 +98,9 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
 
 async function render() {
   const p = $('panel');
+  document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x.dataset.tab === tab));
+  document.querySelector('.wrap').classList.toggle('che-prompt', tab === 'prompt');
+  if (tab === 'prompt') return moPrompt(p);
   p.innerHTML = '<div class="empty">Đang tải…</div>';
   if (tab === 'classes') return renderClasses(p);
   if (tab === 'students') return renderStudents(p);
@@ -132,7 +136,7 @@ function filterBar(showQ) {
       <option value="TEACHER_TEST">Giảng viên chạy thử</option>
       <option value="GUEST">Khách dùng thử</option></select></div>
     <button class="btn sm" id="fl-go">Lọc</button>
-    <button class="btn ghost sm" id="fl-csv">⬇️ Xuất CSV</button>
+    <button class="btn ghost sm" id="fl-csv">Xuất CSV</button>
   </div>`;
 }
 function wireFilters() {
@@ -203,5 +207,10 @@ async function renderLogs(p) {
 // Đã đăng nhập sẵn (cookie còn hạn) → vào thẳng khu quản lý.
 (async () => {
   const r = await api('/api/pharmacy/teacher/me');
-  if (r.ok) { ME = r.data; showAdmin(); }
+  if (r.ok) { ME = r.data; return showAdmin(); }
+  // Quản trị Tizia không có tài khoản giảng viên: chỉ mở được phần Prompt AI.
+  if (!(await api('/api/pharmacy/teacher/prompts')).ok) return;
+  ME = { displayName: 'Quản trị Tizia' }; tab = 'prompt';
+  document.querySelectorAll('.tab:not([data-tab=prompt]), #btn-pw, #btn-out, #btn-try').forEach((b) => b.remove());
+  showAdmin();
 })();

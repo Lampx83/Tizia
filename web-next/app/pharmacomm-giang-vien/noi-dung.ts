@@ -22,11 +22,11 @@ export const HTML = `
   <!-- KHU QUẢN LÝ -->
   <div id="admin" class="hide">
     <div class="top">
-      <span class="who">🧑‍🏫 <b id="who-name">—</b></span>
+      <span class="who"><b id="who-name">—</b></span>
       <span class="spacer">
-        <button class="btn ghost sm" id="btn-sandbox" title="Mở nhà thuốc 3D để kiểm tra mô hình, kệ, khay. Không có bệnh nhân, không lưu dữ liệu.">🏪 Xem nhà thuốc 3D</button>
-        <button class="btn ghost sm" id="btn-try">▶️ Chạy thử tình huống</button>
-        <button class="btn ghost sm" id="btn-pw">🔑 Đổi mật khẩu</button>
+        <button class="btn ghost sm" id="btn-sandbox" title="Mở nhà thuốc 3D để kiểm tra mô hình, kệ, khay. Không có bệnh nhân, không lưu dữ liệu.">Xem nhà thuốc 3D</button>
+        <button class="btn ghost sm" id="btn-try">Chạy thử tình huống</button>
+        <button class="btn ghost sm" id="btn-pw">Đổi mật khẩu</button>
         <button class="btn ghost sm" id="btn-out">Đăng xuất</button>
       </span>
     </div>
@@ -40,10 +40,11 @@ export const HTML = `
     </div>
 
     <div class="tabs">
-      <button class="tab on" data-tab="classes">🏫 Lớp</button>
-      <button class="tab" data-tab="students">🎓 Sinh viên</button>
-      <button class="tab" data-tab="sessions">📋 Lượt thực hành</button>
-      <button class="tab" data-tab="logs">🗒️ Nhật ký</button>
+      <button class="tab on" data-tab="classes">Lớp</button>
+      <button class="tab" data-tab="students">Sinh viên</button>
+      <button class="tab" data-tab="sessions">Lượt thực hành</button>
+      <button class="tab" data-tab="prompt">Prompt AI</button>
+      <button class="tab" data-tab="logs">Nhật ký</button>
     </div>
     <div id="panel"></div>
   </div>

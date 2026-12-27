@@ -8,7 +8,7 @@ export const metadata: Metadata = privateMeta("Khu giảng viên — Pharmacomm"
 
 const SCRIPTS = [
   {
-    src: '/js/pharmacy/teacher-ui.js?v=ph1223',
+    src: '/js/pharmacy/teacher-ui.js?v=ph1231',
     module: true
   }
 ];

@@ -8,8 +8,9 @@ import { db, initDb, insertAttempt, getLeaderboard, getStats, getRecent, getAllA
 import { attachRoom } from './room.js';
 import { attachAi } from './ai.js';
 import { attachTts } from './tts.js';
-import { attachPharmacy } from './pharmacy.js';
-import { attachPharmacyPractice } from './pharmacy-practice.js';
+import { attachPharmacy, taoPhienThu } from './pharmacy.js';
+import { attachPharmacyPractice, scoreOtc } from './pharmacy-practice.js';
+import { attachPharmacyPrompt } from './pharmacy-prompt-store.js';
 import { attachPharmacyTeacher, ensureTeacherAccount } from './pharmacy-teacher.js';
 import { attachGpp } from './gpp.js';
 import { attachTtAccess } from './tt-access.js';
@@ -335,6 +336,8 @@ attachFeedbackHubWebhook(app);
 // user-state đồng bộ nhiều khoá cùng lúc nên lớn hơn request thường; mỗi giá trị vẫn bị giới hạn 32KB ở putUserState.
 // Trước đây vượt 64KB là 413 ở tầng parser và client thử lại mãi, tiến độ không lưu được lên server.
 app.use(`${BASE_PATH}/api/user-state`, express.json({ limit: '1mb' }));
+// Bộ prompt của Nhà thuốc 3D (giảng viên sửa) dài hơn 64KB khi gửi cả bản nháp.
+app.use(`${BASE_PATH}/api/pharmacy/teacher/prompts`, express.json({ limit: '512kb' }));
 app.use(express.json({ limit: '64kb' }));
 // CSRF double-submit (R4) — sau express.json (cần req.body cho fallback _csrf).
 // Log-only mặc định; CSRF_ENFORCE=1 để chặn (khi FE đã gửi header X-CSRF-Token).
@@ -1082,6 +1085,7 @@ attachPharmacy(r);
 // mất sạch mỗi lần khởi động lại.
 // ============================================================
 attachPharmacyPractice(r);
+attachPharmacyPrompt(r, { taoPhienThu, scoreOtc });   // giảng viên xem, sửa, chạy thử prompt AI
 attachPharmacyTeacher(r);          // req #143: đăng nhập + khu quản lý giảng viên
 ensureTeacherAccount();            // tạo sẵn tài khoản giảng viên khi khởi động
 

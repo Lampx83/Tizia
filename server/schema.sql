@@ -1007,6 +1007,16 @@ CREATE TABLE IF NOT EXISTS pharmacy_teacher_log (
 );
 CREATE INDEX IF NOT EXISTS idx_pteacher_log_time ON pharmacy_teacher_log(created_at DESC);
 
+-- Prompt của Nhà thuốc 3D do giảng viên sửa (27/12/2026). Chỉ ghi thêm: bản mới nhất của mỗi key là bản đang dùng, body NULL = về bản gốc trong mã.
+CREATE TABLE IF NOT EXISTS pharmacy_prompt_version (
+  id         BIGSERIAL PRIMARY KEY,
+  key        TEXT NOT NULL,
+  body       TEXT,
+  created_by TEXT NOT NULL,
+  created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pprompt_key ON pharmacy_prompt_version(key, id DESC);
+
 -- Phân loại lượt thực hành: STUDENT | GUEST | TEACHER_TEST.
 -- Lượt chạy thử của giảng viên KHÔNG được tính vào lịch sử/thống kê sinh viên.
 ALTER TABLE pharmacy_practice_session
