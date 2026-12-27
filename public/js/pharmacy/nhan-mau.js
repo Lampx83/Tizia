@@ -61,7 +61,7 @@ export function maTranQR(chuoi) {
   if (v > 1) for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) M[n - 7 + i][n - 7 + j] = Math.max(Math.abs(i), Math.abs(j)) === 1 ? 0 : 1;
   for (let i = 8; i < n - 8; i++) { M[6][i] = 1 - (i % 2); M[i][6] = 1 - (i % 2); }
   const dd = 0b111011111000100;   // mức L, mặt nạ 0, đã kèm mã BCH
-  for (let i = 0; i < 15; i++) { const z = (dd >> (14 - i)) & 1; M[8][i < 6 ? i : i < 8 ? i + 1 : n - 15 + i] = z; M[i < 7 ? n - 1 - i : i < 9 ? 15 - i : 14 - i][8] = z; } M[n - 8][8] = 1;
+  for (let i = 0; i < 15; i++) { const z = (dd >> (14 - i)) & 1; M[8][i < 6 ? i : i < 8 ? i + 1 : n - 15 + i] = z; M[i < 7 ? n - 1 - i : i < 9 ? 15 - i : 14 - i][8] = z; } M[n - 8][8] = 1; M[8][n - 8] = (dd >> 7) & 1;
   let k = 0, len = true; for (let x = n - 1; x > 0; x -= 2) { if (x === 6) x--; for (let q = 0; q < n; q++) { const y = len ? n - 1 - q : q; for (const xx of [x, x - 1]) if (M[y][xx] === null) M[y][xx] = (tat[k++] || 0) ^ ((y + xx) % 2 ? 0 : 1); } len = !len; }
   return M;
 }

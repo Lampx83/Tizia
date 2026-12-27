@@ -1,7 +1,7 @@
 // Khu ra lẻ trên mặt quầy (theo mẫu của giảng viên 24/12): hộp kính ra lẻ và khay bốn loại bao bì.
 // Chữ và nhãn in ở cả hai mặt, vì khách đứng một bên quầy còn dược sĩ đứng bên kia.
 import * as THREE from 'three';
-import { veNhanBao, BAO } from './nhan-hop.js?v=ph1229';
+import { veNhanBao, BAO } from './nhan-hop.js?v=ph1230';
 
 const vl = (mau, them = {}) => new THREE.MeshStandardMaterial({ color: mau, roughness: 0.6, envMapIntensity: 0.5, ...them });
 const kinh = (o) => new THREE.MeshStandardMaterial({ color: 0xe4f1f4, transparent: true, opacity: 0.16, roughness: 0.05, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide, ...o });

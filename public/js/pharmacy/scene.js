@@ -11,11 +11,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CABINETS, ALL_DRUGS, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { DRUG_PLACEMENT } from './drug-placement.js?v=ph1226';
 import { createCharacter } from './character.js?v=ph1226';
-import { mauHop, veMatTruoc, veMatSau, veMatBen, veNap, veDay, veNhanBao, veLogo } from './nhan-hop.js?v=ph1229';
-import { mauCua } from './nhan-mau.js?v=ph1229';
-import { dungBao, CO_BAO } from './mon-ra-le.js?v=ph1229';
-import { dungHopRaLe, dungKhayBaoBi } from './khu-ra-le.js?v=ph1229';
-import { HOP_MO } from './ra-le.js?v=ph1229';
+import { mauHop, veMatTruoc, veMatSau, veMatBen, veNap, veDay, veNhanBao, veLogo } from './nhan-hop.js?v=ph1230';
+import { mauCua } from './nhan-mau.js?v=ph1230';
+import { dungBao, CO_BAO } from './mon-ra-le.js?v=ph1230';
+import { dungHopRaLe, dungKhayBaoBi } from './khu-ra-le.js?v=ph1230';
+import { HOP_MO } from './ra-le.js?v=ph1230';
 
 const MODELS_BASE = './models/pharmacy/';
 

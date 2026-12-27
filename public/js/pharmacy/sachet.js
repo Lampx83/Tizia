@@ -2,7 +2,7 @@
 // Túi chữ nhật đúng tỷ lệ ảnh mẫu, phồng nhẹ ở giữa, các mép ép dẹt, màng nhôm cán mờ trắng.
 // Nhãn hai mặt vẽ ở nhan-mau.js; số lô, NSX, HD, SĐK lấy từ danh mục thuốc.
 import * as THREE from 'three';
-import { mauCua, veGoiMau } from './nhan-mau.js?v=ph1229';
+import { mauCua, veGoiMau } from './nhan-mau.js?v=ph1230';
 
 const goiCua = (d) => mauCua(d)?.goi || null;
 export function hasSachetDesign(drug) { return !!goiCua(drug); }

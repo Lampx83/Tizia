@@ -1,8 +1,8 @@
 // Nhãn in trên vỏ hộp thuốc mô phỏng: mặt trước, mặt sau, mặt bên, nắp. Vẽ đúng tỷ lệ mặt hộp nên chữ không bị kéo dẹt.
 // Thông tin bắt buộc trên nhãn giữ nguyên như bản cũ; bỏ các dấu trang trí không có trên hộp thật (MỚI, GMP, ngôi sao, QR giả).
 // Bố cục và màu là mô phỏng, không chép bao bì của hãng.
-import { quyCach, kieuVien, bamMa } from './quy-cach.js?v=ph1229';
-import { mauCua, veMatMau, veMaVach } from './nhan-mau.js?v=ph1229';
+import { quyCach, kieuVien, bamMa } from './quy-cach.js?v=ph1230';
+import { mauCua, veMatMau, veMaVach } from './nhan-mau.js?v=ph1230';
 
 const F = 'Inter, "Helvetica Neue", Arial, sans-serif';
 const DO = '#c8202b';

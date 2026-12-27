@@ -3,7 +3,7 @@
 //   • openPackageEditor — Nhãn BAO BÌ RA LẺ (trắng/vàng/xanh) theo mẫu của trường; túi zip chỉ đựng kín khí
 // Giữ semantic field cũ để backend chấm điểm + render in/dán nhãn vẫn work.
 import { ALL_DRUGS, getDrug, PHARMACY_INFO } from './catalog.js?v=ph0804';
-import { TRUONG, LOGO_URL } from './nhan-hop.js?v=ph1229';
+import { TRUONG, LOGO_URL } from './nhan-hop.js?v=ph1230';
 import { TIMING_LABEL, totalPerDay } from './labels.js';
 
 const QUICK_NOTES = [

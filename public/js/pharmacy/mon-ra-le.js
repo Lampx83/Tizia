@@ -2,9 +2,9 @@
 // Đơn vị: mét, đúng tỷ lệ với vỏ hộp trên kệ. Mọi món đặt tâm ở gốc toạ độ.
 // Vỉ và gói nằm phẳng trên mặt XZ, mặt trước hướng +Y; ống, lọ, tuýp đứng theo trục Y.
 import * as THREE from 'three';
-import { quyCach, luoiVi, kieuVien } from './quy-cach.js?v=ph1229';
-import { veMatTruoc, veMatSau, veMatBen, veNap, veDay, veTiepXuc, veLungVi, veNhanBao, mauHop, BAO } from './nhan-hop.js?v=ph1229';
-import { hasSachetDesign, buildSachet, sachetAspect } from './sachet.js?v=ph1229';
+import { quyCach, luoiVi, kieuVien } from './quy-cach.js?v=ph1230';
+import { veMatTruoc, veMatSau, veMatBen, veNap, veDay, veTiepXuc, veLungVi, veNhanBao, mauHop, BAO } from './nhan-hop.js?v=ph1230';
+import { hasSachetDesign, buildSachet, sachetAspect } from './sachet.js?v=ph1230';
 
 const vl = (mau, them = {}) => new THREE.MeshStandardMaterial({ color: mau, roughness: 0.6, envMapIntensity: 0.5, ...them });
 export function anh(cv, them = {}) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; Object.assign(t, them); return t; }
