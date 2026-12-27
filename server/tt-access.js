@@ -416,6 +416,26 @@ export function attachTtAccess(r) {
       res.json({ ok: true, id: ins ? Number(ins.id) : null });
     } catch (e) { console.error('[tt] feedback:', e.message); res.status(500).json({ error: 'Chưa gửi được, thử lại sau.' }); }
   });
+  // 27/12/2026 (thầy Lâm): người góp ý phải nhận được trạng thái và lời trả lời. Chỉ trả góp ý của đúng mã học viên trong phiên;
+  // ghi chú riêng của giảng viên (teacher_note) KHÔNG gửi ra đây.
+  const FB_SHOW = { new: 'Đã nhận', seen: 'Đã xem', fixed: 'Đã sửa', skip: 'Chưa xử lý được' };
+  r.get('/api/tt/feedback/mine', async (req, res) => {
+    try {
+      const s = await getSess.get(String(req.query.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ.' });
+      const rows = await db.prepare(`SELECT id, message, status, reply, reply_at, seen_at, created_at t FROM tt_feedback WHERE student_code = ? ORDER BY created_at DESC LIMIT 20`).all(s.student_code);
+      res.set('Cache-Control', 'no-store').json({ rows: rows.map((x) => ({ id: Number(x.id), message: x.message, status: x.status, label: FB_SHOW[x.status] || 'Đã nhận', reply: x.reply || '', t: Number(x.t),
+        moi: Number(x.reply_at || 0) > Number(x.seen_at || 0) })) });
+    } catch (e) { console.error('[tt] feedback mine:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
+  r.post('/api/tt/feedback/seen', J, async (req, res) => {
+    try {
+      const s = await getSess.get(String(req.body?.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ.' });
+      await db.prepare(`UPDATE tt_feedback SET seen_at = ? WHERE student_code = ? AND reply_at IS NOT NULL`).run(now(), s.student_code);
+      res.json({ ok: true });
+    } catch (e) { console.error('[tt] feedback seen:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
   // Ảnh đính kèm góp ý: client gửi từng ảnh (JPEG đã nén, data URL ≤ ~56KB) sau khi tạo góp ý; chỉ chủ góp ý được thêm, tối đa 3 ảnh.
   const FB_IMG_MAX = 3, FB_IMG_LEN = 60000;
   r.post('/api/tt/feedback/:id/image', J, async (req, res) => {
@@ -448,7 +468,7 @@ export function attachTtAccess(r) {
   });
   r.get('/api/tt/manage/feedback', requireManager, async (_req, res) => {
     try {
-      const rows = (await db.prepare(`SELECT id, student_code code, full_name name, class_name cls, kind, category, mission, message, context, status, teacher_note note, created_at t
+      const rows = (await db.prepare(`SELECT id, student_code code, full_name name, class_name cls, kind, category, mission, message, context, status, teacher_note note, reply, created_at t
         FROM tt_feedback ORDER BY created_at DESC LIMIT 2000`).all()).map((x) => ({ ...x, id: Number(x.id), mission: Number(x.mission) || 0, t: Number(x.t), context: safeJson(x.context) }));
       const imgs = {};
       for (const i of await db.prepare(`SELECT id, feedback_id FROM tt_feedback_img ORDER BY id`).all()) (imgs[Number(i.feedback_id)] ||= []).push(Number(i.id));
@@ -463,7 +483,8 @@ export function attachTtAccess(r) {
       const cur = await db.prepare(`SELECT id FROM tt_feedback WHERE id = ?`).get(id);
       if (!cur) return res.status(404).json({ error: 'Không thấy góp ý này.' });
       // mỗi lệnh chỉ ghi đúng trường được gửi — 2 yêu cầu (trạng thái + ghi chú) đến cùng lúc không đè nhau
-      if (FB_STATUS[b.status]) await db.prepare(`UPDATE tt_feedback SET status = ?, updated_at = ? WHERE id = ?`).run(b.status, now(), id);
+      if (FB_STATUS[b.status]) await db.prepare(`UPDATE tt_feedback SET status = ?, updated_at = ?, reply_at = ? WHERE id = ?`).run(b.status, now(), now(), id);
+      if (b.reply !== undefined) await db.prepare(`UPDATE tt_feedback SET reply = ?, updated_at = ?, reply_at = ? WHERE id = ?`).run(clean(b.reply, 1000), now(), now(), id);
       if (b.note !== undefined) await db.prepare(`UPDATE tt_feedback SET teacher_note = ?, updated_at = ? WHERE id = ?`).run(clean(b.note, 1000), now(), id);
       res.json({ ok: true });
     } catch (e) { console.error('[tt] feedback upd:', e.message); res.status(500).json({ error: 'Không lưu được.' }); }

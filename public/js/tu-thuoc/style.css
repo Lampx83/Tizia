@@ -1654,3 +1654,13 @@ body{overflow:clip}   /* hidden vẫn cho trang bị đẩy bằng lệnh hay b�
 #fKeyGuide .kg-btns a small{font-weight:900;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 8px}
 #fKeyGuide .kg-btns a.c{background:#ffc93c;color:#4a3200}#fKeyGuide .kg-btns button{background:#23395a}
 @media (max-width:640px){.mt3d #m2Offer{bottom:76px}.mt3d #fKeyGuide{bottom:76px;width:calc(100% - 24px)}}
+/* Góp ý của bạn: trạng thái và lời trả lời (27/12/2026) */
+.gy-mine{border:1px solid #cfe3dc;border-radius:12px;background:#f5fbf8;padding:10px 12px;margin-bottom:12px;color:#1f3b36}
+.gy-mine summary{cursor:pointer;font-weight:800;min-height:28px}
+.gy-mine summary b{background:#d92d20;color:#fff;border-radius:99px;padding:2px 9px;font-size:13px;margin-left:6px}
+.gy-row{border-top:1px solid #dcebe5;padding:9px 0}.gy-row p{margin:5px 0 0;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.gy-row.moi{background:#fff8e6;margin:0 -12px;padding:9px 12px}
+.gy-rep{border-left:3px solid #0f8a6d;padding-left:9px;font-weight:700}
+.gy-st{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;background:#e4e9ee;color:#33424f}
+.gy-st.st-fixed{background:#d3f3e3;color:#0b5d43}.gy-st.st-seen{background:#dcebff;color:#174a86}
+.gy-fab.co-tin::after{content:'';position:absolute;top:-3px;left:-3px;width:14px;height:14px;border-radius:50%;background:#e02424;border:2px solid #fff}

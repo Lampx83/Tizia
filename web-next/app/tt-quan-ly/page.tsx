@@ -12,7 +12,7 @@ const SCRIPTS = [
     src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'
   },
   {
-    src: '/trang/tt-quan-ly.js'
+    src: '/trang/tt-quan-ly.js?v=2'
   }
 ];
 

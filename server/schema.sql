@@ -1166,10 +1166,16 @@ CREATE TABLE IF NOT EXISTS tt_feedback (
   message       text   NOT NULL,
   context       text,                      -- JSON: nhiệm vụ/bước đang làm, cỡ màn hình…
   status        text   NOT NULL DEFAULT 'new',  -- new | seen | fixed | skip
-  teacher_note  text,
+  teacher_note  text,                      -- ghi chú riêng của giảng viên, học viên KHÔNG thấy
   created_at    bigint NOT NULL,
-  updated_at    bigint NOT NULL
+  updated_at    bigint NOT NULL,
+  reply         text,                      -- lời trả lời học viên đọc được
+  reply_at      bigint,                    -- lần cuối đổi trạng thái / trả lời
+  seen_at       bigint                     -- lần cuối học viên mở mục "Góp ý của bạn"
 );
+ALTER TABLE tt_feedback ADD COLUMN IF NOT EXISTS reply text;
+ALTER TABLE tt_feedback ADD COLUMN IF NOT EXISTS reply_at bigint;
+ALTER TABLE tt_feedback ADD COLUMN IF NOT EXISTS seen_at bigint;
 CREATE INDEX IF NOT EXISTS idx_tt_feedback_created ON tt_feedback(created_at);
 CREATE INDEX IF NOT EXISTS idx_tt_feedback_code ON tt_feedback(student_code, created_at);
 -- Ảnh minh hoạ đính kèm góp ý (học viên chụp màn hình để giảng viên thấy rõ chỗ cần sửa). Mỗi ảnh là JPEG đã nén phía trình duyệt

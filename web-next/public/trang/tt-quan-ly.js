@@ -145,7 +145,7 @@ function fbRender(){
     <td>${esc(fb.cats[x.category]||x.category)}</td><td>${x.mission?'NV'+x.mission:'Chung'}</td>
     <td><div class="fbmsg">${esc(x.message)}</div><div class="fbctx">${esc(ctxTxt(x.context))}</div>${(x.imgs||[]).length?`<div class="fbimgs">${x.imgs.map(i=>`<a href="/api/tt/manage/feedback/image/${i}" target="_blank" rel="noopener"><img loading="lazy" src="/api/tt/manage/feedback/image/${i}" alt="Ảnh đính kèm góp ý"></a>`).join('')}</div>`:''}</td>
     <td><select data-fb="${x.id}" data-f="status">${Object.entries(fb.statuses).map(([k,t])=>`<option value="${k}"${k===x.status?' selected':''}>${esc(t)}</option>`).join('')}</select></td>
-    <td><input data-fb="${x.id}" data-f="note" value="${esc(x.note||'')}" placeholder="Ghi chú…"></td></tr>`).join('');
+    <td><input data-fb="${x.id}" data-f="note" value="${esc(x.note||'')}" placeholder="Ghi chú riêng…"><input data-fb="${x.id}" data-f="reply" value="${esc(x.reply||'')}" placeholder="Trả lời học viên…" style="margin-top:6px"></td></tr>`).join('');
   $('fbMsg').textContent=fb.rows.length?(list.length?'':'Không có góp ý khớp bộ lọc.'):'Chưa có góp ý nào.';
 }
 async function loadFb(){
@@ -161,15 +161,15 @@ async function loadFb(){
 $('fbTb').addEventListener('change',async e=>{
   const el=e.target.closest('[data-fb]'); if(!el)return;
   const x=fb.rows.find(r=>r.id===Number(el.dataset.fb)); if(!x)return;
-  const body=el.dataset.f==='status'?{status:el.value}:{note:el.value};
+  const body=el.dataset.f==='status'?{status:el.value}:{[el.dataset.f]:el.value};
   try{ await api('/api/tt/manage/feedback/'+x.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(body.status){x.status=body.status;fbRender();}else x.note=body.note;
+    if(body.status){x.status=body.status;fbRender();}else Object.assign(x,body);
     $('fbMsg').className='msg ok'; $('fbMsg').textContent='✅ Đã lưu.';
   }catch(err){ $('fbMsg').className='msg err'; $('fbMsg').textContent='⚠️ '+err.message; }
 });
 $('fbCsv').addEventListener('click',()=>{
   const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
-  const lines=['Thời điểm,Mã,Họ tên,Lớp,Loại,Nhiệm vụ,Nội dung,Trạng thái,Ghi chú GV,Đang ở nhiệm vụ,Bước',...fbList().map(x=>[when(x.t),x.code,x.name,x.cls,fb.cats[x.category]||x.category,x.mission?'NV'+x.mission:'Chung',x.message,fb.statuses[x.status]||x.status,x.note,x.context&&x.context.mission||'',x.context&&x.context.step||''].map(q).join(','))];
+  const lines=['Thời điểm,Mã,Họ tên,Lớp,Loại,Nhiệm vụ,Nội dung,Trạng thái,Ghi chú GV,Trả lời học viên,Đang ở nhiệm vụ,Bước',...fbList().map(x=>[when(x.t),x.code,x.name,x.cls,fb.cats[x.category]||x.category,x.mission?'NV'+x.mission:'Chung',x.message,fb.statuses[x.status]||x.status,x.note,x.reply,x.context&&x.context.mission||'',x.context&&x.context.step||''].map(q).join(','))];
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'})); a.download='gop-y-mo-phong-nha-thuoc.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
 loadAll().then(loadViewAs).then(loadFb);

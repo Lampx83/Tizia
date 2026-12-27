@@ -51,6 +51,21 @@
     throw new Error('Ảnh quá phức tạp để nén nhỏ — thử cắt bớt phần màn hình rồi chụp lại.');
   }
 
+  // ---- góp ý của chính học viên: trạng thái + lời trả lời (27/12/2026) ----
+  const sidNow = () => window.TT && window.TT.sessionId;
+  async function cuaToi(){
+    const sid = sidNow(); if(!sid) return [];
+    try{ const r = await fetch('/api/tt/feedback/mine?sessionId=' + encodeURIComponent(sid), { credentials: 'same-origin', cache: 'no-store' }); return r.ok ? (await r.json()).rows || [] : []; }catch(e){ return []; }
+  }
+  function cham(n){ const b = document.getElementById('gyFab'); if(b){ b.classList.toggle('co-tin', n > 0); b.setAttribute('aria-label', n ? `Góp ý: có ${n} trả lời mới` : 'Góp ý cho mô phỏng nhà thuốc'); } }
+  async function veCuaToi(el){
+    const rows = await cuaToi(); if(!rows.length || !el.isConnected) return;
+    const moi = rows.filter(x => x.moi).length;
+    el.innerHTML = `<details class="gy-mine"${moi ? ' open' : ''}><summary>Góp ý của bạn (${rows.length})${moi ? ` <b>${moi} trả lời mới</b>` : ''}</summary>${rows.map(x => `<div class="gy-row${x.moi ? ' moi' : ''}">
+      <span class="gy-st st-${H(x.status)}">${H(x.label)}</span> <small>${new Date(x.t).toLocaleDateString('vi-VN')}</small><p>${H(x.message)}</p>${x.reply ? `<p class="gy-rep">${H(x.reply)}</p>` : ''}</div>`).join('')}</details>`;
+    if(moi){ cham(0); fetch('/api/tt/feedback/seen', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sidNow() }) }).catch(() => {}); }
+  }
+
   function open(){
     document.getElementById('gyOv')?.remove();
     const ov = document.createElement('div'); ov.id = 'gyOv'; ov.className = 'quy-ov';
@@ -58,6 +73,7 @@
     ov.innerHTML = `<div class="quy-modal gy-modal" role="dialog" aria-modal="true" aria-labelledby="gyT">
       <div class="qm-head"><h3 id="gyT">💬 Góp ý cho mô phỏng nhà thuốc</h3><button type="button" class="qm-x" aria-label="Đóng">✕</button></div>
       <div class="qm-body">
+        <div id="gyMine"></div>
         <p class="qp-note">Bạn thấy chỗ nào sai, khó hiểu, hoặc muốn mô phỏng làm khác đi? Ghi lại để giảng viên xem và chỉnh sửa. Góp ý gửi kèm tên, lớp của bạn và nhiệm vụ đang làm.</p>
         <div class="gy-l">Loại góp ý</div>
         <div class="gy-cats">${CATS.map(([v, t], i) => `<label><input type="radio" name="gyCat" value="${v}"${i === 0 ? ' checked' : ''}> ${t}</label>`).join('')}</div>
@@ -71,6 +87,7 @@
         <div class="gy-foot"><small id="gyN">0/2000</small><span class="gy-err" id="gyErr" role="alert"></span><button type="button" class="qs-buy" id="gySend">📨 Gửi góp ý</button></div>
       </div></div>`;
     document.body.appendChild(ov);
+    veCuaToi(ov.querySelector('#gyMine'));
     const close = () => ov.remove();
     ov.addEventListener('click', e => { if(e.target === ov) close(); });
     ov.querySelector('.qm-x').addEventListener('click', close);
@@ -143,5 +160,7 @@
     setInterval(() => place(b), 3000);
   }
   mount();
+  // chờ có phiên rồi hỏi một lần xem có trả lời mới không
+  let cho = 0; const doi = setInterval(async () => { if(sidNow()){ clearInterval(doi); cham((await cuaToi()).filter(x => x.moi).length); } else if(++cho > 150) clearInterval(doi); }, 2000);
   window.TT_GOPY = { open };
 })();
