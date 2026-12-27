@@ -3735,7 +3735,7 @@ function renderM1Checklist(){
           const r = mp.getBoundingClientRect(), box = sc ? sc.getBoundingClientRect() : { top:0 };
           if(sc ? (r.top < box.top || r.bottom > box.top + sc.clientHeight) : (r.top < 0 || r.bottom > window.innerHeight)){
             const top = Math.max(0, r.top - box.top + (sc ? sc.scrollTop : window.scrollY) - 76);
-            (sc || window).scrollTo({ top, behavior:'auto' });
+            if(sc) sc.scrollTo({ top, behavior:'auto' }); else window.ttKeoTrangVe?.();
           }
         }
       } }));
@@ -4697,6 +4697,25 @@ applyLocks();
   set(); window.addEventListener('resize', set);
   new MutationObserver(set).observe(document.body, { childList: true });   // thanh đầu trang được chèn sau khi tải xong
   setTimeout(set, 1500);
+})();
+
+// Góp ý SV 27/12/2026 (iPhone, sơ đồ): "sau mỗi lần làm nhiệm vụ không kéo được màn hình xuống, bị che mất phần tủ thuốc".
+// Trang khoá cuộn, nhưng Safari vẫn tự đẩy cả trang lên khi bàn phím mở (gõ số lượng, chữ ký…) và đóng bàn phím thì để
+// nguyên đó, mà người học không vuốt trả lại được. Khi không còn gõ: đưa trang về đầu. Các khung cuộn bên trong giữ nguyên.
+(function keoTrangVe(){
+  const dangGo = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  const ve = () => {
+    if(dangGo()) return;
+    if(window.scrollY || window.scrollX) window.scrollTo(0, 0);
+    for(const e of [document.documentElement, document.body, document.querySelector('main')]) if(e && e.scrollTop) e.scrollTop = 0;
+  };
+  window.ttKeoTrangVe = ve;
+  const sau = () => { setTimeout(ve, 60); setTimeout(ve, 400); };
+  document.addEventListener('focusout', sau);
+  document.addEventListener('touchend', () => { if(window.scrollY) sau(); }, { passive:true });
+  document.addEventListener('scroll', e => { if(e.target === document || e.target === document.body || e.target?.tagName === 'MAIN') sau(); }, true);
+  window.visualViewport?.addEventListener('resize', sau);
+  window.addEventListener('pageshow', sau); window.addEventListener('orientationchange', sau);
 })();
 
 // 08/12/2026: máy tính cỡ vừa (laptop, màn Windows phóng 125–150%) — bảng "Kiểm tủ" đặt cố định góc trái trên đè lên thanh

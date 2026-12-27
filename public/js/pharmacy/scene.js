@@ -11,10 +11,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CABINETS, ALL_DRUGS, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { DRUG_PLACEMENT } from './drug-placement.js?v=ph1226';
 import { createCharacter } from './character.js?v=ph1226';
-import { mauHop, veMatTruoc, veMatSau, veMatBen, veNhanBao, veLogo } from './nhan-hop.js?v=ph1228';
-import { dungBao, CO_BAO } from './mon-ra-le.js?v=ph1228';
-import { dungHopRaLe, dungKhayBaoBi } from './khu-ra-le.js?v=ph1228';
-import { HOP_MO } from './ra-le.js?v=ph1228';
+import { mauHop, veMatTruoc, veMatSau, veMatBen, veNap, veDay, veNhanBao, veLogo } from './nhan-hop.js?v=ph1229';
+import { mauCua } from './nhan-mau.js?v=ph1229';
+import { dungBao, CO_BAO } from './mon-ra-le.js?v=ph1229';
+import { dungHopRaLe, dungKhayBaoBi } from './khu-ra-le.js?v=ph1229';
+import { HOP_MO } from './ra-le.js?v=ph1229';
 
 const MODELS_BASE = './models/pharmacy/';
 
@@ -131,6 +132,7 @@ function getDrugColors(drug) {
   return { accent, body: isColoredBox(drug) ? darkenHex(accent, 0.18) : lightenHex(accent, 0.82) };
 }
 export function getBoxStyle(drug) {
+  const M = mauCua(drug); if (M) return { ...M.co, variant: 'mau', copies: 3 };   // nhãn riêng: hộp đúng tỷ lệ sản phẩm
   const h = hashSku(drug.sku);
   const f = drug.form || '';
   let dim;
@@ -161,6 +163,9 @@ export function getBoxStyle(drug) {
   };
 }
 
+// Co hộp cho vừa ô kệ. Nhãn vẽ theo mẫu thì co đều ba chiều để chữ và logo không bị ép dẹt.
+function coHop(st, k, dMin) { st.w *= k; if (st.variant === 'mau') { st.h *= k; st.d *= k; } else st.d *= Math.max(k, dMin); }
+
 // Gộp tên thuốc + hàm lượng thành 1 chuỗi ("Aleucin" + "500mg" → "Aleucin 500mg"),
 // KHÔNG lặp khi tên thuốc đã chứa sẵn hàm lượng (vd brand "Tanganil 500mg").
 export function joinNameStrength(brand, strength) {
@@ -182,7 +187,9 @@ function tyLeNhan(drug) {
 }
 export function makeDrugLabelTex(drug, SS = 3) { return _tex(veMatTruoc(drug, loHan(drug), tyLeNhan(drug), SS)); }
 export function makeDrugBackLabelTex(drug, SS = 3) { return _tex(veMatSau(drug, loHan(drug), tyLeNhan(drug), SS)); }
-export function makeDrugSideLabelTex(drug, SS = 2) { const st = getBoxStyle(drug); return _tex(veMatBen(drug, loHan(drug), st.d / st.h, SS)); }
+export function makeDrugSideLabelTex(drug, SS = 2, trai = false) { const st = getBoxStyle(drug); return _tex(veMatBen(drug, loHan(drug), st.d / st.h, SS, trai)); }
+/** Nắp và đáy in riêng, chỉ có ở thuốc vẽ theo mẫu; thuốc khác trả null. */
+export function makeDrugCapTex(drug, SS = 3) { return mauCua(drug) ? { nap: _tex(veNap(drug, loHan(drug), 0, SS)), day: _tex(veDay(drug, loHan(drug), SS)) } : null; }
 
 // Cache texture nhãn theo (loại|drug|màu) — MỌI bản sao cùng thuốc DÙNG CHUNG 1
 // texture thay vì mỗi hộp sinh canvas 256×320 riêng. Giảm mạnh RAM GPU + thời gian
@@ -201,7 +208,7 @@ const NET_TOI_DA = MAY_CHAM ? 4 : 24;
 const _net = new Map();
 function _doiNet(drug, net) {
   for (const [key, t] of _drugTexCache) {
-    const [kind, id] = key.split('|'); if (id !== String(drug.id || drug.sku) || kind === 'side' || !t.userData?.props) continue;
+    const [kind, id] = key.split('|'); if (id !== String(drug.id || drug.sku) || kind.startsWith('side') || !t.userData?.props) continue;
     const n = (kind === 'labelBack' ? makeDrugBackLabelTex : makeDrugLabelTex)(t.userData.props, net ? 3 : SHELF_LABEL_SS);
     t.dispose(); t.image = n.image; t.needsUpdate = true;
   }
@@ -226,7 +233,7 @@ function cachedDrugTex(kind, drug, bodyHex, accentHex) {
       t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.needsUpdate = true; t.userData = { props };
     } else {
       const props = { ...drug, bodyColor: bodyHex, groupAccent: accentHex, textDark: drug.textDark !== false };
-      t = kind === 'side' ? makeDrugSideLabelTex(props, SHELF_LABEL_SS) : makeDrugLabelTex(props, SHELF_LABEL_SS); if (kind !== 'side') t.userData = { props };
+      t = kind.startsWith('side') ? makeDrugSideLabelTex(props, SHELF_LABEL_SS, kind === 'sideL') : makeDrugLabelTex(props, SHELF_LABEL_SS); if (!kind.startsWith('side')) t.userData = { props };
     }
     _drugTexCache.set(key, t);
   }
@@ -349,7 +356,7 @@ function buildSingleDrugBox(drug, style, detailed = true, backLabel = false, wit
 
   // Nhãn MẶT BÊN — chỉ áp khi hộp đủ dày (d >= 0.04m) để side label nhìn rõ,
   // và khi hash chọn variant ưu tiên có side (band/frame/doubleBand/pillTop/plate).
-  const sideEnabled = withSides && style.d >= 0.04 && ['band', 'frame', 'doubleBand', 'pillTop', 'plate'].includes(variant);
+  const sideEnabled = withSides && style.d >= 0.04 && ['band', 'frame', 'doubleBand', 'pillTop', 'plate', 'mau'].includes(variant);
   if (sideEnabled) {
     const sideTex = cachedDrugTex('side', drug, bodyHex, accentHex);
     const sideMat = new THREE.MeshStandardMaterial({
@@ -366,7 +373,7 @@ function buildSingleDrugBox(drug, style, detailed = true, backLabel = false, wit
     sub.add(sideR);
     // Mặt -X (nhìn từ trái sang) — reuse texture nhưng flip để chữ không bị soi gương
     const sideMatL = new THREE.MeshStandardMaterial({
-      map: sideTex, roughness: 0.7,
+      map: variant === 'mau' ? cachedDrugTex('sideL', drug, bodyHex, accentHex) : sideTex, roughness: 0.7,
       polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6
     });
     const sideL = new THREE.Mesh(
@@ -972,7 +979,7 @@ export function buildScene(canvas, opts = {}) {
           // Co bề ngang hộp cho vừa slot (ngăn đông theo sơ đồ) — giữ chiều cao,
           // co ngang + sâu để không chồng lên hộp kế bên.
           const maxW = slotW * 0.9;
-          if (style.w > maxW) { const k = maxW / style.w; style.w *= k; style.d *= Math.max(k, 0.72); }
+          if (style.w > maxW) coHop(style, maxW / style.w, 0.72);
           // Số hộp = ĐÚNG tồn kho (cột "Tồn kho", bỏ giới hạn 12). Dàn ĐỀU theo
           // chiều NGANG để lấp đầy bề rộng slot (yêu cầu: ngăn bớt trống, hàng
           // tiêm/dịch truyền trải ngang). Hàng trước phủ hết các cột rồi mới xếp
@@ -984,7 +991,6 @@ export function buildScene(canvas, opts = {}) {
           const stock = Math.min(STOCK_RENDER_CAP, Math.max(1, Math.round(Number(drug.stock) || 1)));
           style.copies = stock;
           const slotLeft = cellLeft + slotIdx * slotW;
-          const y = shelfYs[shelfIdx] + 0.02 + style.h / 2;
           let pitchZ = style.d * 1.05;
           const zCap = Math.max(1, Math.floor((D - 0.08) / pitchZ));   // hộp tối đa xếp sâu 1 cột
           const colPitchMin = style.w * 1.06;
@@ -993,10 +999,10 @@ export function buildScene(canvas, opts = {}) {
           const nCols = Math.max(minCols, Math.min(maxCols, stock));
           const subW = slotW / nCols;                                  // mỗi cột 1 ô con → dàn đều
           if (style.w > subW * 0.92) {                                 // co hộp nếu cột hẹp
-            const k = (subW * 0.92) / style.w; style.w *= k; style.d *= Math.max(k, 0.7);
+            coHop(style, (subW * 0.92) / style.w, 0.7);
             pitchZ = style.d * 1.05;
           }
-          const frontEdgeZ = D / 2 - 0.025 - style.d / 2;
+          const y = shelfYs[shelfIdx] + 0.02 + style.h / 2, frontEdgeZ = D / 2 - 0.025 - style.d / 2;
           for (let i = 0; i < stock; i++) {
             const cx = i % nCols;                       // lấp hết hàng trước rồi mới lùi vào sâu
             const dr = Math.floor(i / nCols);
@@ -1311,7 +1317,7 @@ export function buildScene(canvas, opts = {}) {
       tier.forEach((drug, idx) => {
         const style = getBoxStyle(drug);
         const maxW = slotW * 0.82;
-        if (style.w > maxW) { const k = maxW / style.w; style.w *= k; style.d *= Math.max(k, 0.7); }
+        if (style.w > maxW) coHop(style, maxW / style.w, 0.7);
         style.copies = 1;
         const col = idx % cols, row = Math.floor(idx / cols);
         const x = bayCx - usableW / 2 + slotW / 2 + col * slotW;

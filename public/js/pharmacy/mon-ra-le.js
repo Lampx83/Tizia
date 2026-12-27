@@ -2,9 +2,9 @@
 // Đơn vị: mét, đúng tỷ lệ với vỏ hộp trên kệ. Mọi món đặt tâm ở gốc toạ độ.
 // Vỉ và gói nằm phẳng trên mặt XZ, mặt trước hướng +Y; ống, lọ, tuýp đứng theo trục Y.
 import * as THREE from 'three';
-import { quyCach, luoiVi, kieuVien } from './quy-cach.js?v=ph1228';
-import { veMatTruoc, veMatSau, veMatBen, veNap, veTiepXuc, veLungVi, veNhanBao, mauHop, BAO } from './nhan-hop.js?v=ph1228';
-import { hasSachetDesign, buildSachet, sachetAspect } from './sachet.js?v=ph1223';
+import { quyCach, luoiVi, kieuVien } from './quy-cach.js?v=ph1229';
+import { veMatTruoc, veMatSau, veMatBen, veNap, veDay, veTiepXuc, veLungVi, veNhanBao, mauHop, BAO } from './nhan-hop.js?v=ph1229';
+import { hasSachetDesign, buildSachet, sachetAspect } from './sachet.js?v=ph1229';
 
 const vl = (mau, them = {}) => new THREE.MeshStandardMaterial({ color: mau, roughness: 0.6, envMapIntensity: 0.5, ...them });
 export function anh(cv, them = {}) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; Object.assign(t, them); return t; }
@@ -115,9 +115,10 @@ export function dungHop(d, lo, st) {
   const { w, h, d: s } = st, g = new THREE.Group(), m = mauHop(d), trong = vl(0xefe9dc, { side: THREE.BackSide, roughness: 0.9 }), T = 0.0006;
   const mat = (cv) => vl(0xffffff, { map: anh(cv), roughness: 0.5 });
   const tam = (W, H, mt, vt, qy) => { const k = new THREE.Group(), p = new THREE.PlaneGeometry(W, H); k.add(new THREE.Mesh(p, mt), new THREE.Mesh(p, trong)); k.position.set(...vt); k.rotation.y = qy; k.children[0].castShadow = true; g.add(k); return k; };
-  const ben = () => mat(veMatBen(d, lo, s / h, 2));
-  tam(w, h, mat(veMatTruoc(d, lo, w / h, 3)), [0, 0, s / 2], 0); tam(w, h, mat(veMatSau(d, lo, w / h, 3)), [0, 0, -s / 2], Math.PI); tam(s, h, ben(), [w / 2, 0, 0], Math.PI / 2); tam(s, h, ben(), [-w / 2, 0, 0], -Math.PI / 2);
+  const ben = (trai) => mat(veMatBen(d, lo, s / h, 2, trai));
+  tam(w, h, mat(veMatTruoc(d, lo, w / h, 3)), [0, 0, s / 2], 0); tam(w, h, mat(veMatSau(d, lo, w / h, 3)), [0, 0, -s / 2], Math.PI); tam(s, h, ben(false), [w / 2, 0, 0], Math.PI / 2); tam(s, h, ben(true), [-w / 2, 0, 0], -Math.PI / 2);
   const day = new THREE.Mesh(new THREE.PlaneGeometry(w, s), vl(m.chinh, { side: THREE.DoubleSide })); day.rotation.x = Math.PI / 2; day.position.y = -h / 2 + 0.0004; g.add(day);
+  const cd = veDay(d, lo, 2); if (cd) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, s), mat(cd)); p.rotation.x = Math.PI / 2; p.position.y = -h / 2; g.add(p); }
   // nắp chính gấp ở mép sau, có tai cài; hai tai bên gấp ở mép trái và phải
   const nap = new THREE.Group(); nap.position.set(0, h / 2 + T, -s / 2); const tn = new THREE.PlaneGeometry(w, s); tn.rotateX(-Math.PI / 2); tn.translate(0, 0, s / 2);
   const tn2 = tn.clone(); nap.add(new THREE.Mesh(tn, mat(veNap(d, lo, w / s, 2))), new THREE.Mesh(tn2, trong)); nap.children[0].castShadow = true;

@@ -1,7 +1,8 @@
 // Nhãn in trên vỏ hộp thuốc mô phỏng: mặt trước, mặt sau, mặt bên, nắp. Vẽ đúng tỷ lệ mặt hộp nên chữ không bị kéo dẹt.
 // Thông tin bắt buộc trên nhãn giữ nguyên như bản cũ; bỏ các dấu trang trí không có trên hộp thật (MỚI, GMP, ngôi sao, QR giả).
 // Bố cục và màu là mô phỏng, không chép bao bì của hãng.
-import { quyCach, kieuVien, bamMa } from './quy-cach.js?v=ph1228';
+import { quyCach, kieuVien, bamMa } from './quy-cach.js?v=ph1229';
+import { mauCua, veMatMau, veMaVach } from './nhan-mau.js?v=ph1229';
 
 const F = 'Inter, "Helvetica Neue", Arial, sans-serif';
 const DO = '#c8202b';
@@ -10,7 +11,7 @@ const BANG = [ // [màu chính, màu phụ, màu thân]
   ['#d06a10', '#f8c37a', '#fffdf8'], ['#1f6f3a', '#9ad08a', '#ffffff'], ['#0f3d6e', '#e2574c', '#ffffff'], ['#a3195b', '#f29cc0', '#ffffff'],
   ['#0d7f9c', '#f3b63f', '#ffffff'], ['#38424f', '#e9893a', '#ffffff'], ['#17529b', '#8fce4b', '#ffffff'], ['#7a4a1e', '#e6c07a', '#fffcf4'],
 ];
-export function mauHop(d) { const [chinh, phu, nen] = BANG[bamMa(d) % BANG.length]; return { chinh, phu, nen }; }
+export function mauHop(d) { const M = mauCua(d); if (M) return { chinh: M.chinh, phu: M.phu, nen: M.nen }; const [chinh, phu, nen] = BANG[bamMa(d) % BANG.length]; return { chinh, phu, nen }; }
 
 const tach = (s) => String(s || '').split(/;|\s\+\s/).map((x) => x.trim()).filter(Boolean);
 function vuaChu(c, t, rong, co, dam = 'bold', nho = 8) { let s = co; do { c.font = `${dam} ${s}px ${F}`; if (c.measureText(t).width <= rong) break; s -= 0.5; } while (s > nho); return s; }
@@ -71,6 +72,7 @@ export function dongLuuY(d) {
 
 // ── mặt trước ────────────────────────────────────────────────────────────────
 export function veMatTruoc(d, lo, aspect, SS = 1) {
+  if (mauCua(d)) return veMatMau(d, lo, 'truoc', SS);   // thuốc có mẫu riêng
   const { cv, c, W, H } = khung(aspect, SS), m = mauHop(d), kieu = (bamMa(d) >>> 5) % 6, p = W * 0.065, U = Math.min(W, H * 0.92), tb = quyCach(d).loai === 'thietbi';   // U: đơn vị cỡ chữ, để hộp bè ngang không chồng dòng
   c.fillStyle = m.nen; c.fillRect(0, 0, W, H);
   const ten = String(d.brand || d.name || '').trim(), hl = String(d.strength || '').trim(), hoat = tach(d.activeIngredient || d.generic);
@@ -117,6 +119,7 @@ export function veMatTruoc(d, lo, aspect, SS = 1) {
 
 // ── mặt sau: đủ trường nhãn bao bì ngoài ─────────────────────────────────────
 export function veMatSau(d, lo, aspect, SS = 1) {
+  if (mauCua(d)) return veMatMau(d, lo, 'sau', SS);
   const { cv, c, W, H } = khung(aspect, SS), m = mauHop(d), p = W * 0.055, r = W - 2 * p, dau = H * 0.085, cuoi = H * 0.15;
   c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H); c.fillStyle = m.chinh; c.fillRect(0, 0, W, dau);
   const ten = String(d.brand || d.name || ''); c.fillStyle = '#fff'; c.textAlign = 'left'; const s0 = vuaChu(c, ten, r * (d.isRx ? 0.82 : 1), dau * 0.55, '800', 5); c.fillText(ten, p, dau * 0.5 + s0 * 0.36);
@@ -128,16 +131,17 @@ export function veMatSau(d, lo, aspect, SS = 1) {
   ].filter((x) => String(x[1] || '').trim());
   const ve = (s, that) => { let y = dau + s * 1.5; for (const [k, v] of muc) { c.font = `bold ${s}px ${F}`; const kk = `${k}: `, wk = c.measureText(kk).width; if (that) { c.fillStyle = '#5a6675'; c.fillText(kk, p, y); } c.font = `600 ${s}px ${F}`; c.fillStyle = '#1c2633'; let l = '', dx = wk; for (const w of String(v).split(/\s+/)) { const t = l ? `${l} ${w}` : w; if (l && dx + c.measureText(t).width > r) { if (that) c.fillText(l, p + dx, y); y += s * 1.24; dx = 0; l = w; } else l = t; } if (that) c.fillText(l, p + dx, y); y += s * 1.5; } return y; };
   let s = W * 0.052; while (s > 5 && ve(s, false) > H - cuoi) s -= 0.25; ve(s, true);
-  // mã vạch EAN-13 vẽ đúng quy tắc vạch từ mã trong danh mục
+  // mã vạch lấy từ mã trong danh mục
   const ma = String(d.barcode || '').replace(/\D/g, ''), yb = H - cuoi * 0.95;
-  if (ma.length === 13) { const A = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'], cl = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL'][+ma[0]], nb = (z) => [...z].map((x) => (x === '1' ? '0' : '1')).join(''); let b = '101'; for (let i = 1; i < 7; i++) b += cl[i - 1] === 'L' ? A[+ma[i]] : [...nb(A[+ma[i]])].reverse().join(''); b += '01010'; for (let i = 7; i < 13; i++) b += nb(A[+ma[i]]); b += '101'; const u = (W * 0.4) / 95; c.fillStyle = '#111'; [...b].forEach((z, i) => { if (z === '1') c.fillRect(p + i * u, yb, u, cuoi * 0.42); }); c.font = `600 ${W * 0.034}px ${F}`; c.fillText(ma, p, yb + cuoi * 0.42 + W * 0.036); }
+  veMaVach(c, ma, p, yb, W * 0.4, cuoi * 0.42 + W * 0.04);
   c.fillStyle = DO; c.textAlign = 'right'; c.font = `bold ${W * 0.036}px ${F}`; let y = yb + W * 0.036; for (const t of ['Để xa tầm tay trẻ em.', 'Đọc kỹ hướng dẫn sử dụng', 'trước khi dùng.']) { c.fillText(t, W - p, y); y += W * 0.045; }
   c.fillStyle = m.chinh; c.fillRect(0, H - cuoi * 0.24, W, cuoi * 0.24); c.fillStyle = '#fff'; c.textAlign = 'center'; const ghiChu = 'Dữ liệu mô phỏng CBS – Chỉ dùng cho đào tạo dược'; vuaChu(c, ghiChu, r, W * 0.034, '600', 4); c.fillText(ghiChu, W / 2, H - cuoi * 0.08);
   return cv;
 }
 
 // ── mặt bên: chữ chạy dọc như hộp thật ───────────────────────────────────────
-export function veMatBen(d, lo, aspect, SS = 1) {
+export function veMatBen(d, lo, aspect, SS = 1, trai = false) {
+  if (mauCua(d)) return veMatMau(d, lo, trai ? 'trai' : 'phai', SS);
   const { cv, c, W, H } = khung(aspect, SS, 42000), m = mauHop(d);
   c.fillStyle = m.nen; c.fillRect(0, 0, W, H); c.fillStyle = m.chinh; c.fillRect(0, 0, W, H * 0.05); c.fillRect(0, H * 0.95, W, H * 0.05); c.fillStyle = m.phu; c.fillRect(0, H * 0.05, W, H * 0.01);
   c.translate(W / 2, H / 2); c.rotate(-Math.PI / 2); c.textAlign = 'left'; const L = H * 0.84, x = -L / 2;
@@ -150,10 +154,14 @@ export function veMatBen(d, lo, aspect, SS = 1) {
 }
 /** Nắp hộp: tên thuốc và số lô, hạn dùng đóng ở đầu hộp. */
 export function veNap(d, lo, aspect, SS = 2) {
+  if (mauCua(d)) return veMatMau(d, lo, 'nap', SS);
   const { cv, c, W, H } = khung(aspect, SS, 30000), m = mauHop(d); c.fillStyle = m.chinh; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.fillStyle = '#fff';
   const ten = String(d.brand || d.name || ''); vuaChu(c, ten, W * 0.88, H * 0.3, '800', 5); c.fillText(ten, W / 2, H * 0.48); const t = `LÔ ${lo.lot}  HD ${lo.exp}`; vuaChu(c, t, W * 0.88, H * 0.16, '600', 5); c.fillText(t, W / 2, H * 0.76);
   return cv;
 }
+
+/** Đáy hộp: chỉ thuốc có mẫu riêng mới in mã vạch, số lô, hạn dùng ở đáy; thuốc khác trả null. */
+export const veDay = (d, lo, SS = 2) => veMatMau(d, lo, 'day', SS);
 
 // ── bao bì trực tiếp ─────────────────────────────────────────────────────────
 /** Nhãn trên gói, lọ, tuýp, ống. */

@@ -13,11 +13,19 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, maxi
 
 const SCRIPTS = [
   {
-    src: '/trang/pharma-sort.js',
+    src: '/trang/pharma-sort.js?v=2',
     module: true
   }
 ];
 
 export default function Trang() {
-  return <TrangCu ma="/pharma-sort" html={HTML} scripts={SCRIPTS} tran />;
+  return (
+    <TrangCu
+      ma="/pharma-sort"
+      html={HTML}
+      scripts={SCRIPTS}
+      tran
+      css={['https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap']}
+    />
+  );
 }

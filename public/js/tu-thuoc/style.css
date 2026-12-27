@@ -372,7 +372,7 @@
   }
   .m1-checklist[hidden]{display:none;}
   .dn{font-weight:800} .dn-s{font-size:.78em;font-weight:600;opacity:.85}
-  .m1-checklist h5{margin:0 0 6px;font:800 .82rem 'Baloo 2',cursive;color:#8a5a10;}
+  .m1-checklist h5{margin:0 0 6px;font:800 .82rem 'Baloo 2','Nunito',system-ui,sans-serif;color:#8a5a10;}
   .m1-checklist .m1-item{display:flex;align-items:center;justify-content:space-between;gap:8px;
     padding:5px 0;border-top:1px dashed #e7d7bf;font-size:.78rem;color:#4a3a1c;}
   .m1-checklist .m1-item:first-of-type{border-top:none;}
@@ -1087,23 +1087,23 @@
       radial-gradient(closest-side at 84% 8%,  rgba(255,255,255,.22), transparent 70%),
       linear-gradient(180deg,#bfe6f7 0%,#8fd0ef 42%,#6fbde6 76%,#59aede 100%);
   }
-  .map-title,.page-head h1,.pm-label,.pm-banner{font-family:'Baloo 2',cursive;letter-spacing:.3px}
+  .map-title,.page-head h1,.pm-label,.pm-banner{font-family:'Baloo 2','Nunito',system-ui,sans-serif;letter-spacing:.3px}
   .map-topbar{background:linear-gradient(180deg,#fffdf6,#fdf3dd);border-radius:22px;
     border:2px solid #fff;box-shadow:0 4px 0 #e8cfa2,0 8px 16px rgba(70,110,160,.22);
     padding:8px 16px;color:#4a5b7a}
   .map-title{color:#3f5170}
   .map-hud-status{background:rgba(255,255,255,.88);border:2px solid #fff;box-shadow:0 3px 0 rgba(200,220,240,.9);color:#4a5b7a}
-  .act-btn{font-family:'Baloo 2',cursive;border-radius:16px;border:2px solid #fff;
+  .act-btn{font-family:'Baloo 2','Nunito',system-ui,sans-serif;border-radius:16px;border:2px solid #fff;
     box-shadow:0 4px 0 #3aa653,0 8px 14px rgba(70,110,160,.25)}
   .act-btn.locked{box-shadow:0 4px 0 #b9c4d4}
 
   /* Thanh hai trò luyện tập — cùng ngôn ngữ thị giác với thẻ trong Pharma Crush */
   .mini-games{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
-  .mini-games .mg-lead{font-family:'Baloo 2',cursive;font-size:14px;color:#3f5170;
+  .mini-games .mg-lead{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:14px;color:#3f5170;
     background:rgba(255,255,255,.85);border:2px solid #fff;border-radius:14px;padding:5px 12px;
     box-shadow:0 3px 0 rgba(200,220,240,.9)}
   .mg-btn{display:flex;flex-direction:column;gap:1px;text-decoration:none;
-    font-family:'Baloo 2',cursive;font-size:14.5px;color:#fff;line-height:1.15;
+    font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:14.5px;color:#fff;line-height:1.15;
     border:2px solid #fff;border-radius:16px;padding:7px 15px;
     transition:transform .12s ease,filter .12s ease}
   .mg-btn small{font-family:'Nunito',sans-serif;font-size:10.5px;font-weight:700;opacity:.92}
@@ -1305,12 +1305,12 @@
   .tu-switch:hover{background:#eafaf6}
   #doorPwBox{background:linear-gradient(180deg,#fffdf6,#fdf3dd);border:3px solid #fff;border-radius:22px;max-width:430px;width:100%;
     padding:18px 20px;box-shadow:0 6px 0 #e8cfa2,0 18px 40px rgba(0,0,0,.3);color:#3f5170;text-align:center}
-  #doorPwBox h3{font-family:'Baloo 2',cursive;margin:0 0 6px;font-size:1.3rem}
+  #doorPwBox h3{font-family:'Baloo 2','Nunito',system-ui,sans-serif;margin:0 0 6px;font-size:1.3rem}
   #doorPwBox p{margin:0 0 10px;font-size:.9rem;line-height:1.4}
   #doorPwBox input{width:100%;box-sizing:border-box;font-size:1.1rem;padding:9px 12px;border-radius:12px;border:2px solid #caa25a;text-align:center;letter-spacing:.2em}
   #doorPwErr{color:#b3261e;font-weight:800;min-height:1.3em;font-size:.85rem;margin-top:6px}
   #doorPwBox .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
-  #doorPwBox button{font-family:'Baloo 2',cursive;font-size:1rem;border:2px solid #fff;border-radius:16px;padding:8px 16px;cursor:pointer}
+  #doorPwBox button{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:1rem;border:2px solid #fff;border-radius:16px;padding:8px 16px;cursor:pointer}
   #doorPwGo{background:linear-gradient(180deg,#ffc93c,#e08c14);color:#4a3200;box-shadow:0 4px 0 #b3700f}
   #doorPwCancel{background:#dfe6ef;color:#3f5170;box-shadow:0 4px 0 #b9c4d4}
   #doorPwBox .games{display:flex;gap:8px;justify-content:center;margin:4px 0 12px}
@@ -1568,6 +1568,7 @@ body.tt-locked .gy-fab{display:none !important}   /* chưa đăng nhập trang l
    chiều cao thanh. iOS Safari không chặn cuộn gốc bằng overflow:hidden của body nên nội dung trượt xuống dưới thanh dính và đầu sơ đồ bị che.
    Cho màn chính cao đúng phần còn lại dưới thanh (dvh = vùng nhìn thấy thật trên iPhone, 100vh thì tính cả thanh công cụ của Safari). */
 html{overflow:hidden;overscroll-behavior:none}
+body{overflow:clip}   /* hidden vẫn cho trang bị đẩy bằng lệnh hay bàn phím; clip thì không */
 #mapScreen,#pharmacyScreen{height:calc(100vh - var(--ev-hdr,0px));height:calc(100dvh - var(--ev-hdr,0px))}
 @media (max-width:860px){
   /* Ví gọn một dòng ở góc TRÁI dưới (cột phải dành cho Góp ý + Trợ lý AI + nút tròn). Mua thêm tủ / Thẻ thuốc vẫn mở được từ bảng khi chạm vào ví. */

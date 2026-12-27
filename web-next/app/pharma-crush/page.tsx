@@ -19,5 +19,14 @@ const SCRIPTS = [
 ];
 
 export default function Trang() {
-  return <TrangCu tieuDe="Pharma Crush: ghép thuốc cùng nhóm tác dụng" ma="/pharma-crush" html={HTML} scripts={SCRIPTS} tran />;
+  return (
+    <TrangCu
+      tieuDe="Pharma Crush: ghép thuốc cùng nhóm tác dụng"
+      ma="/pharma-crush"
+      html={HTML}
+      scripts={SCRIPTS}
+      tran
+      css={['https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap']}
+    />
+  );
 }

@@ -1,11 +1,11 @@
 // SimulationClient — port từ Pharmacy-AI/src/components/SimulationClient.tsx.
 // Wire chat panel + actions → /api/pharmacy/* + scoring panel.
-import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, getBoxStyle, deviceModelFor, loHan } from './scene.js?v=ph1228';
+import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, makeDrugCapTex, getBoxStyle, deviceModelFor, loHan } from './scene.js?v=ph1229';
 import { loadDrugs, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { initMobileUI } from './mobile-ui.js?v=ph1224';
-import { quyCach } from './quy-cach.js?v=ph1228';
-import { mauHop } from './nhan-hop.js?v=ph1228';
-import { moBanRaLe, tomTatHop, traVeHop } from './ra-le.js?v=ph1228';
+import { quyCach } from './quy-cach.js?v=ph1229';
+import { mauHop } from './nhan-hop.js?v=ph1229';
+import { moBanRaLe, tomTatHop, traVeHop } from './ra-le.js?v=ph1229';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -33,8 +33,8 @@ function swapUnitToGlb(group, file, sizeRef) {
     group.add(m);
   }).catch(() => { /* giữ procedural làm fallback */ });
 }
-import { openPosTerminal } from './pos.js?v=ph1228';
-import { openHdsdEditor, openPackageEditor, PACKAGE_TYPES, RETAIL_FORMS } from './label-editor.js?v=ph1228';
+import { openPosTerminal } from './pos.js?v=ph1229';
+import { openHdsdEditor, openPackageEditor, PACKAGE_TYPES, RETAIL_FORMS } from './label-editor.js?v=ph1229';
 import { STAGE_LABEL } from './rubric.js';
 // #142 — lưu bền vững hội thoại + thao tác 3D vào DB (trước đây chỉ nằm trong
 // bộ nhớ máy chủ nên mất sạch mỗi lần khởi động lại).
@@ -1251,7 +1251,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     const h = style.h * SCALE;
     const d = style.d * SCALE;
     // Camera lùi đủ xa: dist ≈ max(w,h) × 1.9 để hộp cao lẫn rộng đều lọt khung
-    const camDist = Math.max(w, h) * 1.9;
+    const camDist = Math.max(Math.max(w, h) * 1.9, (h / 2) / Math.tan(17.5 * Math.PI / 180) * 1.12 + Math.hypot(w, d) / 2);   // hộp đứng, dày: chừa cả phần góc hộp quay về phía mắt
     camera2.position.set(0, 0, camDist);
     ctrl.minDistance = camDist * 0.4;
     ctrl.maxDistance = camDist * 3;
@@ -1271,7 +1271,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     // thật (không có hộp giấy ngoài). Khớp packType()+buildBottlePackage() của
     // scene.js để inspector hiện đúng hình như trên kệ (user phản ánh: kệ là chai
     // nhưng bấm vào lại ra hộp).
-    const sideTex = makeDrugSideLabelTex(drug);
+    const sideTex = makeDrugSideLabelTex(drug), nd = makeDrugCapTex(drug), sideTexL = nd ? makeDrugSideLabelTex(drug, 3, true) : sideTex;   // nd: nắp và đáy của thuốc có mẫu riêng
     // pkgKind đã tính ở đầu openInspector (dùng chung cho nút + 3D).
     const devMain = deviceModelFor(drug);
     if (devMain) {
@@ -1283,16 +1283,16 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     } else if (pkgKind === 'carton') {
       // HỘP GIẤY: BoxGeometry material order +X,-X,+Y,-Y,+Z(trước),-Z(sau).
       const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
-        [boxMat, boxMat, boxMat, boxMat, frontMat, backMat]);
+        [boxMat, boxMat, nd ? new THREE.MeshStandardMaterial({ map: nd.nap, roughness: 0.6 }) : boxMat, nd ? new THREE.MeshStandardMaterial({ map: nd.day, roughness: 0.6 }) : boxMat, frontMat, backMat]);
       scene2.add(box);
       // Mặt ±X: side label (brand dọc) — plane lệch ra 4mm + polygonOffset tránh z-fight.
-      const mkSideMat = () => new THREE.MeshStandardMaterial({
-        map: sideTex, roughness: 0.7,
+      const mkSideMat = (t = sideTex) => new THREE.MeshStandardMaterial({
+        map: t, roughness: 0.7,
         polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4
       });
       const sideR = new THREE.Mesh(new THREE.PlaneGeometry(d, h), mkSideMat());
       sideR.position.x = w / 2 + 0.0006; sideR.rotation.y = Math.PI / 2; scene2.add(sideR);
-      const sideL = new THREE.Mesh(new THREE.PlaneGeometry(d, h), mkSideMat());
+      const sideL = new THREE.Mesh(new THREE.PlaneGeometry(d, h), mkSideMat(sideTexL));
       sideL.position.x = -w / 2 - 0.0006; sideL.rotation.y = -Math.PI / 2; scene2.add(sideL);
     } else {
       // CHAI / DỊCH TRUYỀN: thân trụ + vai + cổ + nắp + nhãn IN TRỰC TIẾP cuốn
@@ -1384,7 +1384,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       ctrl.dispose();
       scene2.traverse((o) => { o.geometry?.dispose?.(); });
       renderer.renderLists?.dispose?.();
-      tex.dispose(); tex2.dispose(); sideTex.dispose();
+      tex.dispose(); tex2.dispose(); sideTex.dispose(); sideTexL.dispose(); nd?.nap.dispose(); nd?.day.dispose();
       overlay.remove();
     }
     // #142 — hai nút kiểm tra: ghi nhật ký thao tác + xác nhận ngay trên màn hình

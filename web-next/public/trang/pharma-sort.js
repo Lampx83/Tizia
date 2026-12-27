@@ -122,7 +122,7 @@ function renderLanes(){
     const c=laneColor(g);
     const d=document.createElement('div');
     d.className='lane'; d.dataset.i=i;
-    d.innerHTML=`<div class="lh" style="background:linear-gradient(180deg,${c},${shade(c,-.18)})">${g.name.toUpperCase()}</div>
+    d.innerHTML=`<div class="lh" style="background:linear-gradient(180deg,${c},${shade(c,-.18)})">${g.name}</div>
       <div class="lb" style="background:${hexA(c,.10)}">
         <div class="hex" style="background:${hexA(c,.22)}">${groupIcon(g.name,c,Math.min(34,innerWidth<520?22:30))}</div>
         <div class="cnt" data-cnt="${i}">0</div>
@@ -149,6 +149,8 @@ const FITS=[            // ưu tiên từ đầy đủ nhất tới gọn nhất
   {ico:15,nmf:8.4, ds:0},{ico:13,nmf:8,   ds:0},{ico:0, nmf:8.4,ds:0},
   {ico:0, nmf:7.4, ds:0},{ico:0, nmf:6.8, ds:0},
 ];
+// Thẻ rộng (máy tính): thử các cỡ lớn trước
+const FITS_RONG=[{ico:30,nmf:17,ds:1},{ico:26,nmf:15,ds:1},{ico:22,nmf:14,ds:1},{ico:20,nmf:13,ds:1},{ico:18,nmf:12,ds:1},{ico:0,nmf:14,ds:1},{ico:0,nmf:12,ds:1}];
 function sizeGrid(){
   const g=$('grid'); const r=g.getBoundingClientRect();
   if(!r.height||!r.width||!g.children.length) return;
@@ -179,7 +181,8 @@ function sizeGrid(){
     for(const ch of probe.children) sum+=ch.offsetHeight;
     return sum>probe.clientHeight+1;
   };
-  for(let k=0;k<FITS.length;k++){ apply(FITS[k]); if(k===FITS.length-1||!catChu()) break; }
+  const ds=col>120?[...FITS_RONG,...FITS]:FITS;
+  for(let k=0;k<ds.length;k++){ apply(ds[k]); if(k===ds.length-1||!catChu()) break; }
   probe.remove();
 }
 /** Tên thuốc / hàm lượng dài nhất có thể xuất hiện ở màn đang chơi. */

@@ -2,9 +2,9 @@
 // Hộp đã mở được nhớ trong phiên (HOP_MO): số còn lại đúng tới từng viên, có ngày mở.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { quyCach, giaLe, baoDung } from './quy-cach.js?v=ph1228';
-import { BAO, joinTen, tenNhan, veNhanBao } from './nhan-hop.js?v=ph1228';
-import { dungMon, dungHop, dungBao, dungKeo, duongCat, coOng, coVi, coGoi, don, CO_BAO } from './mon-ra-le.js?v=ph1228';
+import { quyCach, giaLe, baoDung } from './quy-cach.js?v=ph1229';
+import { BAO, joinTen, tenNhan, veNhanBao } from './nhan-hop.js?v=ph1229';
+import { dungMon, dungHop, dungBao, dungKeo, duongCat, coOng, coVi, coGoi, don, CO_BAO } from './mon-ra-le.js?v=ph1229';
 
 /** drugId → { con: [[ô còn lại]…], ngay } */
 export const HOP_MO = new Map();
