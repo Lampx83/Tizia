@@ -92,7 +92,7 @@ export const PHARM_SIM_INDEX = [
   { id: 'nha-thuoc-3d', ic: '🏪', name: 'Nhà thuốc GPP 3D', b: 'gpp', year: 5, tag: '3d',
     rd: 'Đứng sau quầy bán thuốc: nghe khách kể, tra danh mục, tư vấn và bán đúng.', href: '/nha-thuoc-3d' },
   { id: 'tu-thuoc-mo-phong', ic: '💊', name: 'Nhà thuốc thực hành', b: 'gpp', year: 5, tag: 'thuc-hanh',
-    rd: 'Làm năm nhiệm vụ nghiệp vụ nhà thuốc: nhận hàng, sắp xếp, phân loại, bán và kiểm kê.', href: '/tu-thuoc-mo-phong' },
+    rd: 'Làm năm nhiệm vụ nghiệp vụ nhà thuốc: nhận hàng, sắp xếp, phân loại, bán và kiểm kê.', href: '/nhathuocthuchanh' },
   { id: 'gpp', ic: '🏬', name: 'Phòng GPP', b: 'gpp', year: 5, tag: 'thuc-hanh',
     rd: 'Thực hành bốn nghiệp vụ của nhà thuốc đạt chuẩn thực hành tốt.', href: '/gpp' },
   { id: 'sap-xep-hub', ic: '📦', name: 'Sắp xếp thuốc theo nhóm', b: 'gpp', year: 3, tag: '',

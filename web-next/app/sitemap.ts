@@ -67,7 +67,7 @@ const LEARNING: Entry[] = [
   { path: '/bao-che-hub', priority: 0.6, freq: 'monthly' },
   { path: '/gpp', priority: 0.6, freq: 'monthly' },
   { path: '/nha-thuoc-2d', priority: 0.5, freq: 'monthly' },
-  { path: '/tu-thuoc-mo-phong', priority: 0.5, freq: 'monthly' },
+  { path: '/nhathuocthuchanh', priority: 0.5, freq: 'monthly' },
   { path: '/pharma-crush', priority: 0.5, freq: 'monthly' },
   { path: '/pharma-sort', priority: 0.5, freq: 'monthly' },
 ];

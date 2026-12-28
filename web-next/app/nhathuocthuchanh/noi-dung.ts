@@ -1,4 +1,4 @@
-// Phần thân trang /tu-thuoc-mo-phong: mặt tiền (SVG dự phòng), sơ đồ, tủ thuốc và các hộp thoại.
+// Phần thân trang /nhathuocthuchanh: mặt tiền (SVG dự phòng), sơ đồ, tủ thuốc và các hộp thoại.
 export const HTML = `
 <!-- ===================================================================
      req #154 (ThS Hương Lý) — MẶT TIỀN NHÀ THUỐC (màn đầu tiên)

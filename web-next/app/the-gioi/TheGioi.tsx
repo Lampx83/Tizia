@@ -31,7 +31,7 @@ function napDongCo(): Promise<Mod> {
   return new Promise((ok, loi) => {
     window.addEventListener('tizia-the-gioi', () => ok(window.TiziaTheGioi!), { once: true });
     const sc = document.createElement('script'); sc.type = 'module';
-    sc.textContent = "import('/sim3d/the-gioi/the-gioi.js?v=2').then((m) => { window.TiziaTheGioi = m; window.dispatchEvent(new Event('tizia-the-gioi')); }, (e) => { console.error(e); window.dispatchEvent(new Event('tizia-the-gioi-loi')); });";
+    sc.textContent = "import('/sim3d/the-gioi/the-gioi.js?v=3').then((m) => { window.TiziaTheGioi = m; window.dispatchEvent(new Event('tizia-the-gioi')); }, (e) => { console.error(e); window.dispatchEvent(new Event('tizia-the-gioi-loi')); });";
     window.addEventListener('tizia-the-gioi-loi', () => loi(new Error('tai')), { once: true }); document.head.appendChild(sc);
   });
 }

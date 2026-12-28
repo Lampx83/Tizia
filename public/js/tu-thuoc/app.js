@@ -1,5 +1,5 @@
-/* Nhà thuốc thực hành (/tu-thuoc-mo-phong) — mã chính. Tách khỏi HTML 14/11/2026 để trình duyệt lưu đệm.
-   Sửa file này / style.css thì đổi ?v= tương ứng trong /tu-thuoc-mo-phong — không đổi thì
+/* Nhà thuốc thực hành (/nhathuocthuchanh) — mã chính. Tách khỏi HTML 14/11/2026 để trình duyệt lưu đệm.
+   Sửa file này / style.css thì đổi ?v= tương ứng trong /nhathuocthuchanh — không đổi thì
    người học giữ bản cũ tới 1 ngày (Cache-Control max-age=86400). */
 
 /* Danh mục thuốc nằm trong DB (collection "tu-thuoc-catalog"), nạp sẵn bởi <script src="/api/content/tu-thuoc-catalog/script.js">

@@ -120,7 +120,7 @@ $('vaGo').addEventListener('click',async()=>{
   try{
     const d=await api('/api/tt/manage/impersonate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
     localStorage.setItem('tt:session',JSON.stringify({id:d.sessionId,at:Date.now()})); localStorage.setItem('tt:identity',JSON.stringify(d.identity));
-    location.href='/tu-thuoc-mo-phong';
+    location.href='/nhathuocthuchanh';
   }catch(e){ $('vaMsg').className='msg err'; $('vaMsg').textContent='⚠️ '+e.message; $('vaGo').disabled=false; }
 });
 // ---- 4) góp ý của học viên ----

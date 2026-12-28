@@ -326,7 +326,7 @@ const SPACES_PHARMACY = {
 
   gpp:{emoji:'💊',name:'Nhà thuốc GPP',accent:'#16a34a',intro:'Quầy thuốc đạt chuẩn GPP — sắp xếp, cấp phát đúng, tư vấn OTC và sàng lọc cờ đỏ.',
     rooms:[{ic:'🏪',name:'Nhà thuốc 3D đầy đủ (Pharmacy-AI port)',rd:'Vào quầy ảo: 180 thuốc, 4 tủ Rx/OTC + tủ kiểm soát đặc biệt, POS, dán nhãn HDSD, tư vấn AI theo SEGUE.',href:'/nha-thuoc-3d'},
-      {ic:'🏬',name:'Nhà thuốc thực hành',rd:'Quầy thực hành tổng hợp: nhận diện & sắp xếp thuốc theo tủ Rx/OTC/kiểm soát đặc biệt, tra nhanh theo hoạt chất, kéo-thả cất hàng — kèm hai trò luyện tập Pharma Crush và Pharma Sort.',href:'/tu-thuoc-mo-phong'},
+      {ic:'🏬',name:'Nhà thuốc thực hành',rd:'Quầy thực hành tổng hợp: nhận diện & sắp xếp thuốc theo tủ Rx/OTC/kiểm soát đặc biệt, tra nhanh theo hoạt chất, kéo-thả cất hàng — kèm hai trò luyện tập Pharma Crush và Pharma Sort.',href:'/nhathuocthuchanh'},
       {ic:'🗂️',name:'Sắp xếp thuốc ATC',rd:'Phân loại & xếp kệ.',href:'/sap-xep-hub'},
       {ic:'🕹️',name:'Arcade 2D',rd:'Luyện tốc độ phân loại.',href:'/2d-arcade'},
       {ic:'🩸',name:'Đo HA & đường huyết',rd:'Dịch vụ sàng lọc tại nhà thuốc.',panel:[
@@ -2829,7 +2829,7 @@ const SIMS = {
     ['clinic', 'Ép tim và sốc điện', '/thi-nghiem/ep-tim', '❤️'],
     ['gpp', 'Nhà thuốc 3D', '/nha-thuoc-3d?sandbox=1&xem=1', '💊'], ['garden', 'Phân tích hoa', '/phan-tich-hoa', '🌺'],
     ['garden', 'Vườn dược liệu', '/herb-garden-3d', '🌿'], ['clinic', 'Phòng cấp cứu', '/PS01-er', '🚑'],
-    ['gpp', 'Nhà thuốc thực hành', '/tu-thuoc-mo-phong', '🗄️'], ['gmp', 'Nhà máy GMP', '/PS15-gmp-factory', '🏭'],
+    ['gpp', 'Nhà thuốc thực hành', '/nhathuocthuchanh', '🗄️'], ['gmp', 'Nhà máy GMP', '/PS15-gmp-factory', '🏭'],
     ['gmp', 'Phòng bào chế', '/bao-che-hub', '⚗️'], ['lab_org', 'Chuẩn độ', '/L2-1-titration', '🧪'],
     ['lab_qc', 'Sắc ký lớp mỏng', '/sac-ky-3d', '🧫'], ['lab_org', 'Hoá ảo', '/lab-hoa-ao', '🧪'],
     ['garden', 'Kính hiển vi', '/kinh-hien-vi', '🔬'], ['lab_qc', 'Cân phân tích', '/can-phan-tich', '⚖️'],

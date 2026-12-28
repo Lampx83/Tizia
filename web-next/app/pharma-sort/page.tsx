@@ -13,7 +13,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, maxi
 
 const SCRIPTS = [
   {
-    src: '/trang/pharma-sort.js?v=2',
+    src: '/trang/pharma-sort.js?v=3',
     module: true
   }
 ];

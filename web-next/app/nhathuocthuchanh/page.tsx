@@ -8,7 +8,7 @@ import './trang.css';
 export const metadata: Metadata = pageMeta({
   title: 'Nhà thuốc thực hành 3D',
   description: 'Thực hành nghề trong nhà thuốc đạt chuẩn GPP: dự trù, kiểm nhập, sắp xếp tủ thuốc, kiểm kê và xử lý thuốc thu hồi. Kèm hai trò chơi Pharma Crush và Pharma Sort.',
-  path: '/tu-thuoc-mo-phong',
+  path: '/nhathuocthuchanh',
 });
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
@@ -24,7 +24,7 @@ export default async function Trang() {
   const f = (duong: string) => { const v = ban[duong.split('/').pop()!]; return duong + (v ? `?v=${v}` : ''); };
   return (
     <TrangCu
-      ma="/tu-thuoc-mo-phong"
+      ma="/nhathuocthuchanh"
       html={HTML}
       tran
       importmap={THREE_MAP}

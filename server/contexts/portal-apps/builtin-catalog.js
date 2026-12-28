@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-24-v18-tam-phong-moi';
+export const CATALOG_VERSION = '2026-12-28-v19-nhathuocthuchanh';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -413,7 +413,7 @@ export const BUILTIN_APPS = [
     target_url: '/3d-shelf', category: 'sim', domain: 'pharmacy' },
   { alias: 'tu-thuoc-mo-phong', name: 'Tủ thuốc mô phỏng', icon: '🗄️',
     description: 'Luyện nhận diện & sắp xếp thuốc theo tủ Rx/OTC/kiểm soát đặc biệt — tìm nhanh theo tên hoạt chất, ảnh hộp thuốc thật, bài tập kéo-thả cất hàng mới về.',
-    target_url: '/tu-thuoc-mo-phong', category: 'sim', domain: 'pharmacy' },
+    target_url: '/nhathuocthuchanh', category: 'sim', domain: 'pharmacy' },
 
   // ─────── Trường NGOẠI NGỮ (language) ───────
   { alias: 'tu-vung-tieng-anh', name: 'Từ vựng Tiếng Anh', icon: '📚',

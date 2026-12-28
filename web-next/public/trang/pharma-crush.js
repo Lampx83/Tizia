@@ -9,7 +9,7 @@ let board=null, cfg=null, collected=0, movesLeft=0;
 let stat={byGroup:{},rx:0,otc:0,specials:0,score:0,unlocked:0};
 const SAVE='pharma_crush_progress_v1';
 // req #159: qua màn 10 (Crush hoặc Sort) là nhận chìa khóa cửa nhà thuốc — trang
-// /tu-thuoc-mo-phong đọc prog.max > KEY_LEVEL từ localStorage này.
+// /nhathuocthuchanh đọc prog.max > KEY_LEVEL từ localStorage này.
 const KEY_LEVEL=10;
 function loadProgress(){ try{ return JSON.parse(localStorage.getItem(SAVE))||{max:1,stars:{}}; }catch{ return {max:1,stars:{}}; } }
 function saveProgress(p){ try{ localStorage.setItem(SAVE, JSON.stringify(p)); }catch{} }
@@ -500,9 +500,9 @@ function endLevel(win){
     <button class="btn blue" id="mMap">🗺️ Bản đồ màn</button>
     <button class="btn gray" id="mHome2">Về trang thực hành</button>`);
   $('mMap').onclick=openMap;
-  if($('mDoor')) $('mDoor').onclick=()=>location.href='/tu-thuoc-mo-phong';
+  if($('mDoor')) $('mDoor').onclick=()=>location.href='/nhathuocthuchanh';
   $('mNext').onclick=()=>{ tools={shuffle:3,hint:3,break:2,time:2}; closeModal(); startLevel(win?level+1:level); };
-  $('mHome2').onclick=()=>location.href='/tu-thuoc-mo-phong';
+  $('mHome2').onclick=()=>location.href='/nhathuocthuchanh';
 }
 
 function openMap(){
@@ -569,7 +569,7 @@ function openBook(){
 }
 $('btnMap').onclick=openMap;
 $('btnBook').onclick=openBook; $('btnBook2').onclick=openBook;
-$('btnHome').onclick=()=>location.href='/tu-thuoc-mo-phong';
+$('btnHome').onclick=()=>location.href='/nhathuocthuchanh';
 $('btnNew').onclick=()=>{ if(confirm('Chơi lại màn này?')) startLevel(level); };
 $('btnSound').onclick=()=>{ unlock(); setMuted(!isMuted()); $('btnSound').textContent=isMuted()?'🔇':'🔊'; };
 $('mLeft').onclick=()=>{ $('sideR').classList.remove('mopen'); $('sideL').classList.toggle('mopen'); };

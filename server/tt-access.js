@@ -1,5 +1,5 @@
 // =====================================================================
-// Nhà thuốc thực hành (/tu-thuoc-mo-phong) — ĐĂNG NHẬP THEO DANH SÁCH LỚP + NHẬT KÝ THAO TÁC.
+// Nhà thuốc thực hành (/nhathuocthuchanh) — ĐĂNG NHẬP THEO DANH SÁCH LỚP + NHẬT KÝ THAO TÁC.
 // req #245/#247/#248 (ThS Phạm Thị Hương Lý, Khanh).
 //
 //  - Giảng viên tải lên danh sách (mã SV, họ tên, lớp). Khi ĐÃ có danh sách, chỉ SV có mã + lớp khớp

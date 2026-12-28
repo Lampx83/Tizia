@@ -37,6 +37,9 @@ const nextConfig = {
       { source: '/index.html', destination: '/', permanent: true },
       { source: '/ugc/index.html', destination: '/ugc', permanent: true },
       { source: '/it-english-reading', destination: '/doc-hieu-tieng-anh', permanent: true },
+      // 28/12/2026: đổi tên theo yêu cầu; link cũ đã phát cho sinh viên vẫn phải mở được, giữ cả ?view=map, ?tu=…
+      { source: '/tu-thuoc-mo-phong', destination: '/nhathuocthuchanh', permanent: true },
+      { source: '/tu-thuoc-mo-phong.html', destination: '/nhathuocthuchanh', permanent: true },
       { source: '/leaderboard', destination: '/bang-phong-than', permanent: true },
       { source: '/campus-proto/campus-3d.html', destination: '/khung/khuon-vien', permanent: true },
       { source: '/campus-proto/b-iso-canvas.html', destination: '/khung/khuon-vien-sua', permanent: true },

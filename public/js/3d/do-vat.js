@@ -145,7 +145,7 @@ export const THEO_SIM = {
   'quang-hop': 'rong_den', 'phan-bao': 'te_bao_doi', 'nhuom-gram': 'vi_khuan', 'pin-galvani': 'pin_coc', 'don-bay': 'bap_benh', 'tuong-lua': 'tuong_gach', 'can-bang-tai': 'tu_may', 'chi-muc': 'tu_ngan',
   'cung-cau': 'sap_cam', 'can-ke-toan': 'can_dia', 'hoa-von': 'tach_ca_phe', 'lai-kep': 'chong_xu', 'chuoi-cung-ung': 'xe_tai', 'day-chuyen': 'may_may',
   'qua-duong': 'den_qua_duong', 'dong-ho': 'dong_ho', 'phan-so': 'banh_kem', 'xep-khoi': 'khoi_xep', 'bach-dang': 'thuyen_chien', 'dia-hinh': 'nui', 'may-phat-dien': 'may_phat', 'xac-suat': 'xuc_xac',
-  'nha-thuoc-3d': 'quay_thuoc', 'tu-thuoc-mo-phong': 'tu_thuoc', 'sap-xep-hub': 'tu_thuoc', dispense: 'cap_phat', 'soi-don': 'don_thuoc', 'day-chuyen-lanh': 'tu_lanh', 'bp-measure': 'huyet_ap',
+  'nha-thuoc-3d': 'quay_thuoc', nhathuocthuchanh: 'tu_thuoc', 'sap-xep-hub': 'tu_thuoc', dispense: 'cap_phat', 'soi-don': 'don_thuoc', 'day-chuyen-lanh': 'tu_lanh', 'bp-measure': 'huyet_ap',
   'phan-tich-hoa': 'hoa', 'herb-garden-3d': 'cay', 'PS01-er': 'giuong', 'PS15-gmp-factory': 'nha_may', 'bao-che-hub': 'coi_chay', 'L2-1-titration': 'chuan_do', 'sac-ky-3d': 'sac_ky', 'lab-hoa-ao': 'hoa_chat',
   'kinh-hien-vi': 'kinh_hien_vi', 'can-phan-tich': 'can', 'do-hoa-tan': 'hoa_tan', 'qc-vien-nen': 'vien_thuoc', 'doc-pho': 'pho', dilution: 'ba_the', 'calibration-curve': 'do_thi', 'antibiogram-2d': 'khang_sinh_do',
   'pk-curve': 'nong_do', 'L3-3-tuong-tac': 'vien_thuoc', 'theo-doi-inr': 'giot_mau', 'iv-infusion': 'truyen_dich', 'tuong-ky-tiem': 'kim_tiem', 'pediatric-dose': 'em_be', 'chinh-lieu-than': 'than', 'khang-sinh-pkpd': 'khang_sinh_do',

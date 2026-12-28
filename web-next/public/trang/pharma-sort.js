@@ -8,7 +8,7 @@ let SLOTS = 25;   // 5 cột × 3–5 hàng, tuỳ chiều cao màn hình
 let level=1, score=0, total=0, cfg=null, cards=[], done=0, movesLeft=0, streak=0, busy=false;
 let tools={wand:3,shuffle:3,moves:2,hint:3};
 // req #159: lưu màn cao nhất đã qua; qua màn 10 là có chìa khóa cửa nhà thuốc
-// (/tu-thuoc-mo-phong đọc cùng khóa localStorage này).
+// (/nhathuocthuchanh đọc cùng khóa localStorage này).
 const SORT_SAVE='pharma_sort_progress_v1', KEY_LEVEL=10;
 let spot=null, callQ=[], rafId=0, over=false;   // spot = lượt gọi nhóm đang diễn ra
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
@@ -406,8 +406,8 @@ function endLevel(win){
     <button class="btn gray" id="mHome">Về trang thực hành</button>`);
   $('mNext').onclick=()=>{ tools={wand:3,shuffle:3,moves:2,hint:3}; closeModal(); startLevel(win?level+1:level); };
   $('mCrush').onclick=()=>location.href='/pharma-crush';
-  if($('mDoor')) $('mDoor').onclick=()=>location.href='/tu-thuoc-mo-phong';
-  $('mHome').onclick=()=>location.href='/tu-thuoc-mo-phong';
+  if($('mDoor')) $('mDoor').onclick=()=>location.href='/nhathuocthuchanh';
+  $('mHome').onclick=()=>location.href='/nhathuocthuchanh';
 }
 $('btnBook').onclick=()=>{
   modal(`<h2>📖 Sổ tay dược sĩ</h2>
@@ -423,7 +423,7 @@ $('btnBook').onclick=()=>{
     <button class="btn" id="mClose">Đóng</button>`);
   $('mClose').onclick=closeModal;
 };
-$('btnHome').onclick=()=>location.href='/tu-thuoc-mo-phong';
+$('btnHome').onclick=()=>location.href='/nhathuocthuchanh';
 $('btnSound').onclick=()=>{ unlock(); setMuted(!isMuted()); $('btnSound').textContent=isMuted()?'🔇':'🔊'; };
 addEventListener('resize',()=>{ if(cfg){ renderLanes(); renderGrid(false); if(spot&&!over) paintCall(); reflow(); } });
 let reflowT; new ResizeObserver(()=>{ clearTimeout(reflowT); reflowT=setTimeout(reflow,120); }).observe($('grid'));

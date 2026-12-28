@@ -93,7 +93,7 @@ self.addEventListener('fetch', (event) => {
         return fresh;
       } catch {
         // Mạng đứt đúng lúc điều hướng. Trước đây không có bản lưu đúng địa chỉ (kể cả chỉ khác ?query) là trả thẳng trang chủ —
-        // người học đang ở nhà thuốc (…/tu-thuoc-mo-phong?tu=rx) thấy trang CHỌN TRƯỜNG của Tizia hiện ngay tại địa chỉ đó. Thử bản
+        // người học đang ở nhà thuốc (…/nhathuocthuchanh?tu=rx) thấy trang CHỌN TRƯỜNG của Tizia hiện ngay tại địa chỉ đó. Thử bản
         // lưu của cùng trang bỏ qua ?query trước (trang tự đọc lại ?query từ địa chỉ), chỉ khi không có mới dùng trang chủ.
         const cached = (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true }));
         if (cached) return cached;

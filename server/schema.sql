@@ -1114,7 +1114,7 @@ CREATE INDEX IF NOT EXISTS idx_gpp_testresult_participant ON gpp_test_result(par
 -- Định danh SV tự khai (mã SV + họ tên + lớp), KHÔNG mật khẩu — đúng đặc tả.
 
 -- =====================================================================
--- Nhà thuốc thực hành (/tu-thuoc-mo-phong) — đăng nhập theo DANH SÁCH LỚP + nhật ký thao tác
+-- Nhà thuốc thực hành (/nhathuocthuchanh) — đăng nhập theo DANH SÁCH LỚP + nhật ký thao tác
 -- (req #245/#247/#248, ThS Hương Lý). Bảng riêng prefix tt_, không FK tới users.
 -- =====================================================================
 CREATE TABLE IF NOT EXISTS tt_roster (

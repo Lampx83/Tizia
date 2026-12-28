@@ -2,7 +2,7 @@
 export const HTML = `
 <div class="wrap">
   <h1>📋 Quản lý Nhà thuốc thực hành</h1>
-  <p class="sub">Tải danh sách lớp để giới hạn người vào, và xem bảng phân tích thao tác của người học. <a href="/tu-thuoc-mo-phong">← Về trang luyện tập</a></p>
+  <p class="sub">Tải danh sách lớp để giới hạn người vào, và xem bảng phân tích thao tác của người học. <a href="/nhathuocthuchanh">← Về trang luyện tập</a></p>
   <div id="deny" class="card" hidden><b>Bạn không có quyền ở trang này.</b> Hãy đăng nhập bằng tài khoản giảng viên quản lý (admin, hoặc tài khoản được cấu hình).</div>
 
   <div id="main" hidden>
