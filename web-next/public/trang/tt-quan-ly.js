@@ -130,6 +130,12 @@ function fbList(){
   const st=$('fbSt').value,c=$('fbCat').value,m=$('fbMis').value,cl=$('fbCls').value,only=$('fbOnlySv').checked;
   return fb.rows.filter(x=>(!only||!STAFF.includes(x.kind))&&(!st||x.status===st)&&(!c||x.category===c)&&(m===''||String(x.mission)===m)&&(!cl||x.cls===cl));
 }
+// ô ghi chú, trả lời tự cao theo chữ để đọc được hết, không phải kéo ngang
+function fbCao(el){
+  const ds=el?[el]:[...$('fbTb').querySelectorAll('textarea')];
+  ds.forEach(t=>{t.style.height='auto'}); const h=ds.map(t=>t.scrollHeight+t.offsetHeight-t.clientHeight);
+  ds.forEach((t,i)=>{if(h[i])t.style.height=h[i]+'px'});
+}
 function fbRender(){
   const base=fb.rows.filter(x=>!$('fbOnlySv').checked||!STAFF.includes(x.kind));
   const cnt=(arr,f)=>arr.reduce((o,x)=>(o[f(x)]=(o[f(x)]||0)+1,o),{});
@@ -145,7 +151,8 @@ function fbRender(){
     <td>${esc(fb.cats[x.category]||x.category)}</td><td>${x.mission?'NV'+x.mission:'Chung'}</td>
     <td><div class="fbmsg">${esc(x.message)}</div><div class="fbctx">${esc(ctxTxt(x.context))}</div>${(x.imgs||[]).length?`<div class="fbimgs">${x.imgs.map(i=>`<a href="/api/tt/manage/feedback/image/${i}" target="_blank" rel="noopener"><img loading="lazy" src="/api/tt/manage/feedback/image/${i}" alt="Ảnh đính kèm góp ý"></a>`).join('')}</div>`:''}</td>
     <td><select data-fb="${x.id}" data-f="status">${Object.entries(fb.statuses).map(([k,t])=>`<option value="${k}"${k===x.status?' selected':''}>${esc(t)}</option>`).join('')}</select></td>
-    <td><input data-fb="${x.id}" data-f="note" value="${esc(x.note||'')}" placeholder="Ghi chú riêng…"><input data-fb="${x.id}" data-f="reply" value="${esc(x.reply||'')}" placeholder="Trả lời học viên…" style="margin-top:6px"></td></tr>`).join('');
+    <td class="fbgc"><label>Trả lời học viên<textarea data-fb="${x.id}" data-f="reply" rows="1" maxlength="1000" placeholder="Học viên đọc được nội dung này">${esc(x.reply||'')}</textarea></label><label>Ghi chú riêng<textarea data-fb="${x.id}" data-f="note" rows="1" maxlength="1000" placeholder="Chỉ giảng viên thấy">${esc(x.note||'')}</textarea></label></td></tr>`).join('');
+  fbCao();
   $('fbMsg').textContent=fb.rows.length?(list.length?'':'Không có góp ý khớp bộ lọc.'):'Chưa có góp ý nào.';
 }
 async function loadFb(){
@@ -158,6 +165,9 @@ async function loadFb(){
   }catch(e){ $('fbMsg').className='msg err'; $('fbMsg').textContent='⚠️ '+e.message; }
 }
 ['fbSt','fbCat','fbMis','fbCls','fbOnlySv'].forEach(i=>$(i).addEventListener('change',fbRender)); $('fbReload').addEventListener('click',loadFb);
+$('fbTb').addEventListener('input',e=>{ if(e.target.matches('textarea'))fbCao(e.target); });
+$('fbTb').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing&&e.target.matches('textarea')){e.preventDefault();e.target.blur();} });   // Enter = lưu, như ô một dòng trước đây
+{ let rong=0; new ResizeObserver(()=>{const w=$('fbTb').offsetWidth; if(w!==rong){rong=w;fbCao();}}).observe($('fbTb').closest('table')); }
 $('fbTb').addEventListener('change',async e=>{
   const el=e.target.closest('[data-fb]'); if(!el)return;
   const x=fb.rows.find(r=>r.id===Number(el.dataset.fb)); if(!x)return;

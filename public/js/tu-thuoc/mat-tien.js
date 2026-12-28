@@ -31,12 +31,12 @@ function start() {
   /* ---------- đường phố ---------- */
   const gach = canvasTex(256, 256, (x) => { x.fillStyle = '#cfc6b5'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = pick(['#e6dfd1', '#ded6c6', '#eae4d8', '#e2d9c8']); x.fillRect(i * 64 + 1.5, j * 64 + 1.5, 61, 61); } });
   gach.wrapS = gach.wrapT = THREE.RepeatWrapping; gach.repeat.set(36, 1.7); gach.anisotropy = 8;
-  nen(90, 26, 0, 23.5, -.05, { map: gach.clone() });
-  nen(90, 60, 0, -30, -.03, { color: '#8fc470' }); nen(80, 3.3, 0, 1.55, 0, { map: gach }); nen(80, 7.4, 0, 6.85, -.1, { color: '#59616c' });
+  const gachXa = gach.clone(); gachXa.repeat.set(40.5, 15.2); nen(90, 29.6, 0, 21.7, -.05, { map: gachXa });
+  nen(90, 60, 0, -30, -.03, { color: '#8fc470' }); nen(80, 3.3, 0, 1.55, 0, { map: gach }); nen(80, 3.8, 0, 5.05, -.1, { color: '#59616c' });
   const pho = new Batch();
   pho.box(80, .14, .2, '#f3f0e8', 0, -.1, 3.22);
-  for (let i = -12; i < 13; i++) pho.box(1.4, .01, .12, '#fbf6df', i * 3.1 + .6, -.1, 5.5);
-  for (let i = 0; i < 6; i++) pho.box(.42, .01, 1.7, '#ffffff', 7.4 + i * .78, -.1, 4.35);                    // vạch sang đường
+  for (let i = -12; i < 13; i++) pho.box(1.4, .01, .12, '#fbf6df', i * 3.1 + .6, -.1, 4.98);
+  for (let i = 0; i < 6; i++) pho.box(.34, .01, 1.3, '#ffffff', 7.4 + i * .66, -.1, 4.12);                    // vạch sang đường
   const la = ['#5fb45f', '#4ba353', '#78c86c', '#69bd62'];
   const cay = (x, z, k) => { const h = 1.9 * k; pho.cyl(.08 * k, .13 * k, h, '#8a6244', x, 0, z, { n: 8 }); pho.box(1, .08, 1, '#b9ad97', x, 0, z); pho.box(.84, .1, .84, '#6a4a34', x, 0, z); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = i ? .55 * k : 0; pho.geo(new THREE.IcosahedronGeometry((.78 - i * .03) * k, 2), pick(la), x + Math.cos(a) * r, h + (.35 + (i % 3) * .42) * k, z + Math.sin(a) * r * .8, { m: 'leaf' }); } };
   cay(-7.15, 1.95, 1.05); cay(7.05, 1.95, 1); cay(-13.6, 2, 1.1); cay(14.4, 2, 1.1);
@@ -165,10 +165,13 @@ function start() {
   };
   const cho = () => { const g = new THREE.Group(), b = new Batch(); b.box(.42, .2, .18, '#c98f56', 0, .2, 0, { r: .08 }); b.box(.2, .19, .18, '#c98f56', .28, .32, 0, { r: .07 }); b.box(.1, .08, .1, '#8a5a34', .4, .33, 0, { r: .03 }); for (const x of [-.14, .14]) for (const z of [-.06, .06]) b.box(.05, .22, .05, '#c98f56', x, 0, z); b.box(.04, .2, .04, '#c98f56', -.24, .32, 0, { rz: .5 }); b.into(g); bong(g, .8, .5); return tat(g); };
   const DV = [];                                                                                              // diễn viên: {g, z, v, L}
-  const them = (g, z, v, x, L = 13) => { g.position.set(x, z > 3.3 ? -.1 : 0, z); g.rotation.y = v > 0 ? 0 : Math.PI; S.add(g); DV.push({ g, v, L }); return g; };
-  them(oto('#e2574c'), 4.35, 3.6, -3, 19); them(xeMay('#3f7fd8', '#f1c232'), 4.55, 4.4, -17, 19); them(oto('#ffd34d', true), 6.7, -3.9, 9, 19); them(xeMay('#e8543f', '#6cc3a0'), 6.5, -4.6, -8, 19);
+  // Đường nằm gần ống kính hơn mặt tiền (cách 17) nên cùng số mét thì xe trông to gấp 1,3–1,5 lần;
+  // thu xe lại đúng phần chênh đó để cạnh cửa nhà thuốc vẫn ra cỡ thật (nóc ô tô khoảng 2/3 chiều cao cửa).
+  const NHO = .68, NHO_VAN = .78;
+  const them = (g, z, v, x, L = 13) => { g.position.set(x, z > 3.3 ? -.1 : 0, z); g.rotation.y = v > 0 ? 0 : Math.PI; if (z > 3.3) g.scale.setScalar(NHO); S.add(g); DV.push({ g, v, L }); return g; };
+  them(oto('#e2574c'), 4.1, 2.8, -3, 19); them(xeMay('#3f7fd8', '#f1c232'), 4.2, 3.4, -17, 19); them(oto('#ffd34d', true), 5.7, -3, 9, 19); them(xeMay('#e8543f', '#6cc3a0'), 5.6, -3.5, -8, 19);
   them(cho(), 2.35, .7, 1.5, 13).userData.cho = true;
-  const xeGiao = { van: van(), may: xeMay('#2a9df4', '#e67e22', true) }; for (const k in xeGiao) { xeGiao[k].visible = false; xeGiao[k].position.set(30, -.1, 4.35); xeGiao[k].rotation.y = Math.PI; if (k === 'van') { xeGiao[k].rotation.y = 0; } S.add(xeGiao[k]); }
+  const xeGiao = { van: van(), may: xeMay('#2a9df4', '#e67e22', true) }; for (const k in xeGiao) { xeGiao[k].visible = false; xeGiao[k].position.set(30, -.1, 4.1); xeGiao[k].scale.setScalar(k === 'van' ? NHO_VAN : NHO); xeGiao[k].rotation.y = Math.PI; if (k === 'van') { xeGiao[k].rotation.y = 0; } S.add(xeGiao[k]); }
   const mayTroi = [[-9, 9.6, -24, 1], [6, 11, -27, 1.3], [17, 8.6, -25, .9]].map(([x, y, z, k]) => { const b = new Batch(); for (const [a, c, r] of [[-1.5, 0, .8], [-.5, .35, 1.1], [.7, .2, 1], [1.7, -.05, .7]]) b.ball(r, '#ffffff', a, c, 0, { m: 'glow', s: [1, .72, .6] }); const g = add(b, S, false); g.position.set(x, y, z); g.scale.setScalar(k); return g; });
 
   /* mũi tên chỉ cửa */
@@ -180,16 +183,17 @@ function start() {
     const w = man.clientWidth, h = man.clientHeight; if (!w || !h) return; const a = w / h;
     R.setPixelRatio(Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (w * h)))); R.setSize(w, h, false); cam.aspect = a;
     goc.z = a < 1 ? 27 : 17; const can = a < 1 ? 12.9 : 17.4, cao = 8.5;                                                             // bề ngang và bề cao tối thiểu phải thấy ở mặt tiền
-    const f = Math.max(cao, can / a) / 2 / goc.z; cam.fov = Math.min(62, 2 * Math.atan(f) * 180 / Math.PI); goc.y = a < 1 ? .2 : 2.3; cam.updateProjectionMatrix();
+    const f = Math.max(cao, can / a) / 2 / goc.z; cam.fov = Math.min(62, 2 * Math.atan(f) * 180 / Math.PI); goc.y = a < 1 ? .2 : 2.12; cam.updateProjectionMatrix();
   }
   const tia = new THREE.Raycaster(), P = new THREE.Vector2();
   const vungCua = new THREE.Mesh(new THREE.PlaneGeometry(SX * 2 + .5, H + .2)); vungCua.position.set(0, H / 2, .3); vungCua.updateMatrixWorld();
   const cham = (e) => {
     const r = cv.getBoundingClientRect(); P.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); tia.setFromCamera(P, cam);
     if (bang.visible) { const t = tia.intersectObject(bang.userData.mat)[0]; if (t) return t.uv.y < .72 ? (t.uv.x < .5 ? 'crush' : 'sort') : 'bang'; }
+    if (gh && !gh.roi && xeGiao[gh.k].visible && tia.intersectObject(xeGiao[gh.k], true)[0]) return 'hang';
     return tia.intersectObject(vungCua)[0] ? 'cua' : '';
   };
-  cv.addEventListener('click', (e) => { const k = cham(e); if (k === 'cua') window.enterThroughDoors?.(); else if (k === 'crush' || k === 'sort') location.href = '/pharma-' + k; });
+  cv.addEventListener('click', (e) => { const k = cham(e); if (k === 'hang') document.querySelector('#m2Delivery .m2-get')?.click(); else if (k === 'cua') window.enterThroughDoors?.(); else if (k === 'crush' || k === 'sort') location.href = '/pharma-' + k; });
   let tro = ''; if (matchMedia('(hover: hover)').matches) man.addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; const k = e.target === cv ? cham(e) : '', c = k && k !== 'bang' ? 'pointer' : ''; if (c !== tro) cv.style.cursor = tro = c; });
 
   let key = false, gh = null, ghOld = null;

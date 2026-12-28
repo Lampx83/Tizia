@@ -57,7 +57,7 @@ export const HTML = `
       <label class="row" style="gap:6px"><input type="checkbox" id="fbOnlySv" checked> Chỉ học viên (ẩn góp ý của giảng viên, tài khoản thử)</label>
       <button class="ghost" id="fbReload">↻ Làm mới</button><button class="ghost" id="fbCsv">⬇ Xuất góp ý (CSV)</button>
     </div>
-    <div class="scroll"><table><thead><tr><th>Thời điểm</th><th>Người gửi</th><th>Loại</th><th>Nhiệm vụ</th><th>Nội dung</th><th>Trạng thái</th><th>Ghi chú của giảng viên</th></tr></thead><tbody id="fbTb"></tbody></table></div>
+    <div class="scroll fbbang"><table><thead><tr><th>Thời điểm</th><th>Người gửi</th><th>Loại</th><th>Nhiệm vụ</th><th>Nội dung</th><th>Trạng thái</th><th class="fbgc">Ghi chú của giảng viên</th></tr></thead><tbody id="fbTb"></tbody></table></div>
     <div id="fbMsg" class="msg mut"></div>
   </div>
 
