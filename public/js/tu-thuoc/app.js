@@ -4175,7 +4175,7 @@ function fitMap(){
   // phóng to tới 1,7 lần để lấp khung, vẫn giữ đúng tỉ lệ (không méo).
   // 28/12: sơ đồ 3D chừa HEAD_V phía trên cho hàng cây sau nhà; màn cao thì chừa thêm một dải đường phía dưới.
   // Màn rất lớn (hay trình duyệt đang thu nhỏ) thì phóng theo màn, không chặn ở 1,4 kẻo nhà thuốc bé và dồn lên mép trên.
-  const la3d = mapStage.classList.contains('m3d');
+  const la3d = mapStage.classList.contains('m3d') || document.body.classList.contains('cho-3d');   // đang chờ cảnh 3D thì tính khung như 3D luôn, khỏi giật
   const headV = la3d ? 96 : 0, footV = la3d && sideBySide ? Math.max(0, Math.min(150, (availH - 800) / 4)) : 0;
   mapScale = Math.max(la3d ? 0.2 : 0.3, Math.min(la3d ? 4 : 1.4, (availW - legendW - guideW)/P_W, availH/(P_H + headV + footV)));
   const padTop = headV * mapScale + (la3d && sideBySide ? Math.max(0, availH - (P_H + headV + footV) * mapScale) * .4 : 0);

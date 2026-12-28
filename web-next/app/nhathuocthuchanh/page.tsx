@@ -13,9 +13,14 @@ export const metadata: Metadata = pageMeta({
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 // Chọn đúng màn trước lần vẽ đầu tiên: ?tu=… → tủ thuốc, ?view=map → sơ đồ, còn lại → mặt tiền.
+// cho-3d, cho-mt: máy vẽ được 3D thì giấu ảnh sơ đồ và hình mặt tiền cũ trong lúc chờ cảnh 3D, khỏi hiện hình cũ rồi
+// giật sang hình mới. Cảnh 3D hiện xong (hoặc hỏng, hoặc quá 15 giây chưa tải được) thì gỡ.
 const TRUOC = `(function(){try{var q=new URLSearchParams(location.search);
 if(q.get('dangnhap')==='1')sessionStorage.setItem('tt:forceLogin','1');
-document.body.classList.add(q.has('tu')?'view-pharmacy':q.get('view')==='map'?'view-map':'view-facade');}catch(e){}})();`;
+document.body.classList.add(q.has('tu')?'view-pharmacy':q.get('view')==='map'?'view-map':'view-facade');
+if(window.WebGL2RenderingContext||window.WebGLRenderingContext){var b=document.body.classList;b.add('cho-3d','cho-mt');
+setTimeout(function(){if(!window.__map3d)b.remove('cho-3d');if(!window.__mat3d)b.remove('cho-mt');dispatchEvent(new Event('resize'));},15000);}
+}catch(e){}})();`;
 
 export default async function Trang() {
   // Số phiên bản các file của trang nằm ở một chỗ (public/js/tu-thuoc/phien-ban.json); máy chủ API cũng đọc file này

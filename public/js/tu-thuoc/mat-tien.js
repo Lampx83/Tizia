@@ -10,9 +10,11 @@ const man = document.getElementById('facadeScreen'), body = document.body;
 const TR = '#1f8f86', DK = '#12665f', OFF = '#f7f9f7', FONT = '"Baloo 2",Nunito,sans-serif';
 const W = 11.4, H = 3.15, SH = 1.5, D = 4.2, HP = Math.PI / 2;                 // bề ngang, cao tầng trệt, cao biển, sâu
 
+const thoiCho = () => body.classList.remove('cho-mt');                          // trang giấu hình vẽ cũ trong lúc chờ cảnh 3D
+
 function start() {
   const cv = document.createElement('canvas'); cv.id = 'mat3d'; cv.setAttribute('aria-hidden', 'true');
-  let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch { return; }
+  let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch { thoiCho(); return; }
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
   reseed(11);
@@ -224,12 +226,12 @@ function start() {
     mayTroi.forEach((c, i) => { c.position.x += dt * (.12 + i * .04); if (c.position.x > 24) c.position.x = -24; });
     sx += (mx - sx) * Math.min(1, dt * 3); sy += (my - sy) * Math.min(1, dt * 3);
     cam.position.set(sx * 1.6 * (1 - mo), 3.5 - sy * .6 - mo * 1.6, goc.z * (1 - mo * .53)); cam.lookAt(sx * .3, goc.y - mo * .4, 0);
-    R.render(S, cam); if (!shown) { shown = true; man.classList.add('mt3d'); }
+    R.render(S, cam); if (!shown) { shown = true; man.classList.add('mt3d'); thoiCho(); }
   }
   R.compile(S, cam); R.shadowMap.needsUpdate = true;
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); man.classList.remove('mt3d'); shown = false; });
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); man.classList.remove('mt3d'); thoiCho(); shown = false; });
   cv.addEventListener('webglcontextrestored', () => { R.shadowMap.needsUpdate = true; });
   man.prepend(cv); doc(); fit(); new ResizeObserver(fit).observe(man); requestAnimationFrame(tick);
   window.__mat3d = { S, R, cam };
 }
-if (man) (document.fonts?.load ? Promise.race([document.fonts.load(`800 40px ${FONT}`, 'NHÀ THUỐC'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve()).catch(() => {}).then(() => { try { start(); } catch (e) { console.warn('[mat3d]', e); man.classList.remove('mt3d'); } });
+if (man) (document.fonts?.load ? Promise.race([document.fonts.load(`800 40px ${FONT}`, 'NHÀ THUỐC'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve()).catch(() => {}).then(() => { try { start(); } catch (e) { console.warn('[mat3d]', e); man.classList.remove('mt3d'); thoiCho(); } });

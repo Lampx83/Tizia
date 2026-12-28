@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Batch, canvasTex, glass, pick, reseed, rnd, rr } from './kit.js?v=2';
-import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=12';
+import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=13';
 
 const V3 = THREE.Vector3, P = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const KIDS = ['preschool', 'primary'];
@@ -137,7 +137,9 @@ export async function mountRoom({ host, dom, id, accent, items, onReady }) {
     const b = new Batch(), c = it.sim ? accent : mix(colOf(i), .1), k = n <= 4 ? 1.22 : 1.06; b.cyl(.8, .86, .07, '#ffffff', 0, 0, 0, { n: 40, m: 'gloss' }); b.cyl(.74, .74, .012, mix(c, .55), 0, .068, 0, { n: 40 }); b.geo(new THREE.TorusGeometry(.8, .018, 8, 48), c, 0, .07, 0, { rx: P / 2, m: 'glow' }); b.into(g);
     const inner = new THREE.Group(), ib = new Batch(); inner.position.y = .08; inner.scale.setScalar(k); g.add(inner); inner.userData.redraw = () => { dirty = 3; };
     const tk = VAT[it.vat](ib, inner, { ac: accent, img: it.sim ? `/sim-thumb/${it.sim}.jpg` : null }); ib.into(inner); if (tk) ticks.push([tk, i * 1.3]);
-    inner.rotation.y = -g.position.x * .035; S.add(g); reg(it, g, [1.7, 1.75 * k, 0], true);
+    inner.rotation.y = -g.position.x * .035; S.add(g); const o = reg(it, g, [1.7, 1.75 * k, 0], true);
+    // hàng sau: tên nằm phía trên món đồ, vì nằm dưới chân thì đè lên món đồ hàng trước (tường có sách, tranh thì vẫn để dưới)
+    if (nR > 1 && !row && !books.length && !pics.length) o.dinh = new THREE.Box3().setFromObject(inner).max.y;
   });
   let cx = -(shelfW + picW + brdW + (books.length && pics.length ? .3 : 0) + (board && (books.length || pics.length) ? .3 : 0)) / 2;
   if (books.length) {
@@ -175,6 +177,7 @@ export async function mountRoom({ host, dom, id, accent, items, onReady }) {
     for (const o of obs) {
       const [w, h] = o.box, p = o.base, z = p.z + (o.label ? .3 : .05), a = px(p.x - w / 2, p.y + h, z), c = px(p.x + w / 2, p.y + h, z), d = px(p.x, p.y - (o.label ? .02 : 0), o.label ? p.z + .8 : z);
       const L = (a[0]), wd = c[0] - a[0], T = a[1], hd = d[1] - a[1]; o.el.style.cssText = `transform:translate(${L.toFixed(1)}px,${T.toFixed(1)}px);width:${wd.toFixed(1)}px;height:${hd.toFixed(1)}px`;
+      if (o.dinh) o.el.firstChild.style.cssText = `top:${(px(p.x, o.dinh, p.z)[1] - T - 5).toFixed(1)}px;transform:translate(-50%,-100%)`;
     }
   }
   function fit() {

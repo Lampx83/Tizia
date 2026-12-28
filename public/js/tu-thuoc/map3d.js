@@ -48,10 +48,13 @@ function signMesh(txt, icon, bg, w, h) {
   g.rotation.x = -.62; return g;                         // ngả về phía người xem cho dễ đọc
 }
 
+/** hết chờ cảnh 3D (class cho-3d do trang đặt sẵn); boCho: không vẽ được 3D thì trả lại ảnh sơ đồ cũ và tính lại khung */
+const thoiCho = () => document.body.classList.remove('cho-3d'), boCho = () => { thoiCho(); dispatchEvent(new Event('resize')); };
+
 function start() {
   const cv = document.createElement('canvas'); cv.id = 'map3d'; cv.setAttribute('aria-hidden', 'true');
   let R;
-  try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch { return; }
+  try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch { boCho(); return; }
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .98;
   R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
   const S = new THREE.Scene(); S.background = new THREE.Color('#a9cf86');
@@ -311,12 +314,12 @@ function start() {
     halo.visible = !!hot; if (hot) { halo.position.set(hot.cx, .02, hot.cz + (hot === st.entrance ? -.5 : .05)); halo.scale.set(hot.r.w * mpp(hot.cz) * 1.35, 1.5, 1); }
     arrows.forEach((a, i) => { const o = state.next[i]; a.visible = !!o; if (o) { a.position.set(o.cx, rise(Math.max(70, o.r.y + 8), o.cz + .35) + Math.abs(Math.sin(t * 3)) * .22, o.cz + .35); a.rotation.y = t * 2; } });
     R.render(S, cam);
-    if (!shown) { shown = true; stage.classList.add('m3d'); dispatchEvent(new Event('resize')); }      // app.js tính lại khung, chừa chỗ cho hàng cây sau nhà
+    if (!shown) { shown = true; stage.classList.add('m3d'); thoiCho(); dispatchEvent(new Event('resize')); }      // app.js tính lại khung, chừa chỗ cho hàng cây sau nhà
   }
   R.compile(S, cam); R.shadowMap.needsUpdate = true;
-  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage.classList.remove('m3d'); shown = false; });
+  cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage.classList.remove('m3d'); thoiCho(); shown = false; });
   cv.addEventListener('webglcontextrestored', () => { R.shadowMap.needsUpdate = true; dirty = true; });
   stage.prepend(cv); readZones(); addEventListener('resize', () => { key = ''; }); requestAnimationFrame(tick);
   window.__map3d = { S, R, cam, ground, st };
 }
-if (map && stage && pm) (document.fonts?.ready || Promise.resolve()).then(() => { try { start(); } catch (e) { console.warn('[map3d]', e); stage.classList.remove('m3d'); } });
+if (map && stage && pm) (document.fonts?.ready || Promise.resolve()).then(() => { try { start(); } catch (e) { console.warn('[map3d]', e); stage.classList.remove('m3d'); boCho(); } });

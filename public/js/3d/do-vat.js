@@ -145,7 +145,7 @@ export const THEO_SIM = {
   'quang-hop': 'rong_den', 'phan-bao': 'te_bao_doi', 'nhuom-gram': 'vi_khuan', 'pin-galvani': 'pin_coc', 'don-bay': 'bap_benh', 'tuong-lua': 'tuong_gach', 'can-bang-tai': 'tu_may', 'chi-muc': 'tu_ngan',
   'cung-cau': 'sap_cam', 'can-ke-toan': 'can_dia', 'hoa-von': 'tach_ca_phe', 'lai-kep': 'chong_xu', 'chuoi-cung-ung': 'xe_tai', 'day-chuyen': 'may_may',
   'qua-duong': 'den_qua_duong', 'dong-ho': 'dong_ho', 'phan-so': 'banh_kem', 'xep-khoi': 'khoi_xep', 'bach-dang': 'thuyen_chien', 'dia-hinh': 'nui', 'may-phat-dien': 'may_phat', 'xac-suat': 'xuc_xac',
-  'nha-thuoc-3d': 'quay_thuoc', nhathuocthuchanh: 'tu_thuoc', 'sap-xep-hub': 'tu_thuoc', dispense: 'cap_phat', 'soi-don': 'don_thuoc', 'day-chuyen-lanh': 'tu_lanh', 'bp-measure': 'huyet_ap',
+  'nha-thuoc-3d': 'quay_thuoc', nhathuocthuchanh: 'nha_thuoc_thuc_hanh', 'sap-xep-hub': 'tu_thuoc', dispense: 'cap_phat', 'soi-don': 'don_thuoc', 'day-chuyen-lanh': 'tu_lanh', 'bp-measure': 'huyet_ap',
   'phan-tich-hoa': 'hoa', 'herb-garden-3d': 'cay', 'PS01-er': 'giuong', 'PS15-gmp-factory': 'nha_may', 'bao-che-hub': 'coi_chay', 'L2-1-titration': 'chuan_do', 'sac-ky-3d': 'sac_ky', 'lab-hoa-ao': 'hoa_chat',
   'kinh-hien-vi': 'kinh_hien_vi', 'can-phan-tich': 'can', 'do-hoa-tan': 'hoa_tan', 'qc-vien-nen': 'vien_thuoc', 'doc-pho': 'pho', dilution: 'ba_the', 'calibration-curve': 'do_thi', 'antibiogram-2d': 'khang_sinh_do',
   'pk-curve': 'nong_do', 'L3-3-tuong-tac': 'vien_thuoc', 'theo-doi-inr': 'giot_mau', 'iv-infusion': 'truyen_dich', 'tuong-ky-tiem': 'kim_tiem', 'pediatric-dose': 'em_be', 'chinh-lieu-than': 'than', 'khang-sinh-pkpd': 'khang_sinh_do',
@@ -179,6 +179,49 @@ VAT.ban_gom = (b, g) => { b.box(.86, .46, .7, WOOD, 0, 0, 0, { r: .04 }).cyl(.05
 VAT.bong_ro = (b, g) => { b.box(.5, .08, .4, DK, 0, 0, -.2, { r: .03 }).box(.08, 1.5, .08, DK, 0, .06, -.28).box(.86, .56, .04, '#f7f9fa', 0, 1.2, -.2, { r: .015 }).box(.3, .02, .01, ORG, 0, 1.3, -.175).box(.3, .02, .01, ORG, 0, 1.5, -.175).box(.02, .22, .01, ORG, -.14, 1.3, -.175).box(.02, .22, .01, ORG, .14, 1.3, -.175).geo(new THREE.TorusGeometry(.16, .014, 8, 32), ORG, 0, 1.27, 0, { rx: P / 2, m: 'gloss' }); for (let i = 0; i < 12; i++) b.cyl(.004, .004, .2, '#ffffff', Math.cos(i * P / 6) * .13, 1.06, Math.sin(i * P / 6) * .13, { n: 5 }); const m = part(g, .34, .16, .24, (q) => { q.ball(.16, '#e07b32', 0, 0, 0, { n: 28, k: 20 }); for (const o of [{}, { ry: P / 2 }, { rx: P / 2 }]) q.geo(new THREE.TorusGeometry(.159, .006, 6, 40), '#2a1a12', 0, 0, 0, o); }); return (T) => { m.position.y = .16 + Math.abs(Math.sin(T * 3)) * .32; m.rotation.z = T; }; };
 VAT.thap = (b) => { const h = table(b, 1.1, .8, .5, WOOD); b.box(.96, .05, .32, WOOD, 0, h, 0, { r: .015 }); [-.31, 0, .31].forEach((x) => b.cyl(.016, .016, .42, WOOD, x, h + .05, 0, { n: 14 })); [.15, .125, .1, .075].forEach((r, i) => b.cyl(r, r, .055, RB[i], -.31, h + .05 + i * .058, 0, { n: 36, m: 'gloss' })); };
 VAT.may_tinh = (b, g, o = {}) => { const h = table(b, 1.3, .78, .6, WOOD); b.box(.3, .56, .5, DK, .42, h, -.02, { r: .02 }).box(.012, .48, .42, '#7fd8ff', .265, h + .04, -.02, { m: o.hong ? 'gloss' : 'glow' }); [.14, .3, .46].forEach((y) => b.geo(new THREE.TorusGeometry(.055, .012, 8, 26), o.hong ? '#6b7682' : CYA, .42, h + y - .02, .235, { m: o.hong ? 'gloss' : 'glow' })); b.box(.62, .4, .03, DK, -.22, h + .14, -.12, { r: .012 }).box(.57, .35, .008, o.hong ? '#1b2a4a' : '#4bb7f2', -.22, h + .165, -.1, { m: 'glow' }).box(.05, .15, .03, DK, -.22, h, -.14).box(.24, .02, .16, DK, -.22, h, -.12).box(.44, .02, .15, '#eef1f3', -.22, h, .14, { r: .008 }); if (o.hong) part(g, .42, h + .74, -.02, (q) => q.box(.05, .16, .05, ORG, 0, .06, 0, { m: 'glow', r: .02 }).ball(.032, ORG, 0, 0, 0, { m: 'glow' })); };
+/* Nhà thuốc thực hành thu nhỏ đứng thẳng trên bục: dựng theo đúng mặt tiền ở js/tu-thuoc/mat-tien.js (biển, logo, huy hiệu GPP, mái hiên sọc,
+   cửa kính, bồn hoa, hàng cây sau mái, xe ngoài đường). Đổi mặt tiền thì đổi cả ở đây. */
+VAT.nha_thuoc_thuc_hanh = (_b, g0) => {
+  const b = new Batch(), BE = .1, g = sub(g0, 0, BE); g.scale.setScalar(1.22);                                    // BE: bệ thấp
+  _b.box(1.62, BE, .98, W, 0, 0, 0, { r: .04, m: 'gloss' }).box(1.63, .03, .99, '#1f8f86', 0, .035, 0, { r: .01 });
+  const h = 0, TR = '#1f8f86', LA = ['#5fb45f', '#4ba353', '#78c86c', '#69bd62'], w = 1.14, y = h + .035, H = .46, F = .04, B = -.34;   // F, B: mặt trước, mặt sau
+  const la = (r, x, yy, z, i) => b.geo(new THREE.IcosahedronGeometry(r, 1), LA[i % 4], x, yy, z, { m: 'leaf' });
+  b.box(1.32, .02, .8, '#8fc470', 0, h, 0, { r: .008 }).box(1.32, .016, .2, '#e2d9c8', 0, h + .02, .13).box(1.32, .012, .17, '#59616c', 0, h + .02, .315); for (let i = 0; i < 6; i++) b.box(.1, .003, .012, '#fbf6df', -.55 + i * .22, h + .032, .315);
+  // vỏ nhà, trong nhà
+  b.box(w, .012, F - B, '#ece7dc', 0, h + .024, (F + B) / 2).box(w, H, .02, '#e9f3f0', 0, y, B + .01).box(w, .02, F - B, W, 0, y + H, (F + B) / 2).box(w - .06, .012, .05, '#fffdf0', 0, y + H - .014, -.05, { m: 'glow' });
+  for (const s of [-1, 1]) b.box(.03, H, F - B, TR, s * (w / 2 - .015), y, (F + B) / 2, { m: 'gloss' });
+  [[-.36, '#2f7fd8'], [0, TR], [.36, '#2f9d58']].forEach(([x, c], k) => { b.box(.3, .36, .012, W, x, y, B + .1).box(.3, .05, .06, c, x, y, B + .13); for (const s of [-1, 1]) b.box(.01, .38, .06, c, x + s * .15, y, B + .13); for (let t = 0; t < 4; t++) { b.box(.29, .005, .05, W, x, y + .055 + t * .08, B + .13); for (let i = 0; i < 9; i++) b.box(.022, .036 + (i * 5 + t * 3 + k) % 3 * .008, .022, RB.concat(W, '#9cc3f5')[(i * 3 + t * 5 + k) % 8], x - .125 + i * .031, y + .06 + t * .08, B + .14); } });
+  b.box(.44, .085, .06, '#35a99c', 0, y, -.1).box(.46, .01, .075, '#e2b77e', 0, y + .085, -.1).box(.06, .045, .006, DK, -.13, y + .1, -.1);
+  // biển, mái, hàng cây sau mái
+  b.box(w + .05, .24, .06, TR, 0, y + H + .008, F, { r: .012, m: 'gloss' }).box(w + .07, .014, .08, W, 0, y + H + .246, F, { r: .004 }).box(w + .07, .012, .08, W, 0, y + H - .002, F, { r: .004 }).box(w, .06, F - B - .04, '#f7f9f7', 0, y + H + .02, (F + B) / 2 - .02);
+  for (let i = 0; i < 21; i++) la(.036 + (i * 7 % 5) * .004, -w / 2 + .05 + i * (w - .1) / 20, y + H + .265, -.02, i);
+  // khung cửa, vách kính, mái hiên, bồn hoa, chậu cây
+  for (const x of [-.555, -.355, -.155, .155, .355, .555]) b.box(.014, H, .02, TR, x, y, F, { m: 'gloss' });
+  const kinh = (x, ww) => mesh(g, new THREE.PlaneGeometry(ww, H - .03), glass, x, y + H / 2, F);
+  for (const s of [-1, 1]) {
+    kinh(s * .355, .4); kinh(s * .0775, .15); b.box(.4, .04, .018, W, s * .355, y, F); for (const x of [.008, .146]) b.box(.008, H - .03, .014, '#eef4f3', s * x, y, F + .004, { m: 'metal' });
+    for (let i = 0; i < 9; i++) { const x = s * .355 - .2 + (i + .5) * .4 / 9, c = i % 2 ? W : '#35a99c'; b.box(.0447, .006, .1, c, x, y + H - .045, F + .055, { rx: .36 }).box(.0447, .022, .005, c, x, y + H - .083, F + .102); }
+    b.box(.34, .036, .055, W, s * .38, h + .036, F + .07, { r: .006 }); for (let i = 0; i < 11; i++) { const x = s * .38 - .15 + i * .03; la(.02, x, h + .085, F + .07, i); if (i % 2) b.ball(.007, [PNK, YEL, W][i % 3], x, h + .106, F + .078, { n: 6, k: 5 }); }
+    b.cyl(.026, .02, .05, W, s * .185, h + .036, F + .075, { m: 'gloss' }); for (let i = 0; i < 6; i++) la(.03 - i * .0025, s * .185 + Math.cos(i * 2.4) * .008, h + .1 + i * .022, F + .075 + Math.sin(i * 2.4) * .008, i);
+    b.cyl(.012, .016, .34, '#8a6244', s * .615, h + .03, .13); for (let i = 0; i < 7; i++) la(.075 - i * .004, s * .615 + Math.cos(i * 2.4) * (i ? .045 : 0), h + .39 + (i % 3) * .05, .13 + Math.sin(i * 2.4) * .035, i);
+    const d = mesh(g, new THREE.CircleGeometry(.032, 28), new THREE.MeshBasicMaterial({ toneMapped: false, map: canvasTex(96, 96, (x) => { x.fillStyle = W; x.fillRect(0, 0, 96, 96); x.fillStyle = '#1f9d74'; rr(x, 39, 18, 18, 60, 3); rr(x, 18, 39, 60, 18, 3); }) }), s * .0775, y + .23, F + .014); d.renderOrder = 2;
+  }
+  b.box(.24, .003, .07, '#178058', 0, h + .036, F + .085);
+  // mặt biển hiệu: chữ, logo trường, huy hiệu GPP như ngoài mặt tiền
+  const BW = 1408, BH = 274, ft = '"Baloo 2","Be Vietnam Pro",system-ui,sans-serif', bien = canvasTex(BW, BH, () => {});
+  const ve = (logo) => {
+    const x = bien.image.getContext('2d'), q = x.createLinearGradient(0, 0, 0, BH); q.addColorStop(0, '#259d92'); q.addColorStop(1, '#167269'); x.fillStyle = q; x.fillRect(0, 0, BW, BH);
+    x.fillStyle = W; rr(x, 24, 20, 234, 234, 26); if (logo) x.drawImage(logo, 34, 30, 214, 214);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = W; x.font = `800 142px ${ft}`; x.fillText('NHÀ THUỐC', 712, 106); x.fillStyle = '#ffe9a6'; x.font = `800 86px ${ft}`; x.fillText('THỰC HÀNH', 712, 220);
+    x.fillStyle = '#ffd766'; x.beginPath(); x.arc(1270, 137, 116, 0, 7); x.fill(); x.fillStyle = '#12665f'; x.beginPath(); x.arc(1270, 137, 105, 0, 7); x.fill(); x.fillStyle = W; x.font = `800 32px ${ft}`; x.fillText('ĐẠT CHUẨN', 1270, 92); x.fillStyle = '#ffd766'; x.font = `800 92px ${ft}`; x.fillText('GPP', 1270, 164); bien.needsUpdate = true;
+  };
+  ve(); bien.anisotropy = 8; const anh = new Image(); anh.onload = () => { ve(anh); g0.userData.redraw?.(); }; anh.src = '/img/gpp/logo-cdyt-hanoi.jpg';
+  mesh(g, new THREE.PlaneGeometry(w + .03, .228), new THREE.MeshBasicMaterial({ map: bien, toneMapped: false }), 0, y + H + .128, F + .0315);
+  // taxi chạy ngang trước cửa
+  const xe = part(g, 0, h + .032, .315, (q) => { q.box(.2, .036, .085, YEL, 0, .014, 0, { r: .012, m: 'gloss' }).box(.11, .034, .074, YEL, -.01, .046, 0, { r: .012, m: 'gloss' }).box(.113, .02, .076, '#24394a', -.01, .052, 0, { r: .006, m: 'gloss' }).box(.028, .01, .014, W, -.01, .08, 0, { m: 'glow' }); for (const x of [-.06, .06]) for (const z of [-.04, .04]) q.cyl(.016, .016, .01, '#23272d', x, .011, z, { rx: P / 2, n: 14 }); });
+  b.into(g); xe.traverse((m) => { m.castShadow = false; });                                                       // bóng chỉ tính một lần nên xe chạy thì không đổ bóng
+  return (T) => { xe.position.x = Math.sin(T * .35) * .5; xe.rotation.y = Math.cos(T * .35) < 0 ? P : 0; };
+};
 VAT.may_hong = (b, g, o) => VAT.may_tinh(b, g, { ...o, hong: true });
 VAT.chip = (b, g) => { const h = ped(b, DK, .3, 1), m = part(g, 0, h + .42, 0, (q) => { q.box(.62, .05, .62, '#1f7a4a', 0, 0, 0, { r: .012 }).box(.4, .05, .4, '#c9d1d8', 0, .05, 0, { m: 'metal', r: .015 }); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) q.box(.03, .012, .05, '#e3b04b', -.24 + i * .06, .05, s * .27, { m: 'metal' }).box(.05, .012, .03, '#e3b04b', s * .27, .05, -.24 + i * .06, { m: 'metal' }); }); m.rotation.x = .7; return (T) => { m.rotation.y = T * .5; }; };
 VAT.vali = (b) => { b.box(.52, .74, .28, ORG, -.1, .08, 0, { r: .06, m: 'gloss' }); for (const i of [-1, 0, 1]) b.box(.035, .66, .014, '#d8661f', -.1 + i * .14, .12, .142); b.box(.26, .035, .035, DK, -.1, 1.06, 0).box(.022, .26, .022, ST, -.21, .8, 0, { m: 'metal' }).box(.022, .26, .022, ST, .01, .8, 0, { m: 'metal' }); for (const x of [-.29, .09]) b.cyl(.045, .045, .04, DK, x, .045, .1, { rz: P / 2 }); b.box(.32, .4, .22, BLU, .4, .04, .08, { r: .05 }).box(.2, .025, .025, DK, .4, .5, .08); };

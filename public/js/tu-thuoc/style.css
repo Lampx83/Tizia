@@ -1635,6 +1635,11 @@ body{overflow:clip}   /* hidden vẫn cho trang bị đẩy bằng lệnh hay b�
 
 /* 22/12/2026: sơ đồ 3D (map3d.js). Chỉ có hiệu lực khi cảnh 3D đã vẽ được; máy không có WebGL vẫn thấy ảnh sơ đồ cũ. */
 .map-stage.m3d{overflow:visible}
+/* 28/12: trong lúc chờ cảnh 3D thì để nền cỏ trơn, không hiện ảnh sơ đồ cũ và hình mặt tiền cũ rồi mới giật sang 3D */
+body.cho-3d.view-map{background:#a9cf86}
+body.cho-3d .pharmacy-map.iso{background:none;border-color:transparent;box-shadow:none}
+body.cho-3d .pharmacy-map.iso>*{visibility:hidden}
+body.cho-mt #facadeSvg,body.cho-mt #m2Offer,body.cho-mt #m2Banner,body.cho-mt #m2Delivery,body.cho-mt #fKeyGuide{visibility:hidden}
 .map-stage.m3d .pharmacy-map.iso{background:none;border-color:transparent;box-shadow:none;z-index:1}
 .map-stage.m3d .pm-char{visibility:hidden}
 .map-stage.m3d .pharmacy-map.iso .pm-zone,.map-stage.m3d .pharmacy-map.iso .pm-zone.here,.map-stage.m3d .pharmacy-map.iso .pm-zone:hover{border-color:transparent !important;background:transparent;box-shadow:none;outline:none}
