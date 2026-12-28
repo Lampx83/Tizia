@@ -63,12 +63,25 @@
     return s;
   }
   const lsKey = () => PFX + (code || 'khach');
-  function saveLocal(){ try{ localStorage.setItem(lsKey(), JSON.stringify(st)); }catch(e){} }
+  /* 28/12/2026 (thầy Lâm): giảng viên vào xem thử ở bất kỳ bậc nào. Khi xem thử, quỹ là một bản TẠM giữ trong thẻ trình duyệt này
+     (sessionStorage), không ghi vào quỹ thật của giảng viên, không gửi lên máy chủ. */
+  const XEM = 'tt:xembac'; let xem = null, nguoi = null;
+  const xemDoc = () => { try{ return JSON.parse(sessionStorage.getItem(XEM) || 'null'); }catch(e){ return null; } };
+  function xemBac(o){   // o = { lv: 1–3, tu: số tủ mỗi loại, nghe: thứ tự bậc nghề } · null = thôi xem thử
+    if(!nguoi || nguoi.kind !== 'teacher') return;
+    if(!o){ xem = null; try{ sessionStorage.removeItem(XEM); }catch(e){} ready = false; start(nguoi); return; }
+    const cards = st.cards, r = RANKS[o.nghe] || RANKS[0];
+    xem = { lv: o.lv, tu: o.tu, nghe: o.nghe };
+    st = norm({ v: 1, bal: r[0], earned: r[0], cabs: { rx: o.tu, otc: o.tu }, cards: Object.assign({}, cards) });
+    saveLocal(); afterChange();
+  }
+  function saveLocal(){ if(xem){ try{ sessionStorage.setItem(XEM, JSON.stringify(Object.assign({}, xem, { st }))); }catch(e){} return; } try{ localStorage.setItem(lsKey(), JSON.stringify(st)); }catch(e){} }
   function save(){
     saveLocal();
     clearTimeout(saveT); saveT = setTimeout(push, 1500);
   }
   function push(beacon){
+    if(xem) return;
     const sid = window.TT && window.TT.sessionId; if(!sid) return;
     const body = JSON.stringify({ sessionId: sid, data: st });
     if(beacon && navigator.sendBeacon){ navigator.sendBeacon('/api/tt/quy', new Blob([body], { type: 'application/json' })); return; }
@@ -76,6 +89,7 @@
       .then(r => r.json()).then(d => { if(d && d.newer && Number(d.newer.earned) > st.earned){ adopt(d.newer); } }).catch(() => {});
   }
   function adopt(server){
+    if(xem) return;
     const cards = Object.assign({}, server.cards || {}, st ? st.cards : {});
     st = norm(Object.assign({}, server, { cards }));
     saveLocal(); afterChange();
@@ -86,9 +100,11 @@
     // giảng viên dùng chung mã GV_QL → tách theo tên để mỗi người một quỹ
     const c = ident && ident.code ? (ident.kind === 'teacher' ? ident.code + ':' + (ident.name || '') : ident.code) : 'khach';
     if(ready && c === code) return;
-    code = c;
+    code = c; nguoi = ident || null;
     let loc = null; try{ loc = JSON.parse(localStorage.getItem(lsKey()) || localStorage.getItem(PFX + (ident && ident.code)) || 'null'); }catch(e){}
-    st = norm(loc); ready = true; saveLocal();
+    xem = null; st = norm(loc); ready = true; saveLocal();
+    const x = ident && ident.kind === 'teacher' ? xemDoc() : null;
+    if(x && x.st){ xem = { lv: x.lv, tu: x.tu, nghe: x.nghe }; st = norm(x.st); mountPill(); afterChange(); return; }
     mountPill(); afterChange();
     const sid = window.TT && window.TT.sessionId;
     if(sid) fetch('/api/tt/quy?sessionId=' + encodeURIComponent(sid), { credentials: 'same-origin' }).then(r => r.json()).then(d => {
@@ -102,6 +118,7 @@
 
   function afterChange(){
     try{ quyCabsChanged(); }catch(e){}
+    try{ window.renderMissionChecklist?.(); syncNoHint(); }catch(e){}
     renderPill();
   }
 
@@ -215,7 +232,7 @@
     if(!ready) return;
     const I = info();
     const b = document.getElementById('quyBal'); if(b) b.textContent = fmt(st.bal);
-    const r = document.getElementById('quyRank'); if(r) r.textContent = I.rankIco + ' ' + I.rankName;
+    const r = document.getElementById('quyRank'); if(r) r.textContent = I.rankIco + ' ' + I.rankName + (xem ? ' · xem thử' : '');
     const bar = document.getElementById('quyBar'); if(bar) bar.style.width = I.pct + '%';
     // giá tủ rẻ nhất có thể mua ngay → nút "Mua thêm tủ" ghi giá, sáng lên khi đủ tiền
     const nxt = CLS.map(([k]) => st.cabs[k] < cabList(k).length ? cabPrice(st.cabs[k] + 1) : Infinity), price = Math.min(...nxt);
@@ -420,6 +437,7 @@
   window.QUY = {
     get ready(){ return ready; },
     cabs: cls => ready ? st.cabs[cls] : 2,
+    get xem(){ return xem; }, xemBac, bacNghe: RANKS.map(r => r[2]),
     info, levelHtml, reward: (a, l, at, kind) => reward(a, l, at, null, null, kind || 'bonus'),
     fmt, overlay,
     get code(){ return code; },

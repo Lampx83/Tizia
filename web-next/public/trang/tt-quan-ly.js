@@ -76,7 +76,7 @@ async function loadAll(){
   try{
     const [s,cfg]=await Promise.all([api('/api/tt/manage/summary'),api('/api/tt/config')]);
     students=s.students; const tr=s.tierRule||{solo:2,hardSolo:2};
-    $('tierLegend').innerHTML='<b>Bậc theo từng nhiệm vụ</b> (rê chuột lên ô để xem số lượt): <span class="bac b1">1</span> Làm được — hoàn thành ít nhất 1 lượt (có thể còn sai, còn gợi ý) · <span class="bac b2">2</span> Làm đúng — ≥ '+tr.solo+' lượt tự chủ, mỗi lượt một bộ thuốc mới (gợi ý đã ẩn, không lỗi, không hỏi Trợ lý AI) · <span class="bac b3">3</span> Thành thạo — trong các lượt tự chủ đó, ≥ '+tr.hardSolo+' lượt tự chủ ở mức Khó / Rất khó. Gợi ý tự ẩn sau 2 lần hoàn thành một nhiệm vụ.';
+    $('tierLegend').innerHTML='<b>Bậc theo từng nhiệm vụ</b> (rê chuột lên ô để xem số lượt): <span class="bac b1">1</span> Làm được — hoàn thành ít nhất 1 lượt (có thể còn sai, còn gợi ý) · <span class="bac b2">2</span> Làm đúng — ≥ '+tr.solo+' lượt tự chủ, mỗi lượt một bộ thuốc mới (gợi ý đã ẩn, không lỗi, không hỏi Trợ lý AI) · <span class="bac b3">3</span> Thành thạo — trong các lượt tự chủ đó, ≥ '+tr.hardSolo+' lượt tự chủ ở mức Khó / Rất khó. Gợi ý tự ẩn sau 2 lần hoàn thành một nhiệm vụ. Ở nhiệm vụ 1, gửi lại đơn cũ không tính là một lượt.';
     loadUnlocks();
     $('rosterInfo').textContent=s.rosterN?('Danh sách hiện có '+s.rosterN+' sinh viên, '+cfg.classes.length+' lớp: '+cfg.classes.join(', ')+'.'):'Chưa có danh sách — trang luyện tập đang mở cho mọi người.';
     absent=s.absent||[];

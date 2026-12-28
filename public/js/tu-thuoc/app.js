@@ -2326,10 +2326,15 @@ function renderDonHangSub(st){
   const body = document.getElementById('nhaccBody');
   const items = getM1Items();
   const supplier = M1_SUPPLIERS.find(s => s.id === st.supplier);
+  // 28/12/2026 (thầy Lâm): đơn đã hoàn thành thì chỉ xem, không gửi lại. Trước đây gửi lại đơn cũ rồi bấm Hoàn thành
+  // được tính thêm một lượt "tự chủ" chỉ trong vài giây, làm sai bảng xếp bậc và cộng thêm tiền thưởng.
+  const daXong = () => { body.innerHTML = `<div class="pos-soon" id="posOrderDone" style="color:#1f7a3d">✅ Đơn này đã gửi, Nhiệm vụ 1 đã hoàn thành.<br>Muốn làm đơn mới, sang tab "Dự trù" và bấm "🔁 Luyện lại từ đầu".</div>`; };
+  if(st.step === 'done'){ daXong(); return; }
   if(st.step === 'order' && st.orderSent){
     body.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">✅ ${esc(supplier.name)} đã chấp nhận đơn đặt hàng — hẹn giao hàng sau <b>${supplier.ship}</b>.</div>
       <button type="button" class="pos-btn" id="posFinish">🎉 Hoàn thành nhiệm vụ 1</button>`;
     document.getElementById('posFinish').addEventListener('click', () => {
+      if(getM1State().step !== 'order'){ daXong(); return; }   // đã hoàn thành ở một thẻ trình duyệt khác
       st.step = 'done'; saveM1State(st);
       m1CountPlay();
       posPanel.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">🎉 Đã lập xong dự trù, chọn nhà cung ứng &amp; gửi đơn mua thuốc cho ${items.length} mặt hàng!<br>Đóng lại để về sơ đồ — có thể bấm "Luyện lại" ở thẻ nhiệm vụ bất cứ lúc nào.</div>`;
@@ -2348,6 +2353,7 @@ function renderDonHangSub(st){
   const check = document.getElementById('posOrderCheck'), sendBtn = document.getElementById('posOrderSend');
   check.addEventListener('change', () => { sendBtn.disabled = !check.checked; });
   sendBtn.addEventListener('click', () => {
+    if(getM1State().step === 'done'){ daXong(); return; }
     st.step = 'order'; st.orderSent = true; saveM1State(st);
     renderDonHangSub(st); window.refreshMissionsList?.();
   });
@@ -3408,7 +3414,8 @@ function ttJumpTo(n, idx){
   try{ window.refreshMissionsList?.(); }catch(e){}
   try{ renderMissionChecklist(); }catch(e){}
   const hint = n === 1 ? (typeof m1Hint === 'function' ? m1Hint() : '') : n === 2 ? m2Hint() : n === 3 ? m3Hint() : (window.m45Hint ? window.m45Hint(n) : '');
-  const label = `🧪 Giảng viên thử: đã bắt đầu Nhiệm vụ ${n} từ bước ${idx + 1}. ${extra} ${hint}`.replace(/\s+/g, ' ').trim();
+  const xb = ttXemBac();
+  const label = `🧪 Giảng viên thử${xb ? ` ở bậc ${xb.lv} (${XEM_BAC[xb.lv].ten})` : ''}: đã bắt đầu Nhiệm vụ ${n} từ bước ${idx + 1}. ${extra} ${xb && xb.lv >= 2 ? '' : hint || ''}`.replace(/\s+/g, ' ').trim();
   if(pmZoneLabel) pmZoneLabel.textContent = label;
   try{ syncNoHint(); }catch(e){}
 }
@@ -3423,6 +3430,30 @@ function ttMissionStart(n){
   document.querySelectorAll('#mapGuide.open,#mapLegend.open').forEach(b => b.classList.remove('open'));
   document.body.classList.remove('side-open');
   li.click();
+}
+/* 28/12/2026 (thầy Lâm): giảng viên vào thẳng BẤT KỲ BẬC NÀO để xem, không phải tự luyện lên. Bậc 1 còn gợi ý; bậc 2, 3 ẩn gợi ý đúng như
+   sinh viên thấy; bậc 3 ở mức Khó (12 tủ). Quỹ dùng khi xem là bản tạm (quy.js › xemBac). Học viên không thấy ô này. */
+const XEM_BAC = { 1:{ ten:'Làm được', tu:2, nghe:0 }, 2:{ ten:'Làm đúng', tu:8, nghe:6 }, 3:{ ten:'Thành thạo', tu:12, nghe:11 } };
+function ttXemBac(){ return ttIsTeacher() && window.QUY && window.QUY.ready && window.QUY.xem || null; }
+function ttVaoBac(o, n){
+  if(!ttIsTeacher() || !(window.QUY && window.QUY.ready)) return;
+  window.QUY.xemBac(o);
+  m1ResetItems(); ttJumpTo(n, 0);   // bốc lại thuốc theo số tủ vừa chọn, vào từ bước đầu
+}
+function mcXemHtml(){
+  if(!ttIsTeacher() || !(window.QUY && window.QUY.ready)) return '';
+  const x = ttXemBac();
+  return `<div class="mc-xem"><b>👩‍🏫 Xem thử theo bậc</b>
+    <div class="mc-xb">${[1,2,3].map(l => `<button type="button" data-xb="${l}" class="${x && x.lv === l ? 'on' : ''}"><b>${l}</b>${XEM_BAC[l].ten}</button>`).join('')}</div>
+    ${x ? `<label>Số tủ <select data-xtu>${TIERS.map((t,i) => { const het = i === TIERS.length - 1; return `<option value="${t.cabinets}"${t.cabinets === x.tu ? ' selected' : ''}>${het ? 'Đủ tất cả tủ' : `${t.cabinets} tủ · ${t.name}`}</option>`; }).join('')}</select></label>
+    <label>Bậc nghề <select data-xnghe>${window.QUY.bacNghe.map((t,i) => `<option value="${i}"${i === x.nghe ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <button type="button" class="mc-xt" data-xthoi>Thôi xem thử</button>` : ''}</div>`;
+}
+function mcXemBind(el, n){
+  el.querySelectorAll('[data-xb]').forEach(b => b.addEventListener('click', () => { const l = Number(b.dataset.xb); ttVaoBac({ lv:l, tu:XEM_BAC[l].tu, nghe:XEM_BAC[l].nghe }, n); }));
+  el.querySelector('[data-xtu]')?.addEventListener('change', e => ttVaoBac({ ...ttXemBac(), tu:Number(e.target.value) }, n));
+  el.querySelector('[data-xnghe]')?.addEventListener('change', e => window.QUY.xemBac({ ...ttXemBac(), nghe:Number(e.target.value) }));
+  el.querySelector('[data-xthoi]')?.addEventListener('click', () => ttVaoBac(null, n));
 }
 function mcStartHtml(n){
   if(ttMissionDoing(n)) return '';
@@ -3439,13 +3470,14 @@ function renderMissionChecklist(){
   const tabs = NAMES.map((t,i) => `<button type="button" data-mc="${i+1}" class="${i+1 === n ? 'on' : ''}" title="${esc(t)}">NV${i+1}</button>`).join('');
   let body;
   if(!steps) body = `<p class="mc-sub">${n >= 4 ? `🔒 Nhiệm vụ ${n}: ${window.m45LockText ? window.m45LockText(n) : 'đang tải'}.` : n === 3 ? `🔒 Nhiệm vụ 3: ${m3LockText()}.` : `🔒 Hoàn thành tối thiểu 1 lần nhiệm vụ ${n-1} để mở khoá.`}</p>`;
-  else if(hintsOffFor(n) && !ttAllOpen()) body = `<p class="mc-sub">🧭 Bạn đã hoàn thành nhiệm vụ này ${missionDoneCount(n)} lần — bảng các bước đã được ẩn để bạn tự thực hiện.<br>Cần hỗ trợ: bấm <b>Trợ lý AI</b> (câu hỏi được ghi lại cho giảng viên).</p>`;
+  else if(hintsHidden(n)) body = `<p class="mc-sub">🧭 Bạn đã hoàn thành nhiệm vụ này ${Math.max(HINT_FREE_AFTER, missionDoneCount(n))} lần — bảng các bước đã được ẩn để bạn tự thực hiện.<br>Cần hỗ trợ: bấm <b>Trợ lý AI</b> (câu hỏi được ghi lại cho giảng viên).</p>`;
   else {
     const done = steps.filter(x => x.done || x.skip).length, pct = Math.round(done / steps.length * 100);
     body = `<div class="mc-bar"><i style="width:${pct}%"></i></div><p class="mc-sub">Tiến độ: ${done}/${steps.length} bước${done === steps.length ? ' · 🎉 đã hoàn thành' : ''}</p>${ttAllOpen() ? '<p class="mc-testnote">🧪 Chế độ giảng viên: bấm ▶ cạnh một bước để bắt đầu nhiệm vụ từ bước đó (các bước trước được dựng sẵn).</p>' : ''}
       <ol class="mc-steps">${steps.map((x,i) => `<li class="${x.skip ? 'skip done' : x.done ? 'done' : x.cur ? 'cur' : ''}"><span class="mk">${x.done || x.skip ? '✓' : i+1}</span>${ttAllOpen() ? `<button type="button" class="mc-jump" data-jump="${i}" title="Bắt đầu nhiệm vụ ${n} từ bước ${i+1} (dựng sẵn các bước trước)" aria-label="Bắt đầu từ bước ${i+1}">▶</button>` : ''}<span><span class="tx">${esc(x.t)}</span>${x.cur && x.hint ? `<small>👉 ${esc(x.hint)}</small>` : ''}</span></li>`).join('')}</ol>`;
   }
-  el.innerHTML = `<div class="mc-tabs">${tabs}</div><h3 class="mc-head">📋 Nhiệm vụ ${n}: ${esc(NAMES[n-1])}</h3>${steps ? mcStartHtml(n) : ''}${body}`;
+  el.innerHTML = `<div class="mc-tabs">${tabs}</div><h3 class="mc-head">📋 Nhiệm vụ ${n}: ${esc(NAMES[n-1])}</h3>${mcXemHtml()}${steps ? mcStartHtml(n) : ''}${body}`;
+  mcXemBind(el, n);
   el.querySelector('[data-start]')?.addEventListener('click', () => ttMissionStart(n));
   el.querySelectorAll('[data-mc]').forEach(b => b.addEventListener('click', () => { mcSel = Number(b.dataset.mc); renderMissionChecklist(); }));
   el.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); ttJumpTo(n, Number(b.dataset.jump)); }));
@@ -3457,7 +3489,8 @@ window.renderMissionChecklist = renderMissionChecklist;
 // Người học cần hỗ trợ thì hỏi Trợ lý AI — câu hỏi được ghi lại cho giảng viên phân tích.
 const HINT_FREE_AFTER = 2;
 function missionDoneCount(n){ return n === 1 ? m1PracticeCount() : n === 2 ? m2Count() : n === 3 ? m3Count() : (window.m45Count ? window.m45Count(n) : 0); }
-function hintsOffFor(n){ return missionDoneCount(n) >= HINT_FREE_AFTER; }
+function hintsOffFor(n){ const x = ttXemBac(); return x ? x.lv >= 2 : missionDoneCount(n) >= HINT_FREE_AFTER; }
+function hintsHidden(n){ return hintsOffFor(n) && (!ttAllOpen() || !!ttXemBac()); }   // giảng viên luôn thấy gợi ý, trừ khi đang xem thử bậc 2, 3
 function activeMissionN(){ return (window.m45ActiveN && window.m45ActiveN()) || ((typeof m3Active === 'function' && m3Active()) ? 3 : (typeof m2Active === 'function' && m2Active()) ? 2 : 1); }
 function curTierIdx(){
   if(window.QUY && window.QUY.ready){ const c = Math.max(quyCabs('rx'), quyCabs('otc')); return c >= 18 ? 4 : c >= 12 ? 3 : c >= 8 ? 2 : c >= 4 ? 1 : 0; }
@@ -3468,7 +3501,7 @@ function curTierIdx(){
 window.ttRunContext = (n) => ({ hintsOff: hintsOffFor(n), tier: curTierIdx() });
 window.ttActiveMission = activeMissionN;
 const NOHINT_ZONE = '🧭 Gợi ý đã ẩn (bạn đã làm nhiệm vụ này 2 lần) — tự thực hiện; cần hỗ trợ hãy hỏi Trợ lý AI.';
-function syncNoHint(){ document.body.classList.toggle('tt-nohint', !ttAllOpen() && hintsOffFor(activeMissionN())); }
+function syncNoHint(){ document.body.classList.toggle('tt-nohint', hintsHidden(activeMissionN())); }
 (function(){
   const ERR_SEL = '.pos-err,#m2Err,#thuErr,#m2LedErr,#hosoErr,.m1-warn';
   const STEP_RE = /Nhiệm vụ\s*\d|Bước\s*\d|\bbấm\b|đi tới|quay lại|đến tủ|sang tab/i;

@@ -19,7 +19,7 @@ import express from 'express';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { db } from './db.js';
-import { gradeMission, TIER_RULE } from './tt-grade.js';
+import { gradeMission, repeatOrder, TIER_RULE } from './tt-grade.js';
 import { isTtChief, isTtManager, cleanEmail, emailKey, MANAGER_EMAILS } from './tt-manager.js';
 
 const now = () => Date.now();
@@ -338,8 +338,8 @@ export function attachTtAccess(r) {
   r.get('/api/tt/manage/summary', requireManager, async (_req, res) => {
     try {
       const acts = await db.prepare(`SELECT a.student_code code, a.kind, a.created_at t, a.session_id sid,
-          CASE WHEN a.kind IN ('mission_done','mission_result') THEN a.detail END detail
-        FROM tt_activity a ORDER BY a.student_code, a.created_at`).all();
+          CASE WHEN a.kind IN ('mission_done','mission_result','mission_step') THEN a.detail END detail
+        FROM tt_activity a ORDER BY a.student_code, a.created_at, a.id`).all();
       // thao tác ghi dưới tài khoản Tizia (TK_…) gộp vào mã SV mà tài khoản đó đã khai
       const links = await db.prepare(`SELECT a.student_code acc, s.student_code code, MAX(s.created_at) t FROM tt_session a
         JOIN tt_session s ON s.user_ref = a.user_ref AND s.kind = 'student' WHERE a.kind = 'account' GROUP BY a.student_code, s.student_code ORDER BY t`).all();
@@ -353,22 +353,23 @@ export function attachTtAccess(r) {
       const by = new Map();
       for (const a of acts) {
         let u = by.get(a.code);
-        if (!u) { u = { code: a.code, sessions: new Set(), events: 0, activeMs: 0, first: Number(a.t), last: Number(a.t), missionsDone: 0, errors: 0, tutorQuestions: 0, posOpens: 0, done: {}, results: {} }; by.set(a.code, u); }
+        if (!u) { u = { code: a.code, sessions: new Set(), events: 0, activeMs: 0, first: Number(a.t), last: Number(a.t), missionsDone: 0, errors: 0, tutorQuestions: 0, posOpens: 0, done: {}, results: {}, repeat: false }; by.set(a.code, u); }
         const t = Number(a.t);
         if (u.events && t - u.last < 300000) u.activeMs += t - u.last;
         u.last = t; u.events++; u.sessions.add(a.sid);
-        if (a.kind === 'mission_done') {
+        if (a.kind === 'mission_step') u.repeat = repeatOrder(u.repeat, safeJson(a.detail));
+        else if (a.kind === 'mission_done') {
           u.missionsDone++;
-          const m = Number(safeJson(a.detail)?.m) || 0; if (m) u.done[m] = (u.done[m] || 0) + 1;
+          const m = Number(safeJson(a.detail)?.m) || 0; if (m && !(m === 1 && u.repeat)) u.done[m] = (u.done[m] || 0) + 1;
         } else if (a.kind === 'mission_result') {
           const d = safeJson(a.detail) || {}; const m = Number(d.m) || 0;
-          if (m) (u.results[m] = u.results[m] || []).push({ hintsOff: !!d.hintsOff, errors: Number(d.errors) || 0, asks: Number(d.asks) || 0, tier: Number(d.tier) || 0 });
+          if (m && !(m === 1 && u.repeat)) (u.results[m] = u.results[m] || []).push({ hintsOff: !!d.hintsOff, errors: Number(d.errors) || 0, asks: Number(d.asks) || 0, tier: Number(d.tier) || 0 });
         }
         else if (a.kind === 'error') u.errors++;
         else if (a.kind === 'tutor_ask') u.tutorQuestions++;
         else if (a.kind === 'pos_open') u.posOpens++;
       }
-      const students = [...by.values()].map(({ done, results, ...u }) => ({ ...u, sessions: u.sessions.size, name: info.get(u.code)?.name || '', cls: info.get(u.code)?.cls || '', kind: info.get(u.code)?.kind || '',
+      const students = [...by.values()].map(({ done, results, repeat, ...u }) => ({ ...u, sessions: u.sessions.size, name: info.get(u.code)?.name || '', cls: info.get(u.code)?.cls || '', kind: info.get(u.code)?.kind || '',
           tiers: Object.fromEntries([1, 2, 3, 4, 5].map((m) => [m, gradeMission(results[m] || [], done[m] || 0)])) }))
         .sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || String(a.code).localeCompare(String(b.code)));
       // Quỹ nhà thuốc: tổng tiền đã kiếm, bậc, số tủ, số thẻ đã thuộc
