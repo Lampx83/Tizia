@@ -8,6 +8,9 @@
   :where(.trang-cu) button.ghost,.btn.ghost{background:#fff;color:var(--pri);border:2px solid var(--pri)} :where(.trang-cu) button.bad{background:var(--bad)}
   :where(.trang-cu) table{width:100%;border-collapse:collapse;font-size:.86rem} :where(.trang-cu) th,:where(.trang-cu) td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   :where(.trang-cu) th{background:#f0f6ff;font-weight:800;position:sticky;top:0} :where(.trang-cu) tbody tr.click{cursor:pointer} :where(.trang-cu) tbody tr.click:hover{background:#f7fbff}
+  .trang-cu th button.xep{display:block;width:100%;margin:0;padding:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .trang-cu th button.xep i{font-style:normal;font-size:.85em;opacity:.55} .trang-cu th button.xep:hover{color:var(--pri)} .trang-cu th button.xep:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+  .trang-cu th[aria-sort=ascending] button.xep,.trang-cu th[aria-sort=descending] button.xep{color:var(--pri)} .trang-cu th[aria-sort=ascending] i,.trang-cu th[aria-sort=descending] i{opacity:1}
   .msg{margin:8px 0 0;font-weight:700} .msg.ok{color:var(--ok)} .msg.err{color:var(--bad)} .mut{color:var(--mut);font-size:.84rem}
   .scroll{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px}
   .bac{display:inline-block;min-width:26px;text-align:center;border-radius:8px;padding:1px 6px;font-weight:900;font-size:.78rem}

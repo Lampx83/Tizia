@@ -36,11 +36,39 @@ const BAC=['—','1 · Làm được','2 · Làm đúng','3 · Thành thạo'];
 function bac(t){ t=t||{level:0,done:0,solo:0,hardSolo:0}; return `<td title="Hoàn thành ${t.done} lượt · ${t.solo} lượt tự chủ (gợi ý đã ẩn, 0 lỗi, không hỏi AI) · ${t.hardSolo} lượt tự chủ ở mức Khó trở lên"><span class="bac b${t.level}">${t.level||'—'}</span></td>`; }
 // danh sách đang hiện = người đã có thao tác + sinh viên trong danh sách lớp chưa ghi nhận thao tác nào
 let absent=[];
+/* 28/12/2026: bấm tiêu đề cột để sắp xếp. Bấm lần 1: cột số từ cao xuống thấp, cột chữ từ A đến Z; lần 2: đảo chiều; lần 3: về thứ tự ban đầu.
+   Mỗi cột trả về một mảng giá trị so lần lượt (bằng nhau thì xét giá trị sau); null = không có số liệu, luôn nằm cuối. File Excel tải về theo đúng thứ tự đang hiện. */
+const NGHE=['Học viên','Nhân viên tập sự','Nhân viên chính thức','Quản lý nhà thuốc'];
+const bacNghe=r=>{ const m=/^(.*?)\s+(I{1,3})$/.exec(r||''), i=m?NGHE.indexOf(m[1]):-1; return i<0?-1:i*3+m[2].length; };
+const tenTruoc=n=>{ const p=String(n||'').trim().split(/\s+/); return [p.pop(),p.join(' ')]; };   // xếp theo tên rồi mới đến họ đệm
+const COT=[
+  {chu:1,v:s=>[s.matched||s.code]},{chu:1,v:s=>s.name?tenTruoc(s.name):null},{chu:1,v:s=>s.cls?[s.cls]:null},
+  {v:s=>[s.sessions]},{v:s=>[s.events]},{v:s=>[s.activeMs]},
+  ...[1,2,3,4,5].map(m=>({v:s=>{const t=(s.tiers&&s.tiers[m])||{};return [t.level||0,t.hardSolo||0,t.solo||0,t.done||0];}})),
+  {v:s=>s.quy?[bacNghe(s.quy.rank),Number(s.quy.earned)]:null},{v:s=>s.quy?[Number(s.quy.earned)]:null},{v:s=>s.quy?[s.quy.cabs,s.quy.cards]:null},
+  {v:s=>[s.missionsDone]},{v:s=>[s.errors]},{v:s=>[s.tutorQuestions]},{v:s=>[s.posOpens]},{v:s=>s.last?[Number(s.last)]:null}];
+let xep=null;   // {i: số thứ tự cột, d: 1 tăng | -1 giảm}
+const soVi=new Intl.Collator('vi',{numeric:true});
+function soCot(a,b){
+  const c=COT[xep.i];
+  if(!c.chu&&(a.none||b.none)) return (a.none?1:0)-(b.none?1:0);   // chưa ghi nhận thao tác: không có số để so
+  const x=c.v(a), y=c.v(b);
+  if(!x||!y) return (x?0:1)-(y?0:1);
+  for(let k=0;k<x.length;k++){ const r=c.chu?soVi.compare(x[k],y[k]):x[k]-y[k]; if(r) return r*xep.d; }
+  return 0;
+}
+const thCot=[...$('tb').closest('table').querySelectorAll('thead th')];
+function veCot(){ thCot.forEach((th,i)=>{ const on=xep&&xep.i===i; th.setAttribute('aria-sort',on?(xep.d>0?'ascending':'descending'):'none'); th.querySelector('i').textContent=on?(xep.d>0?'▲':'▼'):'↕'; }); }
+thCot.forEach((th,i)=>{
+  th.innerHTML=`<button type="button" class="xep" title="Bấm để sắp xếp theo cột này">${th.innerHTML}&nbsp;<i aria-hidden="true">↕</i></button>`;
+  th.firstChild.addEventListener('click',()=>{ const d0=COT[i].chu?1:-1; xep=!xep||xep.i!==i?{i,d:d0}:xep.d===d0?{i,d:-d0}:null; veCot(); render(); $('tb').closest('.scroll').scrollTop=0; });
+});
+veCot();
 function shown(){
   const c=$('fClass').value, q=$('fText').value.trim().toLowerCase();
   return [...students, ...absent.map(a=>({...a,none:true}))]
     .filter(s=>(!c||s.cls===c)&&(!q||(s.code+' '+(s.matched||'')+' '+s.name).toLowerCase().includes(q)))
-    .sort((a,b)=>String(a.cls).localeCompare(String(b.cls),'vi')||(a.none?1:0)-(b.none?1:0)||String(a.matched||a.code).localeCompare(String(b.matched||b.code)));
+    .sort((a,b)=>(xep&&soCot(a,b))||String(a.cls).localeCompare(String(b.cls),'vi')||(a.none?1:0)-(b.none?1:0)||String(a.matched||a.code).localeCompare(String(b.matched||b.code)));
 }
 function render(){
   const list=shown();
