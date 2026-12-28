@@ -404,7 +404,7 @@
       m = Number(m);
       const from = old && old.step, to = nw && nw.step;
       if(to && from !== to){
-        if(!from || from === 'idle' || from === 'done'){ if(to !== 'idle' && to !== 'done') st.runs[m] = []; }
+        if(!from || from === 'idle' || from === 'done'){ if(to !== 'idle' && to !== 'done' && !(old && old.bo)) st.runs[m] = []; }
         else if(to !== 'idle') reward(AMT.step, 'Hoàn thành một bước', null, `s:${from}>${to}`, m, 'step');
       }
       if(m === 1 && nw && nw.confirmed){   // kiểm tủ: mỗi thuốc kiểm đúng

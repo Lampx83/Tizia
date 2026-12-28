@@ -705,6 +705,8 @@
   window.m45LockText = n => n === 4 ? m4LockText() : m5LockText();
   window.m45Unlocked = n => n === 4 ? m4Unlocked() : m5Unlocked();
   window.m45Doing = n => n === 4 ? m4Unlocked() && active(get4()) : m5Unlocked() && active(get5());
+  window.m45Mo = n => n === 4 ? m4Unlocked() : m5Unlocked();
+  window.m45Dung = n => (n === 4 ? save4 : save5)({ step:'idle', bo:true });   // dừng lượt luyện lại (app.js › ttDungLuot)
   window.m45Click = n => {
     const busy = window.ttBusyOther ? window.ttBusyOther(n) : 0;   // học viên: mỗi lúc 1 nhiệm vụ
     if(busy){ pmZoneLabel.textContent = window.ttBusyMsg(busy); return; }

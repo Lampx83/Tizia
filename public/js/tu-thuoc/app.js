@@ -1770,6 +1770,47 @@ function ttBusyOther(n){
 window.ttBusyOther = ttBusyOther;
 const ttBusyMsg = k => `⏳ Bạn đang làm dở nhiệm vụ ${k}. Mỗi lúc chỉ làm một nhiệm vụ — làm xong nhiệm vụ ${k} rồi mới chuyển sang nhiệm vụ khác.`;
 window.ttBusyMsg = ttBusyMsg;
+/* Góp ý SV 28/12/2026 ("đã làm xong nhiệm vụ 2 hai lần nhưng máy vẫn báo đang làm dở nhiệm vụ 2"): xong rồi mà chạm lại vào thẻ thì nhiệm vụ
+   chạy lại từ đầu ngay, khoá mọi nhiệm vụ khác và không có lối ra. Nay: chạm vào thẻ đã hoàn thành thì HỎI trước; lượt luyện lại đang dở thì
+   DỪNG được. Nhiệm vụ chưa từng hoàn thành vẫn phải làm xong mới sang nhiệm vụ khác (luật mỗi lúc một nhiệm vụ, 08/12). */
+function ttHoi(title, html, nut){
+  document.getElementById('ttHoi')?.remove();
+  const ov = document.createElement('div'); ov.className = 'overlay tt-hoi'; ov.id = 'ttHoi'; ov.style.display = 'flex';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ttHoiT"><div class="modal-head"><div><h2 id="ttHoiT">${title}</h2></div><button type="button" data-x aria-label="Đóng">✕</button></div>
+    <div class="modal-body"><p>${html}</p><div class="tt-hoi-n">${nut.map((b, i) => `<button type="button" class="${i ? 'phu' : ''}" data-i="${i}">${b.t}</button>`).join('')}</div></div></div>`;
+  const dong = () => { ov.remove(); document.removeEventListener('keydown', esc1); };
+  const esc1 = e => { if(e.key === 'Escape') dong(); };
+  ov.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if(b){ dong(); nut[Number(b.dataset.i)].f(); } else if(e.target === ov || e.target.closest('[data-x]')) dong(); });
+  document.addEventListener('keydown', esc1);
+  document.body.appendChild(ov); ov.querySelector('[data-i]').focus({ preventScroll:true });
+}
+// k: nhiệm vụ đang dở; n: nhiệm vụ học viên vừa muốn vào (0 = chỉ muốn dừng)
+function ttHoiBan(k, n){
+  const c = missionDoneCount(k), st = mcSteps(k) || [], i = st.findIndex(x => x.cur), o = i >= 0 ? ` (bước ${i + 1}/${st.length})` : '';
+  const tiep = { t:`▶ Làm tiếp Nhiệm vụ ${k}`, f:() => ttMissionStart(k) };
+  if(!c) return ttHoi(`Đang làm dở Nhiệm vụ ${k}`, `Mỗi lúc chỉ làm một nhiệm vụ. Hãy làm xong Nhiệm vụ ${k}${o} rồi mới sang nhiệm vụ khác.`, [tiep]);
+  ttHoi(`Đang luyện lại Nhiệm vụ ${k}`, `Bạn đã làm xong nhiệm vụ này <b>${c} lần</b>. Đây là lượt luyện lại, đang làm dở${o}.<br>Nếu dừng, lượt này không được tính; ${c} lần đã hoàn thành vẫn giữ nguyên.`,
+    [tiep, { t: n ? `⏹ Dừng lượt này, sang Nhiệm vụ ${n}` : '⏹ Dừng lượt luyện lại này', f:() => { ttDungLuot(k); if(n) ttMissionStart(n); } }]);
+}
+function ttHoiLai(n){
+  const c = missionDoneCount(n), sau = document.querySelector(`#mgMissions [data-mission="${n + 1}"]:not(.soon)`);
+  const lai = { t:`🔁 Luyện lại Nhiệm vụ ${n} từ đầu`, f:() => ttMissionStart(n) };
+  ttHoi(`Nhiệm vụ ${n} đã hoàn thành`, `Bạn đã làm xong nhiệm vụ này <b>${c} lần</b>. Nếu luyện lại, bạn sẽ làm từ bước đầu.`, sau ? [{ t:`▶ Sang Nhiệm vụ ${n + 1}`, f:() => ttMissionStart(n + 1) }, lai] : [lai]);
+}
+function ttMoDuoc(n){ return n === 1 || (n === 2 ? m2Unlocked() : n === 3 ? m3Unlocked() : !!window.m45Mo?.(n)); }
+function ttDungLuot(k){
+  if(!missionDoneCount(k) || !ttMissionDoing(k)) return;
+  const nghi = { step:'idle', bo:true };   // bo: lượt bị dừng → quy.js không thưởng lại các bước đã thưởng
+  const ov = document.getElementById('m2Overlay'); if(ov) ov.style.display = 'none';
+  if(posOverlay.style.display !== 'none') closePOS();
+  if(k === 1){ saveM1State(nghi); saveM1State({ step:'dutru', confirmed:{}, actual:{}, orders:{}, supplier:null, formulaOk:false, fmBlanks:null, substOk:false }); }
+  else if(k === 2) saveM2State(nghi);
+  else if(k === 3) saveM3State(nghi);
+  else window.m45Dung?.(k);
+  try{ window.refreshMissionsList?.(); }catch(e){}
+  try{ renderM1Checklist(); }catch(e){}
+  pmZoneLabel.textContent = `⏹ Đã dừng lượt luyện lại Nhiệm vụ ${k}. Bạn có thể chọn nhiệm vụ khác.`;
+}
 // thẻ nhiệm vụ khoá/mở lại ngay khi trạng thái nhiệm vụ đổi
 window.addEventListener('tt:ready', () => setTimeout(() => { try{ window.refreshMissionsList?.(); }catch(_){} }, 0));
 { let t = null; window.addEventListener('tt:state', e => { if(/^(mission\d|m\dcount)$/.test(String(e.detail && e.detail.k))){ clearTimeout(t); t = setTimeout(() => { try{ window.refreshMissionsList?.(); }catch(_){} }, 300); } }); }
@@ -2385,7 +2426,9 @@ function saveM2State(x){
 function m2Unlocked(){ return ttAllOpen() || m1PracticeCount() >= 1; }
 function m2Active(){ const x = getM2State(); return x.step !== 'idle' && x.step !== 'done'; }
 const M2_DEFECTS = { dent:'móp méo', mold:'ẩm mốc', blur:'chữ nhoè, mờ', expired:'đã quá hạn dùng' };
+const LS_SO = 'tu-thuoc-mo-phong:so-nhap';   // phần đang điền dở của sổ kiểm nhập (NV2 bước 8): đóng phần mềm hay tải lại trang vẫn còn
 function startM2(){
+  try{ localStorage.removeItem(LS_SO); }catch(e){}
   const m1 = getM1State();
   const sup = M1_SUPPLIERS.find(x => x.id === m1.supplier) || M1_SUPPLIERS[2];
   const n = m2Count();
@@ -2995,6 +3038,12 @@ function renderThucNhapTab(){
     </tbody></table></div>
     <button type="button" class="pos-btn" id="m2LedgerOk">📝 Ghi sổ</button><div class="pos-err" id="m2LedErr"></div>`;
   posPanel.querySelectorAll('.m2-ref').forEach(b => b.addEventListener('click', () => m2RenderRef(Number(b.dataset.r))));
+  let so = {}; try{ so = JSON.parse(localStorage.getItem(LS_SO) || '{}') || {}; }catch(e){}
+  posPanel.querySelectorAll('tbody tr[data-i] [data-f]').forEach(f => {
+    const k = pass[Number(f.closest('tr').dataset.i)].key + '|' + f.dataset.f;
+    if(so[k]) f.value = so[k];
+    f.addEventListener('input', () => { so[k] = f.value; try{ localStorage.setItem(LS_SO, JSON.stringify(so)); }catch(e){} });
+  });
   document.getElementById('m2LedgerOk').addEventListener('click', () => {
     const err = document.getElementById('m2LedErr');
     for(const tr of posPanel.querySelectorAll('tbody tr[data-i]')){
@@ -3006,6 +3055,7 @@ function renderThucNhapTab(){
       if(g('unit') !== (m1PackInfo(it).big || it.unit)){ err.textContent = `⚠️ Đơn vị tính của "${it.name}" chưa đúng — đơn vị đóng gói lớn nhất (hộp, lọ…).`; return; }
       if(!(Math.abs(viMoney(g('price')) - m1PkgPrice(it)) <= 1)){ err.textContent = `⚠️ Đơn giá của "${it.name}" chưa đúng — lấy giá nhập trên hoá đơn (chưa VAT).`; return; }
     }
+    try{ localStorage.removeItem(LS_SO); }catch(e){}
     x.step = 'done'; saveM2State(x); m2FinishDone();
   });
 }
@@ -3424,13 +3474,14 @@ window.ttJumpTo = ttJumpTo;
 /* Góp ý SV (19–20/12): "bấm vào NV3 thì hệ thống lại chạy các bước của NV2". Bảng Tiến độ có nút NV1–NV5 nhưng bấm chỉ để XEM bước; nút bắt đầu thật
    nằm ở "Việc của ca" (bảng Hướng dẫn). Học viên tưởng đã vào NV3, ra cửa bấm "Gọi xe giao hàng" → NV2 chạy lại từ đầu và khoá luôn NV3.
    Nay mọi nơi nhắc tới một nhiệm vụ đều bắt đầu được nhiệm vụ đó, đi chung một đường với thẻ ở "Việc của ca" (giữ luật khoá, luật mỗi lúc một nhiệm vụ). */
+let ttVaoThang = false;   // true: đã bấm nút Bắt đầu / Luyện lại nên không hỏi nữa
 function ttMissionStart(n){
   const li = document.querySelector(`#mgMissions [data-mission="${n}"]`); if(!li) return;
   const ov = document.getElementById('m2Overlay'); if(ov) ov.style.display = 'none';
   if(posOverlay.style.display !== 'none') closePOS();
   document.querySelectorAll('#mapGuide.open,#mapLegend.open').forEach(b => b.classList.remove('open'));
   document.body.classList.remove('side-open');
-  li.click();
+  ttVaoThang = true; try{ li.click(); } finally{ ttVaoThang = false; }
 }
 /* 28/12/2026 (thầy Lâm): giảng viên vào thẳng BẤT KỲ BẬC NÀO để xem, không phải tự luyện lên. Bậc 1 còn gợi ý; bậc 2, 3 ẩn gợi ý đúng như
    sinh viên thấy; bậc 3 ở mức Khó (12 tủ). Quỹ dùng khi xem là bản tạm (quy.js › xemBac). Học viên không thấy ô này. */
@@ -3465,9 +3516,10 @@ function mcXemBind(el, n){
   el.querySelector('[data-xthoi]')?.addEventListener('click', () => ttVaoBac(null, n));
 }
 function mcStartHtml(n){
-  if(ttMissionDoing(n)) return '';
+  const dung = k => !ttAllOpen() && missionDoneCount(k) ? `<button type="button" class="mc-dung" data-dung="${k}">⏹ Dừng lượt luyện lại Nhiệm vụ ${k}</button>` : '';
+  if(ttMissionDoing(n)) return dung(n);
   const busy = ttBusyOther(n);
-  if(busy) return `<p class="mc-busy">${ttBusyMsg(busy)}</p>`;
+  if(busy) return `<p class="mc-busy">${ttBusyMsg(busy)}</p>${dung(busy)}`;
   return `<button type="button" class="mc-start" data-start="${n}">${missionDoneCount(n) ? '🔁 Luyện lại' : '▶ Bắt đầu'} Nhiệm vụ ${n}</button>`;
 }
 function renderMissionChecklist(){
@@ -3488,6 +3540,7 @@ function renderMissionChecklist(){
   el.innerHTML = `<div class="mc-tabs">${tabs}</div><h3 class="mc-head">📋 Nhiệm vụ ${n}: ${esc(NAMES[n-1])}</h3>${mcXemHtml()}${steps ? mcStartHtml(n) : ''}${body}`;
   mcXemBind(el, n);
   el.querySelector('[data-start]')?.addEventListener('click', () => ttMissionStart(n));
+  el.querySelector('[data-dung]')?.addEventListener('click', e => ttHoiBan(Number(e.currentTarget.dataset.dung), 0));
   el.querySelectorAll('[data-mc]').forEach(b => b.addEventListener('click', () => { mcChon(Number(b.dataset.mc)); renderMissionChecklist(); }));
   el.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); ttJumpTo(n, Number(b.dataset.jump)); }));
 }
@@ -3768,10 +3821,12 @@ function renderM1Checklist(){
     // req #169 (phản hồi): bấm vào THẺ nhiệm vụ không mở luôn phần mềm bán
     // hàng nữa — chỉ CHỈ DẪN bước đang làm; phải tự đi tới máy tính ở Quầy
     // thu ngân và bấm vào đó mới mở được (giống game thật, không tắt tuỳ ý).
-    missionsEl.querySelector('[data-mission="1"]')?.addEventListener('click', () => { if(typeof m1Hint === 'function') m1Hint(); });
-    missionsEl.querySelector('[data-mission="2"]')?.addEventListener('click', () => { if(typeof m2Click === 'function') m2Click(); });
-    missionsEl.querySelector('[data-mission="3"]')?.addEventListener('click', () => { if(typeof m3Click === 'function') m3Click(); });
-    [4, 5].forEach(n => missionsEl.querySelector(`[data-mission="${n}"]`)?.addEventListener('click', () => window.m45Click?.(n)));
+    [1, 2, 3, 4, 5].forEach(n => missionsEl.querySelector(`[data-mission="${n}"]`)?.addEventListener('click', e => {
+      const busy = ttBusyOther(n), khoa = e.currentTarget.classList.contains('soon');
+      if(busy) ttHoiBan(busy, ttMoDuoc(n) ? n : 0);
+      else if(n > 1 && !khoa && !ttVaoThang && missionDoneCount(n) && !ttMissionDoing(n)){ ttHoiLai(n); return; }   // NV1 chạm thẻ chỉ nhắc bước, không chạy lại
+      (n === 1 ? m1Hint : n === 2 ? m2Click : n === 3 ? m3Click : () => window.m45Click?.(n))();
+    }));
     // req #241: bấm thẻ nhiệm vụ → cột phải hiện các bước của nhiệm vụ đó
     missionsEl.querySelectorAll('[data-mission]').forEach(li => li.addEventListener('click', () => { mcChon(Number(li.dataset.mission)); try{ renderMissionChecklist(); }catch(e){}
       // req #260: trên điện thoại danh sách nhiệm vụ nằm DƯỚI bản đồ — bấm "Chơi" chỉ đổi dòng chỉ dẫn + tô sáng vùng làm tiếp ở trên
