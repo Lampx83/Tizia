@@ -352,7 +352,7 @@
   .pos-table th{background:#f3ecdb;color:#5c4a2c;}
   .pos-table input[type="number"]{width:80px;padding:4px 6px;border:1px solid #caa25a;border-radius:6px;font:inherit;}
   .pos-table .pos-hint{display:block;font-size:.68rem;opacity:.65;margin-top:2px;}
-  body.tt-nohint .pos-hint{display:none !important;}
+  body.tt-nohint .pos-hint,body.tt-nohint .goi-y{display:none !important;}
   .pos-btn{border:none;background:#2e8256;color:#fff;font-weight:800;font-size:.86rem;padding:9px 16px;
     border-radius:16px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);}
   .pos-btn:hover{filter:brightness(1.06);}
@@ -1677,4 +1677,5 @@ body{overflow:clip}   /* hidden vẫn cho trang bị đẩy bằng lệnh hay b�
 .mc-xb{display:flex;gap:6px;margin-top:6px} .mc-xb button{flex:1;min-width:0;min-height:44px;border:1.5px solid #9db8d8;border-radius:10px;background:#fff;color:#1f3b63;font:700 .7rem/1.2 'Nunito',sans-serif;cursor:pointer;padding:3px 2px}
 .mc-xb button b{display:block;font-size:.95rem} .mc-xb button.on{background:#1f5fa8;border-color:#1f5fa8;color:#fff}
 .mc-xem label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px} .mc-xem select{flex:none;width:62%;min-height:32px;border:1px solid #9db8d8;border-radius:8px;background:#fff;color:#1f3b63;font:700 .74rem 'Nunito',sans-serif}
+.mc-xem .mc-xn{margin:8px 0 0}
 .mc-xem .mc-xt{display:block;width:100%;min-height:36px;margin-top:8px;border:1.5px solid #9db8d8;border-radius:10px;background:#fff;color:#1f5fa8;font:800 .76rem 'Nunito',sans-serif;cursor:pointer}

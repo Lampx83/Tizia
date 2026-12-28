@@ -63,19 +63,20 @@
     return s;
   }
   const lsKey = () => PFX + (code || 'khach');
-  /* 28/12/2026 (thầy Lâm): giảng viên vào xem thử ở bất kỳ bậc nào. Khi xem thử, quỹ là một bản TẠM giữ trong thẻ trình duyệt này
-     (sessionStorage), không ghi vào quỹ thật của giảng viên, không gửi lên máy chủ. */
+  /* 28/12/2026 (thầy Lâm): giảng viên vào xem thử ở bất kỳ bậc nào. Khi xem thử, quỹ là một bản TẠM giữ trong
+     trình duyệt, không ghi vào quỹ thật của giảng viên, không gửi lên máy chủ. Bậc đã chọn được GIỮ NGUYÊN (đổi màn, tải lại, mở thẻ mới, làm xong
+     nhiệm vụ) tới khi giảng viên tự đổi hoặc thoát; vì vậy khi xem thử, tiền thưởng chỉ hiện hiệu ứng, không cộng để khỏi tự lên bậc nghề. */
   const XEM = 'tt:xembac'; let xem = null, nguoi = null;
-  const xemDoc = () => { try{ return JSON.parse(sessionStorage.getItem(XEM) || 'null'); }catch(e){ return null; } };
+  const xemDoc = () => { try{ return JSON.parse(localStorage.getItem(XEM) || 'null'); }catch(e){ return null; } };
   function xemBac(o){   // o = { lv: 1–3, tu: số tủ mỗi loại, nghe: thứ tự bậc nghề } · null = thôi xem thử
     if(!nguoi || nguoi.kind !== 'teacher') return;
-    if(!o){ xem = null; try{ sessionStorage.removeItem(XEM); }catch(e){} ready = false; start(nguoi); return; }
+    if(!o){ xem = null; try{ localStorage.removeItem(XEM); }catch(e){} ready = false; start(nguoi); return; }
     const cards = st.cards, r = RANKS[o.nghe] || RANKS[0];
     xem = { lv: o.lv, tu: o.tu, nghe: o.nghe };
     st = norm({ v: 1, bal: r[0], earned: r[0], cabs: { rx: o.tu, otc: o.tu }, cards: Object.assign({}, cards) });
     saveLocal(); afterChange();
   }
-  function saveLocal(){ if(xem){ try{ sessionStorage.setItem(XEM, JSON.stringify(Object.assign({}, xem, { st }))); }catch(e){} return; } try{ localStorage.setItem(lsKey(), JSON.stringify(st)); }catch(e){} }
+  function saveLocal(){ if(xem){ try{ localStorage.setItem(XEM, JSON.stringify(Object.assign({ ai: code }, xem, { st }))); }catch(e){} return; } try{ localStorage.setItem(lsKey(), JSON.stringify(st)); }catch(e){} }
   function save(){
     saveLocal();
     clearTimeout(saveT); saveT = setTimeout(push, 1500);
@@ -104,7 +105,7 @@
     let loc = null; try{ loc = JSON.parse(localStorage.getItem(lsKey()) || localStorage.getItem(PFX + (ident && ident.code)) || 'null'); }catch(e){}
     xem = null; st = norm(loc); ready = true; saveLocal();
     const x = ident && ident.kind === 'teacher' ? xemDoc() : null;
-    if(x && x.st){ xem = { lv: x.lv, tu: x.tu, nghe: x.nghe }; st = norm(x.st); mountPill(); afterChange(); return; }
+    if(x && x.st && x.ai === c){ xem = { lv: x.lv, tu: x.tu, nghe: x.nghe }; st = norm(x.st); mountPill(); afterChange(); return; }
     mountPill(); afterChange();
     const sid = window.TT && window.TT.sessionId;
     if(sid) fetch('/api/tt/quy?sessionId=' + encodeURIComponent(sid), { credentials: 'same-origin' }).then(r => r.json()).then(d => {
@@ -141,7 +142,7 @@
   function reward(amount, label, at, key, m, kind){
     if(!ready || !(amount > 0)) return;
     if(key && seen(m == null ? curM() : m, key)) return;
-    st.bal += amount; st.earned += amount;
+    if(!xem){ st.bal += amount; st.earned += amount; }
     // ca.js đếm "Việc của ca" theo sự kiện này (chỉ phát khi thật sự được thưởng — đã lọc trùng)
     try{ window.dispatchEvent(new CustomEvent('quy:reward', { detail: { amount, kind: kind || 'other' } })); }catch(e){}
     pend += amount; if(!pendLbl || amount >= AMT.mission) pendLbl = label; if(!pendPt) pendPt = ptOf(at);
@@ -232,7 +233,7 @@
     if(!ready) return;
     const I = info();
     const b = document.getElementById('quyBal'); if(b) b.textContent = fmt(st.bal);
-    const r = document.getElementById('quyRank'); if(r) r.textContent = I.rankIco + ' ' + I.rankName + (xem ? ' · xem thử' : '');
+    const r = document.getElementById('quyRank'); if(r) r.textContent = I.rankIco + ' ' + I.rankName + (xem ? ' · xem bậc ' + xem.lv : '');
     const bar = document.getElementById('quyBar'); if(bar) bar.style.width = I.pct + '%';
     // giá tủ rẻ nhất có thể mua ngay → nút "Mua thêm tủ" ghi giá, sáng lên khi đủ tiền
     const nxt = CLS.map(([k]) => st.cabs[k] < cabList(k).length ? cabPrice(st.cabs[k] + 1) : Infinity), price = Math.min(...nxt);

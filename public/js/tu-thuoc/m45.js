@@ -237,7 +237,7 @@
       return;
     }
     if(x.step === 'count'){
-      posPanel.innerHTML = `<div class="pos-soon">🔍 Còn ${['rx','otc'].filter(m => !x.seen[m]).length} tủ chưa kiểm kê. Đến tủ thuốc trên sơ đồ để đếm số lượng, đọc nhãn (số lô, hạn dùng) và kiểm tra cảm quan.</div>${ledger(x, false)}`;
+      posPanel.innerHTML = `<div class="pos-soon">🔍 Còn ${['rx','otc'].filter(m => !x.seen[m]).length} tủ chưa kiểm kê.<span class="goi-y"> Đến tủ thuốc trên sơ đồ để đếm số lượng, đọc nhãn (số lô, hạn dùng) và kiểm tra cảm quan.</span></div>${ledger(x, false)}`;
       return;
     }
     if(x.step === 'report') return renderReport(x);
@@ -263,7 +263,7 @@
     if(x.seen[mode]){ pmZoneLabel.textContent = `✅ Đã kiểm kê xong ${name.toLowerCase()}.`; return; }
     const box = () => `<span class="m45-box"></span>`;
     const body = modal(4, `🔍 Bước 3–4 — Kiểm kê ${name.toLowerCase()} (ngày ${fmtD(x.day)})`, `
-      <p class="pos-note">Với từng sản phẩm: <b>đếm số hộp thực tế</b> trên kệ, <b>đọc số lô, hạn dùng in trên mặt hộp</b> (chú ý: hạn dùng khác ngày sản xuất) và <b>tự quan sát hộp, thuốc bên trong</b> để đánh giá cảm quan. Bấm vào hình để phóng to. Cận hạn trong bài luyện tập: còn dưới ${NEAR_MONTHS} tháng tính từ ngày kiểm kê.</p>
+      <p class="pos-note">Với từng sản phẩm: <b>đếm số hộp thực tế</b> trên kệ, <b>đọc số lô, hạn dùng in trên mặt hộp</b><span class="goi-y"> (chú ý: hạn dùng khác ngày sản xuất)</span> và <b>tự quan sát hộp, thuốc bên trong</b> để đánh giá cảm quan. Bấm vào hình để phóng to. Cận hạn trong bài luyện tập: còn dưới ${NEAR_MONTHS} tháng tính từ ngày kiểm kê.</p>
       ${list.map((it, i) => `<div class="m2-tile" data-i="${i}" style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
         <div style="flex:1 1 520px;min-width:0"><b>${dn(it)}</b>
           <div style="margin:6px 0">🗄️ Trên kệ: ${Array.from({ length: it.tonThuc }, () => box()).join('')}</div>
@@ -286,8 +286,8 @@
       }
       Object.assign(x.rec, rec); x.seen[mode] = true;
       const left = ['rx','otc'].filter(m => !x.seen[m] && x.items.some(it => it.cabinet === m));
-      if(!left.length){ x.step = 'report'; save4(x); ok(body, '✅ Đã kiểm kê xong cả hai tủ và ghi sổ.<br>Tiếp theo (bước 5): quay lại máy tính → tab Kiểm kê để lập báo cáo.'); pmZoneLabel.textContent = m4Hint(); }
-      else { save4(x); ok(body, `✅ Đã ghi sổ ${name.toLowerCase()}.<br>Tiếp theo: sang ${left[0] === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn'} để kiểm kê.`); pmZoneLabel.textContent = m4Hint(); }
+      if(!left.length){ x.step = 'report'; save4(x); ok(body, '✅ Đã kiểm kê xong cả hai tủ và ghi sổ.<span class="goi-y"><br>Tiếp theo (bước 5): quay lại máy tính → tab Kiểm kê để lập báo cáo.</span>'); pmZoneLabel.textContent = m4Hint(); }
+      else { save4(x); ok(body, `✅ Đã ghi sổ ${name.toLowerCase()}.<span class="goi-y"><br>Tiếp theo: sang ${left[0] === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn'} để kiểm kê.</span>`); pmZoneLabel.textContent = m4Hint(); }
     });
   }
   // Bước 5: báo cáo (phụ lục 2, mẫu 3) + tìm nguyên nhân chênh lệch trên phần mềm
@@ -443,7 +443,7 @@
       const y = get5(); y.phys = Object.assign({}, y.phys, { [where]: Number(v) }); save5(y);
       const next = physDone(y) ? 'Quay lại máy tính → tab Thu hồi để chốt nhà thuốc có thuốc phải thu hồi hay không và tổng số lượng.'
         : `Tiếp theo: kiểm tra ${y.phys.tu == null ? cabName(y) : 'Khu vực chờ kiểm nhập'}.`;
-      ok(body, `✅ Đã ghi nhận: ${place} có <b>${v} ${u}</b> thuộc lô bị thu hồi.<br>${next}`);
+      ok(body, `✅ Đã ghi nhận: ${place} có <b>${v} ${u}</b> thuộc lô bị thu hồi.<span class="goi-y"><br>${next}</span>`);
       pmZoneLabel.textContent = m5Hint();
     });
   }
@@ -566,7 +566,7 @@
   function openQuarantine(){
     const x = get5(), rows = stockRows(x);
     const body = modal(5, '⚠️ Bước 3 — Đưa thuốc bị thu hồi vào khu vực "hàng chờ xử lý"', `
-      <p class="pos-note">Chọn <b>toàn bộ</b> thuốc thuộc lô bị thu hồi (<b>${x.L1}</b>) ở mọi vị trí — kể cả hàng mới về chưa kiểm nhập. Không chuyển lô khác.</p>
+      <p class="pos-note">Chọn <b>toàn bộ</b> thuốc thuộc lô bị thu hồi (<b>${x.L1}</b>) ở mọi vị trí<span class="goi-y"> — kể cả hàng mới về chưa kiểm nhập</span>. Không chuyển lô khác.</p>
       ${rows.map(s => `<label class="m2-tile" style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-q="${s.id}"> ${photo(x.it, 56)} <span>${dn(x.it)}<br><small>${s.loc} · Lô ${s.lot} · HD ${fmtD(s.hd)} · ${s.qty} ${x.it.unit}</small></span></label>`).join('')}
       <button type="button" class="pos-btn" id="m5QOk">📦 Chuyển vào khu hàng chờ xử lý</button><div class="pos-err"></div>`);
     body.querySelector('#m5QOk').addEventListener('click', () => {
@@ -577,7 +577,7 @@
         if(!c.checked && s.lot === x.L1){ err.textContent = `⚠️ Còn sót thuốc lô ${x.L1} ở ${s.loc.toLowerCase()} — phải đưa toàn bộ vào khu hàng chờ xử lý.`; return; }
       }
       x.step = 'customers'; save5(x);
-      ok(body, `✅ Đã đưa ${recalledQty(x)} ${x.it.unit} lô ${x.L1} vào khu hàng chờ xử lý, ngừng bán.<br>Tiếp theo (bước 4): quay lại máy tính → tab Thu hồi, thông báo tới khách hàng đã mua.`);
+      ok(body, `✅ Đã đưa ${recalledQty(x)} ${x.it.unit} lô ${x.L1} vào khu hàng chờ xử lý, ngừng bán.<span class="goi-y"><br>Tiếp theo (bước 4): quay lại máy tính → tab Thu hồi, thông báo tới khách hàng đã mua.</span>`);
       pmZoneLabel.textContent = m5Hint();
     });
   }
@@ -600,7 +600,7 @@
       if(body.querySelector('input[name=m5act]:checked')?.value !== 'a1'){ err.textContent = '⚠️ Cách xử lý chưa đúng — thuốc bị thu hồi phải nhận lại, đổi thuốc mới hoặc hoàn tiền cho khách.'; return; }
       if(!body.querySelector('#m5RetQ').checked){ err.textContent = '⚠️ Thuốc khách trả phải được để vào khu hàng chờ xử lý.'; return; }
       x.step = 'book'; save5(x);
-      ok(body, '✅ Đã nhận lại thuốc, đổi thuốc mới cho khách và để hộp thuốc vào khu hàng chờ xử lý.<br>Tiếp theo (bước 6): quay lại máy tính → tab Thu hồi, ghi sổ theo dõi thuốc đình chỉ lưu hành.');
+      ok(body, '✅ Đã nhận lại thuốc, đổi thuốc mới cho khách và để hộp thuốc vào khu hàng chờ xử lý.<span class="goi-y"><br>Tiếp theo (bước 6): quay lại máy tính → tab Thu hồi, ghi sổ theo dõi thuốc đình chỉ lưu hành.</span>');
       pmZoneLabel.textContent = m5Hint();
     });
   }
