@@ -1635,6 +1635,14 @@ body{overflow:clip}   /* hidden vẫn cho trang bị đẩy bằng lệnh hay b�
 .map-stage.m3d .pharmacy-map .pm-zone.m1-next{animation:none}
 .map-stage.m3d .pharmacy-map.iso .pm-zone:focus-visible{border-color:#ffc93c !important}
 
+/* Cửa sổ hẹp nhưng nằm ngang (trình duyệt phóng to, điện thoại xoay ngang): nút nằm hai bên và nổi trên sơ đồ như máy tính, không phải cuộn */
+@media (max-width:980px) and (orientation:landscape){
+  .map-stage.m3d .map-hud{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:auto;gap:4px}
+  .map-stage.m3d .map-guide:not(.open),.map-stage.m3d .map-legend:not(.open){position:absolute;top:0;z-index:30}
+  .map-stage.m3d .map-guide:not(.open){left:0} .map-stage.m3d .map-legend:not(.open){right:0;left:auto}
+  .map-stage.m3d .side-games{position:absolute;left:0;top:64px;z-index:25;flex-direction:column;gap:8px}
+}
+
 /* ===== Mặt tiền 3D (mat-tien.js, 22/12/2026): cảnh 3D thay hình vẽ; mọi thẻ nằm dưới lòng đường để không che biển hiệu ===== */
 #mat3d{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .35s;touch-action:manipulation;outline:none}
 .mt3d #mat3d{opacity:1}

@@ -1,9 +1,9 @@
 {
-  "app.js": "mb38",
+  "app.js": "mb39",
   "m45.js": "19",
   "ngu-canh.js": "1",
   "notifications-bell.js": "url1",
-  "map3d.js": "3",
+  "map3d.js": "4",
   "mat-tien.js": "3",
   "quy.js": "9",
   "ca.js": "4",
@@ -11,5 +11,5 @@
   "tt-access.js": "18",
   "tutor-floating.js": "tt2",
   "auth-header.js": "url1",
-  "style.css": "mb39"
+  "style.css": "mb40"
 }

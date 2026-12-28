@@ -4051,7 +4051,7 @@ function pStop(){ if(pRaf){ cancelAnimationFrame(pRaf); pRaf = null; } for(const
 /* scale the whole scene so it always fits the viewport (map is 900×700) */
 function fitMap(){
   if(!document.body.classList.contains('view-map')) return;
-  pMap.style.transform = 'none';
+  pMap.style.transform = 'none'; pMap.style.marginTop = pMap.style.marginLeft = '0px';   // lề trái auto sẽ đẩy lệch sơ đồ sang phải khi cửa sổ hẹp
   const topY = pMap.getBoundingClientRect().top;
   const availH = window.innerHeight - topY - 12;   // req #164 (phản hồi): nút hành động giờ nổi đè lên sơ đồ, không còn chiếm hàng riêng bên dưới
   const availW = (mapStage.clientWidth || window.innerWidth) - 6;
@@ -4070,7 +4070,13 @@ function fitMap(){
   const guideW = sideBySide ? 66 : 0;
   // req #156: trước đây chặn ở 1 nên màn hình rộng vẫn hiện sơ đồ bé tí. Cho
   // phóng to tới 1,7 lần để lấp khung, vẫn giữ đúng tỉ lệ (không méo).
-  mapScale = Math.max(0.3, Math.min(1.4, (availW - legendW - guideW)/P_W, availH/P_H));
+  // 28/12: sơ đồ 3D chừa HEAD_V phía trên cho hàng cây sau nhà; màn cao thì chừa thêm một dải đường phía dưới.
+  // Màn rất lớn (hay trình duyệt đang thu nhỏ) thì phóng theo màn, không chặn ở 1,4 kẻo nhà thuốc bé và dồn lên mép trên.
+  const la3d = mapStage.classList.contains('m3d');
+  const headV = la3d ? 96 : 0, footV = la3d && sideBySide ? Math.max(0, Math.min(150, (availH - 800) / 4)) : 0;
+  mapScale = Math.max(la3d ? 0.2 : 0.3, Math.min(la3d ? 4 : 1.4, (availW - legendW - guideW)/P_W, availH/(P_H + headV + footV)));
+  const padTop = headV * mapScale + (la3d && sideBySide ? Math.max(0, availH - (P_H + headV + footV) * mapScale) * .4 : 0);
+  pMap.style.marginTop = padTop + 'px';
   pMap.style.transform = 'scale(' + mapScale + ')';
   pMap.style.width = P_W + 'px'; pMap.style.height = P_H + 'px';
   // req (tối ưu mobile): 2 dòng dưới đây (bù bề ngang + ép chiều cao khung)
@@ -4082,7 +4088,7 @@ function fitMap(){
   if(sideBySide){
     pMap.style.marginRight = (P_W * mapScale - P_W) + 'px';   // transform không đổi layout → bù bề ngang
     pMap.style.marginBottom = '0px';
-    mapStage.style.height = (P_H * mapScale) + 'px';
+    mapStage.style.height = (P_H * mapScale + padTop) + 'px';
     // req #246 (phản hồi): bảng bên bung ra nằm TRONG phần trống hai bên sơ đồ (không chèn vào sơ đồ) khi màn đủ rộng
     try{
       const sr = mapStage.getBoundingClientRect(), mr = pMap.getBoundingClientRect();
