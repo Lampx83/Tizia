@@ -71,6 +71,18 @@ export const HTML = `
     </div>
     <div id="vaMsg" class="msg"></div>
   </div>
+
+  <div class="card" id="dgv">
+    <h2>6) Đồng giảng viên</h2>
+    <p class="mut" id="dgvInfo">Người được thêm dùng được mọi mục trên trang này: danh sách lớp, kết quả, góp ý, xem với tư cách sinh viên. Họ phải <b>đăng nhập Tizia bằng Google</b> đúng email được thêm.</p>
+    <form class="row" id="dgvForm" hidden>
+      <input type="email" id="dgvEmail" placeholder="Email Google, ví dụ ten@gmail.com" aria-label="Email Google của đồng giảng viên" maxlength="200" autocomplete="off" required>
+      <input type="text" id="dgvName" placeholder="Họ tên (không bắt buộc)" aria-label="Họ tên" maxlength="80" autocomplete="off">
+      <button id="dgvAdd">Thêm</button>
+    </form>
+    <div id="dgvMsg" class="msg" role="status"></div>
+    <div class="scroll" id="dgvBox" hidden style="margin-top:10px;max-height:300px"><table><thead><tr><th>Email</th><th>Họ tên</th><th>Tình trạng</th><th>Ngày thêm</th><th></th></tr></thead><tbody id="dgvTb"></tbody></table></div>
+  </div>
   </div>
 </div>
 <dialog id="dlg"><div class="dh"><b id="dt"></b><button class="ghost" onclick="dlg.close()">Đóng</button></div><div class="db"><table><thead><tr><th>Thời điểm</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody id="dbody"></tbody></table></div></dialog>

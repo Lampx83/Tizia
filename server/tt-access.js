@@ -20,7 +20,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { db } from './db.js';
 import { gradeMission, TIER_RULE } from './tt-grade.js';
-import { isTtManager } from './tt-manager.js';
+import { isTtChief, isTtManager, cleanEmail, emailKey, MANAGER_EMAILS } from './tt-manager.js';
 
 const now = () => Date.now();
 // Phiên bản các file của trang nhà thuốc (public/js/tu-thuoc/phien-ban.json, trang Next cũng đọc file này để gắn ?v=). Trang đang mở trong Messenger / Zalo có thể nằm trong bộ nhớ nhiều giờ
@@ -46,12 +46,17 @@ const SESSION_MS = 12 * 60 * 60 * 1000;
 // Quyền quản lý: admin | tên đăng nhập trong TT_MANAGER_USERS | email Google đã xác minh trong TT_MANAGER_EMAILS (xem tt-manager.js).
 const lookupVerifiedEmails = async (uid) =>
   (await db.prepare(`SELECT email FROM oauth_identities WHERE user_id = ? AND provider = 'google' AND email IS NOT NULL`).all(uid)).map((r) => r.email);
+// Chưa có bảng (bản cài mới chưa chạy schema) thì coi như chưa có đồng giảng viên nào, quản lý chính vẫn vào được.
+const lookupCoTeacherEmails = async () =>
+  (await db.prepare(`SELECT email FROM tt_dong_giang_vien WHERE removed_at IS NULL`).all().catch(() => [])).map((r) => r.email);
 async function isManager(req) {
   if (!req.user) return false;
-  if (req._ttMgr === undefined) req._ttMgr = await isTtManager(req.user, { lookupVerifiedEmails }).catch(() => false);
+  if (req._ttMgr === undefined) req._ttMgr = await isTtManager(req.user, { lookupVerifiedEmails, lookupCoTeacherEmails }).catch(() => false);
   return req._ttMgr;
 }
 const requireManager = async (req, res, next) => (await isManager(req)) ? next() : res.status(403).json({ error: 'Cần quyền giảng viên quản lý.' });
+const isChief = async (req) => !!req.user && isTtChief(req.user, { lookupVerifiedEmails }).catch(() => false);
+const requireChief = async (req, res, next) => (await isChief(req)) ? next() : res.status(403).json({ error: 'Chỉ giảng viên quản lý chính được thêm hoặc gỡ đồng giảng viên.' });
 const userRef = (req) => req.user?.player_name || req.user?.username || null;
 
 const getSess = db.prepare(`SELECT * FROM tt_session WHERE id = ?`);
@@ -280,6 +285,35 @@ export function attachTtAccess(r) {
   // Giảng viên xem trang Nhà thuốc "với tư cách" một sinh viên (để hỗ trợ/kiểm tra những gì sinh viên đó thấy).
   // Phiên loại 'student_view': thấy đúng như sinh viên (tên, lớp → nhiệm vụ mở theo lớp, cửa vẫn khoá) nhưng nhật ký ghi dưới mã GV_QL của
   // giảng viên, KHÔNG ghi vào mã của sinh viên → không làm sai số liệu phân tích của sinh viên đó.
+  // 28/12/2026 (thầy Lâm): cô quản lý tự thêm, gỡ đồng giảng viên bằng email. Gỡ chỉ đánh dấu removed_at, không xoá dòng.
+  r.get('/api/tt/manage/co-teachers', requireManager, async (req, res) => {
+    try {
+      const rows = await db.prepare(`SELECT id, email, full_name, added_by, created_at t FROM tt_dong_giang_vien WHERE removed_at IS NULL ORDER BY created_at DESC`).all();
+      const daVao = rows.length ? new Set((await db.prepare(`SELECT email FROM oauth_identities WHERE provider = 'google' AND email IS NOT NULL`).all()).map((x) => emailKey(x.email))) : new Set();
+      res.set('Cache-Control', 'no-store').json({ canEdit: await isChief(req), rows: rows.map((x) => ({ id: Number(x.id), email: x.email, name: x.full_name || '', by: x.added_by || '', t: Number(x.t), joined: daVao.has(emailKey(x.email)) })) });
+    } catch (e) { console.error('[tt] co-teachers:', e.message); res.status(500).json({ error: 'Chưa tải được danh sách đồng giảng viên.' }); }
+  });
+  r.post('/api/tt/manage/co-teachers', requireChief, J, async (req, res) => {
+    try {
+      const email = cleanEmail(req.body?.email), key = emailKey(email), name = clean(req.body?.name, 80);
+      if (!email) return res.status(400).json({ error: 'Email chưa đúng. Ví dụ: ten@gmail.com' });
+      if (MANAGER_EMAILS.some((e) => emailKey(e) === key)) return res.status(409).json({ error: 'Email này đã là giảng viên quản lý chính.' });
+      const cu = await db.prepare(`SELECT removed_at FROM tt_dong_giang_vien WHERE email_key = ?`).get(key);
+      if (cu && cu.removed_at == null) return res.status(409).json({ error: 'Email này đã có trong danh sách.' });
+      if (Number((await db.prepare(`SELECT COUNT(*) n FROM tt_dong_giang_vien WHERE removed_at IS NULL`).get())?.n || 0) >= 50) return res.status(400).json({ error: 'Danh sách đã đủ 50 người. Gỡ bớt trước khi thêm.' });
+      await db.prepare(`INSERT INTO tt_dong_giang_vien (email_key, email, full_name, added_by, created_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (email_key) DO UPDATE SET email = EXCLUDED.email, full_name = EXCLUDED.full_name, added_by = EXCLUDED.added_by, created_at = EXCLUDED.created_at, removed_at = NULL, removed_by = NULL`)
+        .run(key, email, name || null, userRef(req), now());
+      res.json({ ok: true, email });
+    } catch (e) { console.error('[tt] co-teacher add:', e.message); res.status(500).json({ error: 'Chưa thêm được, thử lại sau.' }); }
+  });
+  r.delete('/api/tt/manage/co-teachers/:id', requireChief, async (req, res) => {
+    try {
+      const id = Number(req.params.id); if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: 'Không tìm thấy người này.' });
+      await db.prepare(`UPDATE tt_dong_giang_vien SET removed_at = ?, removed_by = ? WHERE id = ? AND removed_at IS NULL`).run(now(), userRef(req), id);
+      res.json({ ok: true });
+    } catch (e) { console.error('[tt] co-teacher remove:', e.message); res.status(500).json({ error: 'Chưa gỡ được, thử lại sau.' }); }
+  });
   r.post('/api/tt/manage/impersonate', requireManager, J, async (req, res) => {
     try {
       const code = clean(req.body?.code, 40).toUpperCase().replace(/\s+/g, '');

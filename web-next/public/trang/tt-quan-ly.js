@@ -182,4 +182,32 @@ $('fbCsv').addEventListener('click',()=>{
   const lines=['Thời điểm,Mã,Họ tên,Lớp,Loại,Nhiệm vụ,Nội dung,Trạng thái,Ghi chú GV,Trả lời học viên,Đang ở nhiệm vụ,Bước',...fbList().map(x=>[when(x.t),x.code,x.name,x.cls,fb.cats[x.category]||x.category,x.mission?'NV'+x.mission:'Chung',x.message,fb.statuses[x.status]||x.status,x.note,x.reply,x.context&&x.context.mission||'',x.context&&x.context.step||''].map(q).join(','))];
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'})); a.download='gop-y-mo-phong-nha-thuoc.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
-loadAll().then(loadViewAs).then(loadFb);
+// ---- 6) đồng giảng viên ----
+async function loadDgv(){
+  try{
+    const d=await api('/api/tt/manage/co-teachers');
+    $('dgvForm').hidden=!d.canEdit;
+    if(!d.canEdit) $('dgvInfo').textContent='Danh sách đồng giảng viên của trang này. Chỉ giảng viên quản lý chính thêm hoặc gỡ được.';
+    $('dgvBox').hidden=!d.rows.length;
+    $('dgvTb').innerHTML=d.rows.map(x=>`<tr><td>${esc(x.email)}</td><td>${esc(x.name||'')}</td><td>${x.joined?'<span class="pill teacher">Đã đăng nhập</span>':'<span class="pill test">Chưa đăng nhập</span>'}</td><td>${esc(new Date(x.t).toLocaleDateString('vi-VN'))}</td><td>${d.canEdit?`<button type="button" class="ghost" data-go="${x.id}" data-em="${esc(x.email)}">Gỡ</button>`:''}</td></tr>`).join('');
+  }catch(e){ $('dgvMsg').className='msg err'; $('dgvMsg').textContent=e.message; }
+}
+$('dgvForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const email=$('dgvEmail').value.trim(); if(!email)return;
+  $('dgvAdd').disabled=true;
+  try{
+    const d=await api('/api/tt/manage/co-teachers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,name:$('dgvName').value})});
+    $('dgvEmail').value=$('dgvName').value='';
+    $('dgvMsg').className='msg ok'; $('dgvMsg').textContent='Đã thêm '+d.email+'. Cô nhắn người đó: vào tizia.vn, đăng nhập bằng Google đúng email này, rồi mở tizia.vn/tt-quan-ly.';
+    await loadDgv();
+  }catch(err){ $('dgvMsg').className='msg err'; $('dgvMsg').textContent=err.message; }
+  $('dgvAdd').disabled=false;
+});
+$('dgvTb').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-go]'); if(!b)return;
+  if(!confirm('Gỡ quyền đồng giảng viên của '+b.dataset.em+'? Người này sẽ không vào được trang quản lý nữa.'))return;
+  b.disabled=true;
+  try{ await api('/api/tt/manage/co-teachers/'+b.dataset.go,{method:'DELETE'}); $('dgvMsg').className='msg ok'; $('dgvMsg').textContent='Đã gỡ '+b.dataset.em+'.'; await loadDgv(); }
+  catch(err){ b.disabled=false; $('dgvMsg').className='msg err'; $('dgvMsg').textContent=err.message; }
+});
+loadAll().then(loadViewAs).then(loadFb).then(loadDgv);
