@@ -23,6 +23,8 @@ export const LUAT = [
   ['adn', 'khtn sinh-hoc', [9, 12], /\bADN\b|\bDNA\b/],
   ['te-bao', 'khtn sinh-hoc', [6, 12], /tế bào — đơn vị|tế bào nhân thực|nhân tế bào|ti thể|lưới nội chất/i],
   ['kinh-hien-vi', 'khtn', [6, 6], /kính hiển vi/i],
+  ['mang-te-bao', 'sinh-hoc', [10, 12], /màng sinh chất|vận chuyển (thụ|chủ) động/i],
+  ['xung-than-kinh', 'khtn sinh-hoc', [8, 12], /hệ thần kinh|nơron|cảm ứng ở động vật/i],
   ['nhuom-gram', 'sinh-hoc', [10, 12], /tế bào nhân sơ|vi sinh vật — khái niệm/i],
   ['tim-dap', KH, [3, 12], /hệ tuần hoàn|tuần hoàn máu|tuần hoàn — tim/i, /nhóm máu/i],
   ['giai-phau', KH, [2, 8], /cơ thể người|bộ máy (hô hấp|tiêu hoá)|hệ (tiêu hoá|hô hấp|bài tiết)|tiêu hoá thức ăn|hệ cơ quan/i, /bệnh/i],
@@ -41,6 +43,7 @@ export const LUAT = [
   ['dong-co-dien', 'khtn vat-ly cong-nghe', [8, 12], /động cơ điện|lực từ/i],
   ['bien-ap', 'khtn vat-ly cong-nghe', [9, 12], /máy biến áp|biến thế|truyền tải điện/i],
   ['song-dien-tu', 'vat-ly', [11, 12], /sóng điện từ/i],
+  ['thau-kinh', 'khtn vat-ly', [7, 12], /định luật phản xạ|gương phẳng|thấu kính/i],
   ['khuc-xa', 'khtn vat-ly', [9, 11], /khúc xạ|thấu kính — khái niệm/i],
   ['the-chat', 'khoa-hoc khtn vat-ly', [4, 10], /ba thể|nóng chảy|bay hơi|cấu tạo chất/i],
   // Hoá học
@@ -48,6 +51,7 @@ export const LUAT = [
   ['phan-tu', 'khtn hoa-hoc', [7, 11], /phân tử — đơn chất|liên kết hoá học sơ đẳng|liên kết cộng hoá trị|metan|etilen|benzen(?! và|\))|· ankan|· anken|rượu etylic/i],
   ['lab-hoa-ao', 'khoa-hoc khtn hoa-hoc', [5, 12], /acid \(axit\)|bazơ \(base\)|muối — tính chất|phản ứng hoá học — khái niệm|sự biến đổi hoá học|axit - bazơ - muối|nhận biết một số chất vô cơ|kim loại — tính chất/i],
   ['L2-1-titration', 'hoa-hoc', [11, 11], /\bpH\b/],
+  ['kim-loai', 'khtn hoa-hoc', [8, 12], /kim loại — tính chất|dãy hoạt động hoá học|đại cương kim loại|kim loại kiềm|ôn tập kim loại/i],
   ['pin-galvani', 'khtn hoa-hoc', [9, 12], /ăn mòn kim loại|dãy điện hoá|dãy hoạt động hoá học/i],
   // Trái Đất, lịch sử
   ['trai-dat', 'tnxh khtn lich-su-dia dia-ly', [1, 10], /các mùa|bốn mùa|ngày và đêm|ngày – đêm|vận động quanh mặt trời|mặt trời mọc|mặt trời và ban ngày|trái đất hình cầu/i],

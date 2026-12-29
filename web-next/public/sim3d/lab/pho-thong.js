@@ -36,3 +36,9 @@ export function bienDoDay(x, { L, f, v, al, Y }) { const k = 2 * PI * f / v, s =
 /** Pha của điểm x trên dây so với đầu rung. */
 export function phaDay(x, { L, f, v, al }) { const k = 2 * PI * f / v, g = (u) => Math.atan2(-cos(k * u) * sinh(al * u), sin(k * u) * cosh(al * u)); return g(L - x) - g(L); }
 export const tocDoDay = (luc, mu) => sqrt(luc / mu);
+
+// ── quang hình ── d, d′, f cùng đơn vị; ảnh thật d′ > 0, ảnh ảo d′ < 0; thấu kính phân kì f < 0
+export const viTriAnh = (d, f) => (Math.abs(d - f) < 1e-9 ? Infinity : d * f / (d - f));
+export const doPhongDai = (d, f) => -viTriAnh(d, f) / d;
+/** Đường kính vệt nhoè trên màn đặt cách thấu kính s, kính rộng D. */
+export const vetNhoe = (D, d, f, s) => { const v = viTriAnh(d, f); return Number.isFinite(v) ? D * Math.abs(s - v) / Math.abs(v) : D; };

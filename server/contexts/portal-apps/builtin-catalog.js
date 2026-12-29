@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-30-v21-vat-li-pho-thong';
+export const CATALOG_VERSION = '2026-12-30-v22-khoa-hoc-tu-nhien';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -336,6 +336,18 @@ export const BUILTIN_APPS = [
   { alias: 'tn-song-co', name: 'Sóng nước và sóng dừng', icon: '🌊',
     description: 'Tạo sóng trên mặt nước, cho hai nguồn giao thoa, cho sóng qua khe và tìm sóng dừng trên sợi dây.',
     target_url: '/thi-nghiem/song-co', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-kim-loai', name: 'Kim loại phản ứng', icon: '🔥',
+    description: 'Thả năm kim loại vào nước, axit, dung dịch muối rồi so xem kim loại nào mạnh hơn; đốt muối xem màu ngọn lửa.',
+    target_url: '/thi-nghiem/kim-loai', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-thau-kinh', name: 'Thấu kính và gương phẳng', icon: '🔍',
+    description: 'Dời nến và màn để hứng ảnh rõ nét, đo tiêu cự, tìm ảnh ảo trong gương bằng cây nến thứ hai.',
+    target_url: '/thi-nghiem/thau-kinh', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-mang-te-bao', name: 'Vận chuyển qua màng tế bào', icon: '🫧',
+    description: 'Xem oxygen, glucose, ion đi qua màng; thả hồng cầu và tế bào lá vào nước muối xem co lại hay vỡ.',
+    target_url: '/thi-nghiem/mang-te-bao', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-xung-than-kinh', name: 'Nơron và xung thần kinh', icon: '⚡',
+    description: 'Kích thích nơron, đo điện thế màng, so tốc độ khi có bao myelin và theo dõi tin truyền qua xináp.',
+    target_url: '/thi-nghiem/xung-than-kinh', category: 'lab', domain: 'highschool' },
   { alias: 'tn-sac-khong-day', name: 'Sạc không dây', icon: '🔋',
     description: 'Đặt điện thoại lên đế sạc, nhìn từ trường xuyên qua hai cuộn dây và bóc từng lớp linh kiện.',
     target_url: '/thi-nghiem/sac-khong-day', category: 'lab', domain: 'it' },
