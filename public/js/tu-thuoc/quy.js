@@ -22,6 +22,7 @@
   const CLS = [['rx', 'Tủ thuốc kê đơn'], ['otc', 'Tủ thuốc không kê đơn']];
   const fmt = n => Math.round(n).toLocaleString('vi-VN') + ' đ';
   const H = s => esc(String(s == null ? '' : s));
+  const CK = DM2 ? 'cabs2' : 'cabs';   // số nhóm đã mở, đếm riêng cho từng danh mục thuốc; tiền, bậc nghề dùng chung
   const cabPrice = k => 20000 + Math.max(0, k - 3) * 10000;   // giá tủ thứ k (k ≥ 3): 20.000 đ, 30.000 đ, …
 
   /* ---------- danh sách tủ theo nhóm dược lý (như app.js dựng tủ: 20 thuốc/tủ, bỏ thuốc kiểm soát đặc biệt) ---------- */
@@ -30,17 +31,18 @@
     if(CABS[cls]) return CABS[cls];
     const groups = [], by = {};
     allRecords.filter(r => r['Tên hoạt chất'] && !ksdbKind(r) && drugClass(r) === cls).forEach(r => {
-      const k = (r['Nhóm dược lý'] || '').trim() || r['Tên Bài'];
+      const k = nhomMo(r);
       if(!by[k]){ by[k] = { topic: k, items: [] }; groups.push(by[k]); }
       by[k].items.push(r);
     });
     const out = [];
-    groups.forEach(g => { const n = Math.ceil(g.items.length / 20); for(let i = 0; i < n; i++) out.push({ topic: g.topic, part: n > 1 ? ` (${i + 1}/${n})` : '', items: g.items.slice(i * 20, i * 20 + 20) }); });
+    if(DM2) groups.forEach(g => out.push({ topic: `${g.topic}: ${[...new Set(g.items.map(theCua))].join(', ')}`, part: '', items: g.items }));
+    else groups.forEach(g => { const n = Math.ceil(g.items.length / 20); for(let i = 0; i < n; i++) out.push({ topic: g.topic, part: n > 1 ? ` (${i + 1}/${n})` : '', items: g.items.slice(i * 20, i * 20 + 20) }); });
     return (CABS[cls] = out);
   }
   const groupName = r => ((r['Nhóm dược lý'] || '').trim() || r['Tên Bài'] || '').replace(/\s+/g, ' ');
   // "THUỐC TÁC DỤNG TRÊN TKTV-TKTW" → "Thuốc tác dụng trên TKTV-TKTW": hạ chữ thường, giữ từ viết tắt (có số hoặc gạch nối)
-  const nice = t => { const w = String(t || '').split(' ').map(x => /\d|^[A-Z]+-[A-Z]+$/.test(x) ? x : x.toLowerCase()).join(' '); return w.charAt(0).toUpperCase() + w.slice(1); };
+  const nice = t => { if(DM2) return String(t || ''); const w = String(t || '').split(' ').map(x => /\d|^[A-Z]+-[A-Z]+$/.test(x) ? x : x.toLowerCase()).join(' '); return w.charAt(0).toUpperCase() + w.slice(1); };
   const nameOf = r => r['Tên hoạt chất'];   // tên biệt dược (req #249), không dùng tên mẫu cũ _gen
 
   /* ---------- trạng thái ---------- */
@@ -55,13 +57,14 @@
   }
   function norm(x){
     const s = Object.assign(blank(), x || {});
-    if(!s.cabs || typeof s.cabs !== 'object') s.cabs = migrateCabs();
-    CLS.forEach(([k]) => { s.cabs[k] = Math.max(Math.min(2, cabList(k).length), Math.min(cabList(k).length, Number(s.cabs[k]) || 0)); });
+    if(!s[CK] || typeof s[CK] !== 'object') s[CK] = xem ? { rx: xem.tu, otc: xem.tu } : DM2 ? { rx: 2, otc: 2 } : migrateCabs();
+    CLS.forEach(([k]) => { s[CK][k] = Math.max(Math.min(2, cabList(k).length), Math.min(cabList(k).length, Number(s[CK][k]) || 0)); });
     s.bal = Math.max(0, Number(s.bal) || 0); s.earned = Math.max(s.bal, Number(s.earned) || 0);
     s.cards = s.cards || {}; s.runs = s.runs || {};
     s.rankIdx = rankIdxOf(s.earned); s.rankName = RANKS[s.rankIdx][2];
     return s;
   }
+  const daThuoc = () => Object.keys(st.cards).filter(k => k.startsWith('NT mô phỏng|') === DM2).length;   // thẻ của danh mục đang mở
   const lsKey = () => PFX + (code || 'khach');
   /* 28/12/2026 (thầy Lâm): giảng viên vào xem thử ở bất kỳ bậc nào. Khi xem thử, quỹ là một bản TẠM giữ trong
      trình duyệt, không ghi vào quỹ thật của giảng viên, không gửi lên máy chủ. Bậc đã chọn được GIỮ NGUYÊN (đổi màn, tải lại, mở thẻ mới, làm xong
@@ -73,7 +76,7 @@
     if(!o){ xem = null; try{ localStorage.removeItem(XEM); }catch(e){} ready = false; start(nguoi); return; }
     const cards = st.cards, r = RANKS[o.nghe] || RANKS[0];
     xem = { lv: o.lv, tu: o.tu, nghe: o.nghe };
-    st = norm({ v: 1, bal: r[0], earned: r[0], cabs: { rx: o.tu, otc: o.tu }, cards: Object.assign({}, cards) });
+    st = norm({ v: 1, bal: r[0], earned: r[0], [CK]: { rx: o.tu, otc: o.tu }, cards: Object.assign({}, cards) });
     saveLocal(); afterChange();
   }
   function saveLocal(){ if(xem){ try{ localStorage.setItem(XEM, JSON.stringify(Object.assign({ ai: code }, xem, { st }))); }catch(e){} return; } try{ localStorage.setItem(lsKey(), JSON.stringify(st)); }catch(e){} }
@@ -236,7 +239,7 @@
     const r = document.getElementById('quyRank'); if(r) r.textContent = I.rankIco + ' ' + I.rankName + (xem ? ' · xem bậc ' + xem.lv : '');
     const bar = document.getElementById('quyBar'); if(bar) bar.style.width = I.pct + '%';
     // giá tủ rẻ nhất có thể mua ngay → nút "Mua thêm tủ" ghi giá, sáng lên khi đủ tiền
-    const nxt = CLS.map(([k]) => st.cabs[k] < cabList(k).length ? cabPrice(st.cabs[k] + 1) : Infinity), price = Math.min(...nxt);
+    const nxt = CLS.map(([k]) => st[CK][k] < cabList(k).length ? cabPrice(st[CK][k] + 1) : Infinity), price = Math.min(...nxt);
     const bb = document.getElementById('quyBuyBtn');
     if(bb){
       const t = isFinite(price) ? `🗄️ Mở nhóm mới · ${fmt(price)}` : '🗄️ Đã mở đủ nhóm';
@@ -244,23 +247,23 @@
       bb.classList.toggle('can', isFinite(price) && st.bal >= price);
     }
     const ab = document.getElementById('quyAlbBtn');
-    if(ab){ const t = `📚 Thẻ thuốc ${Object.keys(st.cards).length}/${unlockedRecs().length}`; if(ab.textContent !== t) ab.textContent = t; }
+    if(ab){ const t = `📚 Thẻ thuốc ${daThuoc()}/${unlockedRecs().length}`; if(ab.textContent !== t) ab.textContent = t; }
   }
 
   /* ---------- thẻ trong khung Hướng dẫn (thay thanh "Mức độ") ---------- */
   function levelHtml(){   // (không dùng nữa — ví và nút mua chỉ ở #quyPill)
     const I = info();
-    const learned = Object.keys(st.cards).length, total = unlockedRecs().length;
+    const learned = daThuoc(), total = unlockedRecs().length;
     setTimeout(() => {
       const lv = document.getElementById('quyLvBox'); if(!lv) return;
-      lv.dataset.quy = JSON.stringify([st.bal, st.earned, st.cabs, Object.keys(st.cards).length]);
+      lv.dataset.quy = JSON.stringify([st.bal, st.earned, st[CK], daThuoc()]);
       lv.querySelectorAll('[data-quy]').forEach(b => b.onclick = () => b.dataset.quy === 'album' ? openAlbum() : openPanel());
     }, 0);
     return `<div class="quy-lv">
       <div class="ql-r"><b>${I.rankIco} ${H(I.rankName)}</b><span>💰 ${fmt(st.bal)}</span></div>
       <div class="ql-bar"><i style="width:${I.pct}%"></i></div>
       <div class="ql-s">${I.next ? `Còn ${fmt(I.need)} nữa lên <b>${H(I.next)}</b>` : 'Đã đạt bậc cao nhất'} · mỗi thao tác đúng đều được thưởng</div>
-      <div class="ql-s">🗄️ Kê đơn ${st.cabs.rx}/${cabList('rx').length} nhóm · Không kê đơn ${st.cabs.otc}/${cabList('otc').length} nhóm · 📚 Đã thuộc ${learned}/${total} thẻ</div>
+      <div class="ql-s">🗄️ Kê đơn ${st[CK].rx}/${cabList('rx').length} nhóm · Không kê đơn ${st[CK].otc}/${cabList('otc').length} nhóm · 📚 Đã thuộc ${learned}/${total} thẻ</div>
       <div class="ql-btns"><button type="button" data-quy="shop">🗄️ Mở nhóm thuốc</button><button type="button" data-quy="album">📚 Album thẻ thuốc</button></div></div>`;
   }
 
@@ -283,7 +286,7 @@
     const I = info();
     const ladder = RANKS.map((r, i) => `<li class="${i < I.idx ? 'done' : i === I.idx ? 'cur' : ''}" title="${H(r[2])} — từ ${fmt(r[0])} tổng tiền đã kiếm"><span>${r[1]}</span><small>${H(r[2])}</small></li>`).join('');
     const shop = CLS.map(([k, nm]) => {
-      const list = cabList(k), have = st.cabs[k];
+      const list = cabList(k), have = st[CK][k];
       if(have >= list.length) return `<div class="qs-cab"><h4>${nm}</h4><p>Đã mở đủ <b>${have}/${list.length}</b> nhóm. 🎉</p></div>`;
       const nx = list[have], price = cabPrice(have + 1), can = st.bal >= price;
       return `<div class="qs-cab"><h4>${nm} <small>đang có ${have}/${list.length} nhóm</small></h4>
@@ -300,17 +303,17 @@
       <h4 class="qp-h">🗄️ Mở thêm nhóm thuốc</h4>
       <p class="qp-note">Mỗi nhóm mới đưa thêm thuốc lên tủ và vào danh mục của các nhiệm vụ (nhiệm vụ rộng và khó hơn) và cho thẻ thuốc mới để học.</p>
       <div class="qs-cabs">${shop}</div>
-      <div class="qp-foot"><button type="button" class="qs-album">📚 Album thẻ thuốc (${Object.keys(st.cards).length}/${unlockedRecs().length} đã thuộc)</button>
+      <div class="qp-foot"><button type="button" class="qs-album">📚 Album thẻ thuốc (${daThuoc()}/${unlockedRecs().length} đã thuộc)</button>
         <small>Mỗi thao tác đúng được thưởng tiền. Làm sai chỉ được nhắc, không bị trừ tiền. Mở nhóm không làm giảm bậc nghề.</small></div>`);
     body.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => buy(b.dataset.buy, b)));
     body.querySelector('.qs-album').addEventListener('click', openAlbum);
   }
   function buy(k, btn){
-    const list = cabList(k), have = st.cabs[k];
+    const list = cabList(k), have = st[CK][k];
     if(have >= list.length) return;
     const price = cabPrice(have + 1); if(st.bal < price) return;
     const nx = list[have];
-    st.bal -= price; st.cabs[k] = have + 1; save();
+    st.bal -= price; st[CK][k] = have + 1; save();
     try{ window.TT && window.TT.log && window.TT.log('quy_buy', { cls: k, cab: have + 1, price }); }catch(e){}
     afterChange(); openPanel();
     const body = document.querySelector('#quyOv .qm-body');
@@ -325,14 +328,14 @@
   /* ---------- album thẻ thuốc ---------- */
   function unlockedRecs(cls){
     const out = [];
-    CLS.forEach(([k]) => { if(!cls || cls === k) cabList(k).slice(0, st.cabs[k]).forEach((c, i) => c.items.forEach(r => out.push(Object.assign({ _cab: i + 1, _cls: k }, { r })))); });
+    CLS.forEach(([k]) => { if(!cls || cls === k) cabList(k).slice(0, st[CK][k]).forEach((c, i) => c.items.forEach(r => out.push(Object.assign({ _cab: i + 1, _cls: k }, { r })))); });
     return out;
   }
   let albumCls = 'rx';
   function openAlbum(){
     if(!ready) return;
     const cards = unlockedRecs(albumCls);
-    const lockedN = cabList(albumCls).slice(st.cabs[albumCls]).reduce((s, c) => s + c.items.length, 0);
+    const lockedN = cabList(albumCls).slice(st[CK][albumCls]).reduce((s, c) => s + c.items.length, 0);
     const grid = cards.map(({ r }) => { const k = m1KeyOf(r), ok = !!st.cards[k];
       return `<button type="button" class="qa-card${ok ? ' ok' : ''}" data-k="${H(k)}">${m3Photo(r, 92)}<b>${H(nameOf(r))}</b><small class="qa-hl">${H(r['Hoạt chất, hàm lượng/nồng độ'] || '')}</small><small>${H(nice(groupName(r)))}</small><span class="qa-st">${ok ? '✅ Đã thuộc' : '📖 Chưa học'}</span></button>`; }).join('');
     const learned = cards.filter(({ r }) => st.cards[m1KeyOf(r)]).length;
@@ -365,7 +368,7 @@
     }
     // Câu hỏi: chỉ hỏi PHÂN NHÓM (thầy Lâm 08/12/2026): nhóm dược lý + kê đơn / không kê đơn
     const right = nice(groupName(r));
-    const others = shuf([...new Set(allRecords.filter(x => x['Tên hoạt chất'] && !ksdbKind(x)).map(x => nice(groupName(x))))].filter(g => g && g !== right)).slice(0, 3);
+    const others = shuf([...new Set(allRecords.filter(x => x['Tên hoạt chất'] && !ksdbKind(x)).map(x => nice(groupName(x))))].filter(g => g && g !== right && g !== r['Thẻ'])).slice(0, 3);
     const Q = [
       { q: 'Thuốc này thuộc nhóm dược lý nào?', a: right, o: shuf([right, ...others]) },
       { q: 'Sản phẩm này được xếp vào đâu?', a: !laThuoc(r) ? 'Kệ sản phẩm không phải là thuốc' : drugClass(r) === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn', o: ['Tủ thuốc kê đơn', 'Tủ thuốc không kê đơn', 'Kệ sản phẩm không phải là thuốc'] },
@@ -437,7 +440,7 @@
 
   window.QUY = {
     get ready(){ return ready; },
-    cabs: cls => ready ? st.cabs[cls] : 2,
+    cabs: cls => ready ? st[CK][cls] : 2,
     get xem(){ return xem; }, xemBac, bacNghe: RANKS.map(r => r[2]),
     info, levelHtml, reward: (a, l, at, kind) => reward(a, l, at, null, null, kind || 'bonus'),
     fmt, overlay,

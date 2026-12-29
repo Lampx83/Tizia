@@ -8,7 +8,7 @@ const goc = new URL('../../', import.meta.url);
 export function bangAnh() {
   const src = fs.readFileSync(new URL('public/js/tu-thuoc/app.js', goc), 'utf8');
   const lay = (tu, den) => { const i = src.indexOf(tu), j = src.indexOf(den, i); if (i < 0 || j < 0) throw new Error('không thấy ' + tu); return src.slice(i, j + den.length); };
-  const ma = [lay('const OTC_NAMES', ']);'), lay('const drugClass', '\n};'), lay('const PHOTO_SLUGS', ']);'), lay('const PHOTO_MISMATCH', ']);'), lay('function slugify', '\n}'),
+  const ma = ['const DM2 = false;', lay('const OTC_NAMES', ']);'), lay('const drugClass', '\n};'), lay('const PHOTO_SLUGS', ']);'), lay('const PHOTO_MISMATCH', ']);'), lay('function slugify', '\n}'),
     lay('const MO_PHONG', '\n')].join('\n');
   const f = new Function(ma + '; return { drugClass, PHOTO_SLUGS, PHOTO_MISMATCH, slugify, MO_PHONG };')();
   const out = {};

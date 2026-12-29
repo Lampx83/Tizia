@@ -4,10 +4,32 @@
 
 /* Danh mục thuốc nằm trong DB (collection "tu-thuoc-catalog"), nạp sẵn bởi <script src="/api/content/tu-thuoc-catalog/script.js">
    đặt ngay trước app.js. Mỗi phần tử là 1 dòng sheet, khoá = tiêu đề cột. Seed: public/js/scenarios/_data/tu-thuoc-catalog.js */
-const CATALOG = (window.__CONTENT__ && window.__CONTENT__['tu-thuoc-catalog']) || [];
+/* 29/12/2026 (thầy Lâm): hai danh mục, người học chọn ở bảng "Hướng dẫn luyện tập":
+   · Danh mục 1 — môn Dược lý (collection "tu-thuoc-catalog");
+   · Danh mục 2 — nhà thuốc mô phỏng của trường (collection "tu-thuoc-catalog-2", chỉ nạp khi đang chọn). Mỗi mặt hàng có Tủ, Ngăn thật
+     của phòng thực hành; tủ trên màn hình đi đúng thứ tự tủ và ngăn đó.
+   Nhiệm vụ đang làm dở được cất riêng theo từng danh mục; quỹ, số lượt đã luyện, chìa khoá dùng chung. */
+const LS_DM = 'tt:danh-muc', CATALOG_1 = (window.__CONTENT__ && window.__CONTENT__['tu-thuoc-catalog']) || [], CATALOG_2 = (window.__CONTENT__ && window.__CONTENT__['tu-thuoc-catalog-2']) || [];
+const dmChon = () => { try{ return localStorage.getItem(LS_DM) === '2' ? '2' : '1'; }catch(e){ return '1'; } };
+const DM2 = dmChon() === '2' && CATALOG_2.length > 0;
+/*DOI-DM*/
+function doiTienDo(kho, moi){   // kho = localStorage. Gán thuộc tính thay cho setItem để không bị tính là một thao tác của người học.
+  const cu = kho['tt:dm-dang-nap'] || '1'; if(cu === moi) return;
+  ['mission1','mission2','mission3','mission4','mission5','m1items','m1ksdb','so-nhap'].map(k => 'tu-thuoc-mo-phong:' + k).concat('tt:runs').forEach(k => {
+    const dang = kho[k], cat = kho['tt:dm' + moi + ':' + k];
+    if(dang === undefined) delete kho['tt:dm' + cu + ':' + k]; else kho['tt:dm' + cu + ':' + k] = dang;
+    if(cat === undefined) delete kho[k]; else kho[k] = cat;
+  });
+  kho['tt:dm-dang-nap'] = moi;
+}
+/*HET-DOI-DM*/
+try{ doiTienDo(localStorage, DM2 ? '2' : '1'); }catch(e){}
+window.addEventListener('storage', e => { if(e.key === LS_DM && e.newValue !== e.oldValue) location.reload(); });   // đổi danh mục ở thẻ khác
+if(dmChon() === '2' && !DM2) setTimeout(() => alert('Chưa tải được Danh mục 2, đang dùng tạm Danh mục 1. Tải lại trang để thử lại.'), 0);
+const CATALOG = DM2 ? CATALOG_2 : CATALOG_1;
 if(!CATALOG.length) setTimeout(()=>alert('Không tải được danh mục thuốc. Kiểm tra kết nối mạng rồi tải lại trang.'), 0);
 const allRecords = CATALOG.filter(r=>r['STT Buổi']).map(r=>{
-  const o={}; for(const k in r) if(k!=='id') o[k]=String(r[k]??'').trim();
+  const o={ 'Tên Bài':'', 'Đường dùng':'', 'Nước sản xuất':'' }; for(const k in r) if(k!=='id') o[k]=String(r[k]??'').trim();
   /* req #249 (phản hồi): tên hiển thị khắp trang = cột I "Tên thuốc chuẩn" (vd "Betaloc 50 H60v AstraZeneca"),
      không phải "Mẫu thuốc TH" (vd "Metoprolol vỉ"). Tên mẫu cũ giữ ở _gen làm KHOÁ (tiến độ đã lưu, ảnh, phân loại kê đơn). */
   o._gen = o['Tên hoạt chất'];
@@ -28,6 +50,7 @@ const TU_TEN = { rx:'Tủ thuốc kê đơn', otc:'Tủ thuốc không kê đơn
 const drugClass = rec => {
   const f = String(rec['Rx/OTC'] || '').trim().toLowerCase();
   if(f === 'rx' || f === 'otc') return f;
+  if(DM2) return 'kt';   // danh mục 2 ghi rõ loại của mọi mặt hàng: còn lại là sản phẩm không phải thuốc
   // Số đăng ký mới (12 số, đầu 893): ký tự thứ 5 = 1 là thuốc kê đơn, 0 là không kê đơn (Phụ lục V, Thông tư 12/2025/TT-BYT).
   const reg = String(rec['Số đăng ký'] || '').replace(/\s/g, '');
   if(/^893\d{9}$/.test(reg)) return reg[4] === '1' ? 'rx' : 'otc';
@@ -46,10 +69,13 @@ function ksdbKind(r){
 // req #235 (29/10): thuốc kiểm soát đặc biệt (cột KSĐB) KHÔNG nằm lẫn trong tủ theo nhóm dược lý nữa mà xếp vào
 // tủ riêng có khoá, mỗi loại một ngăn. 29/12/2026 (thầy Lâm): tủ này là một màn riêng (?tu=ks), không đứng chung dãy với tủ kê đơn — kể cả thuốc KSĐB không kê đơn (Terpin – codein).
 const KS_ORDER = ['narc','psy','pre','combo','toxic','banned'];
-const laThuoc = r => !/tpbvsk|thực phẩm|mỹ phẩm|thiết bị y tế/i.test(r['Rx/OTC'] || '');   // cột Rx/OTC của danh mục ghi rõ khi sản phẩm không phải thuốc
+const laThuoc = r => !/tpbvsk|thực phẩm|mỹ phẩm|thiết bị y tế|vật tư y tế|sản phẩm khác/i.test(r['Rx/OTC'] || '');   // cột Rx/OTC của danh mục ghi rõ khi sản phẩm không phải thuốc
 // 29/12/2026 (thầy Lâm): sản phẩm không phải là thuốc đứng ở kệ riêng (?tu=kt), không nằm trong tủ thuốc không kê đơn.
 // Ở màn không kê đơn vẫn tính chúng vào nhóm (units) để số thứ tự nhóm khớp với các nhóm người học đã mua, nhưng không bày.
 const records = allRecords.filter(rec => ksdbKind(rec) ? TU_MODE === 'ks' : TU_MODE === 'kt' ? !laThuoc(rec) : drugClass(rec) === TU_MODE);
+// Nhóm thuốc mở bằng Quỹ: danh mục 1 theo nhóm dược lý, tối đa 20 thuốc một nhóm; danh mục 2 mỗi ngăn thật là một nhóm.
+const nhomMo = r => DM2 ? `Tủ ${r['Tủ']} · Ngăn ${r['Ngăn']}` : (r['Nhóm dược lý'] || '').trim() || r['Tên Bài'];
+const NHOM_TOI_DA = DM2 ? Infinity : 20;
 const bayO = rec => TU_MODE !== 'otc' || laThuoc(rec);
 /* thuốc của nhiệm vụ đang nằm ở màn tủ nào */
 function noiDat(it){ const r = m1RecOf(it.key); return r && !ksdbKind(r) && !laThuoc(r) ? 'kt' : it.cabinet; }
@@ -68,7 +94,7 @@ const ksLast = r => ksdbKind(r) ? 1 + KS_ORDER.indexOf(ksdbKind(r)) : 0;
 records.slice().sort((a,b)=> ksLast(a) - ksLast(b)).forEach(rec=>{
   const kind = ksdbKind(rec);
   const key = kind ? `🔒 ${M3_KIND[kind]} · ngăn tủ kiểm soát đặc biệt (có khoá)`
-                   : ((rec['Nhóm dược lý']||'').trim() || rec['Tên Bài']);
+                   : nhomMo(rec);
   if(!byGroup[key]){
     byGroup[key] = { topic:key, items:[], buoiSet:new Set(), hue: hueForIndex(sessions.length), ks: !!kind };
     sessions.push(byGroup[key]);
@@ -88,9 +114,9 @@ const COLS = 4;
 const CAPACITY = 20; // 5 ngăn x 4 hộp
 const units = [];
 sessions.forEach(s=>{
-  const n = Math.max(1, Math.ceil(s.items.length / CAPACITY));
+  const n = Math.max(1, Math.ceil(s.items.length / NHOM_TOI_DA));
   for(let ci=0; ci<n; ci++){
-    const u = { idx: units.length, topic:s.topic, part: n>1 ? `(${ci+1}/${n})` : '', buoi:s.buoi, hue:s.hue, ks:s.ks, items:s.items.slice(ci*CAPACITY, (ci+1)*CAPACITY) };
+    const u = { idx: units.length, topic:s.topic, part: n>1 ? `(${ci+1}/${n})` : '', buoi:s.buoi, hue:s.hue, ks:s.ks, items: DM2 ? s.items : s.items.slice(ci*CAPACITY, (ci+1)*CAPACITY) };
     units.push(u); u.items.forEach(it=>{ it._unit = u; });
   }
 });
@@ -141,6 +167,22 @@ function gopTu(xs, maxNgan){
   xs.forEach(c => { const t = out[out.length-1]; if(t && t.loai === c.loai && t.ngan.length + c.ngan.length <= maxNgan) t.ngan = t.ngan.concat(c.ngan); else out.push(Object.assign({}, c)); });
   return out;
 }
+/* Danh mục 2: đi theo TỦ và NGĂN thật. ngan = [{ tu, ngan, items }] đúng thứ tự; g(it) = tên nhóm ghi trên biển.
+   Mỗi ngăn thật thành một tủ trên màn hình; ngăn quá dài thì tách đều thành (1/2), (2/2); các ngăn ngắn liền nhau của cùng một tủ thật
+   mà cộng lại vẫn vừa thì đứng chung. so = số ghi trên bảng hiệu, kiểu "tủ.ngăn" như trong bảng danh mục của nhà thuốc mô phỏng. */
+function xepNganThat(ngan, g, cot = 4, maxHang = 5){
+  const out = [];
+  ngan.forEach(n => {
+    const nhom = new Map(); n.items.forEach(it => { const k = g(it); if(!nhom.has(k)) nhom.set(k, []); nhom.get(k).push({ g: k, it }); });
+    const ds = [...nhom.values()].flat(); if(!ds.length) return;
+    const hang = chiaNgan(ds, Math.ceil(ds.length / cot) + nhom.size, cot, () => cot).map(([i, j]) => { const seg = []; ds.slice(i, j).forEach(d => { const t = seg[seg.length-1]; if(t && t.g === d.g) t.items.push(d.it); else seg.push({ g: d.g, items: [d.it] }); }); return seg; });
+    const phan = Math.ceil(hang.length / maxHang), truoc = out[out.length-1];
+    if(phan === 1 && truoc && truoc.tu === n.tu && !truoc.phan && truoc.ngan.length + hang.length <= maxHang){ truoc.ngan = truoc.ngan.concat(hang); truoc.den = n.ngan; return; }
+    for(let k = 0, d = 0; k < phan; k++){ const l = Math.ceil((hang.length - d) / (phan - k)); out.push({ tu: n.tu, tuNgan: n.ngan, den: n.ngan, phan: phan > 1 ? `${k + 1}/${phan}` : '', ngan: hang.slice(d, d + l) }); d += l; }
+  });
+  out.forEach(c => { c.so = c.tu + '.' + c.tuNgan + (c.den !== c.tuNgan ? '–' + c.den : ''); c.noi = `Tủ ${c.tu}, ngăn ${c.tuNgan}${c.den !== c.tuNgan ? '–' + c.den : ''}${c.phan ? ` (${c.phan})` : ''}`; });
+  return out;
+}
 /*HET-XEP-KE*/
 const KHONG_THUOC = r => /bổ sung/i.test(r['Rx/OTC']) ? 'THỰC PHẨM BỔ SUNG' : 'THỰC PHẨM BẢO VỆ SỨC KHOẺ';
 const SO_TU = TU_MODE === 'kt' ? [{ loai:'khac', nhom:[/./] }] : TU_MODE === 'ks' ? [
@@ -168,7 +210,21 @@ const TEN_GON = [[/phối hợp/i, 'Dạng phối hợp'], [/gây nghiện/i, 'G
 function tenGon(g){ const x = TEN_GON.find(([re]) => re.test(g)); return x ? x[1] : tenBien(g); }
 const cabinets = [];
 /* Xếp tủ từ các nhóm ĐÃ MỞ. Nhóm chưa mở không chiếm chỗ; hai tủ liền nhau cùng loại mà gộp vẫn vừa thì dồn làm một. */
+const THE_DU = { 'TPBVSK':'Thực phẩm bảo vệ sức khoẻ', 'Hô hấp - TMH':'Hô hấp, tai mũi họng', 'Mắt-Mũi-Tai':'Mắt, mũi, tai', 'Giảm đau - Hạ sốt':'Giảm đau, hạ sốt', 'Bổ máu - Tĩnh mạch':'Bổ máu, tĩnh mạch' };   // tên thẻ viết đủ để ghi trên biển
+const theCua = it => THE_DU[it['Thẻ']] || it['Thẻ'] || nhomMo(it);
+const mauNhom = it => { if(!DM2) return it._unit.hue; let h = 7; for(const c of theCua(it)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function xepLaiTu(moRoi){
+  if(DM2 && TU_MODE !== 'ks'){
+    units.forEach(u => u.items.forEach(it => { it._cabinetId = it._cabIdx = null; }));
+    cabinets.length = 0;
+    xepNganThat(units.map(u => ({ tu: u.items[0]['Tủ'], ngan: u.items[0]['Ngăn'], items: u.items.filter(moRoi) })), theCua, COLS, CAPACITY / COLS).forEach((c, i) => {
+      const gs = [...new Set(c.ngan.flatMap(ng => ng.map(sg => sg.g)))], id = 'tu-' + (i + 1), ten = gs.join(' · ') + (c.phan ? ` (${c.phan})` : '');
+      const cab = { id, ten, nhom: gs, loai: TU_MODE === 'kt' ? 'khac' : TU_MODE, ks: false, ngan: c.ngan, so: c.so, noi: c.noi, phim: c.tu + c.tuNgan, items: c.ngan.flatMap(ng => ng.flatMap(sg => sg.items)) };
+      cab.items.forEach(it => { it._cabinetId = id; it._cabIdx = i; it._cabinetLabel = `${c.noi}: ${it['Thẻ'] ? theCua(it) : ten}`; });
+      cabinets.push(cab);
+    });
+    return;
+  }
   const by = new Map(), them = (g, it) => { if(!by.has(g)) by.set(g, []); by.get(g).push(it); };
   units.forEach(u => u.items.forEach(it => { it._cabinetId = it._cabIdx = null; if(moRoi(it)) them(u.ks ? M3_KIND[ksdbKind(it)] : laThuoc(it) ? u.topic : KHONG_THUOC(it), it); }));
   const cuoi = c => c.loai === 'ks' || c.loai === 'khac' ? 1 : 0;   // tủ kiểm soát đặc biệt, kệ không phải thuốc luôn đứng cuối dãy
@@ -184,6 +240,7 @@ function xepLaiTu(moRoi){
 }
 /* tên nhóm trên biển: bỏ chữ "THUỐC" ở đầu cho gọn, viết hoa chữ đầu, giữ chữ viết tắt */
 function tenBien(g){
+  if(g !== g.toUpperCase()) return g.replace(/ - /g, ', ');   // đã viết thường sẵn (danh mục 2, tên loại KSĐB)
   const w = g.replace(/^THUỐC (?=(GIẢM|TÁC|KHÁNG|CHỐNG|ĐIỀU|TIM|TIÊU|HÔ) )/, '').split(' ').map(x => /\d|^[A-Z]+-[A-Z]+$|^TK/.test(x) || x !== x.toUpperCase() ? x : x.toLowerCase()).join(' ');
   return (w.charAt(0).toUpperCase() + w.slice(1)).replace(/ - /g, ', ').replace('steroid', 'steroid').replace('histamin h1', 'histamin H1');
 }
@@ -251,7 +308,11 @@ function slugify(name){
 const _recByDisp = new Map();
 allRecords.forEach(r => { if(r['Tên hoạt chất'] && !_recByDisp.has(r['Tên hoạt chất'])) _recByDisp.set(r['Tên hoạt chất'], r); });
 function recOfName(name){ return (name && (_recByDisp.get(name) || allRecords.find(r => r._gen === name))) || null; }
+// Danh mục 2 dùng lại ảnh hộp của danh mục 1 cho những thuốc là cùng một sản phẩm (cột "Ảnh theo", đã đối chiếu tay)
+const _anhTheo = new Map(DM2 ? CATALOG_1.map(r => [r['Tên biệt dược'], { _gen: r['Tên hoạt chất'], 'Tên hoạt chất': r['Tên biệt dược'], 'Tên biệt dược': r['Tên biệt dược'] }]) : []);
+const banAnh = r => DM2 && r ? _anhTheo.get(r['Ảnh theo']) || null : r;
 function photoSlugOfRec(r){
+  r = banAnh(r);
   if(!r || PHOTO_MISMATCH.has(r['Tên biệt dược'])) return null;
   const s = slugify(r._gen || r['Tên hoạt chất']);
   return PHOTO_SLUGS.has(s) ? s : null;
@@ -261,7 +322,7 @@ function photoSlugOfRec(r){
    · hộp chưa có ảnh: MÔ PHỎNG theo ảnh hộp tham khảo trên mạng (scripts/hop-thuoc), khoá theo tên biệt dược, luôn ghi rõ là hình mô phỏng. */
 const ANH_KE_V = '1';
 const MO_PHONG = new Set(('hydrocortison-lidocain-richter-125mg-5ml-ti-l5ml-gedeon-richter testosterone-propionate-1ml-ti-h10o-rotexmedica aciclovir-mkp-200-h25v-mekophar acyclovir-400mg-h30v-tv-pharm a-t-acyclovir-200mg-5ml-h20o-an-thien a-t-acyclovir-250mg-10ml-ti-h1lo-an-thien tamiflu-75na-h10v-roche oselow-45na-h10v-msn molnupiravir-200na-h40v-stella meyerciavir-500ne-h30v-meyer-bpc facivir-500ne-h30v-us-pharma-usa lamivudine-100ne-h30v-vidipha alakavir-300ne-h30v-pharbaco acypes-5-tu5g-bv-pharma voltaren-50ne-h100v-novartis voltaren-100d-h5v-novartis mobic-15ne-h20v-boehringer celecoxib-100na-h30v-europa enalapril-5mg-h30v-stella savi-amlodipin-10ne-h30v-savipharm micardis-80-h30v-boehringer vinzix-20mg-2ml-ti-h10o-vinh-phuc levothyrox-100mcgne-h30v-merck medrol-16ne-h30v-pfizer glucophage-850ne-h100v-merck amoxicillin-250g-h12g-imexpharm augmentin-625ne-h14v-gsk cephalexin-250na-h100v-pymepharco zinnat-250ne-h10v-gsk cefixim-100g-h10g-vidipha zitromax-200mg-5ml-l15ml-pfizer pantostad-20ne-h28v-stella omcapraz-o-40mg-ti-h1lo-kamla pantoprazole-imp-40mg-ti-h1lo-imexpharm rifampicin-150na-h100v-mekophar meko-inh-300ne-l100v-mekophar flucozal-50na-h14v-delorbis wintrazol-100na-h28v-liconsa nystatin-500-000iu-ne-h16v-phuc-vinh nizoral-2-tu10g-janssen clotrimazol-500d-h6v-ba-dinh acyclovir-800mg-h50v-stella aginalxic-500ne-h100v-agimexpharm alvesin-40-ti-l500ml-berlin-chemie amoxicilin-500na-h100v-vidiphar ampicillin-1g-ti-h50lo-mekophar aspirin-81-h56v-stada babycanyl-l60ml-ha-tay berodual-xit-l10ml-boehringer betaloc-zok-25ne-h14v-astra betaloc-zok-50ne-h28v-astrazeneca biosubtyl-ii-g-h25g-biopharco bisacodyl-ne-h100v-hau-giang bisolvon-8ne-h30v-opella cafunten-1-tu10g-medipharco captopril-25ne-h100v-stada carbamazepin-200mg-l100v-danaphar ceelin-l60ml-united cefixim-200-h20v-cuu-long cefotaxim-ti-an chloramphenicol-250na-h100v-mekophar cimetidin-200-h100v-mekophar ciprofloxacin-500ne-h100v-an clarithromycine-500-h28v-stada cloramphenicol-0-4-l8ml-thephaco collydexa-gold-l5ml-ha-noi coxileb-200mg-h30v-glomed dexamethason-0-5mg-h600v-armephaco dexamethason-0-5ne-h200v-mekophar dexamethason-h10o-vinh-phuc diamicronmr-30ne-h60v-servier digoxine-h30v-thanh-nam diltiazem-stella-60ne-h30v-stellapharm dimedrol-ti-h100o-vinh-phuc doxycyclin-100na-h100v-domesco efferalgan-80d-h10v-phap eldoper-2na-h100v-micro-labs enalapril-10mg-h100v-stella ethambutol-400ne-h100v-mekophar falcidin-40-320ne-h8v-mekophar famotidin-40ne-h100v-hataphar fansidar-vi felodipin-stella-5-retard-5ne-h100v-stellapharm fenofibrate-200na-h30v-domesco fluconazol-h1v-stada gastropulgite-2-5g-h30g-ipsen gentamicin-80mg-2ml-ti-h100o-vidipha glucose-5-l500ml-fresenius-kabi-bidiphar glucovance-500mg-5mg-h30v-phap glumerif-2ne-h30v-dhg-pharma gofen-400mg-h50v-mega griseofulvin-5-tu10g-mekophar griseofulvin-500ne-h20v-mekophar hanodimenal-50ne-h500v-ha-noi heptaminol-h20v-ne-dong-thap hydrite-h30g-united hydrocortison-100ti-h1lo-bidiphar ketoconazol-200ne-h20v-mekophar klamentin-500-62-5-h24g-hau-giang lansoprazol-30-h30v-stada levothyrox-50ne-h30v-duc lidocain-h100o-vinh-phuc lincomycin-600-h10o-vinh-phuc lorastad-sp-5mg-5ml-si-l60ml-stellapharm maalox-400-400ne-h48v-sanofi marcaine-spinal-heavy-0-5-20mg-4ml-ti-h5o-astrazeneca mekotricin-1mgdt-h24v-mekophar meritintab-100ne-h100v-dae-hwa metformin-500mg-h60v-stella methyldopa-h100v-ne-tpc metronidazol-250ne-h500v-ha-tay micardis-40-h30v-duc mifestad-10ne-h1v-stada misoclear-200mcgne-h30v-stada mitisalz-500ne-h30v-phapharco mixtard-30-100iu-ml-ti-l10ml-novo-nordisk mixtard-30-flexpen-100iu-ml-ti-h5but-novo-nordisk morihepamin-ti-tui200ml-ay-pharmaceuticals nacl-0-9-l500ml-binh-dinh natrilix-rs-1-5ne-h30v-servier newchoice-ne-h28v-nam-ha nitromint-0-4mg-lieu-kd-l10g-egis noigel-15ml-g-h30g-il-yang novocain-3-h100o-hai-duong nurofen-for-children-100mg-5ml-l60ml-reckitt nystafar-100-000iu-g-h10g-pharmedic oresol-245-4-1g-h20g-dhg-pharma oresol-27-9g-h20g-bidiphar oxytocin-5iu-1ml-ti-h100o-gedeon-richter pallas-250mg-5ml-h30o-an-thien panadol-500ne-h120v-gsk papaverin-40mg-h100v-vidipha piroxicam-20ne-h100v-an postinor-h1v-hung prednisolon-5mg-h40v-nam-ha progesterone-25mg-1ml-ti-h10o-rotexmedica progestogel-1-tu80g-besins promethazin-15ne-h100v-nadyphar promethazine-tu-mediphar propranolol-40ne-h100v-tv-pharm pyme-sezipam-5mg-h100v-pymepharco pyrazinamide-500ne-h100v-mekophar rifampicin-300na-h100v-mekophar ringer-lactate-l500ml-binh-dinh rosuvastatin-10ne-h30v-stellapharm rosuvastatin-20ne-h30v-stellapharm salbutamol-2ne-h100v-tw2 salbutamol-4ne-h100v-tw2 scanneuron-h100v-stada seretide-accuhaler-50-250kd-h1-gsk simvastatin-20-h30v-stada sorbitol-5g-h20g-hau-giang spasmaverine-40ne-h60v-sanofi stacytine-200-h100v-stada stadnolol-50ne-h100v-stellapharm stadnolon-50mg-h100v-stada stadovas-5mg-h30v-stada sustanon-250-ti-h1o-aspen symbicort-160-4-5-l120lieu-astrazeneca tatanol-ultra tavanic-500-h5v-sanofi terpin-codein-10mg-h80v-dp-cuu-long tetracyclin-500na-h100v-mekophar theralene-0-05-l90ml-sanofi theralene-5ne-h40v-sanofi thevinin-10mg-2mlti-h10o-thephaco thyrozol-5mg-duc tobrex-l5ml-alcon trepmycin-1g-ti-h50lo-pharbaco ventoline-xit-l200lieu-gsk vinfadin-20mg-2ml-ti-h10o-vinphaco vit-b12-bong-ti-vinh-phuc vit-b6-250mg-l100v-dai-uy vit-b6-h100o-vinh-phuc vit-c-500mg-h100v-quang-binh vit-k-ti-h10o-vinh-phuc vitamin-a-5000iu-na-h100v-mekophar vitamin-b1-250-h100v-mekophar vitamin-b2-2mgne-h180v-traphaco vitamin-c-500-5ml-ti-h100o-pharbaco voltaren-75mg-3ml-ti-h5o-novartis xyzal-5mg-h10v-gsk yumangel-1g-15ml-g-h20g-yuhan zaromax-500mg-h30v-hau-giang zidocin-750-000iu-125ne-h20v-dhg').split(' '));
-function moPhongSlug(r){ const s = r && !photoSlugOfRec(r) ? slugify(r['Tên hoạt chất']) : ''; return MO_PHONG.has(s) ? s : null; }
+function moPhongSlug(r){ if(DM2 && r && r['Tủ']) r = banAnh(r); const s = r && !photoSlugOfRec(r) ? slugify(r['Tên hoạt chất']) : ''; return MO_PHONG.has(s) ? s : null; }
 function keUrl(r){ const s = photoSlugOfRec(r) || moPhongSlug(r); return s ? PHOTO_DIR + 'ke/' + s + '.webp?v=' + ANH_KE_V : null; }
 function anhGhiChu(r){ return photoSlugOfRec(r) ? '' : '<div class="anh-mp">Hình hộp mô phỏng, không phải ảnh chụp</div>'; }
 function realPhotoUrl(r){ const s = photoSlugOfRec(r); return s ? PHOTO_DIR + s + '.jpg' : null; }
@@ -290,7 +351,7 @@ function fakeBoxUrl(r, name){
   b.l.forEach(t => { out += `<text x="30" y="${y}" font-size="${b.s}" font-weight="800" fill="hsl(${h},60%,22%)">${X(t)}</text>`; y += b.s * 1.1; });
   y += 4;
   st.l.forEach(t => { if(y < 222) out += `<text x="30" y="${y}" font-size="${st.s}" fill="#333">${X(t)}</text>`; y += st.s * 1.2; });
-  const tag = ks ? (M3_KIND[ks] || 'Thuốc kiểm soát đặc biệt') : (rx ? 'Rx · Thuốc kê đơn' : 'Thuốc không kê đơn');
+  const tag = ks ? (M3_KIND[ks] || 'Thuốc kiểm soát đặc biệt') : (rx ? 'Rx · Thuốc kê đơn' : r && !laThuoc(r) ? 'Không phải là thuốc' : 'Thuốc không kê đơn');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="265" viewBox="0 0 360 265" font-family="Arial,Helvetica,sans-serif">
     <rect x="3" y="3" width="354" height="259" rx="10" fill="#fff" stroke="hsl(${h},35%,60%)" stroke-width="4"/>
     <rect x="3" y="3" width="16" height="259" rx="5" fill="hsl(${h},60%,45%)"/>
@@ -468,7 +529,7 @@ function dungTu(){
     tu.className = 'tu-thuoc tu-' + cab.loai + (cab.loai !== 'khac' && cab.ngan.every(ng => ng.reduce((a, sg) => a + sg.items.length, 0) <= 2) ? ' hep' : ''); tu.id = cab.id;
     const mau = MAU_TU[cab.loai] || MAU_TU.rx;
     tu.style.setProperty('--hieu', mau[0]); tu.style.setProperty('--hieu-dam', mau[1]);
-    tu.innerHTML = `<div class="tu-plaque" title="${esc(cab.ten)}"><b>${cabIdx+1}</b><span>${esc(cab.ten)}</span>${cab.ks ? `<button type="button" class="khoa-lai">${O_KHOA} Khoá tủ</button>` : ''}</div>
+    tu.innerHTML = `<div class="tu-plaque" title="${esc((cab.noi ? cab.noi + ': ' : '') + cab.ten)}"><b>${cab.so || cabIdx+1}</b><span>${esc(cab.ten)}</span>${cab.ks ? `<button type="button" class="khoa-lai">${O_KHOA} Khoá tủ</button>` : ''}</div>
       <div class="tu-frame"><div class="tu-glass"></div></div><div class="tu-base"></div>`;
     const glass = tu.querySelector('.tu-glass'), coBien = cab.nhom.length > 1 || cab.ks || cab.loai === 'khac';
     cab.ngan.forEach(ng => {
@@ -476,9 +537,9 @@ function dungTu(){
       const tong = ng.reduce((a, sg) => a + sg.items.length, 0); if(tong > COLS) row.dataset.n = tong;
       ng.forEach(sg => {
         const seg = document.createElement('div'), ten = tenBien(sg.g), chu = (sg.items.length === 1 && cab.loai !== 'khac') || cab.ks ? tenGon(sg.g) : ten; seg.className = 'shelf-seg'; seg.style.flexGrow = sg.items.length;
-        seg.innerHTML = `<div class="ke-hop"></div>${coBien ? `<div class="bien" style="--nhom:hsl(${sg.items[0]._unit.hue},58%,40%)" title="${esc(ten)}"><span>${esc(chu)}</span></div>` : ''}`;
+        seg.innerHTML = `<div class="ke-hop"></div>${coBien ? `<div class="bien" style="--nhom:hsl(${mauNhom(sg.items[0])},58%,40%)" title="${esc(ten)}"><span>${esc(chu)}</span></div>` : ''}`;
         sg.items.forEach(it => {
-          it._btn.dataset.search = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+it._cabinetLabel).toLowerCase();
+          it._btn.dataset.search = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+(it['Hoạt chất, hàm lượng/nồng độ']||'')+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+it._cabinetLabel).toLowerCase();
           seg.firstChild.appendChild(it._btn);
         });
         row.appendChild(seg);
@@ -732,8 +793,8 @@ function buildTabs(){
     if(!cabOpen(idx)) return;
     const mau = MAU_TU[cab.loai] || MAU_TU.rx;
     html.push(
-      `<button type="button" class="cab-tab" data-idx="${idx}" title="${esc([...new Set(cab.ngan.flatMap(ng => ng.map(sg => tenBien(sg.g))))].join(' · '))} · gõ số ${idx+1} để nhảy nhanh" style="--wood:${mau[0]};--wood-dark:${mau[1]}">`+
-        `<span class="ct-num">${idx+1}</span>`+
+      `<button type="button" class="cab-tab" data-idx="${idx}" title="${esc([...new Set(cab.ngan.flatMap(ng => ng.map(sg => tenBien(sg.g))))].join(' · '))} · gõ số ${cab.phim || idx+1} để nhảy nhanh" style="--wood:${mau[0]};--wood-dark:${mau[1]}">`+
+        `<span class="ct-num${cab.so ? ' dai' : ''}">${cab.so || idx+1}</span>`+
         `<span class="ct-topic">${esc(cab.ten)}</span>`+
         `<span class="ct-dot"></span>`+
       `</button>`);
@@ -1463,7 +1524,7 @@ searchInput.addEventListener('input', ()=>{
   records.filter(bayO).forEach(it=>{
     const key = it['Tên hoạt chất']+'|'+it._cabinetId;
     if(seen.has(key)) return;
-    const hay = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+(it._cabinetId ? it._cabinetLabel : '')).toLowerCase();
+    const hay = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+(it['Hoạt chất, hàm lượng/nồng độ']||'')+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+(it._cabinetId ? it._cabinetLabel : '')).toLowerCase();
     if(hay.includes(q)){ seen.add(key); matches.push(it); }
   });
 
@@ -1728,6 +1789,8 @@ function m1UnitOf(name, rec){
 // req #261: tên chuẩn cột I ghi sẵn quy cách ("Betaloc 50 H60v …" = Hộp 60 viên; "… L60ml" = Lọ 60 ml; "H10ô" = Hộp 10 ống;
 // "H24g" = Hộp 24 gói; "TU20g" = Tuýp 20 g). Đọc quy cách từ đó để khớp với bao bì/hoá đơn người học đang xem.
 function m1StdPack(rec){
+  if(rec && rec['Đóng gói']){ const [big, unit, per] = rec['Đóng gói'].split('|'); return { big, unit, per: Number(per), spec: rec['Quy cách'] }; }   // danh mục 2 có sẵn cột quy cách
+  if(DM2) return null;
   const std = (rec && rec['Tên hoạt chất']) || '';
   const m = std.match(/(?:^|\s)(H|L|V|TU|Túi)\s?(\d+)\s?(v|ô|g|ml|lọ|bút|liều)?(?=\s|$)/);
   if(!m) return null;
@@ -1807,12 +1870,12 @@ function m1SharedTier(){
 function m1ClassPool(cls, nCab){
   const groups = [], byKey = {};
   allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls).forEach(r => {
-    const k = (r['Nhóm dược lý']||'').trim() || r['Tên Bài'];
+    const k = nhomMo(r);
     if(!byKey[k]){ byKey[k] = []; groups.push(byKey[k]); }
     byKey[k].push(r);
   });
   const cabs = [];
-  groups.forEach(g => { for(let i = 0; i < g.length; i += 20) cabs.push(g.slice(i, i + 20)); });
+  groups.forEach(g => { for(let i = 0; i < g.length; i += NHOM_TOI_DA) cabs.push(g.slice(i, i + NHOM_TOI_DA)); });
   const pool = cabs.slice(0, nCab).flat().filter(r => !ksdbKind(r) && laThuoc(r)); // 08/12/2026: mọi thuốc đều có ảnh (thật hoặc minh hoạ)
   return pool;
 }
@@ -3812,7 +3875,7 @@ function renderM1Checklist(){
          (vd Panadol 500NE ↔ ảnh hộp Biragan 500), người học phải nhận ra hộp bằng hình */
         const u = drugImgUrl(m1RecOf(it.key) || recOfName(it.name), it.name);
         return u && !anGoiY ? `<img class="m1-thumb" src="${u}" alt="" title="Hộp thuốc này trên tủ">` : ''; })()}
-      <span>${dn(it)} <i style="opacity:.6">(PM: ${it.tonKho} ${it.unit}${ci>=0 && !anGoiY?' · Tủ số '+(ci+1):''})</i></span>
+      <span>${dn(it)} <i style="opacity:.6">(PM: ${it.tonKho} ${it.unit}${ci>=0 && !anGoiY?' · '+(cabinets[ci].noi || 'Tủ số '+(ci+1)):''})</i></span>
       <span class="m1-btns">
         <button type="button" class="m1-ok" data-act="ok">✅ Đúng</button>
         <button type="button" class="m1-bad" data-act="bad">❌ Sai</button>
@@ -3896,8 +3959,9 @@ function renderM1Checklist(){
       <div style="height:8px;background:#dfe6ee;border-radius:6px;overflow:hidden;margin:3px 0"><div style="height:100%;width:${tier>=4?100:Math.round(inTier/PLAYS_PER_TIER*100)}%;background:#2e8256"></div></div>
       <div style="font:600 .62rem 'Nunito',sans-serif;color:#8a97ab">${tier>=4 ? 'Đã đạt mức cao nhất' : inTier + '/' + PLAYS_PER_TIER + ' lượt hoàn thành (nhiệm vụ 1 → ' + (ttMissionOpen(3) ? 3 : 2) + ') để lên mức tiếp theo'}</div>`) + `
       <div style="margin-top:6px;font:700 .66rem 'Nunito',sans-serif;color:#26405f">📚 Danh mục thuốc:
-        <label style="display:block;font-weight:600;margin-top:2px"><input type="radio" name="mgCat" value="1" checked> Danh mục 1 — Môn Dược lý (${allRecords.length} thuốc)</label>
-        <label style="display:block;font-weight:600;color:#8a97ab" title="Đang chờ giảng viên cung cấp"><input type="radio" name="mgCat" value="2" disabled> Danh mục 2 — Nhà thuốc mô phỏng (sắp có)</label></div>`;
+        ${[['1', 'Danh mục 1 — Môn Dược lý', CATALOG_1.filter(r => r['STT Buổi']).length + ' thuốc'], ['2', 'Danh mục 2 — Nhà thuốc mô phỏng', (CATALOG_2.length || 557) + ' mặt hàng']].map(([v, t, n]) =>
+          `<label class="mg-dm" title="Nhiệm vụ đang làm dở được giữ riêng theo từng danh mục"><input type="radio" name="mgCat" id="mgCat${v}" value="${v}"${(DM2 ? '2' : '1') === v ? ' checked' : ''}> ${t} (${n})</label>`).join('')}</div>`;
+    el.onchange = e => { if(e.target.name !== 'mgCat') return; try{ localStorage[LS_DM] = e.target.value; }catch(err){} location.reload(); };
   }
   function renderMissions(){
     renderLevel();
@@ -4776,7 +4840,7 @@ document.addEventListener('keydown', e=>{
   cabJumpBuf += e.key;
   clearTimeout(cabJumpT);
   cabJumpT = setTimeout(()=>{ cabJumpBuf=''; }, 600);
-  const idx = parseInt(cabJumpBuf,10) - 1;
+  const idx = cabinets.some(c => c.phim) ? cabinets.findIndex(c => c.items.some(it => it['Tủ'] + it['Ngăn'] === cabJumpBuf)) : parseInt(cabJumpBuf,10) - 1;   // danh mục 2: gõ 12 = tủ 1, ngăn 2
   if(idx>=0 && idx<cabinets.length && cabOpen(idx)) showCabinet(idx);
 });
 

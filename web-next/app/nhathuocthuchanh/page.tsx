@@ -40,6 +40,7 @@ export default async function Trang() {
       ]}
       scripts={[
         { src: '/api/content/tu-thuoc-catalog/script.js' },
+        { src: '/api/content/tu-thuoc-catalog-2/script.js', khi: ['tt:danh-muc', '2'] },
         { src: f('/js/tu-thuoc/app.js') },
         { src: f('/js/tu-thuoc/m45.js') },
         { src: f('/js/tu-thuoc/mat-tien.js'), module: true },

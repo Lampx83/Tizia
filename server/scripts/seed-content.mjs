@@ -92,6 +92,7 @@ const REGISTRY = [
   { collection: 'reading-en',         file: 'reading-en.js',          export: 'READING_EN', key: 'id' },
   // Danh mục thuốc của Nhà thuốc thực hành (trang nạp qua /api/content/tu-thuoc-catalog/script.js).
   { collection: 'tu-thuoc-catalog',   file: 'tu-thuoc-catalog.js',    export: 'TU_THUOC_CATALOG', key: 'id' },
+  { collection: 'tu-thuoc-catalog-2', file: 'tu-thuoc-catalog-2.js',  export: 'TU_THUOC_CATALOG_2', key: 'id' },
 ];
 
 const { seedCollection, collectionCount, upsertItem } = DRY ? {} : await import('../contexts/content/index.js');
