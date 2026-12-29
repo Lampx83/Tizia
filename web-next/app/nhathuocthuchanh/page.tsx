@@ -35,7 +35,7 @@ export default async function Trang() {
       importmap={THREE_MAP}
       truoc={TRUOC}
       css={[
-        'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap',
+        'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&family=Patrick+Hand&display=swap',
         f('/js/tu-thuoc/style.css'),
       ]}
       scripts={[

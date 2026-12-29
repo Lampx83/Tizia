@@ -10,7 +10,7 @@
   const get = k => { try{ const v = JSON.parse(localStorage.getItem(k)); if(v && v.step){ [...(v.items || []), v.it].forEach(it => ttFixCab(it)); return v; } }catch(e){} return { step:'idle' }; };
   const after = () => { try{ applyM1Highlight(); }catch(e){} try{ window.refreshMissionsList?.(); }catch(e){} try{ window.renderMissionChecklist?.(); }catch(e){} };
   const save4 = x => { localStorage.setItem(LS4, JSON.stringify(x)); after(); };
-  const save5 = x => { localStorage.setItem(LS5, JSON.stringify(x)); after(); };
+  const save5 = x => { localStorage.setItem(LS5, JSON.stringify(x)); after(); dispatchEvent(new Event('tt-bang')); };
   const count = n => { try{ return Number(localStorage.getItem(CNT(n))) || 0; }catch(e){ return 0; } };
   const bumpCount = n => { try{ localStorage.setItem(CNT(n), String(count(n) + 1)); }catch(e){} };
   const active = x => x.step !== 'idle' && x.step !== 'done';
@@ -26,6 +26,7 @@
   const photo = (it, w) => m3Photo(m1RecOf(it.key) || it.name, w);   // ảnh khớp tên biệt dược, không có thì ảnh minh hoạ
   const ok = (body, html) => { body.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">${html}</div>`; };
   const errOf = el => el.querySelector('.pos-err');
+  const tuTim = n => hintsHidden(n);   // bậc 2, 3: gợi ý đã ẩn, người học tự xác định chỗ và việc cần làm
   function modal(n, title, html){
     const body = m2Modal(title, html);
     const sub = document.querySelector('#m2Overlay .sub');
@@ -35,7 +36,7 @@
   // Bốc thuốc theo mức độ chung (như nhiệm vụ 1–3), bỏ thuốc kiểm soát đặc biệt (cất ở tủ riêng có khoá).
   function pool(cls){
     let p = m1ClassPool(cls, quyCabs(cls)).filter(r => !ksdbKind(r));
-    if(p.length < 4) p = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && !ksdbKind(r));
+    if(p.length < 4) p = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && !ksdbKind(r) && laThuoc(r));
     return shuffle(p);
   }
   const itemOf = r => { const it = { key: m1KeyOf(r), name: r['Tên hoạt chất'], cabinet: drugClass(r) }; it.unit = bigUnit(it); return it; };
@@ -214,8 +215,8 @@
       const ph = [...new Set([...x.items.map(it => it.pharm), ...shuffle([...new Set(allRecords.map(r => (r['Nhóm dược lý'] || '').trim()).filter(Boolean))]).slice(0, 4)])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi'));
       posPanel.innerHTML = `
         <div class="pos-task">🗂️ <b>Bước 2: Phân nhóm sản phẩm cần kiểm kê.</b><br>
-          <small>Chia theo ngành hàng (kê đơn, không kê đơn, kiểm soát đặc biệt, thực phẩm chức năng, mỹ phẩm, dụng cụ y tế); thuốc kê đơn và không kê đơn chia tiếp theo tác dụng dược lý.<br>
-          🔎 Bấm <b>Xem bao bì</b> dưới tên từng sản phẩm để đọc <b>số đăng ký</b> và nhãn trên hộp (dòng "Thuốc bán theo đơn", hoạt chất…) rồi mới phân nhóm.</small></div>
+          <small><span class="goi-y">Chia theo ngành hàng (kê đơn, không kê đơn, kiểm soát đặc biệt, thực phẩm chức năng, mỹ phẩm, dụng cụ y tế); thuốc kê đơn và không kê đơn chia tiếp theo tác dụng dược lý.<br></span>
+          🔎 Bấm <b>Xem bao bì</b> dưới tên từng sản phẩm để đọc nhãn<span class="goi-y">: <b>số đăng ký</b>, dòng "Thuốc bán theo đơn", hoạt chất… rồi mới phân nhóm</span>.</small></div>
         <table class="pos-table"><thead><tr><th>Sản phẩm</th><th>Ngành hàng / nhóm quản lý</th><th>Nhóm tác dụng dược lý</th></tr></thead><tbody>
           ${x.items.map((it, i) => `<tr data-i="${i}"><td><div style="display:flex;gap:10px;align-items:flex-start">${photo(it, 56)}<div style="flex:1;min-width:0">${dn(it)}
               <details class="m2-faces m4-pkg"><summary>🔎 Xem bao bì (số đăng ký, nhãn…)</summary>${pkgViewer(it)}</details></div></div></td>
@@ -237,11 +238,11 @@
       return;
     }
     if(x.step === 'count'){
-      posPanel.innerHTML = `<div class="pos-soon">🔍 Còn ${['rx','otc'].filter(m => !x.seen[m]).length} tủ chưa kiểm kê.<span class="goi-y"> Đến tủ thuốc trên sơ đồ để đếm số lượng, đọc nhãn (số lô, hạn dùng) và kiểm tra cảm quan.</span></div>${ledger(x, false)}`;
+      posPanel.innerHTML = `<div class="pos-soon">${tuTim(4) ? `🔍 Đã kiểm kê ${x.items.filter(it => x.rec[it.key]).length}/${x.items.length} sản phẩm.` : `🔍 Còn ${['rx','otc'].filter(m => !x.seen[m]).length} tủ chưa kiểm kê.`}<span class="goi-y"> Đến tủ thuốc trên sơ đồ để đếm số lượng, đọc nhãn (số lô, hạn dùng) và kiểm tra cảm quan.</span></div>${ledger(x, false)}`;
       return;
     }
     if(x.step === 'report') return renderReport(x);
-    posPanel.innerHTML = `<div class="pos-soon">⚠️ Đã lập báo cáo. Đến <b>Khu vực hàng chờ xử lý</b> để đưa sản phẩm hết hạn, không đạt cảm quan vào khu này.</div>`;
+    posPanel.innerHTML = `<div class="pos-soon">⚠️ Đã lập báo cáo.<span class="goi-y"> Đến <b>Khu vực hàng chờ xử lý</b> để đưa sản phẩm hết hạn, không đạt cảm quan vào khu này.</span></div>`;
   }
   // Sổ kiểm kê (phụ lục 2, mẫu 2) — các dòng đã ghi sau khi kiểm tủ
   const makerOf = it => { const r = m1RecOf(it.key) || {}; return [r['Nơi sản xuất'], r['Nước sản xuất']].filter(Boolean).join(' – ') || '—'; };
@@ -255,9 +256,9 @@
       </tbody></table></div>`;
   }
   // Bước 3–4 ở tủ: đếm hộp, đọc nhãn, quan sát cảm quan
-  function openShelf(mode){
+  function openShelf(mode, key){   // key: chỉ kiểm một thuốc người học vừa bấm trong tủ (khi gợi ý đã ẩn)
     const x = get4();
-    const list = x.items.filter(it => it.cabinet === mode);
+    const ca = x.items.filter(it => it.cabinet === mode), list = key ? ca.filter(it => it.key === key) : ca.filter(it => !x.rec[it.key]).concat(ca.every(it => x.rec[it.key]) ? ca : []);
     const name = mode === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn';
     if(!list.length){ pmZoneLabel.textContent = `${name}: không có sản phẩm trong đợt kiểm kê này.`; x.seen[mode] = true; save4(x); return; }
     if(x.seen[mode]){ pmZoneLabel.textContent = `✅ Đã kiểm kê xong ${name.toLowerCase()}.`; return; }
@@ -284,9 +285,10 @@
         if((c === 'bad') !== it.bad){ err.textContent = `⚠️ Cảm quan của "${it.name}" đánh giá chưa đúng — quan sát lại hình hộp và thuốc bên trong (bấm hình để phóng to).`; return; }
         rec[it.key] = { qty: Number(q), exp: e, cq: c };
       }
-      Object.assign(x.rec, rec); x.seen[mode] = true;
+      Object.assign(x.rec, rec); x.seen[mode] = ca.every(it => x.rec[it.key]);
       const left = ['rx','otc'].filter(m => !x.seen[m] && x.items.some(it => it.cabinet === m));
-      if(!left.length){ x.step = 'report'; save4(x); ok(body, '✅ Đã kiểm kê xong cả hai tủ và ghi sổ.<span class="goi-y"><br>Tiếp theo (bước 5): quay lại máy tính → tab Kiểm kê để lập báo cáo.</span>'); pmZoneLabel.textContent = m4Hint(); }
+      if(key && left.length){ save4(x); ok(body, `✅ Đã ghi sổ ${esc(list[0].name)}: ${x.items.filter(it => x.rec[it.key]).length}/${x.items.length} sản phẩm.`); renderM1Checklist(); }
+      else if(!left.length){ x.step = 'report'; save4(x); renderM1Checklist(); ok(body, '✅ Đã kiểm kê xong cả hai tủ và ghi sổ.<span class="goi-y"><br>Tiếp theo (bước 5): quay lại máy tính → tab Kiểm kê để lập báo cáo.</span>'); pmZoneLabel.textContent = m4Hint(); }
       else { save4(x); ok(body, `✅ Đã ghi sổ ${name.toLowerCase()}.<span class="goi-y"><br>Tiếp theo: sang ${left[0] === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn'} để kiểm kê.</span>`); pmZoneLabel.textContent = m4Hint(); }
     });
   }
@@ -305,7 +307,7 @@
     const ROWS = [['near','Số sản phẩm cận hạn'],['exp','Số sản phẩm hết hạn'],['bad','Số sản phẩm không đạt chất lượng cảm quan'],['diff','Số sản phẩm chênh lệch']];
     posPanel.innerHTML = `
       <div class="pos-task">📝 <b>Bước 5: Báo cáo sau khi kiểm kê, kiểm soát chất lượng</b> (phụ lục 2, mẫu 3).<br>
-        <small>So số lượng thực tế trong sổ với tồn trên phần mềm để tìm chênh lệch; mở lịch sử xuất – nhập của sản phẩm chênh lệch để tìm nguyên nhân.</small></div>
+        <small class="goi-y">So số lượng thực tế trong sổ với tồn trên phần mềm để tìm chênh lệch; mở lịch sử xuất – nhập của sản phẩm chênh lệch để tìm nguyên nhân.</small></div>
       ${ledger(x, true)}
       <p class="pos-note" style="margin-top:8px">📜 Lịch sử xuất – nhập trên phần mềm: ${x.items.map((it, i) => `<button type="button" class="pos-btn" data-h="${i}" style="padding:3px 8px;font-size:.72rem;margin:2px">${esc(it.name)}</button>`).join('')}</p>
       <div id="m4Hist"></div>
@@ -391,7 +393,7 @@
     if(x.step === 'check' && x.it && x.phys && !physDone(x)) return `🚶 Nhiệm vụ 5: kiểm tra thực tế ${x.phys.tu == null ? cabName(x) : 'Khu vực chờ kiểm nhập'} — đọc số lô trên từng hộp.`;
     if(x.step === 'check' && x.it && physDone(x)) return '📢 Nhiệm vụ 5: đã kiểm tra thực tế — quay lại máy tính → tab Thu hồi để chốt.';
     return ({ check:'📢 Nhiệm vụ 5: nhà thuốc nhận công văn thu hồi thuốc — đến Quầy thu ngân, mở máy tính → tab Thu hồi đọc công văn, rồi đi kiểm tra thực tế ở tủ và Khu vực chờ kiểm nhập.',
-      notice:'📌 Nhiệm vụ 5: tab Thu hồi — viết thông báo thu hồi thuốc lên bảng thông tin.',
+      notice:'📌 Nhiệm vụ 5: đến Bảng thông tin thuốc, viết thông báo thu hồi thuốc lên bảng.',
       stop:'📞 Nhiệm vụ 5: tab Thu hồi — trao đổi với nhà cung cấp để dừng nhập lô thuốc bị thu hồi.',
       quarantine:'⚠️ Nhiệm vụ 5: đến Khu vực hàng chờ xử lý, đưa toàn bộ thuốc bị thu hồi vào khu này.',
       customers:'☎️ Nhiệm vụ 5: quay lại máy tính → tab Thu hồi, thông báo tới khách hàng đã mua thuốc bị thu hồi.',
@@ -432,7 +434,7 @@
       : [...Array(x.c).fill(0).map(() => tile(it, x.L1, x.hd)), ...(x.other ? Array(x.other.n).fill(0).map(() => tile(x.other, x.other.lot, x.other.hd)) : [])]);
     const place = where === 'tu' ? cabName(x) : 'Khu vực chờ kiểm nhập';
     const body = modal(5, `🔍 Kiểm tra thực tế — ${place}`, `
-      <p class="pos-note">Công văn thu hồi: <b>${esc(x.brand)}</b>, <b>số lô ${x.L1}</b>, HD ${fmtD(x.hd)}. Đọc số lô, hạn dùng in trên từng hộp${where === 'tu' ? ' đang bày trong tủ' : ' của hàng mới về, chưa kiểm nhập (chưa có trên phần mềm)'} và đếm số ${u} thuộc lô bị thu hồi.</p>
+      <p class="pos-note">Công văn thu hồi: <b>${esc(x.brand)}</b>, <b>số lô ${x.L1}</b>, HD ${fmtD(x.hd)}.<span class="goi-y"> Đọc số lô, hạn dùng in trên từng hộp${where === 'tu' ? ' đang bày trong tủ' : ' của hàng mới về, chưa kiểm nhập (chưa có trên phần mềm)'} và đếm số ${u} thuộc lô bị thu hồi.</span></p>
       <div class="m45-phgrid">${tiles.join('') || '<div class="pos-soon">Không có hộp nào ở đây.</div>'}</div>
       <label style="display:block;margin:10px 0 6px">Số ${u} thuộc lô bị thu hồi đang có ở ${place.toLowerCase()}: <input type="number" min="0" id="m5PhQ" style="width:64px;padding:3px;border:1px solid #caa25a;border-radius:6px"> ${u}</label>
       <button type="button" class="pos-btn" id="m5PhOk">📝 Ghi nhận kết quả kiểm tra</button><div class="pos-err"></div>`);
@@ -441,6 +443,7 @@
       if(v === ''){ err.textContent = `⚠️ Nhập số ${u} thuộc lô bị thu hồi (không có thì ghi 0).`; return; }
       if(Number(v) !== want){ err.textContent = `⚠️ Chưa đúng — đếm lại, chỉ tính hộp có số lô trùng số lô trong công văn.`; return; }
       const y = get5(); y.phys = Object.assign({}, y.phys, { [where]: Number(v) }); save5(y);
+      renderM1Checklist();
       const next = physDone(y) ? 'Quay lại máy tính → tab Thu hồi để chốt nhà thuốc có thuốc phải thu hồi hay không và tổng số lượng.'
         : `Tiếp theo: kiểm tra ${y.phys.tu == null ? cabName(y) : 'Khu vực chờ kiểm nhập'}.`;
       ok(body, `✅ Đã ghi nhận: ${place} có <b>${v} ${u}</b> thuộc lô bị thu hồi.<span class="goi-y"><br>${next}</span>`);
@@ -454,18 +457,18 @@
     const P = posPanel;
     if(x.step === 'check'){
       P.innerHTML = `<div class="pos-task">📢 <b>Bước 1: Kiểm tra nhà thuốc có nhập thuốc phải thu hồi hay không.</b><br>
-          <small>Đối chiếu công văn với thuốc đang có: tên thuốc, hoạt chất, hàm lượng, dạng bào chế, nhà sản xuất, số lô, hạn dùng; kiểm tra cả hàng mới mua về chưa kiểm nhập.</small></div>
+          <small class="goi-y">Đối chiếu công văn với thuốc đang có: tên thuốc, hoạt chất, hàm lượng, dạng bào chế, nhà sản xuất, số lô, hạn dùng; kiểm tra cả hàng mới mua về chưa kiểm nhập.</small></div>
         ${cvHtml(x)}
-        <div style="font-weight:800;margin:10px 0 4px">📋 Tồn kho theo lô trên phần mềm — ${dn(x.it)} <small style="font-weight:600">(hàng mới về chưa kiểm nhập chưa có trên phần mềm)</small></div>
-        <table class="pos-table"><thead><tr><th>Vị trí</th><th>Số lô</th><th>Hạn dùng</th><th>Nhà sản xuất</th><th>Số lượng</th></tr></thead><tbody>
-          ${stockRows(x).filter(s => s.id !== 'nhap').map(s => `<tr><td>${s.loc}</td><td>${s.lot}</td><td>${fmtD(s.hd)}</td><td>${esc(x.maker)}</td><td>${s.qty} ${x.it.unit}</td></tr>`).join('')}</tbody></table>
-        ${!physDone(x) ? `<div class="pos-soon" style="color:#8a5a00;text-align:left">🚶 Chưa chốt được — số trên phần mềm chưa chắc khớp thực tế. Đi <b>kiểm tra thực tế</b> rồi quay lại máy tính:<br>
+        <div style="font-weight:800;margin:10px 0 4px">📋 Tồn kho theo lô trên phần mềm — ${dn(x.it)} <small class="goi-y" style="font-weight:600">(hàng mới về chưa kiểm nhập chưa có trên phần mềm)</small></div>
+        <table class="pos-table"><thead><tr><th class="goi-y">Vị trí</th><th>Số lô</th><th>Hạn dùng</th><th>Nhà sản xuất</th><th>Số lượng</th></tr></thead><tbody>
+          ${stockRows(x).filter(s => s.id !== 'nhap').map(s => `<tr><td class="goi-y">${s.loc}</td><td>${s.lot}</td><td>${fmtD(s.hd)}</td><td>${esc(x.maker)}</td><td>${s.qty} ${x.it.unit}</td></tr>`).join('')}</tbody></table>
+        ${!physDone(x) ? tuTim(5) ? '<div class="pos-soon" style="color:#8a5a00">Chưa đủ căn cứ để chốt.</div>' : `<div class="pos-soon" style="color:#8a5a00;text-align:left">🚶 Chưa chốt được — số trên phần mềm chưa chắc khớp thực tế. Đi <b>kiểm tra thực tế</b> rồi quay lại máy tính:<br>
           ${x.phys && x.phys.tu != null ? '✅' : '①'} <b>${cabName(x)}</b> — đọc số lô trên từng hộp đang bày<br>
           ${x.phys && x.phys.nhap != null ? '✅' : '②'} <b>Khu vực chờ kiểm nhập</b> — hàng mới về, chưa kiểm nhập</div>` : `
         <div class="pos-note">🔎 Kết quả kiểm tra thực tế: ${cabName(x)} có <b>${x.phys.tu} ${x.it.unit}</b>, Khu vực chờ kiểm nhập có <b>${x.phys.nhap} ${x.it.unit}</b> thuộc lô bị thu hồi.</div>
         <p style="margin:8px 0 4px"><b>Nhà thuốc có thuốc phải thu hồi không?</b>
           <label style="margin-left:10px"><input type="radio" name="m5has" value="1"> Có</label> <label style="margin-left:10px"><input type="radio" name="m5has" value="0"> Không</label></p>
-        <p style="margin:4px 0" id="m5QtyRow">Tổng số lượng thuốc phải thu hồi còn tại nhà thuốc (gồm cả hàng chưa kiểm nhập): <input type="number" min="0" id="m5Qty" style="width:60px"> ${x.it.unit}</p>
+        <p style="margin:4px 0" id="m5QtyRow">Tổng số lượng thuốc phải thu hồi còn tại nhà thuốc<span class="goi-y"> (gồm cả hàng chưa kiểm nhập)</span>: <input type="number" min="0" id="m5Qty" style="width:60px"> ${x.it.unit}</p>
         <button type="button" class="pos-btn" id="m5ChkOk">✅ Xác nhận</button><div class="pos-err"></div>`}`;
       if(!physDone(x)) return;
       document.getElementById('m5ChkOk').addEventListener('click', () => {
@@ -478,22 +481,12 @@
       return;
     }
     if(x.step === 'notice'){
-      const f = [['name','Tên thuốc'],['active','Hoạt chất, hàm lượng'],['lot','Số lô'],['hd','Hạn dùng (dd/mm/yyyy)'],['maker','Nhà sản xuất']];
-      P.innerHTML = `<div class="pos-task">📌 <b>Bước 2: Viết thông báo thu hồi thuốc</b> lên bảng thông tin thuốc của nhà thuốc.<br><small>Ghi đủ: tên thuốc, hoạt chất, số lô, hạn dùng, nhà sản xuất — lấy đúng theo công văn.</small></div>
+      P.innerHTML = `<div class="pos-task">📌 <b>Bước 2: Viết thông báo thu hồi thuốc</b><span class="goi-y"> lên <b>Bảng thông tin thuốc</b> trong nhà thuốc</span>.</div>
         ${cvHtml(x)}
-        <div class="m45-doc" style="margin-top:10px;background:#fff8f0"><div style="text-align:center;font-weight:800;color:#b03a1a">THÔNG BÁO THU HỒI THUỐC</div>
-          ${f.map(([k, t]) => `<label style="display:block;margin:5px 0">${t}: <input type="text" data-f="${k}" autocomplete="off" style="width:min(420px,90%);padding:4px 6px;border:1px solid #caa25a;border-radius:6px"></label>`).join('')}</div>
-        <button type="button" class="pos-btn" id="m5NotOk">📌 Dán lên bảng thông tin</button><div class="pos-err"></div>`;
-      document.getElementById('m5NotOk').addEventListener('click', () => {
-        const err = errOf(P), g = k => norm(P.querySelector(`[data-f="${k}"]`).value);
-        const first = s => norm(s).split(' ')[0] || '';
-        if(!g('name') || !g('name').includes(first(x.brand))){ err.textContent = '⚠️ Tên thuốc chưa đúng — ghi theo công văn.'; return; }
-        if(!g('active') || !g('active').includes(first(x.strength))){ err.textContent = '⚠️ Hoạt chất, hàm lượng chưa đúng — ghi theo công văn.'; return; }
-        if(g('lot').replace(/\s/g, '') !== x.L1){ err.textContent = '⚠️ Số lô chưa đúng — ghi đúng số lô bị thu hồi trong công văn.'; return; }
-        if(g('hd').replace(/\s/g, '') !== norm(fmtD(x.hd)).replace(/\s/g, '')){ err.textContent = '⚠️ Hạn dùng chưa đúng — ghi theo công văn, dạng dd/mm/yyyy.'; return; }
-        const mk = norm(x.maker).split(' ').filter(w => w.length > 3);
-        if(!g('maker') || !mk.some(w => g('maker').includes(w))){ err.textContent = '⚠️ Nhà sản xuất chưa đúng — ghi theo công văn.'; return; }
-        x.step = 'stop'; save5(x); renderThuHoi();
+        <button type="button" class="pos-btn goi-y" id="m5ToBoard">Tới Bảng thông tin thuốc</button>`;
+      document.getElementById('m5ToBoard').addEventListener('click', () => {
+        closePOS(); pmZoneLabel.textContent = m5Hint();
+        document.querySelector('.pm-zone.z-board')?.dispatchEvent(new MouseEvent('click', { bubbles:true }));   // nhân vật đi tới bảng rồi mới mở
       });
       return;
     }
@@ -534,10 +527,10 @@
         }
         if(!document.getElementById('m5Way').value){ err.textContent = '⚠️ Chọn hình thức thông báo.'; return; }
         for(const [k, , need] of CT){ if(P.querySelector(`[data-c="${k}"]`).checked !== need){ err.textContent = need ? '⚠️ Nội dung thông báo còn thiếu — cần nêu lý do, xin lỗi và hướng dẫn gửi lại thuốc.' : '⚠️ Có nội dung không phù hợp khi thông báo thu hồi thuốc.'; return; } }
-        if(!document.getElementById('m5Ack').checked){ err.textContent = '⚠️ Phải ghi nhận phản hồi hoặc xác nhận khách đã nhận thông báo.'; return; }
+        if(!document.getElementById('m5Ack').checked){ err.textContent = '⚠️ Còn thiếu một việc — phải ghi nhận phản hồi hoặc xác nhận khách đã nhận thông báo.'; return; }
         const s = soldL1(x)[0];
         x.ret = { name: s.name, addr: s.addr, inv: s.inv, qty: 1 };
-        x.step = 'ret'; save5(x); closePOS(); pmZoneLabel.textContent = `🧑‍⚕️ ${s.name} mang thuốc đến trả — gặp khách ở Phòng tư vấn.`;
+        x.step = 'ret'; save5(x); closePOS(); pmZoneLabel.textContent = `🧑‍⚕️ ${s.name} mang thuốc đến trả${tuTim(5) ? '.' : ' — gặp khách ở Phòng tư vấn.'}`;
       });
       return;
     }
@@ -555,14 +548,61 @@
         const err = errOf(P);
         if(document.getElementById('m5Sup2').value !== x.supId){ err.textContent = '⚠️ Chưa đúng nhà cung cấp — trả về đơn vị đã bán lô thuốc này cho nhà thuốc.'; return; }
         if(Number(document.getElementById('m5RetQty').value) !== total){ err.textContent = '⚠️ Số lượng trả lại chưa đúng — gồm thuốc còn tại nhà thuốc và thuốc khách hàng đã trả lại.'; return; }
-        if(!document.getElementById('m5Doc').checked){ err.textContent = '⚠️ Phải kèm phiếu trả hàng ghi rõ thông tin lô thuốc thu hồi.'; return; }
+        if(!document.getElementById('m5Doc').checked){ err.textContent = '⚠️ Hồ sơ trả hàng còn thiếu — phải kèm phiếu trả hàng ghi rõ thông tin lô thuốc thu hồi.'; return; }
         x.step = 'done'; save5(x); finish5();
       });
       return;
     }
-    P.innerHTML = `<div class="pos-soon">${m5Hint()}</div>`;
+    P.innerHTML = `<div class="pos-soon">${tuTim(5) ? 'Bước này không làm trên máy tính.' : m5Hint()}</div>`;
   }
   // Bước 3 (tiếp): đưa toàn bộ thuốc bị thu hồi vào khu hàng chờ xử lý
+  /* ---------- BẢNG THÔNG TIN THUỐC trên sơ đồ (29/12/2026, thầy Lâm) ----------
+     Bảng để trắng cho tới bước 2; người học tự viết cả thông báo lên bảng, viết đúng thì nội dung nằm lại trên bảng 3D (map3d.js đọc ttBang). */
+  /*BANG-TT*/
+  const CHUNG = new Set('cong phan duoc pham trach nhiem thanh vien xuat nhap khau trung uong viet nam chi nhanh pharma pharmaceutical pharmaceuticals limited private'.split(' '));
+  /** Còn thiếu hoặc sai gì trong thông báo? Trả câu nhắc, rỗng là đạt. */
+  function xetThongBao(text, x, ngayHD){
+    const t = ' ' + norm(text) + ' ', co = w => !!w && t.includes(' ' + w), dau = s => norm(s).split(' ')[0] || '';
+    if(!t.trim()) return 'Bảng còn trống — viết thông báo thu hồi thuốc lên bảng.';
+    if(!co('thu hoi')) return 'Chưa nói rõ đây là thông báo thu hồi thuốc.';
+    if(!co(dau(x.brand))) return 'Thiếu tên thuốc hoặc tên thuốc chưa đúng — ghi theo công văn.';
+    const so = (norm(x.strength).match(/\d+/) || [])[0];
+    if(!co(dau(x.strength)) || (so && !t.includes(so))) return 'Thiếu hoạt chất, hàm lượng hoặc ghi chưa đúng — ghi theo công văn.';
+    if(!t.includes(' ' + x.L1 + ' ')) return 'Thiếu số lô hoặc số lô chưa đúng — ghi đúng số lô bị thu hồi trong công văn.';
+    const ngay = [...String(text).matchAll(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/g)].map(m => `${pad(+m[1])}/${pad(+m[2])}/${m[3]}`);
+    if(!ngay.includes(ngayHD)) return 'Thiếu hạn dùng hoặc hạn dùng chưa đúng — ghi theo công văn, dạng dd/mm/yyyy.';
+    const mk = norm(x.maker).split(' ').filter(w => w.length > 3), rieng = mk.filter(w => !CHUNG.has(w));
+    if(!(rieng.length ? rieng : mk).some(co)) return 'Thiếu nhà sản xuất hoặc nhà sản xuất chưa đúng — ghi theo công văn.';
+    return '';
+  }
+  /*HET-BANG-TT*/
+  window.ttBang = () => get5().note || '';
+  const bangHtml = (trong) => `<div class="tt-bang"><div class="tt-bang-dau">BẢNG THÔNG TIN THUỐC</div>${trong}</div>`;
+  function openBoard(){
+    const x = get5(), viet = x.step === 'notice' && m5Unlocked();
+    if(!viet){
+      const body = m2Modal('Bảng thông tin thuốc', bangHtml('<div class="tt-bang-chu"></div>'));
+      const sub = document.querySelector('#m2Overlay .sub'); if(sub) sub.textContent = 'Nhà thuốc thông báo tới khách hàng tại đây';
+      body.querySelector('.tt-bang-chu').textContent = x.note || '';
+      return;
+    }
+    const body = modal(5, 'Bước 2 — Viết thông báo thu hồi thuốc lên bảng', `<div class="tt-bang-hai">
+        <div>${cvHtml(x)}<p class="pos-note goi-y">Thông báo cần có: tên thuốc; hoạt chất, hàm lượng; số lô; hạn dùng; nhà sản xuất.</p></div>
+        <div>${bangHtml('<textarea class="tt-bang-chu" id="m5Bang" rows="8" spellcheck="false" autocomplete="off" aria-label="Viết thông báo lên bảng" placeholder="Viết lên bảng…"></textarea>')}
+          <button type="button" class="pos-btn" id="m5NotOk">Viết xong</button><div class="pos-err"></div></div></div>`);
+    const ta = body.querySelector('#m5Bang');
+    ta.value = x.nhap2 || '';                                                                 // đóng ra xem lại công văn thì chữ đang viết vẫn còn
+    ta.addEventListener('change', () => { const y = get5(); if(y.step === 'notice'){ y.nhap2 = ta.value.slice(0, 600); localStorage.setItem(LS5, JSON.stringify(y)); } });
+    if(matchMedia('(hover: hover)').matches) ta.focus();
+    body.querySelector('#m5NotOk').addEventListener('click', () => {
+      const y = get5(), loi = xetThongBao(ta.value, y, fmtD(y.hd));
+      if(loi){ errOf(body).textContent = '⚠️ ' + loi; return; }
+      y.note = ta.value.trim().slice(0, 600); delete y.nhap2; y.step = 'stop'; save5(y);
+      body.innerHTML = bangHtml('<div class="tt-bang-chu"></div>') + '<div class="pos-soon" style="color:#1f7a3d">✅ Thông báo đã nằm trên bảng.<span class="goi-y"><br>Tiếp theo (bước 3): quay lại máy tính → tab Thu hồi, báo nhà cung cấp dừng nhập lô thuốc này.</span></div>';
+      body.querySelector('.tt-bang-chu').textContent = y.note;
+      pmZoneLabel.textContent = m5Hint();
+    });
+  }
   function openQuarantine(){
     const x = get5(), rows = stockRows(x);
     const body = modal(5, '⚠️ Bước 3 — Đưa thuốc bị thu hồi vào khu vực "hàng chờ xử lý"', `
@@ -598,7 +638,7 @@
       const err = errOf(body);
       if(body.querySelector('input[name=m5ok]:checked')?.value !== '1'){ err.textContent = '⚠️ Chưa đúng — đối chiếu số lô trên hộp với hoá đơn đã bán.'; return; }
       if(body.querySelector('input[name=m5act]:checked')?.value !== 'a1'){ err.textContent = '⚠️ Cách xử lý chưa đúng — thuốc bị thu hồi phải nhận lại, đổi thuốc mới hoặc hoàn tiền cho khách.'; return; }
-      if(!body.querySelector('#m5RetQ').checked){ err.textContent = '⚠️ Thuốc khách trả phải được để vào khu hàng chờ xử lý.'; return; }
+      if(!body.querySelector('#m5RetQ').checked){ err.textContent = '⚠️ Còn thiếu một việc — thuốc khách trả phải được để vào khu hàng chờ xử lý.'; return; }
       x.step = 'book'; save5(x);
       ok(body, '✅ Đã nhận lại thuốc, đổi thuốc mới cho khách và để hộp thuốc vào khu hàng chờ xử lý.<span class="goi-y"><br>Tiếp theo (bước 6): quay lại máy tính → tab Thu hồi, ghi sổ theo dõi thuốc đình chỉ lưu hành.</span>');
       pmZoneLabel.textContent = m5Hint();
@@ -633,7 +673,7 @@
       <div class="m5-docs-b"><div><b>🧾 Chứng từ nhập lô ${x.L1}</b>${nhap}</div>
       <div><b>📦 Thuốc lô ${x.L1} đang ở khu vực hàng chờ xử lý</b>${q}</div>
       <div><b>📒 Sổ theo dõi thuốc đình chỉ lưu hành (đã ghi ở bước 6)</b>${so}</div>
-      <small style="color:#6b7a90">Trả về đúng đơn vị đã bán lô thuốc cho nhà thuốc. Số lượng trả = toàn bộ thuốc lô bị thu hồi đang ở khu hàng chờ xử lý (gồm cả thuốc khách đã trả lại).</small></div></details>`;
+      <small class="goi-y" style="color:#6b7a90">Trả về đúng đơn vị đã bán lô thuốc cho nhà thuốc. Số lượng trả = toàn bộ thuốc lô bị thu hồi đang ở khu hàng chờ xử lý (gồm cả thuốc khách đã trả lại).</small></div></details>`;
   }
   function m5Docs(x){
     const u = x.it.unit, s1 = soldL1(x), day = 864e5;
@@ -653,7 +693,7 @@
       : `<div class="m45-doc" style="font-size:.78rem">Chưa có khách hàng nào trả lại thuốc thuộc lô ${x.L1}.</div>`;
     return `<details class="m5-docs" open><summary>📂 Chứng từ trên phần mềm để đối chiếu khi ghi sổ (bấm để thu gọn)</summary>
       <div class="m5-docs-b"><div><b>🗂️ Thẻ kho — ${dn(x.it)}, lô ${x.L1}</b>${kho}</div>${x.has ? bb + pt : ''}
-      <small style="color:#6b7a90">Tự tính các cột số lượng từ chứng từ: Mua = tổng đã nhập về (kể cả hàng chưa kiểm nhập) · Bán = tổng đã bán · Còn lại = số đang có tại nhà thuốc · Thu hồi từ KH = số khách đã trả.</small></div></details>`;
+      <small class="goi-y" style="color:#6b7a90">Tự tính các cột số lượng từ chứng từ: Mua = tổng đã nhập về (kể cả hàng chưa kiểm nhập) · Bán = tổng đã bán · Còn lại = số đang có tại nhà thuốc · Thu hồi từ KH = số khách đã trả.</small></div></details>`;
   }
   function renderBook5(x){
     const P = posPanel, sold = soldL1(x).reduce((s, v) => s + v.qty, 0);
@@ -749,7 +789,7 @@
     do { startM5(); } while(idx >= 1 && !get5().has && ++tries < 30);
     const x = get5();
     if(idx >= 1){ x.phys = { tu: x.a, nhap: x.c }; x.step = 'notice'; }
-    if(idx >= 2) x.step = 'stop';
+    if(idx >= 2){ x.step = 'stop'; x.note = `THÔNG BÁO THU HỒI THUỐC\n${x.brand}\n${x.strength}\nSố lô: ${x.L1} · HD: ${fmtD(x.hd)}\nNSX: ${x.maker}`; }
     if(idx >= 3) x.step = 'customers';
     if(idx >= 4){ const s = soldL1(x)[0]; x.ret = { name: s.name, addr: s.addr, inv: s.inv, qty: 1 }; x.step = 'ret'; }
     if(idx >= 5) x.step = 'book';
@@ -776,7 +816,7 @@
     const x = get5(), ord = { idle:0, check:0, notice:1, stop:2, quarantine:2, customers:3, ret:4, book:5, ncc:6, done:7 };
     const out = step([
       [`Kiểm tra nhà thuốc có nhập thuốc phải thu hồi hay không${x.step === 'check' && x.it ? ` (đã kiểm tra thực tế ${physCount(x)}/2 nơi)` : ''}`, `Tab Thu hồi đọc công văn → kiểm tra thực tế ${x.it ? cabName(x).toLowerCase() : 'tủ thuốc'} và khu vực chờ kiểm nhập → chốt ở tab Thu hồi`],
-      ['Viết thông báo thu hồi thuốc lên bảng thông tin', 'Tab Thu hồi'],
+      ['Viết thông báo thu hồi thuốc lên bảng thông tin', 'Bảng thông tin thuốc trên sơ đồ'],
       [`Ngừng nhập, ngừng bán: báo nhà cung cấp${x.step === 'quarantine' ? ' ✓' : ''}, đưa thuốc vào khu hàng chờ xử lý`, x.step === 'quarantine' ? 'Khu vực hàng chờ xử lý' : 'Tab Thu hồi'],
       ['Thông báo tới tất cả khách hàng đã mua thuốc bị thu hồi', 'Tab Thu hồi — lịch sử bán'],
       ['Xử lý khi khách hàng trả lại hàng thu hồi', 'Phòng tư vấn'],
@@ -794,18 +834,46 @@
     if(active(x4) && m4Unlocked() && ['book','group','report'].includes(x4.step)) return 'kiemke';
     return null;
   };
+  /* ---------- NGƯỜI HỌC TỰ TÌM TỦ (29/12/2026, thầy Lâm) ----------
+     Khi gợi ý đã ẩn (bậc 2, 3), bấm tủ trên sơ đồ không bày sẵn thuốc phải kiểm nữa mà vào màn tủ thật: người học tự
+     xác định tủ, tìm đúng hộp rồi bấm vào hộp mới mở phần kiểm (nhiệm vụ 4: đếm, đọc nhãn, cảm quan; nhiệm vụ 5: đọc số lô). */
+  const timLo = () => { const x = get5(); return tuTim(5) && x.step === 'check' && x.it && m5Unlocked() && !(x.phys && x.phys.tu != null) ? x : null; };
+  const timKe = () => { const x = get4(); return tuTim(4) && x.step === 'count' && m4Unlocked() ? x : null; };
+  window.m45Hop = rec => {
+    const k = m1KeyOf(rec), x5 = timLo(), x4 = timKe();
+    if(x5 && x5.it.key === k){ openPhys('tu'); return true; }
+    const it = x4 && x4.items.find(o => o.key === k);
+    if(it && !x4.rec[k]){ openShelf(it.cabinet, k); return true; }
+    return false;
+  };
+  window.m45Can = mode => { const x5 = timLo(), x4 = timKe(); return [...(x5 ? [x5.it] : []), ...(x4 ? x4.items : [])].filter(it => noiDat(it) === mode).map(it => it.name); };
+  window.m45Phieu = panel => {
+    const x5 = timLo(), x4 = timKe(); if(!x5 && !x4) return false;
+    if(m1CabNeed() > cartWindow){ cartWindow = tierCabinets(); applyCabinetVisibility(); }
+    panel.innerHTML = x5 ? `<h5>📢 Kiểm tra thuốc bị thu hồi</h5><div class="m1-item"><span>${dn(x5.it)}<br><i style="opacity:.7">Số lô ${x5.L1} · HD ${fmtD(x5.hd)}</i></span></div>`
+      : `<h5>📋 Kiểm kê: ${x4.items.filter(it => x4.rec[it.key]).length}/${x4.items.length} sản phẩm</h5>` + x4.items.map(it => `<div class="m1-item"><span>${x4.rec[it.key] ? '✅ ' : ''}${dn(it)}</span></div>`).join('');
+    return true;
+  };
+  /* Số hộp ghi trên kệ phải khớp số hộp của nhiệm vụ đang làm */
+  function khopKe(){
+    const x5 = get5(), x4 = get4(), so = new Map();
+    if(x4.step === 'count') x4.items.forEach(it => so.set(it.key, it.tonThuc));
+    if(x5.step === 'check' && x5.it) so.set(x5.it.key, x5.a + x5.b);
+    if(so.size) units.forEach(u => u.items.forEach(r => { const q = so.get(m1KeyOf(r)); if(q == null || !r._btn || Number(r._btn.dataset.qty) === q) return; r._btn.querySelector('.qty-badge')?.remove(); r._btn.classList.remove('out-of-stock'); applyStock(r._btn, q); }));
+  }
   // Bấm khu vực trên sơ đồ
   window.m45Zone = zone => {
     const z = zone && zone.dataset.zone, x4 = get4(), x5 = get5();
     if(x5.step === 'check' && x5.it && m5Unlocked() && !physDone(x5)){
-      if(z === 'tu-' + x5.it.cabinet && !(x5.phys && x5.phys.tu != null)){ openPhys('tu'); return true; }
+      if(!tuTim(5) && z === 'tu-' + x5.it.cabinet && !(x5.phys && x5.phys.tu != null)){ openPhys('tu'); return true; }
       if(zone.classList.contains('z-receive') && !(x5.phys && x5.phys.nhap != null)){ openPhys('nhap'); return true; }
     }
-    if((z === 'tu-rx' || z === 'tu-otc') && x4.step === 'count' && m4Unlocked()){ openShelf(z === 'tu-otc' ? 'otc' : 'rx'); return true; }
+    if(!tuTim(4) && (z === 'tu-rx' || z === 'tu-otc') && x4.step === 'count' && m4Unlocked()){ openShelf(z === 'tu-otc' ? 'otc' : 'rx'); return true; }
     if(zone.classList.contains('z-process')){
       if(x5.step === 'quarantine' && m5Unlocked()){ openQuarantine(); return true; }
       if(x4.step === 'dispose' && m4Unlocked()){ openDispose(); return true; }
     }
+    if(zone.classList.contains('z-board')){ openBoard(); return true; }
     if(zone.classList.contains('z-consult') && x5.step === 'ret' && m5Unlocked()){ openReturn(); return true; }
     return false;
   };
@@ -819,7 +887,7 @@
       if(!(x5.phys && x5.phys.nhap != null)) on('.pm-zone.z-receive');
       return true;
     }
-    if(active(x5) && m5Unlocked()){ on(x5.step === 'quarantine' ? '.pm-zone.z-process' : x5.step === 'ret' ? '.pm-zone.z-consult' : '#zCashier'); return true; }
+    if(active(x5) && m5Unlocked()){ on(x5.step === 'notice' ? '.pm-zone.z-board' : x5.step === 'quarantine' ? '.pm-zone.z-process' : x5.step === 'ret' ? '.pm-zone.z-consult' : '#zCashier'); return true; }
     if(active(x4) && m4Unlocked()){
       if(x4.step === 'count'){ ['rx','otc'].filter(m => !x4.seen[m] && x4.items.some(it => it.cabinet === m)).forEach(m => on('.pm-zone.z-' + m)); }
       else on(x4.step === 'dispose' ? '.pm-zone.z-process' : '#zCashier');
@@ -827,5 +895,5 @@
     }
     return false;
   };
-  after();
+  khopKe(); after(); if(document.body.classList.contains('view-pharmacy')) renderM1Checklist();
 })();

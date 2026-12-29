@@ -125,7 +125,7 @@ function start() {
   };
   station('rx', shelf('rx', '#4f97ea', '#1c62c4', 'Thuốc kê đơn', 'rx'));
   station('otc', shelf('otc', '#5cc07b', '#1f8a48', 'Thuốc không kê đơn', 'otc'));
-  station('nondrug', shelf('non', '#a583e6', '#6a3fc0', 'Không phải thuốc', 'leaf'));
+  station('nondrug', shelf('non', '#a583e6', '#6a3fc0', 'SP không phải là thuốc', 'leaf'));
   station('special', (b, g, w, top) => {
     const H = top(.1), bh = H - .42; w -= .08;
     b.box(w, bh, .5, '#b9c3cc', 0, 0, -.25, { r: .03, m: 'metal' }); b.box(w + .03, .08, .53, '#4a5868', 0, 0, -.25);
@@ -192,6 +192,29 @@ function start() {
     for (let i = 0; i < 3; i++) { const x = cx + (i - 1) * .75; b.box(.72, .18, .58, c2, x, .28, -.34, { r: .06 }); b.box(.7, .42, .16, c2, x, .44, -.6, { r: .07, rx: -.12 }); }
     b.cyl(.26, .26, .045, '#e2b77e', x0 + sw + .42, .46, -.4, { n: 24 }); b.cyl(.03, .05, .46, '#b98850', x0 + sw + .42, 0, -.4); b.box(.22, .02, .16, '#e85d75', x0 + sw + .4, .505, -.36, { ry: .4 });
     b.into(g);
+  });
+
+  /* bảng thông tin thuốc: bảng mặt trắng TREO TƯỜNG trái, ngay trên đầu ghế sofa, kiểu biển vẫy: một cạnh bắt vào tường, mặt quay ra phía người xem
+     (treo áp sát tường thì từ góc nhìn này chỉ còn một vệt mỏng, không đọc được); chữ do người học viết ở nhiệm vụ 5 (m45.js › ttBang) */
+  let veBang = () => {};
+  station('board', (b, g, w, top, r) => {
+    const [cx, cz] = ground(r.x + r.w / 2, r.y + r.h), y0 = 1.05, xoay = .42, ng = .42; let z = cz;
+    for (let i = 0; i < 20; i++) z += (y0 - rise(r.y + r.h, z)) * .6;                                                   // độ sâu để mép dưới bảng (cao y0) chạm đáy vùng bấm
+    w = 1.24; const h = 1, x0 = -X + .05 - cx, z0 = z - cz, f = new THREE.Group(), fb = new Batch(); f.position.set(x0 + w / 2 + .05, y0, z0); f.rotation.x = -.5;
+    for (const y of [.18, .8]) { fb.box(.12, .04, .05, '#7d8b98', -w / 2 - .02, h * y, -.05, { m: 'metal' }); fb.box(w * .55, .04, .04, '#7d8b98', -w / 2 + w * .27, h * y, -.08, { m: 'metal' }); }      // tay đỡ bắt vào tường
+    b.box(.03, .9, .34, '#7d8b98', x0 - .01, y0 + .02, z0 - .28, { m: 'metal' }); b.into(g);
+    fb.box(w, h, .05, TR, 0, 0, -.03, { r: .02, m: 'gloss' }); fb.box(w * .7, .035, .09, '#dfe6ea', 0, .015, .035, { m: 'metal' });
+    [['#d6322b', -.16], ['#1c62c4', 0], ['#1f8a48', .16]].forEach(([c, x]) => fb.cyl(.014, .014, .13, c, x - .06, .062, .04, { rz: -Math.PI / 2, n: 8 })); fb.into(f);
+    const cw = 640, ch = Math.round(cw * (h - .08) / (w - .08)), tex = canvasTex(cw, ch, () => {});
+    veBang = () => {
+      const x = tex.image.getContext('2d'), chu = (window.ttBang?.() || '').trim(); x.fillStyle = '#fdfefe'; x.fillRect(0, 0, cw, ch); x.fillStyle = TR; x.fillRect(0, 0, cw, 112);
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 62px "Baloo 2",Nunito,sans-serif'; x.fillText('Thông tin thuốc', cw / 2, 62);
+      if (!chu) { tex.needsUpdate = true; dirty = true; return; }
+      let co = 74, dong = []; const cao = ch - 112 - 70;
+      for (; co > 22; co -= 3) { x.font = `${co}px "Patrick Hand",Nunito,sans-serif`; dong = []; for (const d of chu.split('\n')) { let l = ''; for (const t of d.split(/\s+/)) { if (l && x.measureText(l + ' ' + t).width > cw - 56) { dong.push(l); l = t; } else l = l ? l + ' ' + t : t; } dong.push(l); } if (dong.length * co * 1.08 <= cao) break; }
+      x.fillStyle = '#c0291f'; dong.forEach((l, i) => { if (i) x.fillStyle = '#1b3f8f'; x.fillText(l, cw / 2, 112 + 22 + co * 1.08 * (i + .5)); }); tex.needsUpdate = true; dirty = true;
+    };
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w - .08, h - .08), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); p.position.set(0, h / 2, .002); f.add(p); g.add(f);
   });
 
   /* phòng tư vấn */
@@ -319,6 +342,7 @@ function start() {
   R.compile(S, cam); R.shadowMap.needsUpdate = true;
   cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage.classList.remove('m3d'); thoiCho(); shown = false; });
   cv.addEventListener('webglcontextrestored', () => { R.shadowMap.needsUpdate = true; dirty = true; });
+  veBang(); addEventListener('tt-bang', () => veBang()); document.fonts?.load?.('40px "Patrick Hand"', 'Thuốc').then(() => veBang()).catch(() => {});
   stage.prepend(cv); readZones(); addEventListener('resize', () => { key = ''; }); requestAnimationFrame(tick);
   window.__map3d = { S, R, cam, ground, st };
 }

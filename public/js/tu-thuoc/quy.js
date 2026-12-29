@@ -346,7 +346,7 @@
   }
   function cardRows(r){
     return [['Tên biệt dược', r['Tên biệt dược']], ['Hoạt chất, hàm lượng', r['Hoạt chất, hàm lượng/nồng độ']], ['Nhóm dược lý', nice(groupName(r))],
-      ['Phân loại', drugClass(r) === 'rx' ? 'Thuốc kê đơn' : 'Thuốc không kê đơn'], ['Dạng bào chế', r['Dạng bào chế']], ['Đường dùng', r['Đường dùng']],
+      ['Phân loại', !laThuoc(r) ? 'Sản phẩm không phải là thuốc' : drugClass(r) === 'rx' ? 'Thuốc kê đơn' : 'Thuốc không kê đơn'], ['Dạng bào chế', r['Dạng bào chế']], ['Đường dùng', r['Đường dùng']],
       ['Nơi sản xuất', [r['Nơi sản xuất'], r['Nước sản xuất']].filter(Boolean).join(' — ')], ['Số đăng ký', r['Số đăng ký']], ['Điều kiện bảo quản', r['Điều kiện bảo quản']]]
       .filter(x => x[1]).map(([a, b]) => `<tr><th>${H(a)}</th><td>${H(b)}</td></tr>`).join('');
   }
@@ -368,7 +368,7 @@
     const others = shuf([...new Set(allRecords.filter(x => x['Tên hoạt chất'] && !ksdbKind(x)).map(x => nice(groupName(x))))].filter(g => g && g !== right)).slice(0, 3);
     const Q = [
       { q: 'Thuốc này thuộc nhóm dược lý nào?', a: right, o: shuf([right, ...others]) },
-      { q: 'Thuốc này được xếp vào tủ nào?', a: drugClass(r) === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn', o: ['Tủ thuốc kê đơn', 'Tủ thuốc không kê đơn'] },
+      { q: 'Sản phẩm này được xếp vào đâu?', a: !laThuoc(r) ? 'Kệ sản phẩm không phải là thuốc' : drugClass(r) === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn', o: ['Tủ thuốc kê đơn', 'Tủ thuốc không kê đơn', 'Kệ sản phẩm không phải là thuốc'] },
     ];
     const body = overlay('quyAlb', '🧠 Tự kiểm tra phân nhóm', `${head}
       ${Q.map((x, i) => `<div class="qc-q"><b>Câu ${i + 1}. ${H(x.q)}</b>${x.o.map(o => `<label><input type="radio" name="qq${i}" value="${H(o)}"> ${H(o)}</label>`).join('')}</div>`).join('')}

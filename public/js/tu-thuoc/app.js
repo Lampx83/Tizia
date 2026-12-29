@@ -22,8 +22,8 @@ const allRecords = CATALOG.filter(r=>r['STT Buổi']).map(r=>{
    sinh đường toàn thân đều là thuốc kê đơn. Khóa = "STT Buổi|Tên hoạt chất" (Aspirin
    bài giảm đau là OTC, Aspirin 81mg bài tim mạch là kê đơn). */
 const OTC_NAMES = new Set(["Buổi 2|Xylomethazolin nhỏ mắt", "Buổi 4|Paracetamol vỉ", "Buổi 4|Pallas ống", "Buổi 4|Hapacol gói", "Buổi 4|Decolgen vỉ", "Buổi 4|Efferalgan viên đặt", "Buổi 4|Voltaren tuyp", "Buổi 4|Mofen hoặc Ibudor vỉ", "Buổi 4|Nurofen siro", "Buổi 4|Aspirin vỉ", "Buổi 4|Alaxan vỉ", "Buổi 4|Pharmaton vỉ", "Buổi 4|Uniferon B9 vỉ", "Buổi 4|Folacid vỉ", "Buổi 4|Vitamin B6 vỉ", "Buổi 4|Vitamin PP vỉ", "Buổi 4|Vitamin B2 lọ", "Buổi 4|Vitamin E vỉ", "Buổi 4|Vitamin B1-B6-B12 vỉ", "Buổi 4|Vitamin C vỉ", "Buổi 4|Vitamin C lọ", "Buổi 4|Vitamin B1 vỉ", "Buổi 5|Loratadin vỉ", "Buổi 5|Cetirizine vỉ", "Buổi 5|Clorpheniramin vỉ", "Buổi 5|Theralene vỉ", "Buổi 5|Theralene lọ siro", "Buổi 5|Promethazin tuyp", "Buổi 5|Halodimenal vỉ", "Buổi 5|Erolin lọ siro", "Buổi 5|Xyral vỉ", "Buổi 5|Acyclovir tuyp", "Buổi 7|Newchoice vỉ", "Buổi 7|Postinor vỉ", "Buổi 10|Nước uống Hye lyte lọ", "Buổi 10|Berberin lọ", "Buổi 10|Oresol gói cam", "Buổi 10|Oresol gói 27,9g", "Buổi 10|Edoper vỉ", "Buổi 10|Maloox vỉ", "Buổi 10|Yumangel gói", "Buổi 10|Phosphaslugel gói", "Buổi 10|Noigel gói", "Buổi 10|Gastrolpulgit gói", "Buổi 10|Bisacodyl vỉ", "Buổi 10|Biosubtyl gói", "Buổi 10|Sorbitol gói", "Buổi 11|Mekocitrin viêm ngậm", "Buổi 11|Acemuc gói", "Buổi 11|Acetyl stein vỉ", "Buổi 11|Bromhexin vỉ", "Buổi 11|Terpin – codein vỉ", "Buổi 12|Calcrem tuyp", "Buổi 12|Nystatin tuyp"]);
-const TU_MODE = new URLSearchParams(location.search).get('tu') === 'otc' ? 'otc' : 'rx';
-const TU_NAME = TU_MODE === 'otc' ? 'Tủ thuốc không kê đơn' : 'Tủ thuốc kê đơn';
+const TU_MODE = (t => ['otc','ks','kt'].includes(t) ? t : 'rx')(new URLSearchParams(location.search).get('tu'));   // ks = tủ thuốc kiểm soát đặc biệt, kt = kệ sản phẩm không phải là thuốc
+const TU_TEN = { rx:'Tủ thuốc kê đơn', otc:'Tủ thuốc không kê đơn', ks:'Tủ thuốc kiểm soát đặc biệt', kt:'Sản phẩm không phải là thuốc' }, TU_NAME = TU_TEN[TU_MODE];
 // 21/12 (thầy Lâm): hộp ghi Rx là thuốc kê đơn → cột "Rx/OTC" của danh mục quyết định trước; thuốc chưa ghi cột này mới tra OTC_NAMES.
 const drugClass = rec => {
   const f = String(rec['Rx/OTC'] || '').trim().toLowerCase();
@@ -44,9 +44,15 @@ function ksdbKind(r){
   return null;
 }
 // req #235 (29/10): thuốc kiểm soát đặc biệt (cột KSĐB) KHÔNG nằm lẫn trong tủ theo nhóm dược lý nữa mà xếp vào
-// tủ riêng có khoá ở trang tủ kê đơn, mỗi loại một ngăn — kể cả thuốc KSĐB không kê đơn (Terpin – codein).
+// tủ riêng có khoá, mỗi loại một ngăn. 29/12/2026 (thầy Lâm): tủ này là một màn riêng (?tu=ks), không đứng chung dãy với tủ kê đơn — kể cả thuốc KSĐB không kê đơn (Terpin – codein).
 const KS_ORDER = ['narc','psy','pre','combo','toxic','banned'];
-const records = allRecords.filter(rec => ksdbKind(rec) ? TU_MODE === 'rx' : drugClass(rec) === TU_MODE);
+const laThuoc = r => !/tpbvsk|thực phẩm|mỹ phẩm|thiết bị y tế/i.test(r['Rx/OTC'] || '');   // cột Rx/OTC của danh mục ghi rõ khi sản phẩm không phải thuốc
+// 29/12/2026 (thầy Lâm): sản phẩm không phải là thuốc đứng ở kệ riêng (?tu=kt), không nằm trong tủ thuốc không kê đơn.
+// Ở màn không kê đơn vẫn tính chúng vào nhóm (units) để số thứ tự nhóm khớp với các nhóm người học đã mua, nhưng không bày.
+const records = allRecords.filter(rec => ksdbKind(rec) ? TU_MODE === 'ks' : TU_MODE === 'kt' ? !laThuoc(rec) : drugClass(rec) === TU_MODE);
+const bayO = rec => TU_MODE !== 'otc' || laThuoc(rec);
+/* thuốc của nhiệm vụ đang nằm ở màn tủ nào */
+function noiDat(it){ const r = m1RecOf(it.key); return r && !ksdbKind(r) && !laThuoc(r) ? 'kt' : it.cabinet; }
 
 /* group by "Nhóm dược lý" (pharmacology class, column D of the sheet)
    rather than by teaching session, preserving first-seen order */
@@ -88,7 +94,6 @@ sessions.forEach(s=>{
     units.push(u); u.items.forEach(it=>{ it._unit = u; });
   }
 });
-const laThuoc = r => !/tpbvsk|thực phẩm|mỹ phẩm|thiết bị y tế/i.test(r['Rx/OTC'] || '');   // cột Rx/OTC của danh mục ghi rõ khi sản phẩm không phải thuốc
 /*XEP-KE*/
 /* Chia dãy hộp của một tủ thành các ngăn (quy hoạch động): ưu tiên mỗi ngăn một nhóm, ít chỗ trống, ít ngăn;
    nhóm lẻ 1–2 hộp thì ghép chung ngăn với nhóm cạnh nó. ds = [{ g: tên nhóm }]; trả về [[đầu, cuối)…] hoặc null nếu quá số ngăn. */
@@ -137,8 +142,11 @@ function gopTu(xs, maxNgan){
   return out;
 }
 /*HET-XEP-KE*/
-const KHONG_THUOC = 'THỰC PHẨM BẢO VỆ SỨC KHOẺ';
-const SO_TU = TU_MODE === 'rx' ? [
+const KHONG_THUOC = r => /bổ sung/i.test(r['Rx/OTC']) ? 'THỰC PHẨM BỔ SUNG' : 'THỰC PHẨM BẢO VỆ SỨC KHOẺ';
+const SO_TU = TU_MODE === 'kt' ? [{ loai:'khac', nhom:[/./] }] : TU_MODE === 'ks' ? [
+  { loai:'ks', nhom:[new RegExp('^(' + ['narc','psy','pre','combo','toxic'].map(k => M3_KIND[k]).join('|') + ')$')] },
+  { loai:'ks', nhom:[new RegExp('^' + M3_KIND.banned)] },
+] : TU_MODE === 'rx' ? [
   { loai:'rx', nhom:[/TKTV|TKTW/, /GIẢM ĐAU/, /HISTAMIN/] },
   { loai:'rx', nhom:[/TIM MẠCH/] },
   { loai:'rx', nhom:[/LIPID/, /ĐÁI THÁO/, /VITAMIN/] },
@@ -147,25 +155,22 @@ const SO_TU = TU_MODE === 'rx' ? [
   { loai:'rx', nhom:[/KHÁNG SINH/] },
   { loai:'rx', nhom:[/KHÁNG SINH/, /LAO/, /NGUYÊN SINH/] },
   { loai:'rx', nhom:[/VIRUS/, /NẤM/] },
-  { loai:'ks', nhom:[new RegExp('^(' + ['narc','psy','pre','combo','toxic'].map(k => M3_KIND[k]).join('|') + ')$')] },
-  { loai:'ks', nhom:[new RegExp('^' + M3_KIND.banned)] },
 ] : [
   { loai:'otc', nhom:[/GIẢM ĐAU/, /HÔ HẤP/] },
   { loai:'otc', nhom:[/HISTAMIN/, /TKTV|TKTW/, /VIRUS/, /NẤM/, /HORMON/] },
   { loai:'otc', nhom:[/TIÊU H/, /VITAMIN/] },
-  { loai:'khac', nhom:[new RegExp(KHONG_THUOC)] },
 ];
 /* tên ngắn để ghi bảng hiệu tủ */
 const TEN_GON = [[/phối hợp/i, 'Dạng phối hợp'], [/gây nghiện/i, 'Gây nghiện'], [/hướng thần/i, 'Hướng thần'], [/thuốc độc/i, 'Thuốc độc'], [/bị cấm/i, 'Chất bị cấm trong một số ngành'],
   [/TKTV.*TKTW/, 'Thần kinh'], [/TKTV/, 'Thần kinh thực vật'], [/TKTW/, 'Thần kinh trung ương'], [/GIẢM ĐAU/, 'Giảm đau, chống viêm'], [/TIM MẠCH/, 'Tim mạch'], [/LIPID/, 'Mỡ máu'], [/ĐÁI THÁO/, 'Đái tháo đường'],
   [/VITAMIN/, 'Vitamin'], [/HORMON/, 'Hormon'], [/HISTAMIN/, 'Dị ứng'], [/HÔ HẤP/, 'Hô hấp'], [/TIÊU H/, 'Tiêu hoá'], [/DỊCH TRUYỀN/, 'Dịch truyền'], [/KHÁNG SINH/, 'Kháng sinh'], [/VIRUS/, 'Kháng virus'], [/NẤM/, 'Chống nấm'],
-  [/NGUYÊN SINH/, 'Động vật nguyên sinh'], [/LAO/, 'Lao'], [new RegExp(KHONG_THUOC), 'Không phải thuốc']];
+  [/NGUYÊN SINH/, 'Động vật nguyên sinh'], [/LAO/, 'Lao'], [/^THỰC PHẨM/, 'Sản phẩm không phải là thuốc']];
 function tenGon(g){ const x = TEN_GON.find(([re]) => re.test(g)); return x ? x[1] : tenBien(g); }
 const cabinets = [];
 /* Xếp tủ từ các nhóm ĐÃ MỞ. Nhóm chưa mở không chiếm chỗ; hai tủ liền nhau cùng loại mà gộp vẫn vừa thì dồn làm một. */
 function xepLaiTu(moRoi){
   const by = new Map(), them = (g, it) => { if(!by.has(g)) by.set(g, []); by.get(g).push(it); };
-  units.forEach(u => u.items.forEach(it => { it._cabinetId = it._cabIdx = null; if(moRoi(it)) them(u.ks ? M3_KIND[ksdbKind(it)] : laThuoc(it) ? u.topic : KHONG_THUOC, it); }));
+  units.forEach(u => u.items.forEach(it => { it._cabinetId = it._cabIdx = null; if(moRoi(it)) them(u.ks ? M3_KIND[ksdbKind(it)] : laThuoc(it) ? u.topic : KHONG_THUOC(it), it); }));
   const cuoi = c => c.loai === 'ks' || c.loai === 'khac' ? 1 : 0;   // tủ kiểm soát đặc biệt, kệ không phải thuốc luôn đứng cuối dãy
   const xs = gopTu(xepTu([...by].map(([g, items]) => ({ g, items })), SO_TU, COLS, CAPACITY / COLS).sort((a, b) => cuoi(a) - cuoi(b)), CAPACITY / COLS);
   cabinets.length = 0;
@@ -370,14 +375,14 @@ const cabinetColEl = document.querySelector('.cabinet-col');
 const pharmacyScreenEl = document.getElementById('pharmacyScreen');
 const statsBar = document.getElementById('statsBar');
 
-const totalDrugs = records.length;
+const totalDrugs = records.filter(bayO).length;
 document.getElementById('tuTitle').textContent = TU_NAME.toUpperCase();
 if(new URLSearchParams(location.search).has('tu')) document.title = TU_NAME + ' · Nhà thuốc thực hành';
 { const sw = document.getElementById('tuSwitch');
-  sw.href = '?tu=' + (TU_MODE === 'otc' ? 'rx' : 'otc');
-  sw.textContent = 'Sang ' + (TU_MODE === 'otc' ? 'tủ thuốc kê đơn' : 'tủ thuốc không kê đơn') + ' →'; }
+  const sang = TU_MODE === 'rx' ? 'otc' : 'rx'; sw.href = '?tu=' + sang; sw.textContent = 'Sang ' + TU_TEN[sang].toLowerCase() + ' →';
+  document.body.classList.toggle('tu-chi-xem', TU_MODE === 'ks' || TU_MODE === 'kt'); }
 statsBar.innerHTML = `
-  <span class="chip">Tổng số thuốc: <b>${totalDrugs}</b></span>
+  <span class="chip">${TU_MODE === 'kt' ? 'Số sản phẩm' : 'Tổng số thuốc'}: <b>${totalDrugs}</b></span>
   <span class="chip">Số tủ: <b id="chipSoTu">${cabinets.length}</b></span>
 `;
 
@@ -416,6 +421,7 @@ units.forEach(u => u.items.forEach(it => {
   btn.addEventListener('click', e=> {
     e.stopPropagation();
     cancelHideTooltip();
+    if(window.m45Hop && window.m45Hop(it)){ hideTooltip(); return; }   // nhiệm vụ 4, 5: đúng thuốc phải kiểm thì mở phần kiểm
     if(tooltip.classList.contains('show') && tooltip._btn === btn){ hideTooltip(); return; }
     showTooltip(e, it, u, btn);
   });
@@ -459,7 +465,7 @@ function dungTu(){
   cabinetsRow.innerHTML = '';
   cabinets.forEach((cab,cabIdx)=>{
     const tu = document.createElement('div');
-    tu.className = 'tu-thuoc tu-' + cab.loai + (cab.ngan.every(ng => ng.reduce((a, sg) => a + sg.items.length, 0) <= 2) ? ' hep' : ''); tu.id = cab.id;
+    tu.className = 'tu-thuoc tu-' + cab.loai + (cab.loai !== 'khac' && cab.ngan.every(ng => ng.reduce((a, sg) => a + sg.items.length, 0) <= 2) ? ' hep' : ''); tu.id = cab.id;
     const mau = MAU_TU[cab.loai] || MAU_TU.rx;
     tu.style.setProperty('--hieu', mau[0]); tu.style.setProperty('--hieu-dam', mau[1]);
     tu.innerHTML = `<div class="tu-plaque" title="${esc(cab.ten)}"><b>${cabIdx+1}</b><span>${esc(cab.ten)}</span>${cab.ks ? `<button type="button" class="khoa-lai">${O_KHOA} Khoá tủ</button>` : ''}</div>
@@ -469,7 +475,7 @@ function dungTu(){
       const row = document.createElement('div'); row.className = 'shelf-row';
       const tong = ng.reduce((a, sg) => a + sg.items.length, 0); if(tong > COLS) row.dataset.n = tong;
       ng.forEach(sg => {
-        const seg = document.createElement('div'), ten = tenBien(sg.g), chu = sg.items.length === 1 || cab.ks ? tenGon(sg.g) : ten; seg.className = 'shelf-seg'; seg.style.flexGrow = sg.items.length;
+        const seg = document.createElement('div'), ten = tenBien(sg.g), chu = (sg.items.length === 1 && cab.loai !== 'khac') || cab.ks ? tenGon(sg.g) : ten; seg.className = 'shelf-seg'; seg.style.flexGrow = sg.items.length;
         seg.innerHTML = `<div class="ke-hop"></div>${coBien ? `<div class="bien" style="--nhom:hsl(${sg.items[0]._unit.hue},58%,40%)" title="${esc(ten)}"><span>${esc(chu)}</span></div>` : ''}`;
         sg.items.forEach(it => {
           it._btn.dataset.search = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+it._cabinetLabel).toLowerCase();
@@ -493,7 +499,7 @@ function dungTu(){
    delivery", and asks the user to drag each one onto its own actual box
    on the shelf. correctness = dropped exactly on that same drug's
    existing .med-item (not just "somewhere in the right tủ"). */
-const photoItems = units.flatMap(u=>u.items).filter(it=>it['Tên hoạt chất'] && !ksdbKind(it)); // 08/12/2026: mọi thuốc đều có ảnh (thật hoặc minh hoạ)
+const photoItems = units.flatMap(u=>u.items).filter(it=>it['Tên hoạt chất'] && !ksdbKind(it) && bayO(it)); // 08/12/2026: mọi thuốc đều có ảnh (thật hoặc minh hoạ)
 const cartItemsEl = document.getElementById('cartItems');   // the carton's single-box slot
 const cartProgressEl = document.getElementById('cartProgress');
 const cartMsgEl = document.getElementById('cartMsg');
@@ -565,7 +571,8 @@ let mastery = loadMastery();
 function m1CabNeed(){
   try{
     let names = [];
-    if(getM1State().step === 'checking') names = getM1Items().filter(it => it.cabinet === TU_MODE).map(it => it.name);
+    if(getM1State().step === 'checking') names = getM1Items().filter(it => noiDat(it) === TU_MODE).map(it => it.name);
+    if(window.m45Can) names = names.concat(window.m45Can(TU_MODE));
     const m3n = m3SortItemsFor(TU_MODE); if(m3n) names = names.concat(m3n);   // req #225: tủ phải hiện ra để sắp xếp
     let mx = 0;
     names.forEach(nm => {
@@ -576,13 +583,13 @@ function m1CabNeed(){
   }catch(e){ return 0; }
 }
 // Tủ kiểm soát đặc biệt (req #235) là tủ riêng cố định như tủ lạnh: luôn mở ở mọi mức, không tính vào số tủ theo mức.
-const moRoi = it => !!it._unit && (it._unit.ks || it._unit.idx < cartWindow);   // nhóm của thuốc này đã mở chưa
+const moRoi = it => !!it._unit && bayO(it) && (TU_MODE === 'kt' || it._unit.ks || it._unit.idx < cartWindow);   // nhóm của thuốc này đã mở chưa
 function cabOpen(i){ return !!cabinets[i]; }   // cabinets chỉ gồm các nhóm đã mở
 /* 08/12/2026 (thầy Lâm): bỏ "2 lượt tự lên mức" — số tủ mở = số tủ người học đã MUA bằng tiền trong Quỹ nhà thuốc (quy.js).
    quy.js chưa nạp (trang khác) thì giữ cách cũ theo mức. */
 function quyCabs(cls){ return window.QUY && window.QUY.ready ? window.QUY.cabs(cls) : m1TierCabs()[m1SharedTier()]; }
 function quyCabsChanged(){ try{ cartWindow = tierCabinets(); applyCabinetVisibility(); renderGameUI(); }catch(e){} try{ window.refreshMissionsList?.(); }catch(e){} }
-function tierCabinets(){ return Math.min(Math.max(quyCabs(TU_MODE), m1CabNeed()), units.length); }
+function tierCabinets(){ return TU_MODE === 'ks' || TU_MODE === 'kt' ? units.length : Math.min(Math.max(quyCabs(TU_MODE), m1CabNeed()), units.length); }
 let cartWindow = tierCabinets();
 function drugSlugOf(it){ return slugify(it._gen||it['Tên hoạt chất']); }
 function currentTitle(){ let t=TITLES[0]; for(const x of TITLES){ if(game.stars>=x.min) t=x; } return t; }
@@ -1453,7 +1460,7 @@ searchInput.addEventListener('input', ()=>{
 
   const seen = new Set();
   const matches = [];
-  records.forEach(it=>{
+  records.filter(bayO).forEach(it=>{
     const key = it['Tên hoạt chất']+'|'+it._cabinetId;
     if(seen.has(key)) return;
     const hay = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+(it._cabinetId ? it._cabinetLabel : '')).toLowerCase();
@@ -1564,13 +1571,13 @@ function gameMax(k){ try{ return (JSON.parse(localStorage.getItem(k) || '{}').ma
 /* bảng "Các khu vực trong nhà thuốc" — dựng từ chính các vùng bấm để khỏi lệch nhau */
 const LEGEND_BG = { 'z-rx':'#2f7fd8','z-otc':'#2e9b53','z-nondrug':'#8b5cf6','z-special':'#2f3e5c','z-receive':'#f59e0b',
   'z-process':'#dc2626','z-dispense':'#14b8a6','z-fridge':'#3b82f6','z-fire':'#ef4444','z-cashier':'#2563eb',
-  'z-consult':'#1d4ed8','z-wait':'#16a34a','z-entrance':'#225C4E' };
+  'z-consult':'#1d4ed8','z-board':'#1f8f86','z-wait':'#16a34a','z-entrance':'#225C4E' };
 (function buildLegend(){
   const ul = document.getElementById('mapLegendList'); if(!ul) return;
   pZoneEls.forEach(z => {
     const cls = [...z.classList].find(c => LEGEND_BG[c]);
     const li = document.createElement('li');
-    const go = z.dataset.zone === 'tu-rx' || z.dataset.zone === 'tu-otc';
+    const go = /^tu-(rx|otc)$/.test(z.dataset.zone);
     if(go) li.className = 'go';
     li.innerHTML = '<span class="ml-ico" style="background:' + (LEGEND_BG[cls]||'#64748b') + '">' + z.dataset.ico + '</span><span>' + z.dataset.short + '</span>' + (go ? '<b>Xếp thuốc →</b>' : '');
     // chỉ máy có chuột: trên iPhone/iPad, chạm vào dòng sẽ phát mouseenter → hiện nhãn trên sơ đồ → Safari bỏ cú bấm (xem pUpdateZone)
@@ -1806,7 +1813,7 @@ function m1ClassPool(cls, nCab){
   });
   const cabs = [];
   groups.forEach(g => { for(let i = 0; i < g.length; i += 20) cabs.push(g.slice(i, i + 20)); });
-  const pool = cabs.slice(0, nCab).flat().filter(r => !ksdbKind(r)); // 08/12/2026: mọi thuốc đều có ảnh (thật hoặc minh hoạ)
+  const pool = cabs.slice(0, nCab).flat().filter(r => !ksdbKind(r) && laThuoc(r)); // 08/12/2026: mọi thuốc đều có ảnh (thật hoặc minh hoạ)
   return pool;
 }
 function m1KeyOf(r){ return r['STT Buổi'] + '|' + (r._gen || r['Tên hoạt chất']); }
@@ -1816,7 +1823,7 @@ function m1GenerateKeys(){
   const nRx = total === 2 ? 1 : total === 4 ? 2 : (Math.random() < .5 ? 1 : 2), nOtc = total - nRx;
   const pick = (cls, n) => {
     let pool = m1ClassPool(cls, quyCabs(cls));
-    if(pool.length < n) pool = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls);
+    if(pool.length < n) pool = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && laThuoc(r));
     const out = [];
     while(out.length < n && pool.length){ out.push(pool.splice(Math.floor(Math.random()*pool.length), 1)[0]); }
     return out.map(m1KeyOf);
@@ -2225,7 +2232,7 @@ function renderDuTruTab(){
         ${items.map(it => `<tr><td>${dn(it)}</td><td>${it.tonKho} ${it.unit}</td><td>${m1Days(it)} ngày <span class="pos-hint">(${m1Group(it)})</span></td><td class="goi-y">${it.cabinet==='rx'?'Tủ thuốc kê đơn':'Tủ thuốc không kê đơn'}</td></tr>`).join('')}
       </tbody></table>
       <p class="pos-note goi-y">👉 Rời máy tính, đến đúng tủ kiểm tra thực tế từng mặt hàng trước khi lên đơn.</p>
-      <button type="button" class="pos-btn" id="posGoCheck">🚶 Rời máy tính, đi kiểm tủ →</button>`;
+      <button type="button" class="pos-btn" id="posGoCheck">🚶 Rời máy tính<span class="goi-y">, đi kiểm tủ →</span></button>`;
     document.getElementById('posGoCheck').addEventListener('click', () => {
       const busy = ttBusyOther(1);
       if(busy){ const b = document.getElementById('posGoCheck'); if(!b.nextElementSibling || !b.nextElementSibling.classList.contains('pos-err')) b.insertAdjacentHTML('afterend', `<div class="pos-err">${ttBusyMsg(busy)}</div>`); return; }
@@ -2252,7 +2259,7 @@ function renderDuTruTab(){
     if(!st.formulaOk){
       posPanel.innerHTML = `
         <div class="pos-task">📝 <b>Yêu cầu: Lập công thức tính số lượng cần đặt (SL đặt).</b><br>
-          <small>Bước 1 — điền vào chỗ trống để hoàn thành công thức. Bước 2 — tự thay số của từng mặt hàng vào công thức.</small></div>
+          <small class="goi-y">Bước 1 — điền vào chỗ trống để hoàn thành công thức. Bước 2 — tự thay số của từng mặt hàng vào công thức.</small></div>
         <p class="pos-note">✅ Đã kiểm xong thực tế. Dựa vào bảng <b>lịch sử bán 1 tuần</b> dưới đây để lập công thức.</p>
         ${table(false)}
         <p class="pos-note" style="line-height:2.4" id="fmLine"></p>
@@ -2272,14 +2279,14 @@ function renderDuTruTab(){
         { show:'Tồn thực tế', ph:'số bị trừ', ok: v => /\bton\b/.test(v), hint:'số bị trừ (lượng còn ở tủ gọi là gì?)' },
       ];
       const cell = i => st.fmBlanks[i]
-        ? `<input type="text" class="m1-fm" data-i="${i}" size="${i===1?4:14}" placeholder="${FM[i].ph}" style="padding:4px 6px;border:1px solid #caa25a;border-radius:6px;font:inherit;">`
+        ? `<input type="text" class="m1-fm" data-i="${i}" size="${i===1?4:14}" placeholder="${hintsHidden(1) ? '' : FM[i].ph}" style="padding:4px 6px;border:1px solid #caa25a;border-radius:6px;font:inherit;">`
         : `<b>${esc(FM[i].show)}</b>`;
       document.getElementById('fmLine').innerHTML = `SL đặt = ${cell(0)} ÷ ${cell(1)} × ${cell(2)} − ${cell(3)}`;
       const norm = v => String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
       document.getElementById('posFormula').addEventListener('click', () => {
         const errEl = document.getElementById('posErr');
         const bad = [];
-        posPanel.querySelectorAll('.m1-fm').forEach(inp => { const i = Number(inp.dataset.i); if(!FM[i].ok(norm(inp.value))) bad.push(FM[i].hint); });
+        posPanel.querySelectorAll('.m1-fm').forEach((inp, k) => { const i = Number(inp.dataset.i); if(!FM[i].ok(norm(inp.value))) bad.push(hintsHidden(1) ? 'chỗ trống thứ ' + (k + 1) : FM[i].hint); });
         if(!bad.length){ st.formulaOk = true; saveM1State(st); renderDuTruTab(); return; }
         errEl.textContent = '⚠️ Chưa đúng ở: ' + bad.join('; ') + '. Xem lại rồi điền lại nhé.';
       });
@@ -2289,7 +2296,7 @@ function renderDuTruTab(){
       const inp = (i, k, w) => `<input type="text" inputmode="decimal" autocomplete="off" class="m1-sub" data-i="${i}" data-k="${k}" style="width:${w}px;padding:3px 5px;border:1px solid #caa25a;border-radius:6px;font:inherit;text-align:center">`;
       posPanel.innerHTML = `
         <div class="pos-task">📝 <b>Bước 2: Thay số vào công thức</b> cho từng mặt hàng.<br>
-          <small>Công thức: <b>SL đặt = Bán/tuần ÷ 7 × Số ngày dự trù − Tồn thực tế</b>. Lấy số ở bảng ngay bên dưới, điền vào đúng chỗ; phần mềm sẽ tính ra số lượng (làm tròn, âm thì không cần đặt).</small></div>
+          <small><span class="goi-y">Công thức: <b>SL đặt = Bán/tuần ÷ 7 × Số ngày dự trù − Tồn thực tế</b>. Lấy số ở bảng ngay bên dưới, điền vào đúng chỗ. </span>Phần mềm sẽ tính ra số lượng (làm tròn, âm thì không cần đặt).</small></div>
         ${table(false)}
         <table class="pos-table"><thead><tr><th>Mặt hàng</th><th>Thay số</th><th>SL đặt</th></tr></thead><tbody>
           ${rows.map(({it}, i) => `<tr data-row="${i}"><td>${dn(it)}</td>
@@ -2311,7 +2318,7 @@ function renderDuTruTab(){
           if(wrong.length){ bad.push(r.it.name); res.textContent = '—'; }
           else res.innerHTML = `${w.ban} ÷ 7 × ${w.days} − ${w.ton} = <b>${m1OrderQty(r.it, r.ton)} ${r.it.unit}</b>`;
         });
-        if(bad.length){ errEl.textContent = '⚠️ Số thay vào chưa đúng ở: ' + bad.join(', ') + ' (ô viền đỏ). Xem lại cột Bán/tuần, Số ngày dự trù, Tồn thực tế.'; return; }
+        if(bad.length){ errEl.textContent = '⚠️ Số thay vào chưa đúng ở: ' + bad.join(', ') + ' (ô viền đỏ) — xem lại cột Bán/tuần, Số ngày dự trù, Tồn thực tế.'; return; }
         setTimeout(() => { st.substOk = true; saveM1State(st); renderDuTruTab(); }, 1500);
       });
     } else {
@@ -2421,7 +2428,7 @@ function renderHoSoSub(st){
     if(!st.viewed[s.id]){ errEl.textContent = `⚠️ Bạn chưa mở hồ sơ của ${s.name} — bấm "Xem hồ sơ" và tick các giấy tờ họ có trước khi chọn.`; return; }
     if(M1_DOCS.some(d => !!t[d.k] !== !!s[d.k])){ errEl.textContent = `⚠️ Phần tick của bạn chưa khớp hồ sơ của ${s.name} — đối chiếu lại từng giấy tờ trong "Hồ sơ đang có".`; return; }
     if(!s.dkkd || !s.ddk || !s.gdp){
-      errEl.textContent = `⚠️ ${s.name} chưa đủ giấy tờ hợp pháp (thiếu ${!s.gdp?'giấy chứng nhận GDP':!s.ddk?'giấy đủ điều kiện kinh doanh dược':'giấy đăng ký kinh doanh'}) — không đạt chuẩn, chọn nhà cung ứng khác.`;
+      errEl.textContent = `⚠️ ${s.name} chưa đạt — thiếu ${!s.gdp?'giấy chứng nhận GDP':!s.ddk?'giấy đủ điều kiện kinh doanh dược':'giấy đăng ký kinh doanh'}, chọn nhà cung ứng khác.`;
       return;
     }
     // renderNhaCCTab() vẽ lại toàn bộ panel — đặt lại chữ cảnh báo SAU khi vẽ lại.
@@ -2808,7 +2815,7 @@ function m2RenderPack(){
       im.src = drugImgUrl((it.key && m1RecOf(it.key)) || recOfName(it.name), it.name); pk.appendChild(im); }
     insp.querySelectorAll('[data-v]').forEach(btn => btn.addEventListener('click', () => {
       const truth = it.defect ? 'bad' : 'ok';
-      if(btn.dataset.v !== truth){ err.textContent = it.defect ? '⚠️ Quan sát kỹ lại — bao bì này có dấu hiệu không đạt.' : '⚠️ Bao bì này còn nguyên vẹn, sạch, chữ rõ nét — chưa cần loại.'; return; }
+      if(btn.dataset.v !== truth){ err.textContent = it.defect ? '⚠️ Đánh giá bao bì chưa đúng — bao bì này có dấu hiệu không đạt, quan sát kỹ lại.' : '⚠️ Đánh giá bao bì chưa đúng — bao bì này còn nguyên vẹn, sạch, chữ rõ nét, chưa cần loại.'; return; }
       x.pack[i] = truth; saveM2State(x);
       err.textContent = it.defect === 'expired' ? '✔ Đúng — sản phẩm đã quá hạn dùng (HSD in trên bao bì), không đạt.' : it.defect ? `✔ Đúng — bao bì ${M2_DEFECTS[it.defect]}, không đạt.` : '';
       b.classList.add(truth); b.textContent = (truth==='ok' ? '✅ ' : '❌ ') + it.name;
@@ -2947,7 +2954,7 @@ function m2RenderPrice(){
       : `<b>${FM[i].show}</b>`;
     const body = m2Modal('🏷️ Bước 7 — Niêm yết giá bán', `
       <div class="pos-task">📝 <b>Yêu cầu: Lập công thức tính giá bán niêm yết cho 1 đơn vị nhỏ nhất</b> (viên, ống, gói, lọ, tuýp…).<br>
-        <small>Bước 1 — điền vào chỗ trống để hoàn thành công thức. Bước 2 — tự thay số của từng sản phẩm vào công thức.</small></div>
+        <small class="goi-y">Bước 1 — điền vào chỗ trống để hoàn thành công thức. Bước 2 — tự thay số của từng sản phẩm vào công thức.</small></div>
       ${info}
       <p class="pos-note" style="line-height:2.4">Giá bán 1 đơn vị nhỏ nhất = ${cell(0)} × (1 + ${cell(1)}) ÷ ${cell(2)} × (1 + ${cell(3)})</p>
       <p class="pos-note goi-y" style="font-size:.76rem;opacity:.75">Gợi ý: lấy giá mua 1 hộp, cộng thuế, chia cho số viên (ống, gói…) trong hộp để ra giá vốn 1 đơn vị, rồi cộng phần lãi của nhà thuốc.</p>
@@ -2955,7 +2962,7 @@ function m2RenderPrice(){
     const norm = v => String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
     body.querySelector('#m2PrFm').addEventListener('click', () => {
       const bad = [];
-      body.querySelectorAll('.m2-fm').forEach(inp => { const i = Number(inp.dataset.i); if(!FM[i].ok(norm(inp.value))) bad.push(FM[i].hint); });
+      body.querySelectorAll('.m2-fm').forEach((inp, k) => { const i = Number(inp.dataset.i); if(!FM[i].ok(norm(inp.value))) bad.push(hintsHidden(2) ? 'chỗ trống thứ ' + (k + 1) : FM[i].hint); });
       if(bad.length){ body.querySelector('#m2Err').textContent = '⚠️ Chưa đúng ở: ' + bad.join('; ') + '. Xem lại rồi điền lại nhé.'; return; }
       x.prFmOk = true; saveM2State(x); m2RenderPrice();
     });
@@ -2964,7 +2971,7 @@ function m2RenderPrice(){
   const inp = (i, k, w) => `<input type="text" inputmode="decimal" autocomplete="off" class="m2-sub" data-k="${k}" style="width:${w}px;padding:3px 5px;border:1px solid #caa25a;border-radius:6px;font:inherit;text-align:center">`;
   const body = m2Modal('🏷️ Bước 7 — Niêm yết giá bán', `
     <div class="pos-task">📝 <b>Bước 2: Thay số vào công thức</b> cho từng sản phẩm.<br>
-      <small>${FORMULA}. Lấy số ở bảng ngay bên dưới, điền vào đúng chỗ; phần mềm sẽ tính ra giá bán.</small></div>
+      <small><span class="goi-y">${FORMULA}. Lấy số ở bảng ngay bên dưới, điền vào đúng chỗ. </span>Phần mềm sẽ tính ra giá bán.</small></div>
     ${info}
     <table class="pos-table"><thead><tr><th>Sản phẩm</th><th>Thay số</th><th>Giá bán niêm yết</th></tr></thead><tbody>
       ${pass.map((it, i) => `<tr data-row="${i}"><td>${dn(it)}</td>
@@ -2986,7 +2993,7 @@ function m2RenderPrice(){
       if(Object.values(okK).every(Boolean)) res.innerHTML = `<b>${fmtd(m2PriceCalc(it))} đ/${m1PackInfo(it).unit}</b>`;
       else { bad.push(it.name); res.textContent = '—'; }
     });
-    if(bad.length){ err.textContent = '⚠️ Số thay vào chưa đúng ở: ' + bad.join(', ') + ' (ô viền đỏ). Xem lại bảng giá nhập, VAT, quy cách, thặng số.'; return; }
+    if(bad.length){ err.textContent = '⚠️ Số thay vào chưa đúng ở: ' + bad.join(', ') + ' (ô viền đỏ) — xem lại bảng giá nhập, VAT, quy cách, thặng số.'; return; }
     btn.removeEventListener('click', check);
     btn.textContent = '🏷️ Niêm yết giá';
     btn.insertAdjacentHTML('beforebegin', '<p class="pos-note">🎉 Thay số đúng! Phần mềm đã tính giá bán niêm yết (làm tròn đến đồng). Bấm <b>Niêm yết giá</b> để hoàn tất bước 7.</p>');
@@ -3266,7 +3273,7 @@ function m3RenderStorage(){
     x.roomItems = x.items.filter(it => !it.cold);
     if(x.items.some(it => it.cold)){
       x.step = 'fridge'; saveM3State(x);
-      body.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">✅ Đúng rồi!<br>Có ${x.items.filter(it => it.cold).length} sản phẩm bảo quản lạnh — hãy xếp vào tủ lạnh.</div><button type="button" class="pos-btn" id="m3Next">🧊 Xếp vào tủ lạnh</button>`;
+      body.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">✅ Đúng rồi!<br>Có ${x.items.filter(it => it.cold).length} sản phẩm bảo quản lạnh<span class="goi-y"> — hãy xếp vào tủ lạnh</span>.</div><button type="button" class="pos-btn" id="m3Next">🧊 Xếp vào tủ lạnh</button>`;
       body.querySelector('#m3Next').addEventListener('click', m3RenderFridge);
       return;
     }
@@ -3335,7 +3342,7 @@ function m3RenderClassify(){
     }
     const nxt = m3AfterClassify(x);
     if(nxt === 'special'){
-      body.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">✅ Đúng rồi!<br>Có thuốc kiểm soát đặc biệt — phân loại và xếp vào đúng ngăn theo quy định.</div><button type="button" class="pos-btn" id="m3Next">🔒 Phân loại thuốc kiểm soát đặc biệt</button>`;
+      body.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">✅ Đúng rồi!<br>Có thuốc kiểm soát đặc biệt<span class="goi-y"> — phân loại và xếp vào đúng ngăn theo quy định</span>.</div><button type="button" class="pos-btn" id="m3Next">🔒 Phân loại thuốc kiểm soát đặc biệt</button>`;
       body.querySelector('#m3Next').addEventListener('click', m3RenderSpecial);
     } else if(nxt === 'sort'){
       m2CloseModal();
@@ -3369,7 +3376,7 @@ function m3RenderSpecial(){
       if(!t || !n){ err.textContent = `⚠️ "${it.name}": chọn loại thuốc và ngăn.`; return; }
       if(t !== it.skind){ err.textContent = `⚠️ "${it.name}" chưa đúng loại — đối chiếu hoạt chất (${esc(pkgData(it).strength || it.name)}) với danh mục thuốc phải kiểm soát đặc biệt.`; return; }
       if(n !== it.skind){ err.textContent = `⚠️ "${it.name}" xếp sai ngăn — mỗi loại thuốc kiểm soát đặc biệt có ngăn riêng, không để lẫn.`; return; }
-      if(!body.querySelector(`input[name=sl${i}]`).checked){ err.textContent = `⚠️ "${it.name}": phải ghi sổ theo dõi xuất – nhập – tồn riêng.`; return; }
+      if(!body.querySelector(`input[name=sl${i}]`).checked){ err.textContent = `⚠️ "${it.name}": còn thiếu việc phải làm khi cất — phải ghi sổ theo dõi xuất – nhập – tồn riêng.`; return; }
     }
     x.specialDone = true;
     const sortItems = (x.roomItems || []).filter(it => it.cabinet === 'rx' || it.cabinet === 'otc');
@@ -3390,7 +3397,7 @@ function m3ModeDone(mode){
   const need = [...new Set((x.roomItems || []).map(it => it.cabinet).filter(m => m === 'rx' || m === 'otc'))];
   if(need.every(m => x.done[m])){ x.step = 'done'; saveM3State(x); m3Finish(); return ' 🎉 Hoàn thành nhiệm vụ 3!'; }
   saveM3State(x);
-  return ' ✅ Xong tủ này — sang tủ còn lại để sắp xếp nốt.';
+  return hintsHidden(3) ? ' ✅ Xong tủ này.' : ' ✅ Xong tủ này — sang tủ còn lại để sắp xếp nốt.';
 }
 function m3Finish(msg){
   try{ localStorage.setItem('tu-thuoc-mo-phong:m3count', String((Number(localStorage.getItem('tu-thuoc-mo-phong:m3count')) || 0) + 1)); }catch(e){}
@@ -3572,20 +3579,23 @@ function ttVaoBac(o, n){
   window.QUY.xemBac(o);
   m1ResetItems(); ttJumpTo(n, 0);   // bốc lại thuốc theo số tủ vừa chọn, vào từ bước đầu
 }
-function mcXemHtml(){
+function mcXemHtml(n, steps){
   if(!ttIsTeacher() || !(window.QUY && window.QUY.ready)) return '';
   const x = ttXemBac();
   return `<div class="mc-xem"><b>👩‍🏫 Xem thử theo bậc</b>
     <div class="mc-xb">${[1,2,3].map(l => `<button type="button" data-xb="${l}" class="${x && x.lv === l ? 'on' : ''}"><b>${l}</b>${XEM_BAC[l].ten}</button>`).join('')}</div>
     ${x ? `<label>Số nhóm thuốc <select data-xtu>${TIERS.map((t,i) => { const het = i === TIERS.length - 1; return `<option value="${t.cabinets}"${t.cabinets === x.tu ? ' selected' : ''}>${het ? 'Đủ tất cả nhóm' : `${t.cabinets} nhóm · ${t.name}`}</option>`; }).join('')}</select></label>
     <label>Bậc nghề <select data-xnghe>${window.QUY.bacNghe.map((t,i) => `<option value="${i}"${i === x.nghe ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
-    <p class="mc-xn">Đang ở bậc ${x.lv}: cứ làm nhiệm vụ như sinh viên.</p>
+    ${steps && steps.length ? `<label>Vào thẳng bước <select data-xbuoc><option value="">${(i => i >= 0 ? `Đang ở bước ${i + 1}` : '— chọn —')(steps.findIndex(t => t.cur))}</option>${steps.map((t,i) => `<option value="${i}">${i + 1}. ${esc(t.t)}</option>`).join('')}</select></label>` : ''}
+    <p class="mc-xn">Đang ở bậc ${x.lv}, làm như sinh viên. Chọn một bước để thử từ bước đó, bậc vẫn giữ nguyên.</p>
     <button type="button" class="mc-xt" data-xthoi>Thoát bậc ${x.lv}, về chế độ giảng viên</button>` : ''}</div>`;
 }
 function mcXemBind(el, n){
   el.querySelectorAll('[data-xb]').forEach(b => b.addEventListener('click', () => { const l = Number(b.dataset.xb); ttVaoBac({ lv:l, tu:XEM_BAC[l].tu, nghe:XEM_BAC[l].nghe }, n); }));
   el.querySelector('[data-xtu]')?.addEventListener('change', e => ttVaoBac({ ...ttXemBac(), tu:Number(e.target.value) }, n));
   el.querySelector('[data-xnghe]')?.addEventListener('change', e => window.QUY.xemBac({ ...ttXemBac(), nghe:Number(e.target.value) }));
+  // 29/12/2026 (thầy Lâm): thử được một bước bất kỳ mà không phải thoát bậc; các bước trước được dựng sẵn
+  el.querySelector('[data-xbuoc]')?.addEventListener('change', e => { if(e.target.value !== '') ttJumpTo(n, Number(e.target.value)); });
   el.querySelector('[data-xthoi]')?.addEventListener('click', () => ttVaoBac(null, n));
 }
 function mcStartHtml(n){
@@ -3604,13 +3614,13 @@ function renderMissionChecklist(){
   const tabs = NAMES.map((t,i) => `<button type="button" data-mc="${i+1}" class="${i+1 === n ? 'on' : ''}" title="${esc(t)}">NV${i+1}</button>`).join('');
   let body;
   if(!steps) body = `<p class="mc-sub">${n >= 4 ? `🔒 Nhiệm vụ ${n}: ${window.m45LockText ? window.m45LockText(n) : 'đang tải'}.` : n === 3 ? `🔒 Nhiệm vụ 3: ${m3LockText()}.` : `🔒 Hoàn thành tối thiểu 1 lần nhiệm vụ ${n-1} để mở khoá.`}</p>`;
-  else if(hintsHidden(n)) body = `<p class="mc-sub">🧭 Bạn đã hoàn thành nhiệm vụ này ${Math.max(HINT_FREE_AFTER, missionDoneCount(n))} lần — bảng các bước đã được ẩn để bạn tự thực hiện.<br>Cần hỗ trợ: bấm <b>Trợ lý AI</b> (câu hỏi được ghi lại cho giảng viên).</p>`;
+  else if(hintsHidden(n)) body = `<p class="mc-sub">${ttXemBac() ? `🧭 Bậc ${ttXemBac().lv} không có gợi ý: bảng các bước đã ẩn.` : `🧭 Bạn đã hoàn thành nhiệm vụ này ${Math.max(HINT_FREE_AFTER, missionDoneCount(n))} lần — bảng các bước đã được ẩn để bạn tự thực hiện.`}<br>Cần hỗ trợ: bấm <b>Trợ lý AI</b> (câu hỏi được ghi lại cho giảng viên).</p>`;
   else {
     const done = steps.filter(x => x.done || x.skip).length, pct = Math.round(done / steps.length * 100);
     body = `<div class="mc-bar"><i style="width:${pct}%"></i></div><p class="mc-sub">Tiến độ: ${done}/${steps.length} bước${done === steps.length ? ' · 🎉 đã hoàn thành' : ''}</p>${ttAllOpen() ? '<p class="mc-testnote">🧪 Chế độ giảng viên: bấm ▶ cạnh một bước để bắt đầu nhiệm vụ từ bước đó (các bước trước được dựng sẵn).</p>' : ''}
       <ol class="mc-steps">${steps.map((x,i) => `<li class="${x.skip ? 'skip done' : x.done ? 'done' : x.cur ? 'cur' : ''}"><span class="mk">${x.done || x.skip ? '✓' : i+1}</span>${ttAllOpen() ? `<button type="button" class="mc-jump" data-jump="${i}" title="Bắt đầu nhiệm vụ ${n} từ bước ${i+1} (dựng sẵn các bước trước)" aria-label="Bắt đầu từ bước ${i+1}">▶</button>` : ''}<span><span class="tx">${esc(x.t)}</span>${x.cur && x.hint ? `<small>👉 ${esc(x.hint)}</small>` : ''}</span></li>`).join('')}</ol>`;
   }
-  el.innerHTML = `<div class="mc-tabs">${tabs}</div><h3 class="mc-head">📋 Nhiệm vụ ${n}: ${esc(NAMES[n-1])}</h3>${mcXemHtml()}${steps ? mcStartHtml(n) : ''}${body}`;
+  el.innerHTML = `<div class="mc-tabs">${tabs}</div><h3 class="mc-head">📋 Nhiệm vụ ${n}: ${esc(NAMES[n-1])}</h3>${mcXemHtml(n, steps)}${steps ? mcStartHtml(n) : ''}${body}`;
   mcXemBind(el, n);
   el.querySelector('[data-start]')?.addEventListener('click', () => ttMissionStart(n));
   el.querySelector('[data-dung]')?.addEventListener('click', e => ttHoiBan(Number(e.currentTarget.dataset.dung), 0));
@@ -3635,7 +3645,7 @@ function curTierIdx(){
 // tt-access.js đọc hàm này khi một nhiệm vụ xong để ghi 'mission_result' (bảng xếp bậc của giảng viên).
 window.ttRunContext = (n) => ({ hintsOff: hintsOffFor(n), tier: curTierIdx() });
 window.ttActiveMission = activeMissionN;
-const NOHINT_ZONE = '🧭 Gợi ý đã ẩn (bạn đã làm nhiệm vụ này 2 lần) — tự thực hiện; cần hỗ trợ hãy hỏi Trợ lý AI.';
+const NOHINT_ZONE = '🧭 Gợi ý đã ẩn: bạn tự xác định việc cần làm. Cần hỗ trợ thì hỏi Trợ lý AI.';
 function syncNoHint(){
   const an = hintsHidden(activeMissionN()), doi = an !== document.body.classList.contains('tt-nohint');
   document.body.classList.toggle('tt-nohint', an);
@@ -3747,11 +3757,11 @@ function renderM1Checklist(){
   const cartEl = document.getElementById('deliveryCart');
   if(cartEl) cartEl.style.display = (st.step === 'checking' || !m3CartVisible()) ? 'none' : '';
   if(st.step !== 'checking'){
-    panel.hidden = true;
+    panel.hidden = !(window.m45Phieu && window.m45Phieu(panel));   // nhiệm vụ 4, 5 khi gợi ý đã ẩn: phiếu ghi thuốc phải tìm
     if(cartWindow > tierCabinets()){ cartWindow = tierCabinets(); applyCabinetVisibility(); }
     return;
   }
-  const items = getM1Items().filter(it => it.cabinet === TU_MODE);
+  const items = getM1Items().filter(it => noiDat(it) === TU_MODE);
   if(!items.length){ panel.hidden = true; return; }
   // req #174: đảm bảo tủ chứa thuốc cần kiểm đang hiện, và nhảy tới tủ đó.
   if(m1CabNeed() > cartWindow){ cartWindow = tierCabinets(); applyCabinetVisibility(); }
@@ -4166,6 +4176,10 @@ function renderMapAction(){
   let html = '';
   if(hz === 'tu-rx' || hz === 'tu-otc'){
     html = '<button class="act-btn" data-act="go">⏎ Sắp xếp thuốc vào ' + (hz === 'tu-otc' ? 'tủ thuốc không kê đơn' : 'tủ thuốc kê đơn') + '</button>';
+  } else if(hz === 'tu-ks'){
+    html = '<button class="act-btn" data-act="go">⏎ Mở tủ thuốc kiểm soát đặc biệt</button>';
+  } else if(hz === 'tu-kt'){
+    html = '<button class="act-btn" data-act="go">⏎ Xem kệ sản phẩm không phải là thuốc</button>';
   } else if(hz === 'door'){
     html = '<button class="act-btn" data-act="go">🚪 Ra ngoài mặt tiền</button>';
   }
@@ -4384,8 +4398,8 @@ function doZoneAction(zone){
   // req #156: sảnh đã dời ra NGOÀI cửa (là khu luyện tập Crush/Sort), nên trong
   // sơ đồ chính các TỦ là nơi vào thực hiện nghiệp vụ bảo quản – sắp xếp hàng hoá.
   // req #161: chỉ hai tủ Kê đơn / Không kê đơn mở màn xếp thuốc, đúng loại tủ đã bấm.
-  if(z === 'tu-rx' || z === 'tu-otc'){
-    const mode = z === 'tu-otc' ? 'otc' : 'rx';
+  if(/^tu-/.test(z || '')){
+    const mode = z.slice(3);
     if(mode === TU_MODE && new URLSearchParams(location.search).has('tu')) showPharmacy();
     else location.href = location.pathname + '?tu=' + mode;
   }

@@ -193,10 +193,10 @@ export const HTML = `
   <div class="pharmacy-map iso" id="pharmacyMap">
     <!-- req #164: nền là sơ đồ nhà thuốc do giảng viên gửi; mỗi khu là một vùng bấm trong suốt
          đặt đè đúng vị trí (toạ độ theo ảnh 1180×936). -->
-    <div class="pm-zone z-special" data-zone="info" data-name="Tủ thuốc kiểm soát đặc biệt (có khóa): thuốc gây nghiện, hướng thần, tiền chất" data-short="Thuốc kiểm soát đặc biệt" data-ico="🔒" title="Thuốc kiểm soát đặc biệt" style="left:168px;top:22px;width:172px;height:146px;"></div>
+    <div class="pm-zone z-special" data-zone="tu-ks" data-name="Tủ thuốc kiểm soát đặc biệt (có khóa): thuốc gây nghiện, hướng thần, tiền chất" data-short="Thuốc kiểm soát đặc biệt" data-ico="🔒" title="Thuốc kiểm soát đặc biệt" style="left:168px;top:22px;width:172px;height:146px;"></div>
     <div class="pm-zone z-rx" data-zone="tu-rx" data-name="Tủ thuốc kê đơn (Rx) — bấm để sắp xếp thuốc vào tủ" data-short="Tủ thuốc kê đơn" data-ico="℞" title="Tủ thuốc kê đơn" style="left:345px;top:22px;width:212px;height:146px;"></div>
     <div class="pm-zone z-otc" data-zone="tu-otc" data-name="Tủ thuốc không kê đơn (OTC) — bấm để sắp xếp thuốc vào tủ" data-short="Tủ thuốc không kê đơn" data-ico="✚" title="Tủ thuốc không kê đơn" style="left:562px;top:22px;width:240px;height:146px;"></div>
-    <div class="pm-zone z-nondrug" data-zone="info" data-name="Sản phẩm không phải là thuốc (mỹ phẩm, vật tư y tế, TPCN, chăm sóc cá nhân)" data-short="Sản phẩm không phải thuốc" data-ico="🧴" title="Sản phẩm không phải thuốc" style="left:808px;top:22px;width:244px;height:146px;"></div>
+    <div class="pm-zone z-nondrug" data-zone="tu-kt" data-name="Sản phẩm không phải là thuốc (mỹ phẩm, vật tư y tế, TPCN, chăm sóc cá nhân)" data-short="SP không phải là thuốc" data-ico="🧴" title="Sản phẩm không phải là thuốc" style="left:808px;top:22px;width:244px;height:146px;"></div>
     <div class="pm-zone z-receive" data-zone="info" data-name="Khu vực chờ kiểm nhập (hàng mới về, chờ kiểm tra)" data-short="Khu vực chờ kiểm nhập" data-ico="📦" title="Khu vực chờ kiểm nhập" style="left:122px;top:370px;width:192px;height:122px;"></div>
     <div class="pm-zone z-process" data-zone="info" data-name="Khu vực hàng chờ xử lý (hàng cận hạn, hỏng, thu hồi, hủy bỏ)" data-short="Khu vực hàng chờ xử lý" data-ico="⚠️" title="Khu vực hàng chờ xử lý" style="left:135px;top:178px;width:175px;height:176px;"></div>
     <div class="pm-zone z-cashier" id="zCashier" data-zone="info" data-name="Quầy thu ngân: máy tính, máy quét mã vạch, máy in hóa đơn" data-short="Quầy thu ngân" data-ico="💵" title="Quầy thu ngân" style="left:405px;top:255px;width:392px;height:130px;"></div>
@@ -204,6 +204,7 @@ export const HTML = `
     <div class="pm-zone z-fire" data-zone="info" data-name="Bình chữa cháy" data-short="Bình chữa cháy" data-ico="🧯" title="Bình chữa cháy" style="left:1022px;top:190px;width:88px;height:172px;"></div>
     <div class="pm-zone z-dispense" data-zone="info" data-name="Khu vực ra lẻ thuốc" data-short="Khu vực ra lẻ thuốc" data-ico="⚖️" title="Khu vực ra lẻ thuốc" style="left:880px;top:432px;width:272px;height:140px;"></div>
     <div class="pm-zone z-consult" data-zone="info" data-name="Phòng tư vấn" data-short="Phòng tư vấn" data-ico="🧑‍⚕️" title="Phòng tư vấn" style="left:978px;top:542px;width:190px;height:150px;"></div>
+    <div class="pm-zone z-board" data-zone="info" data-name="Bảng thông tin thuốc: nơi nhà thuốc viết thông báo cho khách hàng" data-short="Bảng thông tin thuốc" data-ico="📋" title="Bảng thông tin thuốc" style="left:76px;top:506px;width:120px;height:90px;"></div>
     <div class="pm-zone z-wait" data-zone="info" data-name="Khu vực ghế chờ cho khách" data-short="Ghế chờ" data-ico="🛋️" title="Ghế chờ" style="left:100px;top:598px;width:325px;height:100px;"></div>
     <div class="pm-zone z-entrance" data-zone="door" data-name="Lối vào — bấm để ra ngoài mặt tiền nhà thuốc" data-short="Lối vào" data-ico="🚪" title="Lối vào" style="left:470px;top:672px;width:300px;height:190px;"></div>
 
