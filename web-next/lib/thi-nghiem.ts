@@ -72,6 +72,12 @@ export const THI_NGHIEM: Record<string, BaiThiNghiem> = {
   'xep-khoi': { ten: 'Xếp khối', nhom: 'Toán', mo: 'Xếp các khối cho khớp hình nhìn từ trước, từ bên và từ trên.', ve: ['primary', 'g1'] },
   'bach-dang': { ten: 'Trận Bạch Đằng năm 938', nhom: 'Lịch sử', mo: 'Đóng cọc, chờ triều lên, nhử địch vào sông rồi phản công khi nước rút.', ve: ['secondary', 'tradition'] },
   'dia-hinh': { ten: 'Địa hình và đường đồng mức', nhom: 'Địa lí', mo: 'Đắp núi, đào thung lũng bằng tay và nhìn đường đồng mức hiện ra trên bản đồ.', ve: ['secondary', 'grade6'] },
+  'sac-khong-day': { ten: 'Sạc không dây', nhom: 'Vật lí', mo: 'Đặt điện thoại lên đế sạc, nhìn từ trường xuyên qua hai cuộn dây và bóc từng lớp linh kiện.', ve: ['it', 'physlab'] },
+  'dong-co-dien': { ten: 'Động cơ điện', nhom: 'Vật lí', mo: 'Cho dòng điện qua khung dây trong từ trường, rồi chạy và tháo động cơ một chiều, động cơ ba pha.', ve: ['it', 'physlab'] },
+  'bien-ap': { ten: 'Máy biến áp', nhom: 'Vật lí', mo: 'Quấn số vòng hai cuộn dây để đổi điện áp, thử lõi thép, rồi tải điện đi xa với ít hao phí.', ve: ['it', 'physlab'] },
+  'song-dien-tu': { ten: 'Sóng điện từ', nhom: 'Vật lí', mo: 'Nhìn điện trường, từ trường truyền giữa hai ăng-ten và cách sóng Wi-Fi, 5G mang các bit.', ve: ['it', 'physlab'] },
+  'phu-song': { ten: 'Vùng phủ Wi-Fi và 5G', nhom: 'Vật lí', mo: 'Đặt bộ phát trong nhà, đổi vật liệu tường, lái búp sóng trạm 5G và xem bản đồ mức sóng.', ve: ['it', 'physlab'] },
+  'may-mri': { ten: 'Máy chụp cộng hưởng từ', nhom: 'Vật lí', mo: 'Bóc các lớp máy MRI, phát xung làm lật proton rồi dựng ảnh não từ tín hiệu thu được.', ve: ['it', 'physlab'] },
   'may-phat-dien': { ten: 'Máy phát điện', nhom: 'Vật lí', mo: 'Đẩy nam châm qua cuộn dây, quay khung dây giữa hai cực từ để thắp sáng đèn.', ve: ['highschool', 'lab_phys'] },
   'xac-suat': { ten: 'Xác suất', nhom: 'Toán', mo: 'Gieo xúc xắc, tung đồng xu hàng trăm lần và so với xác suất tính được.', ve: ['highschool', 'grade10'] },
 };

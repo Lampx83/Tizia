@@ -1218,6 +1218,14 @@ const SPACES_IT = {
       {q:'Cấy phốt pho vào silic tạo ra vùng loại gì?',o:['Loại n','Loại p','Kim loại','Chất cách điện'],a:0},
       {q:'Cùng một tấm silic, vì sao chip to thì tỉ lệ hỏng cao hơn?',o:['Diện tích lớn dễ dính khuyết tật hơn','Chip to nóng hơn','Chip to cần nhiều dây hơn','Vì cắt chậm hơn'],a:0}]},
 
+  physlab:{emoji:'🧲',name:'Lab Vật lý đại cương',accent:'#3b82f6',intro:'Điện từ học trong sạc không dây, động cơ, máy phát, máy biến áp, Wi-Fi, 5G và máy MRI.',
+    rooms:[],skills:['Cảm ứng điện từ','Lực từ và mô-men quay','Sóng điện từ','Từ trường trong y học'],
+    quiz:[{q:'Vì sao đế sạc không dây phải dùng dòng điện xoay chiều?',o:['Từ trường phải biến thiên mới sinh ra điện áp ở cuộn thu','Dòng xoay chiều mạnh hơn','Pin điện thoại chỉ nhận dòng xoay chiều','Để cuộn dây không nóng'],a:0},
+      {q:'Cổ góp trong động cơ điện một chiều có tác dụng gì?',o:['Đổi chiều dòng điện trong khung để mô-men quay giữ nguyên chiều','Tăng điện áp','Giảm ma sát ổ trục','Tạo ra từ trường của stato'],a:0},
+      {q:'Cùng công suất truyền tải, tăng điện áp đường dây lên 10 lần thì hao phí trên dây thay đổi thế nào?',o:['Giảm 100 lần','Giảm 10 lần','Không đổi','Tăng 10 lần'],a:0},
+      {q:'Sóng tần số 2,4 GHz có bước sóng khoảng bao nhiêu?',o:['12,5 cm','1,25 mm','1,25 m','125 m'],a:0},
+      {q:'Cuộn gradient trong máy MRI dùng để làm gì?',o:['Làm từ trường thay đổi theo vị trí để biết tín hiệu đến từ đâu','Làm lạnh nam châm','Phát tia X','Giữ người bệnh nằm yên'],a:0}]},
+
   netlab:{emoji:'🌐',name:'Lab Mạng máy tính',accent:'#22d3ee',intro:'Mạng máy tính: mô hình OSI/TCP-IP, giao thức, địa chỉ IP và nền tảng bảo mật mạng.',
     // Nội dung chi tiết 3 phòng Lab Mạng do cô Chu Thi Hue soạn (req #130 · 02/08).
     rooms:[{ic:'🧅',name:'Mô hình OSI',rd:'7 tầng, vai trò từng tầng và so sánh với TCP/IP.',panel:[
@@ -2927,6 +2935,7 @@ const SIMS = {
     ['algolab', 'Trực quan giải thuật', '/it-algo-viz?domain=it', '📊'], ['dblab', 'Chạy thử SQL', '/it-sql-playground?domain=it', '🗃️'],
     ['seclab', 'Mật mã và CTF', '/it-cipher-ctf?domain=it', '🔐'], ['webstudio', 'Viết web xem ngay', '/it-web-playground?domain=it', '🖥️'],
     ['codelab', 'Lập trình Python', '/it-code-lab?domain=it&contest=325049', '🐍'], ['algolab', 'Lập trình kéo thả', '/code-quest', '🤖'],
+    ['physlab', 'Sạc không dây', '/thi-nghiem/sac-khong-day', '🔋'], ['physlab', 'Động cơ điện', '/thi-nghiem/dong-co-dien', '⚙️'], ['physlab', 'Máy phát điện', '/thi-nghiem/may-phat-dien', '🧲'], ['physlab', 'Máy biến áp', '/thi-nghiem/bien-ap', '🔌'], ['physlab', 'Sóng điện từ', '/thi-nghiem/song-dien-tu', '📡'], ['physlab', 'Vùng phủ Wi-Fi và 5G', '/thi-nghiem/phu-song', '📶'], ['physlab', 'Máy chụp cộng hưởng từ', '/thi-nghiem/may-mri', '🧲'], ['physlab', 'Con lắc đơn', '/thi-nghiem/con-lac', '⏱️'], ['physlab', 'Ném xiên', '/thi-nghiem/nem-xien', '🎯'], ['physlab', 'Hiện tượng quang điện', '/thi-nghiem/quang-dien', '💡'],
     ['museum', 'Bảo tàng công nghệ', '/bao-tang-cong-nghe?domain=it', '🏛️'],
     ['lecture', 'Mạng nơ-ron', '/thi-nghiem/mang-no-ron', '🧠'], ['lecture', 'Thuật toán sắp xếp', '/thi-nghiem/sap-xep', '📊'], ['lecture', 'Sản xuất chip bán dẫn', '/thi-nghiem/san-xuat-chip', '💎'], ['lecture', 'Trực quan giải thuật', '/it-algo-viz?domain=it', '📊'],
     ['cloudcenter', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'], ['cloudcenter', 'Lắp mạng máy tính', '/thi-nghiem/lap-mang', '🔌'], ['seclab', 'Gói tin trong mạng', '/thi-nghiem/goi-tin', '🌐'],

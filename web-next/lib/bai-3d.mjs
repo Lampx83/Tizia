@@ -34,6 +34,9 @@ export const LUAT = [
   ['quang-dien', 'vat-ly', [12, 12], /quang điện|lượng tử/i],
   ['mach-dien', 'khoa-hoc khtn vat-ly cong-nghe', [5, 12], /mạch điện đơn giản|mạch điện gia đình đơn giản|định luật (ôm|ohm)|nối tiếp và song song/i],
   ['may-phat-dien', 'khtn vat-ly cong-nghe', [9, 12], /cảm ứng điện từ|máy phát điện|dòng điện xoay chiều$|xoay chiều — đại cương|suất điện động cảm ứng|sản xuất điện năng/i],
+  ['dong-co-dien', 'khtn vat-ly cong-nghe', [8, 12], /động cơ điện|lực từ/i],
+  ['bien-ap', 'khtn vat-ly cong-nghe', [9, 12], /máy biến áp|biến thế|truyền tải điện/i],
+  ['song-dien-tu', 'vat-ly', [11, 12], /sóng điện từ/i],
   ['khuc-xa', 'khtn vat-ly', [9, 11], /khúc xạ|thấu kính — khái niệm/i],
   ['the-chat', 'khoa-hoc khtn vat-ly', [4, 10], /ba thể|nóng chảy|bay hơi|cấu tạo chất/i],
   // Hoá học

@@ -406,7 +406,7 @@ export const CAMPUSES = {
       // /tech-career-center (không phải /space) qua CUSTOM_TARGETS.
       B('career','Trung tâm Hướng nghiệp & Giả lập','🧭',2.9,3.0,'com:building-l',1.0,90,{pin:'#f59e0b'}),
       B('library','Thư viện số','📚',11.5,3.0,'com:building-skyscraper-b',0.85,0),
-      B('hall','Hội trường','🎤',18.5,3.0,'com:low-detail-building-wide-a',1.0,0),
+      B('physlab','Lab Vật lý đại cương','🧲',18.5,3.0,'com:low-detail-building-wide-a',1.0,0),
       B('lecture','Giảng đường','🏛️',23.5,3.0,'com:building-h',1.0,270),
       // Dãy lab nền tảng (gy 9.0)
       B('codelab','Lab Lập trình','💻',6.5,9.0,'com:building-a',1.0,90),
@@ -772,7 +772,7 @@ export const SPACE_KEYS_BY_DOMAIN = {
   // 🪤 03/08: 'cloudcenter' có 4 phòng nội dung trong SPACES_IT nhưng thiếu ở đây
   // nên toà "TT Dữ liệu & Cloud" hiện trên bản đồ mà bấm vào không có gì xảy ra
   // (không lọt vào TARGETS/legend) — phát hiện khi rà lại cả danh sách cho #134.
-  it:         ['lecture','library','codelab','algolab','dblab','netlab','seclab','ailab','webstudio','cloudcenter','hardware','chipfab'],
+  it:         ['lecture','library','codelab','algolab','dblab','netlab','seclab','ailab','webstudio','cloudcenter','hardware','chipfab','physlab'],
   primary:    ['g1','g2','g3','g4','g5','english','computer','admin','doi','health','art','music','science','gym'],
   preschool:  ['mam','choi','la','canteen'],
   highschool: ['grade10','grade11','grade12','lab_phys','lab_chem','lab_bio','computer','library','arts','bike'],

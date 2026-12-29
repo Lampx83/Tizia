@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-28-v19-nhathuocthuchanh';
+export const CATALOG_VERSION = '2026-12-30-v20-lab-vat-ly';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -324,6 +324,24 @@ export const BUILTIN_APPS = [
   { alias: 'tn-may-phat-dien', name: 'Máy phát điện', icon: '🧲',
     description: 'Đẩy nam châm qua cuộn dây, quay máy phát để thắp sáng đèn.',
     target_url: '/thi-nghiem/may-phat-dien', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-sac-khong-day', name: 'Sạc không dây', icon: '🔋',
+    description: 'Đặt điện thoại lên đế sạc, nhìn từ trường xuyên qua hai cuộn dây và bóc từng lớp linh kiện.',
+    target_url: '/thi-nghiem/sac-khong-day', category: 'lab', domain: 'it' },
+  { alias: 'tn-dong-co-dien', name: 'Động cơ điện', icon: '⚙️',
+    description: 'Cho dòng điện qua khung dây trong từ trường, rồi chạy và tháo động cơ một chiều, động cơ ba pha.',
+    target_url: '/thi-nghiem/dong-co-dien', category: 'lab', domain: 'it' },
+  { alias: 'tn-bien-ap', name: 'Máy biến áp', icon: '🔌',
+    description: 'Quấn số vòng hai cuộn dây để đổi điện áp, thử lõi thép, rồi tải điện đi xa với ít hao phí.',
+    target_url: '/thi-nghiem/bien-ap', category: 'lab', domain: 'it' },
+  { alias: 'tn-song-dien-tu', name: 'Sóng điện từ', icon: '📡',
+    description: 'Nhìn điện trường, từ trường truyền giữa hai ăng-ten và cách sóng Wi-Fi, 5G mang các bit.',
+    target_url: '/thi-nghiem/song-dien-tu', category: 'lab', domain: 'it' },
+  { alias: 'tn-phu-song', name: 'Vùng phủ Wi-Fi và 5G', icon: '📶',
+    description: 'Đặt bộ phát trong nhà, đổi vật liệu tường, lái búp sóng trạm 5G và xem bản đồ mức sóng.',
+    target_url: '/thi-nghiem/phu-song', category: 'lab', domain: 'it' },
+  { alias: 'tn-may-mri', name: 'Máy chụp cộng hưởng từ', icon: '🧲',
+    description: 'Bóc các lớp máy MRI, phát xung làm lật proton rồi dựng ảnh não từ tín hiệu thu được.',
+    target_url: '/thi-nghiem/may-mri', category: 'lab', domain: 'it' },
   { alias: 'tn-xac-suat', name: 'Xác suất', icon: '🎲',
     description: 'Gieo xúc xắc, tung đồng xu hàng trăm lần và so với xác suất tính được.',
     target_url: '/thi-nghiem/xac-suat', category: 'lab', domain: 'highschool' },

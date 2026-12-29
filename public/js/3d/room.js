@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Batch, canvasTex, glass, pick, reseed, rnd, rr } from './kit.js?v=2';
-import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=13';
+import { VAT, THEO_SIM, THEO_HINH } from './do-vat.js?v=14';
 
 const V3 = THREE.Vector3, P = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const KIDS = ['preschool', 'primary'];
@@ -17,7 +17,7 @@ function theme(dom, id, accent) {
   const t = { wall: '#eef3f1', side: '#dfe9e6', trim: accent, floor: 'wood', mural: 'plain', bg: '#dfe9ee', lamp: '#fff6e0' };
   if (dom === 'preschool') Object.assign(t, { wall: '#d8f1ff', side: '#ffe9c9', floor: 'foam', mural: 'hills', bg: '#cfeaf7' });
   else if (dom === 'primary') Object.assign(t, { wall: '#fff3d9', side: '#d9f0e4', floor: 'wood', mural: 'kids', bg: '#e6f0e2' });
-  if (/^lab|health|medical|clin|first-aid|gmp|gpp|science/.test(id)) Object.assign(t, { wall: '#eaf4f6', side: '#d6e8ec', floor: 'tile', mural: 'lab', bg: '#d8e6ea' });
+  if (/^lab|physlab|health|medical|clin|first-aid|gmp|gpp|science/.test(id)) Object.assign(t, { wall: '#eaf4f6', side: '#d6e8ec', floor: 'tile', mural: 'lab', bg: '#d8e6ea' });
   if (/garden/.test(id)) Object.assign(t, { wall: '#cfeefc', side: '#bfe5c4', floor: 'grass', mural: 'forest', bg: '#c7e6c0' });
   if (/library|museum|tradition|lecture|drama/.test(id)) Object.assign(t, { wall: '#efe3cf', side: '#e2d2b8', floor: 'wood', mural: 'panel', bg: '#e6dccb' });
   if (dom === 'it' && !/canteen|dorm|lecture|library/.test(id) || /sim-room|startup/.test(id)) Object.assign(t, { wall: '#1d2b4a', side: '#182440', floor: 'dark', mural: 'cyber', bg: '#111a2e', dark: true });
