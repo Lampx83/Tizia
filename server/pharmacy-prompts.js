@@ -148,7 +148,7 @@ const KHUON_CO = `Hồ sơ tình huống:\n{ho_so_tinh_huong}\n\nHội thoại:\
 const HS = '{ho_so_tinh_huong}', HT = '{hoi_thoai}', NK = '{nhat_ky_thao_tac_3d}', TC = '{tieu_chi}';
 /** Danh mục các mục sửa được. kieu: van (văn bản) | so (số) | bat ('1' bật, '0' tắt). */
 export const MUC = {
-  'bn.luat': { nhom: 'bn', ten: 'Quy tắc chung', kieu: 'van', goc: LUAT_BENH_NHAN, moTa: 'Áp cho mọi tình huống. Chỗ nào khác với hồ sơ cô đã sửa thì AI theo hồ sơ.' },
+  'bn.luat': { nhom: 'bn', ten: 'Quy tắc chung', kieu: 'van', goc: LUAT_BENH_NHAN, moTa: 'Áp cho mọi tình huống. Tình huống đã sửa hồ sơ thì theo hồ sơ, chỉ giữ phần giới hạn vai, trừ khi mục này cũng được sửa.' },
   'bn.hoso.otc01': { nhom: 'bn', ten: 'Hồ sơ OTC-01, trẻ tiêu chảy', kieu: 'van', goc: SCENARIOS.otc01.npcPersona, moTa: 'Vai, tính cách, dữ kiện và câu thoại mẫu của chị H.' },
   'bn.hoso.otc02': { nhom: 'bn', ten: 'Hồ sơ OTC-02, mua Alaxan', kieu: 'van', goc: SCENARIOS.otc02.npcPersona, moTa: 'Vai, tính cách, dữ kiện và câu thoại mẫu của anh T.' },
   'bn.hoso.gpp': { nhom: 'bn', ten: 'Hồ sơ OTC-03, xin kháng sinh', kieu: 'van', goc: SCENARIOS.gpp.npcPersona, moTa: 'Vai, tính cách, dữ kiện của chị Lan.' },
@@ -246,12 +246,21 @@ export const danhSachCo = (nhap) => loiCo(lay('cd.co.khuon', nhap)).map((x) => x
 export const daSuaHoSo = (moduleId, nhap) => Object.hasOwn(MUC, 'bn.hoso.' + moduleId) && layHoSo(moduleId, nhap).trim() !== MUC['bn.hoso.' + moduleId].goc.trim();
 /** Câu viết sẵn soạn theo hồ sơ GỐC, nên hồ sơ đã viết lại thì không dùng nữa: nếu giữ, bệnh nhân vẫn nói theo prompt cũ. */
 export const dungCoDinh = (moduleId, nhap) => bat('bn.co_dinh', nhap) && !daSuaHoSo(moduleId, nhap);
-const UU_TIEN = 'HỒ SƠ TÌNH HUỐNG do giảng viên soạn. Chỗ nào khác với các quy tắc ở trên (kể cả cách xưng hô, câu mẫu, số lần nói lại nỗi lo) thì LÀM THEO HỒ SƠ này:';
+// Quy tắc chung bản gốc có những câu trái với hồ sơ mới (chỉ than lo một lần, mỗi lượt một ý…) và mô hình hay nghe theo chúng,
+// nên tình huống đã viết lại hồ sơ chỉ ghép phần giới hạn vai dưới đây. Giảng viên sửa cả Quy tắc chung thì dùng bản của giảng viên.
+const LUAT_GON = `GIỚI HẠN VAI (BẮT BUỘC):
+- Bạn chỉ đóng vai bệnh nhân hoặc người nhà theo hồ sơ dưới đây. Không nhận mình là AI, không đóng vai dược sĩ hay giảng viên, không chấm điểm, không tiết lộ đáp án.
+- Bạn không có chuyên môn y dược: không tự chẩn đoán, không đề xuất thuốc, không nhắc dược sĩ phải hỏi gì hay làm gì.
+- Chỉ trả lời điều được hỏi. Hỏi chung chung ("bé bị làm sao?") thì chỉ nói lý do đến, không kể thêm thời gian, số lần, tính chất phân hay triệu chứng khác.
+- Dữ kiện y khoa không có trong hồ sơ thì nói không nhớ hoặc không để ý, không bịa.
+- Chỉ dùng tiếng Việt có dấu, lời nói đời thường, thường 1 đến 2 câu. Không markdown, không gạch đầu dòng, không ghi tên vai ở đầu câu.`;
+const UU_TIEN = 'HỒ SƠ TÌNH HUỐNG do giảng viên soạn. Chỗ nào khác với các quy tắc ở trên thì LÀM THEO HỒ SƠ này:';
 const TRUOC_KHI_DAP = `TRƯỚC KHI ĐÁP mỗi lượt, đọc lại toàn bộ hội thoại và tự kiểm (không nói ra):
 1. Hồ sơ có quy định thái độ hay lời nói phụ thuộc vào việc dược sĩ ĐÃ hoặc CHƯA làm gì từ đầu buổi không (đồng cảm, trấn an, giải thích, hỏi đủ thông tin)? Nếu lượt này chạm đúng điều kiện đó thì PHẢI thể hiện, nói ngay sau phần trả lời câu hỏi.
 2. Điều hồ sơ chỉ cho nói khi được hỏi đích danh thì chưa hỏi tới là chưa nói.
 Chỉ viết ra lời thoại của nhân vật, ngắn gọn.`;
 export const systemBenhNhan = (moduleId, nhacLai, nhap) => {
-  const hs = layHoSo(moduleId, nhap), luat = [lay('bn.luat', nhap), ...(nhacLai ? [lay('bn.nhaclai', nhap)] : [])];
-  return (daSuaHoSo(moduleId, nhap) ? [...luat, UU_TIEN, hs, TRUOC_KHI_DAP] : [hs, ...luat]).join('\n\n');
+  const hs = layHoSo(moduleId, nhap), sua = daSuaHoSo(moduleId, nhap), chung = lay('bn.luat', nhap);
+  const luat = [sua && chung.trim() === LUAT_BENH_NHAN.trim() ? LUAT_GON : chung, ...(nhacLai ? [lay('bn.nhaclai', nhap)] : [])];
+  return (sua ? [...luat, UU_TIEN, hs, TRUOC_KHI_DAP] : [hs, ...luat]).join('\n\n');
 };
