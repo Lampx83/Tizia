@@ -28,6 +28,7 @@ Tizia giữ nguyên các bảng nhật ký đang có, không ghi thêm bảng th
 
 - `ai_token_usage.prompt_version`: số ở `server/ai-prompts.js`, tăng mỗi lần đổi câu lệnh. Để trống ở các lượt trước 29/12/2026.
 - `ai_token_usage.fallback`: 1 là mô hình hỏng và người học nhận câu mẫu. Khi đó `model_served` để trống. Lượt trước 29/12/2026 chưa ghi nên không biết.
+- `tokens_in`, `tokens_out` bằng 0 ở các lượt trước 29/12/2026 nghĩa là chưa đo, không phải không dùng.
 - `context.is_exam` luôn là `false`: Tizia chưa có chế độ thi.
 - Bản xuất chỉ nhận mã ngắn và số. Muốn thêm trường thì thêm vào `CHO_PHEP` trong `anh-xa.js` và viết test.
 

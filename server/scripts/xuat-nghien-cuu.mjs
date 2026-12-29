@@ -1,18 +1,19 @@
 // Xuất sự kiện nghiên cứu (mỗi dòng một JSON) ra stdout. Chỉ đọc; tệp xuất ở lại máy chủ.
 //   docker exec -e NGHIEN_CUU_SALT tizia node server/scripts/xuat-nghien-cuu.mjs [từ ngày] [đến ngày] > tep.ndjson
 // Chỉ người học đại học, cao đẳng đã khai từ 18 tuổi; bỏ tài khoản thử, giảng viên, khách. Không có tên, email, mã sinh viên.
-import { db } from '../db.js';
 import { duocXuat, tuThucHanh, tuCaTuVan, tuLuotAi, maNguoi } from '../nghien-cuu/anh-xa.js';
+console.log = console.error;   // stdout chỉ dành cho kết quả; lời chào của db.js sang stderr
+const { db } = await import('../db.js');
 
 const muoi = process.env.NGHIEN_CUU_SALT, ms = (s, d) => (s ? Date.parse(s) : d);
 const tu = ms(process.argv[2], 0), den = ms(process.argv[3], Date.now()), BUOC = 5000;
 try {
   maNguoi('thu', muoi);
   const nguoi = new Map(), theoTen = new Map();
-  for (const u of await db.prepare(`SELECT id, username, player_name, role, age FROM users`).all()) {
+  for (const u of await db.prepare(`SELECT id, username, display_name, role, age FROM users`).all()) {
     if (duocXuat(u)) nguoi.set(Number(u.id), u);
     // Phiên thực hành ghi tên tài khoản. Tên trùng giữa hai người thì bỏ cả hai, để không gán nhầm người dưới 18 tuổi.
-    for (const t of new Set([u.username, u.player_name])) if (t) theoTen.set(t, theoTen.has(t) ? null : duocXuat(u) ? u : null);
+    for (const t of new Set([u.username, u.display_name])) if (t) theoTen.set(t, theoTen.has(t) ? null : duocXuat(u) ? u : null);
   }
   let n = 0; const ghi = (e) => { if (e && e.user_ref && e.context.traffic === 'real') { process.stdout.write(JSON.stringify(e) + '\n'); n++; } };
   for (let cuoi = 0; ;) {
