@@ -1,4 +1,5 @@
-{
+// Sinh bằng scripts/hop-thuoc/ds.mjs, đừng sửa tay. Mã thuốc → [ảnh hộp trên kệ, kê đơn hay không]
+export default {
 "Buổi 2|Metoprolol vỉ|Metoprolol tartrat 50mg":["metoprolol-vi","rx"],
 "Buổi 3|Metoprolol vỉ|Metoprolol succinat 50mg":["betaloc-zok-50ne-h28v-astrazeneca","rx"],
 "Buổi 2|Adrenalin ống tiêm|Adrenalin 1mg/1ml":["adrenalin-ong-tiem","rx"],
@@ -237,4 +238,4 @@
 "Buổi 12|Clotrimazol viên đặt|Clotrimazol 500mg":["clotrimazol-500d-h6v-ba-dinh","otc"],
 "Buổi 7|Hydrocortison-Lidocain lọ tiêm|Hydrocortison acetat 125mg/5ml, Lidocain hydroclorid 25mg/5ml":["hydrocortison-lidocain-richter-125mg-5ml-ti-l5ml-gedeon-richter","rx"],
 "Buổi 7|Testosteron propionat ống tiêm|Testosteron propionat (ống 1ml)":["testosterone-propionate-1ml-ti-h10o-rotexmedica","rx"]
-}
+};

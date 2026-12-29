@@ -1,6 +1,7 @@
 // Bảng "mã thuốc trong danh mục → [ảnh hộp trên kệ, kê đơn hay không]" cho Pharma Crush và Pharma Sort.
 // Lấy đúng quy tắc đang chạy ở public/js/tu-thuoc/app.js nên hai nơi không lệch nhau. Chạy lại mỗi khi thêm thuốc hoặc thêm ảnh:
-//   node scripts/hop-thuoc/ds.mjs        → ghi public/hop-thuoc/ke/ds.json
+//   node scripts/hop-thuoc/ds.mjs        → ghi public/js/gpp/ds.js, rồi tăng số ?v= của các tệp gpp
+// (để ở dạng .js vì khách chưa đăng nhập không tải được tệp .json)
 import fs from 'node:fs';
 import * as DM from '../../public/js/scenarios/_data/tu-thuoc-catalog.js';
 const goc = new URL('../../', import.meta.url);
@@ -20,6 +21,6 @@ export function bangAnh() {
   return out;
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  const b = bangAnh(); fs.writeFileSync(new URL('public/hop-thuoc/ke/ds.json', goc), '{\n' + Object.entries(b).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}\n');
+  const b = bangAnh(); fs.writeFileSync(new URL('public/js/gpp/ds.js', goc), '// Sinh bằng scripts/hop-thuoc/ds.mjs, đừng sửa tay. Mã thuốc → [ảnh hộp trên kệ, kê đơn hay không]\nexport default {\n' + Object.entries(b).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n};\n');
   console.log(Object.keys(b).length, 'thuốc, thiếu ảnh:', Object.entries(b).filter(([, v]) => !v[0]).map(([k]) => k));
 }

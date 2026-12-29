@@ -1,7 +1,7 @@
-import { sortLevelConfig, randomCard, cardOfGroup } from '/js/gpp/sort-data.js?v=gpp1229a';
-import { groupIcon } from '/js/gpp/artwork.js?v=gpp1229a';
+import { sortLevelConfig, randomCard, cardOfGroup } from '/js/gpp/sort-data.js?v=gpp1229b';
+import { groupIcon } from '/js/gpp/artwork.js?v=gpp1229b';
 import { sfx, unlock, setMuted, isMuted } from '/js/gpp/sfx.js?v=gpp0728b';
-import * as T from '/js/gpp/tro-choi.js?v=gpp1229a';
+import * as T from '/js/gpp/tro-choi.js?v=gpp1229b';
 const { $, so, ic, gon } = T;
 
 const SAVE = 'pharma_sort_progress_v1';

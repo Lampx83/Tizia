@@ -1,7 +1,7 @@
-import * as G from '/js/gpp/crush.js?v=gpp1229a';
-import { groupIcon } from '/js/gpp/artwork.js?v=gpp1229a';
+import * as G from '/js/gpp/crush.js?v=gpp1229b';
+import { groupIcon } from '/js/gpp/artwork.js?v=gpp1229b';
 import { sfx, unlock, setMuted, isMuted } from '/js/gpp/sfx.js?v=gpp0728b';
-import * as T from '/js/gpp/tro-choi.js?v=gpp1229a';
+import * as T from '/js/gpp/tro-choi.js?v=gpp1229b';
 const { $, cho, so, ic, gon } = T;
 
 const SAVE = 'pharma_crush_progress_v1';

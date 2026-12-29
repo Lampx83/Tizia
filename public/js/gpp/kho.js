@@ -53,7 +53,7 @@ const CHINH = { salbutamol: 'Hô hấp', dexamethason: 'Hormon và kháng hormon
 /* Vinpocetin là thuốc tuần hoàn não, danh mục đang để ở bài Tiêu hoá: chưa đưa vào trò chơi cho tới khi giảng viên xem lại.
    Tyrothricin là kháng sinh tại chỗ nhưng danh mục để ở bài Hô hấp (viên ngậm): hỏi nhóm sẽ có hai câu trả lời đúng. */
 const CHUA_HOI = /vinpocetin|tyrothricin/i;
-/** @param {object[]} dm các dòng danh mục  @param {Record<string,[string,string]>} ds bảng ảnh ds.json */
+/** @param {object[]} dm các dòng danh mục  @param {Record<string,[string,string]>} ds bảng ảnh ds.js */
 export function taoKho(dm, ds) {
   const by = new Map(NHOM.map((n) => [n.name, []])), co = new Set();
   for (const r of dm) {

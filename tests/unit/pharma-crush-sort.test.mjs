@@ -3,13 +3,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as catalog from '../../public/js/scenarios/_data/tu-thuoc-catalog.js';
+import ds from '../../public/js/gpp/ds.js';
 import { taoKho, tenNgan, tenBietDuoc, NHOM, CHUONG } from '../../public/js/gpp/kho.js';
 import * as G from '../../public/js/gpp/crush.js';
 import { sortLevelConfig, cardOfGroup } from '../../public/js/gpp/sort-data.js';
 import { cauDo, nhoDung, nhoSai, trongSo, daThuoc, xepChu } from '../../public/js/gpp/tro-choi.js';
 import { bangAnh } from '../../scripts/hop-thuoc/ds.mjs';
 
-const dm = Object.values(catalog).find(Array.isArray), ds = JSON.parse(fs.readFileSync(new URL('../../public/hop-thuoc/ke/ds.json', import.meta.url)));
+const dm = Object.values(catalog).find(Array.isArray);
 const kho = taoKho(dm, ds);
 const motDapAn = (nhom) => {
   assert.ok(!['Kháng sinh', 'Điều trị lao'].every((t) => nhom.some((g) => g.name === t)), 'kháng sinh và thuốc lao chung màn');                                         // không hoạt chất nào nằm ở hai nhóm cùng màn
@@ -17,7 +18,7 @@ const motDapAn = (nhom) => {
   for (const g of nhom) for (const d of g.drugs) for (const c of d.chat || []) { if (bo.test(c)) continue; const k = c.toLowerCase(); if (o.has(k)) assert.equal(o.get(k), g.name, k); o.set(k, g.name); }
 };
 
-test('bảng ảnh ds.json khớp danh mục và ảnh đang có', async () => {
+test('bảng ảnh ds.js khớp danh mục và ảnh đang có', async () => {
   assert.deepEqual(ds, await bangAnh());
   for (const g of kho) for (const d of g.drugs) assert.ok(fs.existsSync(new URL('../../public' + d.anh.split('?')[0], import.meta.url)), d.anh);
 });

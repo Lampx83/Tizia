@@ -5,7 +5,7 @@
 // thuốc đã kiểm định của module GPP (data.js) để không sai chuyên môn.
 // =====================================================================
 import { DRUGS } from './data.js?v=gpp0906a';
-import { NHOM, nhomCuaMan, chonThuoc } from './kho.js?v=gpp1229a';
+import { NHOM, nhomCuaMan, chonThuoc } from './kho.js?v=gpp1229b';
 
 // Tên, màu, ký hiệu và mô tả của từng nhóm nằm ở kho.js, dùng chung với Pharma Sort.
 const COLORS = Object.fromEntries(NHOM.map((n) => [n.name, n]));
