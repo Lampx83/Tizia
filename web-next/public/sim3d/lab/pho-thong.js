@@ -42,3 +42,14 @@ export const viTriAnh = (d, f) => (Math.abs(d - f) < 1e-9 ? Infinity : d * f / (
 export const doPhongDai = (d, f) => -viTriAnh(d, f) / d;
 /** Đường kính vệt nhoè trên màn đặt cách thấu kính s, kính rộng D. */
 export const vetNhoe = (D, d, f, s) => { const v = viTriAnh(d, f); return Number.isFinite(v) ? D * Math.abs(s - v) / Math.abs(v) : D; };
+
+// ── từ trường ── đơn vị dài: cm; B tính bằng mT. Nam châm và ống dây thay bằng các "từ tích" ở hai mặt đầu.
+export const MU0 = 4e-7 * Math.PI, BTD = 0.04;                 // thành phần nằm ngang của từ trường Trái Đất ở Việt Nam ≈ 0,04 mT
+/** Cảm ứng từ tại (x,y,z) do các từ tích [x,y,z,q]; q tính bằng mT·cm². */
+export const tuTruong = (Q, x, y, z, o = [0, 0, 0]) => { o[0] = o[1] = o[2] = 0; for (const [a, b, c, q] of Q) { const u = x - a, v = y - b, w = z - c, r2 = u * u + v * v + w * w + 0.02, k = q / (r2 * Math.sqrt(r2)); o[0] += k * u; o[1] += k * v; o[2] += k * w; } return o; };
+/** Từ tích của một mặt đầu hình chữ nhật (hoặc tròn) vuông góc trục x, tổng q. */
+export function matCuc(x, y, z, ry, rz, q, tron = false, n = 5) { const P = []; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const u = (i + 0.5) / n * 2 - 1, v = (j + 0.5) / n * 2 - 1; if (!tron || u * u + v * v <= 1) P.push([x, y + u * ry, z + v * rz]); } return P.map((p) => [...p, q / P.length]); }
+/** Ống dây dài l, bán kính r (cm), N vòng, dòng I (A): B giữa ống (mT). */
+export const bGiuaOng = (N, I, l, r) => MU0 * N * I / Math.sqrt((l / 100) ** 2 + 4 * (r / 100) ** 2) * 1000;
+/** Từ tích mỗi mặt đầu của ống dây: µ₀·(N/l)·I·S/4π, theo mT·cm². */
+export const tuTichOng = (N, I, l, r) => MU0 * N * I / (l / 100) * 1000 * Math.PI * r * r / (4 * Math.PI);

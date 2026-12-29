@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-30-v22-khoa-hoc-tu-nhien';
+export const CATALOG_VERSION = '2026-12-30-v23-khoa-hoc-tu-nhien';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -348,6 +348,18 @@ export const BUILTIN_APPS = [
   { alias: 'tn-xung-than-kinh', name: 'Nơron và xung thần kinh', icon: '⚡',
     description: 'Kích thích nơron, đo điện thế màng, so tốc độ khi có bao myelin và theo dõi tin truyền qua xináp.',
     target_url: '/thi-nghiem/xung-than-kinh', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-nam-cham', name: 'Nam châm và từ phổ', icon: '🧲',
+    description: 'Rắc mạt sắt, đặt la bàn, vẽ đường sức từ của nam châm và ống dây.',
+    target_url: '/thi-nghiem/nam-cham', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-lai-dau', name: 'Lai đậu Hà Lan theo Mendel', icon: '🌱',
+    description: 'Lai đậu, đếm hạt để tìm tỉ lệ 3 : 1 và 9 : 3 : 3 : 1.',
+    target_url: '/thi-nghiem/lai-dau', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-toc-do-phan-ung', name: 'Tốc độ phản ứng và cân bằng hoá học', icon: '⏱️',
+    description: 'Đo khí thoát ra theo thời gian, nén và đun khí NO₂ xem cân bằng chuyển dịch.',
+    target_url: '/thi-nghiem/toc-do-phan-ung', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-cay-nuoc', name: 'Cây hút nước và thoát hơi nước', icon: '🌿',
+    description: 'Đo lượng nước cành cây hút, phóng to khí khổng và mạch gỗ.',
+    target_url: '/thi-nghiem/cay-nuoc', category: 'lab', domain: 'highschool' },
   { alias: 'tn-sac-khong-day', name: 'Sạc không dây', icon: '🔋',
     description: 'Đặt điện thoại lên đế sạc, nhìn từ trường xuyên qua hai cuộn dây và bóc từng lớp linh kiện.',
     target_url: '/thi-nghiem/sac-khong-day', category: 'lab', domain: 'it' },

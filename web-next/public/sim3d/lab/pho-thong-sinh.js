@@ -16,3 +16,24 @@ export function hh() {
 export function dinhXung(xung, T = 25, dt = 0.01, tu = 0) { const s = hh(); let d = -99; for (let t = 0; t < T; t += dt) { const I = xung.reduce((a, [b, k, i]) => a + (t >= b && t < b + k ? i : 0), 0); s.buoc(I, dt); if (t >= tu) d = Math.max(d, s.V); } return d; }
 /** Tốc độ lan truyền (m/s) theo đường kính sợi trục (µm): có bao myelin ≈ 6·d, không có ≈ √d. */
 export const tocDoXung = (d, myelin) => (myelin ? 6 * d : Math.sqrt(d));
+
+// ── di truyền ── kiểu gen: 'Aa' và 'Bb'; hai gene cùng nhiễm sắc thể, pha dị hợp đều AB/ab, tần số hoán vị f (0,5 = phân li độc lập)
+/** Các giao tử và xác suất: [['AB', p], …] */
+export function giaoTu(a, b, f = 0.5) { const T = {}, c = (x, y, p) => { if (p > 0) T[x + y] = (T[x + y] || 0) + p; }; c(a[0], b[0], (1 - f) / 2); c(a[1], b[1], (1 - f) / 2); c(a[0], b[1], f / 2); c(a[1], b[0], f / 2); return Object.entries(T); }
+const boc = (G, r) => { let x = r(); for (const [g, p] of G) { x -= p; if (x < 0) return g; } return G.at(-1)[0]; };
+/** Một hợp tử ngẫu nhiên: [giao tử bố, giao tử mẹ]. */
+export const lai = (bo, me, f, r = Math.random) => [boc(giaoTu(...bo, f), r), boc(giaoTu(...me, f), r)];
+/** Tỉ lệ kiểu hình [A-B-, aaB-, A-bb, aabb]. */
+export function tiLeKH(bo, me, f = 0.5) { const T = [0, 0, 0, 0]; for (const [x, p] of giaoTu(...bo, f)) for (const [y, q] of giaoTu(...me, f)) { const s = x + y; T[(/A/.test(s) ? 0 : 1) + (/B/.test(s) ? 0 : 2)] += p * q; } return T; }
+export function khiBinhPhuong(O, tl) { const n = O.reduce((a, b) => a + b, 0); return O.reduce((s, o, i) => s + (tl[i] > 0 ? (o - n * tl[i]) ** 2 / (n * tl[i]) : o ? Infinity : 0), 0); }
+export const KBP5 = [0, 3.841, 5.991, 7.815];                // mức tới hạn khi bình phương ở mức ý nghĩa 5% theo bậc tự do
+
+// ── cây thoát hơi nước ──
+/** Áp suất hơi bão hoà (kPa) theo Tetens. */
+export const hoiBaoHoa = (t) => 0.6108 * Math.exp(17.27 * t / (t + 237.3));
+/** Độ mở khí khổng 0…1 theo ánh sáng (0…1) và nước trong đất (0…1). */
+export const moKhi = (as, nuoc = 1) => (0.06 + 0.94 * as / (as + 0.22) * 1.22) * Math.min(1, Math.max(0.05, nuoc * 1.6 - 0.25));
+/** Thoát hơi nước (mmol/m²/s). am: độ ẩm %, gio m/s. Khí khổng nối tiếp với lớp khí sát mặt lá. */
+export function thoatHoi({ as, t, am, gio, nuoc = 1 }) { const gs = 0.3 * moKhi(as, nuoc), gb = 0.18 + 0.75 * Math.sqrt(gio), g = gs * gb / (gs + gb); return g * hoiBaoHoa(t) * (1 - am / 100) / 101.3 * 1000; }
+/** Đổi sang mL nước mỗi giờ với diện tích lá S (cm²). */
+export const mlGio = (E, S) => E * 1e-3 * 18 * S * 1e-4 * 3600;

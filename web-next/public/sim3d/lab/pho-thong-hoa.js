@@ -31,3 +31,18 @@ export function tinh(kl, dd, m, V = 50) {
 /** Đổi phương trình viết thường sang cú pháp của cong-thuc.js. */
 export const vietPT = (s) => s.split('→').map((v) => v.trim().split(' + ').map((c) => { const [, h, f] = c.match(/^(\d*)(.+)$/); return h + f.replace(/[A-Z][a-z]?|\d+|[()]/g, (x) => (/\d/.test(x) ? `_{${x}}` : `\\t{${x}}`)); }).join('+')).join('→');
 export const LUA = { Li: ['LiCl', 'đỏ tía', '#e8203a'], Na: ['NaCl', 'vàng', '#ffb400'], K: ['KCl', 'tím nhạt', '#b48cf0'], Ca: ['CaCl₂', 'đỏ cam', '#ff5a1e'], Ba: ['BaCl₂', 'lục vàng', '#a4e04a'], Cu: ['CuCl₂', 'xanh lục', '#20cf9a'] };
+
+// ── tốc độ phản ứng, cân bằng ── hằng số tốc độ của đá vôi + axit là minh hoạ; NO₂ ⇌ N₂O₄ dùng số liệu nhiệt động học thật
+const RK = 8.314;
+/** Hệ số Arrhenius so với 25 °C. */
+export const arrhenius = (Ea, T) => Math.exp(-Ea / RK * (1 / T - 1 / 298.15));
+export const HAT = { cuc: ['Cục to', 1], hat: ['Hạt nhỏ', 3.2], bot: ['Bột', 12] };
+/** Một bước dt (s) của CaCO₃ + 2HCl. s = { m: mol CaCO₃ còn, h: mol HCl còn }, V lít. Tốc độ ∝ diện tích bề mặt × [H⁺]. */
+export function buocDaVoi(s, { V = 0.05, hat = 'cuc', T = 298.15, m0 }, dt) { const S = HAT[hat][1] * (s.m / m0) ** (2 / 3), r = 0.0000375 * S * (s.h / V) * arrhenius(45000, T) * dt, d = Math.min(r, s.m, s.h / 2); s.m -= d; s.h -= 2 * d; return d; }
+/** Hằng số tốc độ (1/s) phân huỷ H₂O₂: không xúc tác Ea 75 kJ/mol, có MnO₂ Ea 58 kJ/mol. */
+export const kH2O2 = (xt, T) => (xt ? 0.02 * arrhenius(58000, T) : 2e-6 * arrhenius(75000, T));
+/** N₂O₄ ⇌ 2NO₂: ΔH = 57,2 kJ/mol, ΔS = 175,8 J/(mol·K). Kp theo bar. */
+export const kpNO2 = (T) => Math.exp(-57200 / (RK * T) + 175.8 / RK);
+export const kcNO2 = (T) => kpNO2(T) / (0.08314 * T);
+/** Cân bằng khi có nt mol nguyên tử N trong V lít: { no2, n2o4 } mol/L. */
+export function canBangNO2(nt, V, T) { const K = kcNO2(T), c = nt / V, x = (-K + Math.sqrt(K * K + 8 * K * c)) / 4; return { no2: x, n2o4: (c - x) / 2 }; }
