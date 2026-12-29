@@ -65,3 +65,9 @@ test('đổi danh mục: nhiệm vụ dở của mỗi danh mục được cất
   doiTienDo(kho, '1'); assert.equal(kho[K + 'mission1'], 'a'); assert.equal(kho[K + 'm1items'], 'x'); assert.equal(kho[K + 'mission2'], undefined);
   doiTienDo(kho, '2'); assert.equal(kho[K + 'mission1'], 'b'); assert.equal(kho[K + 'mission2'], 'c'); assert.equal(kho[K + 'm1items'], undefined);
 });
+
+test('biển ngăn ghi đúng cột "Thẻ dán tủ", không kèm Rx hay OTC, không viết lại', () => {
+  assert.ok(DM.every((r) => !/\b(Rx|OTC)\b/.test(r['Thẻ'])));
+  const src = readFileSync(new URL('../../public/js/tu-thuoc/app.js', import.meta.url), 'utf8');
+  assert.match(src, /const theCua = it => it\['Thẻ'\] \|\| nhomMo\(it\);/);
+});

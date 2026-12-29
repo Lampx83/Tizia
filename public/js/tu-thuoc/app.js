@@ -210,8 +210,7 @@ const TEN_GON = [[/phối hợp/i, 'Dạng phối hợp'], [/gây nghiện/i, 'G
 function tenGon(g){ const x = TEN_GON.find(([re]) => re.test(g)); return x ? x[1] : tenBien(g); }
 const cabinets = [];
 /* Xếp tủ từ các nhóm ĐÃ MỞ. Nhóm chưa mở không chiếm chỗ; hai tủ liền nhau cùng loại mà gộp vẫn vừa thì dồn làm một. */
-const THE_DU = { 'TPBVSK':'Thực phẩm bảo vệ sức khoẻ', 'Hô hấp - TMH':'Hô hấp, tai mũi họng', 'Mắt-Mũi-Tai':'Mắt, mũi, tai', 'Giảm đau - Hạ sốt':'Giảm đau, hạ sốt', 'Bổ máu - Tĩnh mạch':'Bổ máu, tĩnh mạch' };   // tên thẻ viết đủ để ghi trên biển
-const theCua = it => THE_DU[it['Thẻ']] || it['Thẻ'] || nhomMo(it);
+const theCua = it => it['Thẻ'] || nhomMo(it);   // danh mục 2: đúng nguyên văn cột "Thẻ dán tủ" (bỏ Rx, OTC vì tủ đã chia theo loại)
 const mauNhom = it => { if(!DM2) return it._unit.hue; let h = 7; for(const c of theCua(it)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function xepLaiTu(moRoi){
   if(DM2 && TU_MODE !== 'ks'){
@@ -240,6 +239,7 @@ function xepLaiTu(moRoi){
 }
 /* tên nhóm trên biển: bỏ chữ "THUỐC" ở đầu cho gọn, viết hoa chữ đầu, giữ chữ viết tắt */
 function tenBien(g){
+  if(DM2 && allRecords.some(r => r['Thẻ'] === g)) return g;   // thẻ dán tủ: giữ nguyên văn
   if(g !== g.toUpperCase()) return g.replace(/ - /g, ', ');   // đã viết thường sẵn (danh mục 2, tên loại KSĐB)
   const w = g.replace(/^THUỐC (?=(GIẢM|TÁC|KHÁNG|CHỐNG|ĐIỀU|TIM|TIÊU|HÔ) )/, '').split(' ').map(x => /\d|^[A-Z]+-[A-Z]+$|^TK/.test(x) || x !== x.toUpperCase() ? x : x.toLowerCase()).join(' ');
   return (w.charAt(0).toUpperCase() + w.slice(1)).replace(/ - /g, ', ').replace('steroid', 'steroid').replace('histamin h1', 'histamin H1');
