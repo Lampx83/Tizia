@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import JsonLd from '@/components/JsonLd';
+import Phong3D from '@/components/Phong3D';
+import { phongCuaNhom } from '@/lib/bai-3d.mjs';
 import { pageMeta, breadcrumbLd, courseLd } from '@/lib/seo';
 import { findGrade, getLessonIndex, subjectLabel } from '@/lib/curriculum';
 
@@ -77,6 +79,8 @@ export default async function GradePage({ params }: Params) {
           có lời giải. Nội dung bám Chương trình giáo dục phổ thông 2018.
         </p>
       </header>
+
+      <Phong3D nho tu={`/on-tap/${g.slug}`} phong={phongCuaNhom(items, g.grade)} />
 
       {subjects.length === 0 ? (
         <p className="text-muted-foreground">

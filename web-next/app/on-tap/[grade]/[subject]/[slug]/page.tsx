@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import JsonLd from '@/components/JsonLd';
+import Phong3D from '@/components/Phong3D';
+import { phongCuaBai } from '@/lib/bai-3d.mjs';
 import { pageMeta, breadcrumbLd, absoluteUrl } from '@/lib/seo';
 import ChoiceCheck from './ChoiceCheck';
 import {
@@ -102,6 +104,8 @@ export default async function LessonPage({ params }: Params) {
           {' · '}{questions.length} câu hỏi có lời giải
         </p>
       </header>
+
+      <Phong3D tu={`/on-tap/${r.g.slug}/${subject}/${slug}`} phong={phongCuaBai(r.item, r.g.grade)} />
 
       {questions.length === 0 ? (
         <p className="text-muted-foreground">

@@ -31,8 +31,9 @@ export default function LabMount({ bai, ten, ve, noiDung = false, ma = `thi-nghi
 
   React.useEffect(() => {
     // quay lại đúng toà nhà vừa đi ra (một bài có thể nằm ở nhiều trường)
-    const q = new URLSearchParams(location.search), d = q.get('domain'), b = q.get('b');
-    if (q.get('tu') === 'the-gioi') setNha('/the-gioi');
+    const q = new URLSearchParams(location.search), d = q.get('domain'), b = q.get('b'), tu = q.get('tu') || '';
+    if (tu === 'the-gioi') setNha('/the-gioi');
+    else if (/^\/on-tap\/[a-z0-9/-]+$/.test(tu)) setNha(tu);
     else if (d && b) setNha(`/space?domain=${encodeURIComponent(d)}&b=${encodeURIComponent(b)}`);
     let huy = false, lab: Lab | null = null;
     (async () => {

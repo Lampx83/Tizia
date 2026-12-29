@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import JsonLd from '@/components/JsonLd';
+import Phong3D from '@/components/Phong3D';
+import { phongCuaBai, phongCuaNhom } from '@/lib/bai-3d.mjs';
 import { pageMeta, breadcrumbLd, courseLd } from '@/lib/seo';
 import { findGrade, getLessonIndex, subjectLabel, groupByChapter } from '@/lib/curriculum';
 
@@ -78,6 +80,8 @@ export default async function SubjectPage({ params }: Params) {
         </p>
       </header>
 
+      <Phong3D nho tu={`/on-tap/${g.slug}/${subject}`} phong={phongCuaNhom(items, g.grade)} />
+
       {chapters.map(([chapter, lessons]) => (
         <section key={chapter} className="space-y-2">
           <h2 className="text-lg font-medium">{chapter}</h2>
@@ -92,7 +96,10 @@ export default async function SubjectPage({ params }: Params) {
                     {it.boss && <span className="mr-1.5" aria-hidden>👑</span>}
                     {it.title}
                   </span>
-                  <span className="shrink-0 text-sm text-muted-foreground">{it.questionCount} câu</span>
+                  <span className="shrink-0 text-sm text-muted-foreground">
+                    {phongCuaBai(it, g.grade).length > 0 && <span className="mr-3 font-semibold text-primary">3D</span>}
+                    {it.questionCount} câu
+                  </span>
                 </Link>
               </li>
             ))}
