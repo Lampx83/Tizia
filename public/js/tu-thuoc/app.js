@@ -424,12 +424,15 @@ units.forEach(u => u.items.forEach(it => {
 function dungCuaKhoa(cab, tu, glass){
   const cua = document.createElement('button'), n = CAPACITY / COLS;
   cua.type = 'button'; cua.className = 'cua-ks'; cua.style.height = cab.ngan.length / n * 100 + '%';
-  cua.setAttribute('aria-label', 'Tủ ' + cab.ten + ' đang khoá. Bấm để mở khoá');
   cua.innerHTML = `<span class="canh trai"></span><span class="canh phai"></span>
     <span class="o-khoa"><i class="mat-khoa"></i><i class="chia"><svg viewBox="0 0 46 20" aria-hidden="true"><path fill="#d9a930" stroke="#8a6410" stroke-width="1" d="M10 1a9 9 0 0 1 8.6 6.4H42l3 2.6-3 2.6h-3v4h-3.4v-4h-3v3h-3.4v-3H18.600A9 9 0 1 1 10 1zm-2.600 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></i></span>
     <span class="cua-nhac">Tủ đang khoá. Bấm để mở</span>`;
   glass.appendChild(cua);
-  cua.addEventListener('click', e => { e.stopPropagation(); moKhoa(cab); });
+  cua.addEventListener('click', e => { e.stopPropagation(); cab._mo ? khoaTu(cab) : moKhoa(cab); });   // đang mở, bấm vào cánh kính thì đóng lại
+  tu.addEventListener('click', e => {   // cánh đang mở nhìn nghiêng nên hẹp: bấm vào thành tủ hai bên cũng tính là bấm cánh
+    if(!cab._mo || e.target.closest('.med-item,.tu-plaque')) return;
+    const r = tu.getBoundingClientRect(); if(e.clientX < r.left + 18 || e.clientX > r.right - 18) khoaTu(cab);
+  });
   tu.querySelector('.khoa-lai').addEventListener('click', e => { e.stopPropagation(); khoaTu(cab); });
   khoaTu(cab);
 }
@@ -438,6 +441,7 @@ function khoaTu(cab){
   if(cab._mo && tooltip._btn && cab._tu.contains(tooltip._btn)) hideTooltip();   // chỉ khi tủ từng mở: lúc dựng trang tooltip chưa có
   clearTimeout(cab._moT); cab._mo = false;
   cab._tu.classList.remove('mo', 'dang-mo'); cab._tu.classList.add('khoa');
+  cab._tu.querySelector('.cua-ks').setAttribute('aria-label', 'Tủ ' + cab.ten + ' đang khoá. Bấm để mở khoá');
   cab._tu.querySelectorAll('.shelf-row').forEach(x => { x.inert = true; });
 }
 function moKhoa(cab){
@@ -445,6 +449,7 @@ function moKhoa(cab){
   cab._tu.classList.add('dang-mo');   // tra chìa, vặn, rồi cánh mới mở
   cab._moT = setTimeout(() => {
     cab._mo = true; cab._tu.classList.remove('khoa', 'dang-mo'); cab._tu.classList.add('mo');
+    cab._tu.querySelector('.cua-ks').setAttribute('aria-label', 'Đóng và khoá tủ ' + cab.ten);
     cab._tu.querySelectorAll('.shelf-row').forEach(x => { x.inert = false; });
   }, 620);
 }
@@ -991,7 +996,7 @@ function makeBoxDraggable(box){
       } else {
         box.style.position = ''; box.style.left = ''; box.style.top = ''; box.style.width = ''; box.style.zIndex = '';
         if(homeNext) homeParent.insertBefore(box, homeNext); else homeParent.appendChild(box);
-        const cua = hitEl && hitEl.closest && hitEl.closest('.cua-ks');
+        const cua = hitEl && hitEl.closest && hitEl.closest('.tu-ks.khoa .cua-ks');
         if(commit && moved && cua) showCartMsg('Tủ kiểm soát đặc biệt đang khoá. Bấm vào ổ khoá để mở rồi mới xếp thuốc.', false);
         else if(commit && moved) attemptDrop(box, target);
       }

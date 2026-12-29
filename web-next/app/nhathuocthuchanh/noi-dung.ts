@@ -289,6 +289,8 @@ export const HTML = `
      mặt hàng cần dự trù. Nổi cố định như nút "Xếp bằng tay" cạnh bên, để
      không phải sửa layout 2 cột cabinet-col/side-panel đã ổn định sẵn. -->
 <div class="m1-checklist" id="m1Checklist" hidden></div>
+<!-- điện thoại: nút đầu tiên của hàng nút dưới đáy, luôn có đường về sơ đồ -->
+<button class="mobile-map-btn" id="mobileMapBtn" type="button" title="Ra sơ đồ toàn cảnh nhà thuốc">🗺️</button>
 <div class="side-panel">
   <div class="page-head">
     <h1><span class="mascot" aria-hidden="true"></span><span id="tuTitle">TỦ THUỐC KÊ ĐƠN</span></h1>
@@ -301,18 +303,9 @@ export const HTML = `
     <div class="stats" id="statsBar"></div>
   </div>
 
-  <!-- req #153: hai trò luyện tập đặt NGAY trong sảnh thực hành (không chỉ ở màn
-       toàn cảnh) — sinh viên đang xếp tủ, muốn ôn nhóm dược lý là bấm sang được
-       luôn rồi quay lại xếp tiếp. Các tủ giữ nguyên cho nghiệp vụ bảo quản. -->
-  <div class="mini-games mini-games-in">
-    <a class="mg-btn mg-crush" href="/pharma-crush">💊 Pharma Crush<small>Ghép 3 cùng nhóm dược lý</small></a>
-    <a class="mg-btn mg-sort" href="/pharma-sort">🗂️ Pharma Sort<small>Phân loại thuốc theo nhóm</small></a>
-  </div>
-
   <div class="search-results" id="searchResults"></div>
 
   <div class="delivery-cart" id="deliveryCart">
-    <button class="mobile-map-btn" id="mobileMapBtn" type="button" title="Ra sơ đồ toàn cảnh nhà thuốc">🗺️</button>
     <div class="cart-head">
       <span class="cart-title"><span class="cart-icon">📦</span> Hàng mới về</span>
       <span class="cart-sub">Bấm thùng để lấy 1 hộp → kéo vào đúng vị trí trên tủ. Xếp <b>đúng &amp; nhanh</b> để lên hạng!</span>

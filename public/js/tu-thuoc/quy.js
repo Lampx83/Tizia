@@ -215,9 +215,9 @@
     p.querySelectorAll('[data-quy]').forEach(b => b.addEventListener('click', () => b.dataset.quy === 'album' ? openAlbum() : openPanel()));
     document.body.appendChild(p);
     // Đặt ngay dưới ô "Tiến độ" ở cột phải (khoảng trống giữa sơ đồ và mép màn hình). Chỉ ghi DOM khi vị trí đổi (bài học iOS).
-    // Màn hình tủ: nằm trong cột trái, ngay dưới Pharma Crush / Pharma Sort (theo dòng chảy, không đè nội dung).
+    // Màn hình tủ: nằm trong cột trái, ngay dưới ô tìm kiếm (theo dòng chảy, không đè nội dung).
     const place = () => {
-      const mg = document.querySelector('.side-panel .mini-games');
+      const mg = document.querySelector('.side-panel .toolbar');
       if(mg && mg.offsetParent && innerWidth > 860){
         if(p.previousElementSibling !== mg){ mg.after(p); p.classList.add('in-side'); p.dataset.pos = ''; p.style.cssText = ''; }
         return;
