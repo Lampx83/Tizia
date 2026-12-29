@@ -152,7 +152,7 @@ const SKELETON = `
   <span class="stat">⏱️ <b id="timer">0s</b></span>
   <span class="stat">🎯 <b id="score">0</b></span>
   <span class="spacer"></span>
-  <span class="stat" style="opacity:0.7" id="hint-text">Click vào 1 lọ mẫu để bắt đầu chấm</span>
+  <span class="stat" style="opacity:0.7" id="hint-text">Chạm vào 1 lọ mẫu để bắt đầu chấm</span>
 </div>
 
 <canvas id="canvas"></canvas>
@@ -162,7 +162,7 @@ const SKELETON = `
     <span class="tut-num" id="tut-num">2</span>
     <span class="tut-title" id="tut-title">Chấm mẫu lên đường gốc</span>
   </div>
-  <div class="tut-body" id="tut-body">Click 1 lọ mẫu (A/B/C) để hút bằng mao quản, sau đó click lên đĩa TLC để chấm.</div>
+  <div class="tut-body" id="tut-body">Chạm 1 lọ mẫu (A/B/C) để hút bằng mao quản, sau đó chạm lên đĩa TLC để chấm.</div>
   <div class="tut-hint" id="tut-hint">💡 Mỗi mẫu chỉ chấm 1 lần. Hoàn thành cả 3 mẫu để tiếp tục.</div>
 </div>
 

@@ -1,4 +1,4 @@
-import { gocDoc } from '/js/3d/may-doc.js?v=1';
+import { gocDoc, nheMay } from '/js/3d/may-doc.js?v=2';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -92,8 +92,9 @@ const camera = new THREE.PerspectiveCamera(44, innerWidth/innerHeight, 0.05, 100
 gocDoc(camera, 44);
 camera.position.set(0, 1.72, 2.35);
 
+const MAT_DO = nheMay(THREE);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(devicePixelRatio);
+renderer.setPixelRatio(MAT_DO);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;

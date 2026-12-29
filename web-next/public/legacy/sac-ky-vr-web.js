@@ -1,4 +1,5 @@
 import { submitAttempt } from '/js/api.js';
+import { hoiSo } from '/js/3d/hoi-so.js?v=1';
 
 const SAMPLES = [
   { id: 'A', hex: '#ef4444', trueRf: 0.30 },
@@ -205,10 +206,10 @@ $('btn-restart').addEventListener('click', () => {
   updateUI();
 });
 
-function promptRf(sample) {
-  const guess = prompt(`Đo Rf của mẫu ${sample.id} (0-1):`, '0.50');
+async function promptRf(sample) {
+  const guess = await hoiSo(`Rf của mẫu ${sample.id}`, { ghiChu: 'Quãng đường vệt chia cho quãng đường dung môi' });
   if (guess === null) return;
-  const v = parseFloat(guess);
+  const v = guess;
   if (isNaN(v) || v < 0 || v > 1) { toast('Rf 0-1', 'err'); return; }
   state.measurements[sample.id] = v;
   const err = Math.abs(v - sample.trueRf);
@@ -217,7 +218,7 @@ function promptRf(sample) {
   toast(pts > 0 ? `✓ ${sample.id} +${pts}` : `✗ ${sample.id} sai (${sample.trueRf.toFixed(2)})`, pts > 0 ? 'ok' : 'err');
   updateUI();
   if (Object.keys(state.measurements).length >= 3) {
-    setHint('Đã đo xong — click "Hoàn thành đo Rf"');
+    setHint('Đã đo xong — bấm "Hoàn thành đo Rf"');
   }
 }
 

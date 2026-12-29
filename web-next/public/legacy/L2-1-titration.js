@@ -1,4 +1,4 @@
-import { gocDoc, gapBang } from '/js/3d/may-doc.js?v=1';
+import { gocDoc, gapBang, nheMay } from '/js/3d/may-doc.js?v=2';
 import * as THREE from '/vendor/three-0.160/build/three.module.js';
 import { OrbitControls } from '/vendor/three-0.160/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from '/vendor/three-0.160/examples/jsm/environments/RoomEnvironment.js';
@@ -27,8 +27,9 @@ gocDoc(camera, 42, { rong: 0.8, nang: 0.06 });
 gapBang(['#recipe', '#recipe-head']);
 camera.position.set(0.8, 1.65, 1.85);
 
+const MAT_DO = nheMay(THREE);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(devicePixelRatio);
+renderer.setPixelRatio(MAT_DO);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;

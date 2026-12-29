@@ -22,3 +22,16 @@ export function gapBang(...cap) {
     d.addEventListener('click', () => b.classList.toggle('mo'));
   }
 }
+
+// Bản nhẹ cho máy cảm ứng, gọi TRƯỚC khi tạo renderer và vật liệu; trả về mật độ điểm ảnh nên dùng.
+// Kính kiểu transmission bắt vẽ cả cảnh thêm một lượt mỗi khung hình; trên điện thoại thay bằng kính trong suốt thường.
+export function nheMay(THREE, toiDa = 2) {
+  const dpr = globalThis.devicePixelRatio || 1;
+  if (!CAM_UNG) return Math.min(dpr, toiDa);
+  Object.defineProperty(THREE.MeshPhysicalMaterial.prototype, 'transmission', {
+    configurable: true,
+    get() { return 0; },
+    set(v) { if (v > 0.5) { this.transparent = true; if (this.opacity === 1) this.opacity = 0.35; } },
+  });
+  return Math.min(dpr, 1.5);
+}

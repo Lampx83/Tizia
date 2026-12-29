@@ -232,7 +232,7 @@ const SKELETON = `
     <span class="tut-title" id="tut-title">Chấm mẫu lên đường gốc</span>
   </div>
   <div class="tut-body" id="tut-body">
-    Click vào 1 trong 3 lọ mẫu (A, B, C) để hút bằng mao quản, sau đó click lên đĩa TLC để chấm vào đường gốc.
+    Chạm vào 1 trong 3 lọ mẫu (A, B, C) để hút bằng mao quản, sau đó chạm lên đĩa TLC để chấm vào đường gốc.
   </div>
   <div class="tut-hint" id="tut-hint">💡 Mỗi mẫu chỉ chấm 1 lần. Hoàn thành cả 3 mẫu để tiếp tục.</div>
 </div>

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { submitAttempt, getPlayerName, setPlayerName } from '/js/api.js';
 import { sfx } from '/js/sfx.js';
+import { gocDoc, gapBang, nheMay } from '/js/3d/may-doc.js?v=2';
+import { hoiSo } from '/js/3d/hoi-so.js?v=1';
 
 // =============================================================
 // MULTIPLAYER STATE
@@ -38,10 +40,13 @@ scene.background = new THREE.Color(0x1a1f2e);
 scene.fog = new THREE.Fog(0x1a1f2e, 12, 35);
 
 const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0, 3, 6);
+// Đứng ngay trước bàn của mình (bàn đầu tiên, x = -7)
+camera.position.set(-6.85, 2.25, 2.7);
+gocDoc(camera, 42, { rong: 1.5, toiDa: 82, nang: 0.04 });
+const MAT_DO = nheMay(THREE);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(MAT_DO);
 renderer.shadowMap.enabled = true;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -49,8 +54,8 @@ renderer.toneMappingExposure = 1.05;
 document.body.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1.5, 0);
-controls.minDistance = 3; controls.maxDistance = 14;
+controls.target.set(-6.85, 1.2, 0);
+controls.minDistance = 1.4; controls.maxDistance = 14;
 controls.maxPolarAngle = Math.PI * 0.49;
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
@@ -141,7 +146,7 @@ function makeBench(x, z, mine = false) {
     new THREE.MeshStandardMaterial({ color: 0x64748b })
   );
   stool.position.set(0, 0.27, 1.4);
-  g.add(stool);
+  if (!mine) g.add(stool); // ghế của mình sẽ chắn trước ống kính
   g.position.set(x, 0, z);
   return g;
 }
@@ -229,6 +234,7 @@ function redrawPlate() {
 }
 const plateTex = new THREE.CanvasTexture(plateTexC);
 plateMesh.material.map = plateTex; plateMesh.material.needsUpdate = true;
+redrawPlate(); // vẽ ngay, không thì bản mỏng đen cho tới lần chấm đầu
 plateGroup.position.set(0, 0.38, 0);
 plateGroup.userData.type = 'plate';
 myEquip.add(plateGroup);
@@ -332,7 +338,7 @@ function addRemotePlayer(p) {
   const bp = benchPositions[(bIdx + 1) % benchPositions.length];
   mesh.position.set(bp.x, 0, bp.z + 1.4);
   mesh.lookAt(bp.x, 1.5, bp.z);
-  remotePlayers.set(p.id, { name: p.name, color: p.color, step: p.step || 1, score: p.score || 0, mesh, label });
+  remotePlayers.set(p.id, { ban: bp, name: p.name, color: p.color, step: p.step || 1, score: p.score || 0, mesh, label });
   refreshPlayersList();
   addChatSystem(`👋 ${p.name} đã vào phòng`);
   sfx.join();
@@ -358,7 +364,9 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
 });
-renderer.domElement.addEventListener('click', () => {
+renderer.domElement.addEventListener('click', (e) => {
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(myEquip.children, true);
   for (const hit of hits) {
@@ -445,10 +453,10 @@ btnRestart.addEventListener('click', () => {
   updateUI();
 });
 
-function promptRf(sample) {
-  const g = prompt(`Rf của ${sample.id} (0-1):`, '0.50');
+async function promptRf(sample) {
+  const g = await hoiSo(`Rf của mẫu ${sample.id}`, { ghiChu: 'Quãng đường vệt chia cho quãng đường dung môi' });
   if (g === null) return;
-  const v = parseFloat(g);
+  const v = g;
   if (isNaN(v) || v < 0 || v > 1) { toast('Rf 0-1', 'err'); return; }
   state.measurements[sample.id] = v;
   const err = Math.abs(v - sample.trueRf);
@@ -462,12 +470,12 @@ function promptRf(sample) {
 }
 
 const TUTORIALS_META = {
-  1: { n: 2, title: 'Chấm mẫu lên đĩa', body: 'Click 1 lọ A/B/C để hút mẫu vào mao quản.', hint: '💡 Người khác sẽ thấy "✨ bạn đang hút mẫu" trong chat.' },
-  2: { n: 2, title: 'Chấm vào đĩa TLC', body: 'Mao quản đã có mẫu — click vào đĩa TLC trên bàn để chấm.', hint: '💡 Cần chấm đủ 3 mẫu (A+B+C).' },
-  3: { n: 3, title: 'Pha pha động', body: 'Click vào lọ dung môi để đổ vào bình triển khai.', hint: '💡 Mọi người trong phòng cùng làm độc lập.' },
-  4: { n: 4, title: 'Triển khai sắc ký', body: 'Click vào đĩa TLC để đặt vào bình triển khai.', hint: '💡 Đường gốc phải cao hơn mặt dung môi.' },
+  1: { n: 2, title: 'Chấm mẫu lên đĩa', body: 'Chạm 1 lọ A/B/C để hút mẫu vào mao quản.', hint: '💡 Người khác sẽ thấy "✨ bạn đang hút mẫu" trong chat.' },
+  2: { n: 2, title: 'Chấm vào đĩa TLC', body: 'Mao quản đã có mẫu — chạm vào đĩa TLC trên bàn để chấm.', hint: '💡 Cần chấm đủ 3 mẫu (A+B+C).' },
+  3: { n: 3, title: 'Pha pha động', body: 'Chạm vào lọ dung môi để đổ vào bình triển khai.', hint: '💡 Mọi người trong phòng cùng làm độc lập.' },
+  4: { n: 4, title: 'Triển khai sắc ký', body: 'Chạm vào đĩa TLC để đặt vào bình triển khai.', hint: '💡 Đường gốc phải cao hơn mặt dung môi.' },
   5: { n: 4, title: 'Đang triển khai...', body: 'Dung môi đang chạy. Chờ ~5 giây.', hint: '⏳ Có thể chat với các SV khác trong khi chờ.' },
-  6: { n: 6, title: 'Đo R<sub>f</sub>', body: 'Click vào đĩa TLC để đo R<sub>f</sub> từng vệt theo thứ tự A→B→C.', hint: '💡 Đo nhanh để tăng bonus thời gian.' },
+  6: { n: 6, title: 'Đo R<sub>f</sub>', body: 'Chạm vào đĩa TLC để đo R<sub>f</sub> từng vệt theo thứ tự A→B→C.', hint: '💡 Đo nhanh để tăng bonus thời gian.' },
 };
 function updateUI() {
   const stepMap = { 1: '2/6 · Chấm mẫu', 2: '2/6 · Chấm mẫu', 3: '3/6 · Pha pha động', 4: '4/6 · Triển khai', 5: state.devProgress >= 1 ? '5/6 · Lấy đĩa ra' : '4/6 · Triển khai', 6: '6/6 · Đo Rf' };
@@ -540,7 +548,7 @@ function handleWsMsg(msg) {
     case 'avatar': {
       const r = remotePlayers.get(msg.id);
       if (r) {
-        r.mesh.position.set(msg.x, msg.y - 1.5, msg.z); // ground
+        r.mesh.position.set(msg.x - benchPositions[0].x + r.ban.x, 0, msg.z - benchPositions[0].z + r.ban.z); // ground
         r.mesh.rotation.y = msg.ry || 0;
       }
       break;
@@ -687,6 +695,9 @@ document.getElementById('modal-replay').addEventListener('click', () => {
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+  gocDoc(camera, 42, { rong: 1.5, toiDa: 82, nang: 0.04 });
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
+
+// Điện thoại: khung nói chuyện thu gọn, chạm đầu khung thì mở
+gapBang(['.chat', '#chat-dau']);

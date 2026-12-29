@@ -1,8 +1,9 @@
-import { gocDoc } from '/js/3d/may-doc.js?v=1';
+import { gocDoc, nheMay } from '/js/3d/may-doc.js?v=2';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { submitAttempt } from '/js/api.js';
 import { sfx, isSfxEnabled, toggleSfx } from '/js/sfx.js';
+import { hoiSo } from '/js/3d/hoi-so.js?v=1';
 
 // =============================================================
 // STATE
@@ -13,13 +14,13 @@ const SAMPLES = [
   { id: 'C', hex: 0x22c55e, trueRf: 0.78, name: 'Mẫu C — Paracetamol' },
 ];
 const TUTORIALS = {
-  0: { n: 0, title: 'Chuẩn bị dung dịch mẫu (Full Mode)', body: 'Theo Unity gốc: <b>(1)</b> Click <b>lọ bột Caffeine</b> → thìa tự múc bột vào cốc vàng. <b>(2)</b> Click <b>cốc vàng</b> để rót dung môi từ lọ pha động vào. <b>(3)</b> Click <b>bộ đun cách thuỷ</b> → cốc bay tới, đun có hơi nước bốc lên. Hoàn tất → chấm mẫu.', hint: '🔬 Mỗi click sẽ phát animation chuẩn Unity. Tổng ~10s pre-prep.' },
-  1: { n: 1, title: 'Chuẩn bị bản mỏng', body: 'Đĩa TLC silica gel đã đặt sẵn trên bàn. Đường gốc (origin line) cách mép dưới ~1cm.', hint: 'Click vào lọ mẫu A/B/C để bắt đầu chấm.' },
-  2: { n: 2, title: 'Chấm mẫu lên đường gốc', body: 'Click vào 1 lọ mẫu (A/B/C) để hút mao quản, sau đó click lên đĩa TLC.', hint: '💡 Mỗi mẫu chấm 1 lần. Vệt chấm nên nhỏ (≤3mm).' },
-  3: { n: 3, title: 'Pha pha động', body: 'Click vào lọ dung môi (chai lớn 💧) để đổ vào bình triển khai.', hint: '💡 Bình kín giúp hơi dung môi bão hoà, Rf ổn định.' },
-  4: { n: 4, title: 'Triển khai sắc ký', body: 'Click vào đĩa TLC để đặt vào bình triển khai. Đường gốc phải CAO HƠN mặt dung môi.', hint: '💡 Dung môi mao dẫn lên kéo theo mẫu — tách theo ái lực.' },
+  0: { n: 0, title: 'Chuẩn bị dung dịch mẫu (Full Mode)', body: 'Theo Unity gốc: <b>(1)</b> Chạm <b>lọ bột Caffeine</b> → thìa tự múc bột vào cốc vàng. <b>(2)</b> Chạm <b>cốc vàng</b> để rót dung môi từ lọ pha động vào. <b>(3)</b> Chạm <b>bộ đun cách thuỷ</b> → cốc bay tới, đun có hơi nước bốc lên. Hoàn tất → chấm mẫu.', hint: '🔬 Mỗi click sẽ phát animation chuẩn Unity. Tổng ~10s pre-prep.' },
+  1: { n: 1, title: 'Chuẩn bị bản mỏng', body: 'Đĩa TLC silica gel đã đặt sẵn trên bàn. Đường gốc (origin line) cách mép dưới ~1cm.', hint: 'Chạm vào lọ mẫu A/B/C để bắt đầu chấm.' },
+  2: { n: 2, title: 'Chấm mẫu lên đường gốc', body: 'Chạm vào 1 lọ mẫu (A/B/C) để hút mao quản, sau đó chạm lên đĩa TLC.', hint: '💡 Mỗi mẫu chấm 1 lần. Vệt chấm nên nhỏ (≤3mm).' },
+  3: { n: 3, title: 'Pha pha động', body: 'Chạm vào lọ dung môi (chai lớn 💧) để đổ vào bình triển khai.', hint: '💡 Bình kín giúp hơi dung môi bão hoà, Rf ổn định.' },
+  4: { n: 4, title: 'Triển khai sắc ký', body: 'Chạm vào đĩa TLC để đặt vào bình triển khai. Đường gốc phải CAO HƠN mặt dung môi.', hint: '💡 Dung môi mao dẫn lên kéo theo mẫu — tách theo ái lực.' },
   5: { n: 5, title: 'Triển khai đang chạy...', body: 'Quan sát dung môi mao dẫn lên kéo theo 3 mẫu tách dần theo R<sub>f</sub>. Theo Unity gốc thời gian là 30 giây (có thể bấm ⏩ <b>Tăng tốc</b> để rút còn 5s).', hint: '⏳ 30s thực tế · ⏩ Tăng tốc → 5s · Sau đó "Lấy đĩa ra"' },
-  6: { n: 6, title: 'Đo hệ số R<sub>f</sub> · soi UV', body: 'Sau khi triển khai, vệt mẫu mờ trên đĩa (silica gel hấp thụ rất ít ánh sáng nhìn thấy). Bấm <b>🔦 UV</b> (góc phải) để soi UV 365nm — vệt phát huỳnh quang sáng. Click vào vệt để đo R<sub>f</sub>.', hint: '💡 Bật UV trước để thấy vệt rõ. Đúng ±0.05 = +30, sai ±0.10 = +15.' },
+  6: { n: 6, title: 'Đo hệ số R<sub>f</sub> · soi UV', body: 'Sau khi triển khai, vệt mẫu mờ trên đĩa (silica gel hấp thụ rất ít ánh sáng nhìn thấy). Bấm <b>🔦 UV</b> (góc phải) để soi UV 365nm — vệt phát huỳnh quang sáng. Chạm vào vệt để đo R<sub>f</sub>.', hint: '💡 Bật UV trước để thấy vệt rõ. Đúng ±0.05 = +30, sai ±0.10 = +15.' },
 };
 
 let state;
@@ -62,9 +63,10 @@ gocDoc(camera, 48);
 camera.position.set(0, 2.15, 4.3);
 camera.lookAt(0, 1, 0);
 
+const MAT_DO = nheMay(THREE);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(MAT_DO);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1077,7 +1079,7 @@ function handleClick(obj) {
         cv.userData.liquid.scale.y = 0.2 + state.cupPowder * 0.15;
         sfx.correct();
         toast(`✓ Đổ bột vào cốc (${state.cupPowder}/3)`, 'ok');
-        if (state.cupPowder >= 3) toast('Đủ bột — Click 🥃 Cốc vàng để hoà dung môi', 'info');
+        if (state.cupPowder >= 3) toast('Đủ bột — Chạm 🥃 Cốc vàng để hoà dung môi', 'info');
         updateUI();
       });
       return;
@@ -1091,7 +1093,7 @@ function handleClick(obj) {
         cv.userData.liquid.scale.y = 0.5 + state.cupSolvent * 0.18;
         sfx.correct();
         toast(`✓ Hoà dung môi (${state.cupSolvent}/3)`, 'ok');
-        if (state.cupSolvent >= 3) toast('Đủ dung môi — Click 🔥 Bộ đun cách thuỷ', 'info');
+        if (state.cupSolvent >= 3) toast('Đủ dung môi — Chạm 🔥 Bộ đun cách thuỷ', 'info');
         updateUI();
       });
       return;
@@ -1151,7 +1153,7 @@ function handleClick(obj) {
     redrawPlateTex();
     if (state.plateSpots.length >= 3) {
       state.step = 3;
-      setHint('Click vào lọ dung môi (chai lớn 💧)');
+      setHint('Chạm vào lọ dung môi (chai lớn 💧)');
     } else {
       state.step = 1;
     }
@@ -1196,7 +1198,7 @@ function handleClick(obj) {
         return;
       }
     }
-    toast('Click thật chính xác vào tâm vệt mẫu', 'info');
+    toast('Chạm thật chính xác vào tâm vệt mẫu', 'info');
   }
   updateUI();
 }
@@ -1619,10 +1621,10 @@ document.getElementById('mode-toggle').addEventListener('click', () => {
   updateUI();
 });
 
-function promptRf(sample) {
-  const guess = prompt(`📏 Đo R_f của ${sample.name} (0.00 – 1.00):\n\n💡 Nhập số thập phân, ví dụ 0.50`, '0.50');
+async function promptRf(sample) {
+  const guess = await hoiSo(`Rf của mẫu ${sample.id}`, { ghiChu: 'Quãng đường vệt chia cho quãng đường dung môi' });
   if (guess === null) return;
-  const v = parseFloat(guess);
+  const v = guess;
   if (isNaN(v) || v < 0 || v > 1) { toast('⚠️ Rf phải trong [0, 1]', 'err'); sfx.wrong(); return; }
   state.measurements[sample.id] = v;
   const err = Math.abs(v - sample.trueRf);
@@ -1633,7 +1635,7 @@ function promptRf(sample) {
   state.score += pts;
   updateUI();
   if (Object.keys(state.measurements).length >= 3) {
-    setHint('Đã đo cả 3 vệt — click "Hoàn thành đo Rf" để xem kết quả');
+    setHint('Đã đo cả 3 vệt — bấm "Hoàn thành đo Rf" để xem kết quả');
   }
 }
 

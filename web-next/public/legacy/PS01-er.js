@@ -10,7 +10,7 @@
 // proxy của Next. Content lâm sàng (actionMap, scenario) hardcode trong script gốc
 // → giữ nguyên tại đây (ngoài cây app), CHƯA đưa DB — xem risks.
 
-import { gocDoc, gapBang } from '/js/3d/may-doc.js?v=1';
+import { gocDoc, gapBang, nheMay } from '/js/3d/may-doc.js?v=2';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -47,8 +47,9 @@ gocDoc(camera, 44, { rong: 0.7, nang: 0.1 });
 gapBang(['#scenario', '#scenario-head'], ['#log', '#log h3']);
 camera.position.set(innerWidth < innerHeight ? 1.2 : 0.5, innerWidth < innerHeight ? 2.6 : 2.15, innerWidth < innerHeight ? 3.6 : 2.75);
 
+const MAT_DO = nheMay(THREE);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setPixelRatio(MAT_DO);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;

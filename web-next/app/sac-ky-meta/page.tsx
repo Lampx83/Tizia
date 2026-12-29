@@ -170,8 +170,9 @@ const LEGACY_CSS = `
   .tutorial .tut-body { font-size: 12px; line-height: 1.45; opacity: 0.92; margin-top: 2px; }
   .tutorial .tut-hint { font-size: 10.5px; opacity: 0.65; margin-top: 4px; font-style: italic; }
 
+  #chat-dau { display: none; }
   /* Mobile optimizations */
-  @media (max-width: 720px) {
+  @media (max-width: 720px), (max-height: 500px) and (max-width: 1000px) {
     .topbar { font-size: 11px; padding: 8px 10px; gap: 8px; flex-wrap: wrap; }
     .topbar a { font-size: 11px; }
     .step-pill { font-size: 10px; padding: 4px 8px; }
@@ -182,12 +183,15 @@ const LEGACY_CSS = `
       font-size: 11px; max-height: 35vh;
     }
     .player-row { font-size: 11px; }
-    .chat {
-      width: calc(100vw - 32px); bottom: 64px;
-      padding: 10px;
-    }
+    .players-panel { top: auto; bottom: 128px; right: 8px; width: auto; max-width: 46vw; max-height: 22vh; }
+    .tutorial { top: 48px; bottom: auto; left: 8px; right: 8px; width: auto; }
+    #chat-dau { display: flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 13px; font-weight: 600; }
+    .chat { left: 8px; bottom: 74px; width: auto; padding: 0; }
+    .chat:not(.mo) .chat-log, .chat:not(.mo) .chat-input { display: none; }
+    .chat.mo { right: 8px; width: auto; max-width: none; padding: 0 10px 10px; z-index: 20; }
     .chat-log { max-height: 90px; font-size: 12px; }
-    .chat-input input { font-size: 12px; padding: 6px 8px; }
+    .chat-input input { font-size: 16px; padding: 10px; }
+    .chat-input button { min-width: 44px; min-height: 44px; }
     .panel { padding: 8px 12px; bottom: 4px; }
     .panel button { padding: 10px 14px; min-height: 44px; font-size: 12px; }
     .join-card { padding: 22px 24px; }
@@ -196,6 +200,12 @@ const LEGACY_CSS = `
     .modal-card { padding: 20px 22px; }
     .modal h2 { font-size: 20px; }
     .modal .score-big { font-size: 48px; }
+  }
+  @media (max-height: 500px) and (max-width: 1000px) {
+    .tutorial { right: auto; width: 230px; }
+    .players-panel { top: 48px; bottom: auto; max-height: 40vh; }
+    .chat { bottom: 8px; }
+    .chat.mo { right: auto; width: 300px; }
   }
 
   /* Splash join */
@@ -285,11 +295,12 @@ const SKELETON = `
     <span class="tut-num" id="tut-num">2</span>
     <span class="tut-title" id="tut-title">Chấm mẫu lên đĩa</span>
   </div>
-  <div class="tut-body" id="tut-body">Click 1 trong 3 lọ A/B/C, sau đó click lên đĩa TLC.</div>
+  <div class="tut-body" id="tut-body">Chạm 1 trong 3 lọ A/B/C, sau đó chạm lên đĩa TLC.</div>
   <div class="tut-hint" id="tut-hint">💡 Mọi người trong phòng đều thấy bạn đang làm gì.</div>
 </div>
 
 <div class="chat">
+  <div id="chat-dau">💬 Nói chuyện</div>
   <div class="chat-log" id="chat-log">
     <div class="chat-msg system">💬 Chat realtime với cả phòng — nhấn Enter để gửi</div>
   </div>
