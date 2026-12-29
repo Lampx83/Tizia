@@ -1741,6 +1741,9 @@ body.tt-locked .gy-tin,body.tt-modal-open .gy-tin{display:none}
   .mg-dm{min-height:44px}
   .shelf-row{flex:1 1 20%;height:auto}   /* cánh tủ bên dưới thu lại, nhường chiều cao cho các ngăn có thuốc */
   .tu-canh{flex:0 1 46px !important;min-height:0}
+  .shelf-row{max-height:32%}   /* tủ chỉ một, hai ngăn: ngăn cao vừa phải, phần còn lại là cánh tủ, không để hở một khoảng trống lớn */
+  .tu-thuoc:not(.tu-ks) .tu-canh{flex:1 1 46px !important}
+  .tu-ks .shelf-row{max-height:none}   /* tủ khoá: cánh kính tính theo chân tủ cố định 46px */
   .tu-canh ~ .cua-ks{height:auto !important;bottom:46px}   /* chân tủ thấp lại thì cánh kính phải phủ hết các ngăn thuốc */
   .mobile-map-btn{position:fixed;top:auto;right:auto;left:8px;bottom:var(--day-nut);z-index:80;width:44px;height:44px;background:#1f3b33;font-size:20px}
   body:not(.view-pharmacy) .mobile-map-btn{display:none}
