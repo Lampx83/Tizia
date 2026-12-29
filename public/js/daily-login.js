@@ -27,7 +27,8 @@ const CSS = `
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
   .tz-daily .sub { text-align:center; color:#cbd5e1; font-size:13px; margin-bottom:18px; }
-  .tz-daily .row { display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; }
+  .tz-daily .row { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; }
+  @media (max-width:520px) { .tz-daily-bg { padding:12px; } .tz-daily { padding:16px 14px; max-height:calc(100dvh - 24px); overflow-y:auto; } .tz-daily .row { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
   .tz-daily .day {
     background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.10);
     border-radius:12px; padding:10px 6px; text-align:center;

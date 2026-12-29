@@ -2138,15 +2138,18 @@ function openPOS(){
   const m45tab = window.m45WantTab ? window.m45WantTab() : null;
   const wantTab = m2ledger ? 'thucnhap' : m2mail ? 'nhacc' : m45tab || ((st.step === 'supplier' || st.step === 'order') ? 'nhacc' : 'dutru');
   document.querySelectorAll('#posTabs .pos-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === wantTab));
+  requestAnimationFrame(posTabThay);
   if(m45tab && wantTab === m45tab) window.m45Tab(wantTab);
   else if(wantTab === 'nhacc') renderNhaCCTab(); else if(wantTab === 'thucnhap') renderThucNhapTab(); else renderDuTruTab();
 }
+/* Điện thoại: các mục là một hàng vuốt ngang, đưa mục đang mở vào giữa để không bị khuất */
+function posTabThay(){ const h = document.getElementById('posTabs'), a = h && h.querySelector('.active'); if(a) h.scrollLeft = a.offsetLeft - h.offsetLeft - (h.clientWidth - a.offsetWidth) / 2; }
 function closePOS(){ posOverlay.style.display = 'none'; try{ m2CloseRef(); }catch(e){} }
 document.getElementById('posClose').addEventListener('click', closePOS);
 posOverlay.addEventListener('click', e => { if(e.target === posOverlay) closePOS(); });
 document.getElementById('posTabs').addEventListener('click', e => {
   const b = e.target.closest('.pos-tab'); if(!b) return;
-  document.querySelectorAll('#posTabs .pos-tab').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('#posTabs .pos-tab').forEach(x => x.classList.toggle('active', x === b)); posTabThay();
   if(b.dataset.tab === 'dutru') renderDuTruTab();
   else if(b.dataset.tab === 'nhacc') renderNhaCCTab();
   else if(b.dataset.tab === 'quanly') renderQuanLyTab();
@@ -4163,7 +4166,7 @@ function pUpdateZone(){
     if(hereEl) hereEl.classList.add('here');
     pLastHereEl = hereEl;
   }
-  const label = hereEl ? 'Bạn đang ở: ' + hereEl.dataset.name : 'Đang ở lối đi / khu vực khách';
+  const label = hereEl ? 'Bạn đang ở: ' + (document.body.classList.contains('may-doc') ? hereEl.dataset.short : hereEl.dataset.name) : 'Đang ở lối đi / khu vực khách';
   // Chỉ ghi khi nhân vật SANG CHỖ KHÁC. So với chữ đang hiện thì mọi chỉ dẫn nhiệm vụ ("📦 Nhiệm vụ 3: bấm vào thùng hàng…") bị ghi đè sau 1 khung hình,
   // và khi gợi ý đã ẩn (NOHINT_ZONE thay chữ) hai bên giành nhau ghi liên tục → lại đúng lỗi mất cú chạm ở trên.
   if(label !== pLastLabel){ pLastLabel = label; pmZoneLabel.textContent = label; }
@@ -4228,6 +4231,7 @@ function pLoop(ts){
   pChar.style.left = charX + 'px';
   pChar.style.top = charY + 'px';
   pUpdateZone();
+  docTheo(!!(vx || vy), dt);
   pRaf = requestAnimationFrame(pLoop);
 }
 function pStart(){
@@ -4238,9 +4242,48 @@ function pStart(){
   pLast = 0; requestAnimationFrame(()=>{ pComputeRects(); if(!pRaf) pRaf = requestAnimationFrame(pLoop); }); }
 function pStop(){ if(pRaf){ cancelAnimationFrame(pRaf); pRaf = null; } for(const k in pKeys) pKeys[k]=false; }
 
+/* Điện thoại cầm dọc (29/12/2026, thầy Lâm): bày riêng cho màn dọc, xem khối body.may-doc cuối style.css.
+   Đang gõ thì giữ nguyên: bàn phím mở làm khung nhìn thấp lại, một số máy tưởng là vừa xoay ngang. */
+const MAY_DOC_NUT = 70;                       // dải nút tròn dưới đáy
+function xetMayDoc(){
+  const b = document.body, a = document.activeElement, dangGo = !!a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
+  const doc = innerWidth <= 860 && (innerHeight > innerWidth || (dangGo && b.classList.contains('may-doc')));
+  if(b.classList.contains('may-doc') !== doc) b.classList.toggle('may-doc', doc);
+  return doc;
+}
+xetMayDoc(); window.addEventListener('resize', xetMayDoc);
+/* Màn dọc: sơ đồ cao hết màn, rộng hơn màn → vuốt ngang để xem. Dùng cuộn sẵn có của trình duyệt nên chạm vẫn là chạm. */
+function fitMapDoc(){
+  const H = Math.max(280, document.getElementById('mapScreen').clientHeight - MAY_DOC_NUT), la3d = mapStage.classList.contains('m3d') || document.body.classList.contains('cho-3d');
+  const headV = la3d ? 96 : 60, cu = mapScale, giua = (mapStage.scrollLeft + mapStage.clientWidth / 2) / (cu || 1), daCo = mapStage.classList.contains('doc-ok');
+  mapScale = Math.max(H / (P_H + headV), mapStage.clientWidth / P_W);
+  mapStage.style.height = ''; mapStage.style.setProperty('--map-h', H + 'px');
+  pMap.style.width = P_W + 'px'; pMap.style.height = P_H + 'px';
+  pMap.style.transform = 'scale(' + mapScale + ')'; pMap.style.marginTop = headV * mapScale + 'px'; pMap.style.marginLeft = '0px';
+  pMap.style.marginRight = (P_W * mapScale - P_W) + 'px'; pMap.style.marginBottom = (P_H * mapScale - P_H) + 'px';
+  mapStage.classList.add('doc-ok');
+  mapStage.scrollLeft = (daCo ? giua : charX + C_W / 2) * mapScale - mapStage.clientWidth / 2;
+}
+let docCham = false, docNext = null, docDem = 0;
+mapStage.addEventListener('touchstart', () => { docCham = true; }, { passive:true });
+const docNha = () => { docCham = false; };
+mapStage.addEventListener('touchend', docNha, { passive:true }); mapStage.addEventListener('touchcancel', docNha, { passive:true });
+/* sơ đồ tự trượt theo dược sĩ đang đi, và trượt tới khu cần làm tiếp khi khu đó vừa đổi */
+function docTheo(dangDi, dt){
+  if(!document.body.classList.contains('may-doc') || docCham) return;
+  const nua = mapStage.clientWidth / 2;
+  if(dangDi){ const d = (charX + C_W / 2) * mapScale - nua - mapStage.scrollLeft; if(Math.abs(d) > 1) mapStage.scrollLeft += d * Math.min(1, dt * 5); return; }
+  if(docDem++ % 20) return;
+  const z = pMap.querySelector('.pm-zone.m1-next');
+  if(z === docNext) return;
+  docNext = z; if(z) mapStage.scrollTo({ left:(z.offsetLeft + z.offsetWidth / 2) * mapScale - nua, behavior:'smooth' });
+}
+
 /* scale the whole scene so it always fits the viewport (map is 900×700) */
 function fitMap(){
   if(!document.body.classList.contains('view-map')) return;
+  if(xetMayDoc()){ fitMapDoc(); return; }
+  mapStage.classList.remove('doc-ok');
   pMap.style.transform = 'none'; pMap.style.marginTop = pMap.style.marginLeft = '0px';   // lề trái auto sẽ đẩy lệch sơ đồ sang phải khi cửa sổ hẹp
   const topY = pMap.getBoundingClientRect().top;
   const availH = window.innerHeight - topY - 12;   // req #164 (phản hồi): nút hành động giờ nổi đè lên sơ đồ, không còn chiếm hàng riêng bên dưới

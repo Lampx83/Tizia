@@ -306,11 +306,12 @@ function start() {
   let key = '', dirty = true, shown = false;
   function fit() {
     const a = map.getBoundingClientRect(), o = stage.getBoundingClientRect(), wide = innerWidth > 980 || innerWidth > innerHeight; if (!a.width) return;
-    const box = screen3.getBoundingClientRect(), s = { left: box.left, top: wide ? Math.min(box.top, a.top) : Math.min(o.top, a.top) };             // phủ từ mép này sang mép kia màn hình
-    const q = a.width / map.offsetWidth, w = Math.round(document.documentElement.clientWidth - Math.max(0, box.left)), h = Math.round(wide ? innerHeight - s.top : a.bottom - s.top), k = [w, h, a.left - s.left, a.top - s.top, a.width].map((v) => Math.round(v * 2)).join();
+    const doc = document.body.classList.contains('may-doc');      // điện thoại dọc: vẽ trọn bề rộng sơ đồ một lần, vuốt ngang là trình duyệt tự trượt tấm vẽ, không phải vẽ lại
+    const box = screen3.getBoundingClientRect(), s = doc ? { left: a.left, top: o.top } : { left: box.left, top: wide ? Math.min(box.top, a.top) : Math.min(o.top, a.top) };             // phủ từ mép này sang mép kia màn hình
+    const q = a.width / map.offsetWidth, w = Math.round(doc ? a.width : document.documentElement.clientWidth - Math.max(0, box.left)), h = Math.round(doc ? stage.clientHeight : wide ? innerHeight - s.top : a.bottom - s.top), k = [w, h, a.left - s.left, a.top - s.top, a.width].map((v) => Math.round(v * 2)).join();
     if (k === key) return; key = k;
     R.setPixelRatio(Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (w * h)))); R.setSize(w, h, false);
-    cv.style.cssText = `position:absolute;left:${s.left - o.left}px;top:${s.top - o.top}px;width:${w}px;height:${h}px;z-index:0;pointer-events:none`;
+    cv.style.cssText = `position:absolute;left:${doc ? 0 : s.left - o.left}px;top:${s.top - o.top}px;width:${w}px;height:${h}px;z-index:0;pointer-events:none`;
     cam.setViewOffset(MW, MH, 590 - CX - (a.left - s.left) / q - 4, -(a.top - s.top) / q - 4, w / q, h / q); cam.updateProjectionMatrix(); dirty = true;
   }
   function drawScreen(t) {

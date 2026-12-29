@@ -2,7 +2,7 @@
 // Wire chat panel + actions → /api/pharmacy/* + scoring panel.
 import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, makeDrugCapTex, getBoxStyle, deviceModelFor, loHan } from './scene.js?v=ph1230';
 import { loadDrugs, PHARMACY_INFO } from './catalog.js?v=ph0804';
-import { initMobileUI } from './mobile-ui.js?v=ph1224';
+import { initMobileUI } from './mobile-ui.js?v=ph1231';
 import { quyCach } from './quy-cach.js?v=ph1230';
 import { mauHop } from './nhan-hop.js?v=ph1230';
 import { moBanRaLe, tomTatHop, traVeHop } from './ra-le.js?v=ph1230';
@@ -365,8 +365,8 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
   }
 
   async function send() {
-    if (sandbox) return;
-    const ta = $('ta');
+    if (sandbox || $('send').disabled) return;
+    const ta = $('ta'), cham = matchMedia('(pointer: coarse)').matches;   // máy cảm ứng: không khoá ô nhập và không tự gọi lại bàn phím, kẻo bàn phím đóng mở sau mỗi câu
     const text = ta.value.trim();
     if (!text) return;
     appendBubble('user', text);
@@ -376,7 +376,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       sim.patientSit?.();
     }
     ta.value = '';
-    ta.disabled = true;
+    ta.disabled = !cham;
     $('send').disabled = true;
     appendBubble('npc', '…');
     const thinking = $('chat').lastChild;
@@ -456,7 +456,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     } catch (e) {
       thinking.textContent = '[Lỗi: ' + e.message + ']';
     } finally {
-      ta.disabled = false; $('send').disabled = false; ta.focus();
+      ta.disabled = false; $('send').disabled = false; if (!cham) ta.focus();
     }
   }
 
