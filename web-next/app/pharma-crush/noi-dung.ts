@@ -16,7 +16,7 @@ export const HTML = `
   <div class="cong-cu">
     <button id="tHint" data-ic="den" data-chu="Gợi ý" data-dem="nHint"></button>
     <button id="tShuffle" data-ic="dao" data-chu="Xáo hộp" data-dem="nShuffle"></button>
-    <button id="tBreak" data-ic="bo" data-chu="Bỏ một hộp" data-dem="nBreak"></button>
+    <button id="tBreak" data-ic="bo" data-chu="Bỏ hộp" data-dem="nBreak"></button>
     <button id="tQuiz" class="do" data-ic="do" data-chu="Đố nhanh, thêm 5 nước" data-dem="nQuiz"></button>
   </div>
 </div>

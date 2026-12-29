@@ -1,7 +1,7 @@
-import * as G from '/js/gpp/crush.js?v=gpp1229b';
-import { groupIcon } from '/js/gpp/artwork.js?v=gpp1229b';
+import * as G from '/js/gpp/crush.js?v=gpp1229e';
+import { groupIcon } from '/js/gpp/artwork.js?v=gpp1229e';
 import { sfx, unlock, setMuted, isMuted } from '/js/gpp/sfx.js?v=gpp0728b';
-import * as T from '/js/gpp/tro-choi.js?v=gpp1229b';
+import * as T from '/js/gpp/tro-choi.js?v=gpp1229e';
 const { $, cho, so, ic, gon } = T;
 
 const SAVE = 'pharma_crush_progress_v1';
@@ -15,8 +15,8 @@ const o = (r, c) => { const x = board[r] && board[r][c]; return x ? els.get(x.id
 
 /* ---------- kích thước và vẽ ---------- */
 function doCo() {
-  const g = $('giua'), w = g.clientWidth - 24, h = g.clientHeight - 30; if (w < 100 || h < 100) return false;
-  W = Math.floor(Math.min(w / G.COLS, 150)); H = Math.floor(Math.min(h / G.ROWS, W * 1.28));
+  const g = $('giua'), nho = innerWidth <= 720, w = g.clientWidth - (nho ? 12 : 24), h = g.clientHeight - (nho ? 14 : 30); if (w < 100 || h < 100) return false;
+  W = Math.floor(Math.min(w / G.COLS, 150)); H = Math.floor(Math.min(h / G.ROWS, W * (nho ? 1.45 : 1.28)));
   const b = $('board'); b.style.width = W * G.COLS + 'px'; b.style.height = H * G.ROWS + 'px'; b.style.setProperty('--h', H + 'px');
   return true;
 }
@@ -55,7 +55,7 @@ const saoDat = () => cfg.starAt.filter((v) => score >= v).length;
 function mucTieu(g) {
   const cap = (n) => groupIcon(n, T.mauNhom(n), 26);
   return { group: [cap(g.group), gon(g.group)], twoGroup: [(g.groups || []).map(cap).join(''), (g.groups || []).map(gon).join(' hoặc ')], rx: ['<i class="don rx">Rx</i>', 'Thuốc kê đơn'], otc: ['<i class="don">OTC</i>', 'Thuốc không kê đơn'],
-    special: [ic('sao', 24), 'Hộp đặc biệt (ghép từ 4 hộp)'], score: [ic('sao', 24), 'Điểm'], unlock: [ic('khoa', 24), 'Hộp đã mở khoá'] }[g.type];
+    special: [ic('sao', 24), 'Hộp đặc biệt<small> (ghép từ 4 hộp)</small>'], score: [ic('sao', 24), 'Điểm'], unlock: [ic('khoa', 24), 'Hộp đã mở khoá'] }[g.type];
 }
 function hud() {
   stat.score = score; $('lvl').textContent = level; $('score').textContent = so(score); $('time').textContent = moves; $('nuoc').classList.toggle('gap', moves <= 5);
@@ -68,7 +68,7 @@ function hud() {
 const noi = (h) => { $('vua').innerHTML = h; };
 function moDau() {
   const g = cfg.goals[0];
-  noi(`<h2>${cfg.boss ? 'Màn thử thách' : 'Màn ' + level}</h2><p class="chinh">${cfg.goals.map(G.goalLabel).join('. ')}.</p>` + (level <= 3
+  noi(`<h2>${cfg.boss ? 'Màn thử thách' : 'Màn ' + level}</h2><p class="chinh${cfg.goals.length < 2 ? ' mot' : ''}">${cfg.goals.map(G.goalLabel).join('. ')}.</p>` + (level <= 3
     ? `<p>Kéo một hộp sang ô bên cạnh để ba hộp <b>cùng nhóm tác dụng</b> đứng thẳng hàng. Tên thuốc khác nhau vẫn được.</p>`
     : cfg.locked ? '<p>Hộp có ổ khoá không kéo được. Ghép bộ ba chứa hộp đó để mở.</p>' : cfg.hideIcon ? `<p>${ic('sao', 15)} Hộp không còn biểu tượng nhóm: ghép trúng được thưởng gấp rưỡi.</p>` : '')
     + (g.type === 'special' || level === 2 || level === 4 || cfg.boss ? `<ul class="vp"><li><span class="dac row">↔</span>Bốn hộp thẳng hàng: quét cả hàng hoặc cột</li><li><span class="dac bomb">✚</span>Ghép chữ L, chữ T: quét ô xung quanh</li><li><span class="dac rainbow">${ic('sao', 16)}</span>Năm hộp: lấy hết thuốc cùng nhóm</li></ul>` : ''));
@@ -112,7 +112,7 @@ function vaoMan(l) {
   stat = { byGroup: {}, rx: 0, otc: 0, specials: 0, score: 0, unlocked: 0 };
   score = 0; moves = cfg.moves; sel = null; busy = false; boMode = false; denHet = false; nham = []; moi = []; tools = CC();
   document.body.classList.remove('bo-mode'); els.forEach((e) => e.remove()); els.clear();
-  veTu(); moDau(); hud(); doCo(); ve(); henGoiY();
+  $('tc').classList.toggle('can-don', cfg.goals.some((g) => g.type === 'rx' || g.type === 'otc')); veTu(); moDau(); hud(); doCo(); ve(); henGoiY();
 }
 /** Lấy một loạt hộp khỏi kệ: cho bay về tủ, cộng điểm, ghi thuốc đã nhớ. */
 function lay(clear, chuoi) {
@@ -123,8 +123,8 @@ function lay(clear, chuoi) {
     const e = o(r, c);
     if (x.lock) { if (e) { e.classList.add('nut-khoa'); setTimeout(() => e.classList.remove('nut-khoa'), 420); } continue; }
     if (x.sp) { vat = true; if (x.sp !== 'col') tia(r, c); if (x.sp !== 'row') tia(r, c, true); }
-    const den = tuCua(x.group), i = e && e.querySelector('.anh');
-    if (i && den && bayDi++ < 9) T.bay(i, den.querySelector('svg'), i.innerHTML, () => { den.classList.add('nhan-hop'); setTimeout(() => den.classList.remove('nhan-hop'), 260); }, 480 + bayDi * 30);
+    const tn = tuCua(x.group), den = tn && tn.offsetWidth ? tn : $('vua'), i = e && e.querySelector('.anh');   // điện thoại không có dãy tủ: hộp bay vào ô kiến thức
+    if (i && bayDi++ < 9) T.bay(i, den.querySelector('svg,i') || den, i.innerHTML, () => { den.classList.add('nhan-hop'); setTimeout(() => den.classList.remove('nhan-hop'), 260); }, 480 + bayDi * 30);
     if (e) e.classList.add('mat');
     if (T.nhoDung(x.drug)) moi.push(x.drug);
   }
@@ -202,7 +202,9 @@ addEventListener('pointermove', (e) => {
   const a = tay, d = Math.abs(dx) > Math.abs(dy) ? [0, Math.sign(dx)] : [Math.sign(dy), 0], b = { r: a.r + d[0], c: a.c + d[1] };
   tay = null; sel = null; danhDau(); if (b.r >= 0 && b.c >= 0 && b.r < G.ROWS && b.c < G.COLS) di({ r: a.r, c: a.c }, b);
 });
-addEventListener('pointerup', () => { tay = null; }); addEventListener('pointercancel', () => { tay = null; });
+addEventListener('pointerup', () => {                                 // chạm một hộp: cho biết thuốc gì, nhóm nào (màn đã ẩn biểu tượng thì không nói nhóm)
+  if (tay && !busy) { const x = board[tay.r][tay.c]; if (x) noi(`<div class="ds">${T.dongThuoc(x.drug, G.iconHidden(cfg, x) ? '' : `<em>${gon(x.group)}</em>`)}</div>`); } tay = null;
+}); addEventListener('pointercancel', () => { tay = null; });
 
 $('tHint').onclick = () => { if (busy || !tools.hint) return; if (!nhay(2800)) return; tools.hint--; hud(); };
 $('tShuffle').onclick = () => { if (busy || !tools.shuffle) return; tools.shuffle--; G.shuffleBoard(board, cfg.pool); ve(); hud(); sfx.drop(); };

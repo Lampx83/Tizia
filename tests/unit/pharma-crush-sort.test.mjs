@@ -56,5 +56,5 @@ test('câu đố có đúng một đáp án; thuốc hay nhầm được gặp n
   nhoDung(d, 3, st); assert.equal(nhoDung(d, 3, st), true); assert.ok(daThuoc(d, st)); assert.equal(st.nham[d.id], undefined);
 });
 test('nhãn không bao giờ cắt cụt tên thuốc', () => {
-  for (const g of kho) for (const d of g.drugs) { const r = xepChu(d.ten, 60, 24, 13.5); assert.equal(r.html.replace(/<br>/g, '').replace(/ /g, ''), d.ten.replace(/ /g, '')); assert.ok(r.px >= 6, d.ten + ' ' + r.px); }
+  for (const g of kho) for (const d of g.drugs) { const r = xepChu(d.ten, 60, 24, 13.5); assert.equal(r.html.replace(/-?<br>/g, '').replace(/ /g, ''), d.ten.replace(/ /g, '')); assert.ok(r.px >= 6, d.ten + ' ' + r.px); }
 });

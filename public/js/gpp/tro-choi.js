@@ -2,9 +2,9 @@
 // Phần dùng chung của Pharma Crush và Pharma Sort: tải kho thuốc, vẽ hộp, sổ tay sưu tập, câu đố, bản đồ màn.
 // Tiến độ học (thuốc đã thuộc, thuốc hay nhầm) lưu ngay trên máy người học, hai trò chơi dùng chung.
 // =====================================================================
-import { taoKho, NHOM } from './kho.js?v=gpp1229b';
-import { buildGroups } from './crush.js?v=gpp1229b';
-import { drugArt, groupIcon } from './artwork.js?v=gpp1229b';
+import { taoKho, NHOM } from './kho.js?v=gpp1229e';
+import { buildGroups } from './crush.js?v=gpp1229e';
+import { drugArt, groupIcon } from './artwork.js?v=gpp1229e';
 
 export const $ = (id) => document.getElementById(id);
 export const cho = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -19,6 +19,7 @@ const NET = {
   den: '<path d="M9 18h6M10 21h4M12 3a6.5 6.5 0 0 0-3.8 11.8c.6.5.8 1 .8 1.7h6c0-.7.2-1.2.8-1.7A6.5 6.5 0 0 0 12 3z"/>',
   bo: '<path d="M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5"/>', do: '<path d="M9 9.2a3 3 0 1 1 4.3 2.7c-.9.5-1.3 1-1.3 2.1M12 17.5v.1"/><circle cx="12" cy="12" r="9"/>',
   khoa: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', chia: '<circle cx="8" cy="8" r="4"/><path d="M11 11l9 9M16.5 16.5l2.5-2.5"/>',
+  thu: '<path d="M4 5h16v11H9l-5 4z"/>',
   dong: '<path d="M6 6l12 12M18 6L6 18"/>', dung: '<path d="M8 5v14M16 5v14"/>', x: '<path d="M7 7l10 10M17 7L7 17"/>', v: '<path d="M5 13l4.5 4.5L19 7"/>',
 };
 export const ic = (k, w = 22) => k === 'sao'
@@ -30,7 +31,7 @@ export function ganIcon(goc = document) { goc.querySelectorAll('[data-ic]').forE
 /** Danh mục thật của Nhà thuốc thực hành; không tải được thì dùng danh mục nhỏ đi kèm để vẫn chơi được. */
 export async function taiKho() {
   try {
-    const [dm, ds] = await Promise.all([fetch('/api/content/tu-thuoc-catalog').then((r) => r.json()), import('./ds.js?v=gpp1229b').then((m) => m.default)]);
+    const [dm, ds] = await Promise.all([fetch('/api/content/tu-thuoc-catalog').then((r) => r.json()), import('./ds.js?v=gpp1229e').then((m) => m.default)]);
     const kho = taoKho(dm.items || [], ds);
     if (kho.length >= 8) return kho;
   } catch (e) { console.warn('[pharma] chưa tải được danh mục, dùng danh mục dự phòng', e); }
@@ -68,6 +69,12 @@ function dai(s) {
   cx.font = '800 100px Nunito, system-ui, sans-serif'; return cx.measureText(s).width;
 }
 export const quenCo = () => nho.clear();
+/** Dexame-thason, Nitro-glycerin, Levonor-gestrel: ngắt ở đầu một âm tiết gần giữa từ nhất, không tách th, ph, gl… */
+export function choNgat(t) {
+  const giua = t.length / 2; let tot = Math.ceil(giua), d = 99;
+  for (let i = 3; i <= t.length - 3; i++) if (/^([^aeiouy][aeiouy]|[bcdfgpt][lr]|[cpt]h)/i.test(t.slice(i)) && !/^([bcdfgpt][lr]|[cpt]h)/i.test(t.slice(i - 1)) && Math.abs(i - giua) < d) { d = Math.abs(i - giua); tot = i; }
+  return tot;
+}
 /** Xếp tên thuốc vào ô w×h: chọn cách xuống dòng cho chữ to nhất. Không bao giờ cắt cụt tên thuốc. */
 export function xepChu(ten, w, h, max = 15) {
   const k = ten + '|' + w + '|' + h + '|' + max; if (nho.has(k)) return nho.get(k);
@@ -84,15 +91,15 @@ export function xepChu(ten, w, h, max = 15) {
     return tot;
   };
   let r = thu(tu);
-  if (r.px < 9) {                                                 // từ dài quá thì chia đôi từ dài nhất
-    const i = tu.reduce((a, t, j) => t.length > tu[a].length ? j : a, 0), t = tu[i], g = Math.ceil(t.replace(' +', '').length / 2);
-    if (t.length > 9) { const r2 = thu([...tu.slice(0, i), t.slice(0, g), '\u200b' + t.slice(g), ...tu.slice(i + 1)]); if (r2.px > r.px * 1.15) r = r2; }
+  if (r.px < 9.4) {                                               // từ dài quá thì ngắt từ dài nhất sau một nguyên âm gần giữa, có gạch nối
+    const i = tu.reduce((a, t, j) => t.length > tu[a].length ? j : a, 0), t = tu[i], g = choNgat(t.replace(' +', ''));
+    if (t.length > 9) { const r2 = thu([...tu.slice(0, i), t.slice(0, g) + '-', '\u200b' + t.slice(g), ...tu.slice(i + 1)]); if (r2.px > r.px * 1.15) r = r2; }
   }
   r.px = Math.floor(r.px * 10) / 10; nho.set(k, r); return r;
 }
 /** Ruột một ô: hộp thuốc đứng trên kệ, nhãn tên ở gờ kệ. */
 export function ruotHop(d, w, h, { hex = '#94a3b8', to = false, bieuTuong = '' } = {}) {
-  const hn = Math.round(Math.max(27, Math.min(46, h * (to ? .4 : .33)))), c = xepChu(d.ten, w - 10, hn - 5, w < 90 ? 13.5 : to ? 17 : 15), rx = (d.keDon || '').startsWith('ETC');
+  const hn = Math.round(Math.max(27, Math.min(46, h * (to ? .4 : .33)))), c = xepChu(d.ten, w - (w < 95 ? 7 : 10), hn - 5, w < 78 ? 12 : w < 95 ? 13.5 : to ? 17 : 15), rx = (d.keDon || '').startsWith('ETC');
   return `<div class="anh" style="height:${h - hn - 2}px">${anh(d, hex)}</div>${bieuTuong}<i class="don ${rx ? 'rx' : ''}">${rx ? 'Rx' : 'OTC'}</i>
     <div class="nhan" style="height:${hn}px;font-size:${c.px}px;--m:${hex}"><span>${c.html}</span></div>`;
 }
@@ -188,7 +195,9 @@ export function moBanDo({ max, sao, dangChoi, nhan, vao, mo, dong }) {
   const n = Math.max(20, Math.ceil(max / 10) * 10); let s = '';
   for (let l = 1; l <= n; l++) { const o = l <= max;
     s += `<button data-l="${l}" class="${o ? '' : 'kin'} ${l === dangChoi ? 'day' : ''} ${nhan(l) ? 'thach' : ''}"><b>${o ? l : ic('khoa', 18)}</b><small>${o ? (sao ? '<i>' + '★'.repeat(sao[l] || 0) + '</i>' + '★'.repeat(3 - (sao[l] || 0)) : l < max ? 'đã qua' : 'mới') : 'Màn ' + l}</small>${nhan(l) ? `<em>${nhan(l)}</em>` : ''}${l === MAN_KHOA ? `<u title="Qua màn này nhận chìa khoá nhà thuốc">${ic('chia', 16)}</u>` : ''}</button>`; }
-  const h = moHop(`<h2>Bản đồ màn</h2><p class="phu">Qua màn ${MAN_KHOA} nhận chìa khoá nhà thuốc. Màn còn khoá mở được bằng mật khẩu của giảng viên.</p><div class="bd">${s}</div>`, { rong: true, dong });
+  const h = moHop(`<h2>Bản đồ màn</h2><p class="phu">Qua màn ${MAN_KHOA} nhận chìa khoá nhà thuốc. Màn còn khoá mở được bằng mật khẩu của giảng viên.</p>${dong ? '' : `<div class="bd-nut"><button data-t="btnBook">${ic('so')}Sổ tay</button><button data-t="btnSound">${$('btnSound').innerHTML}Âm thanh</button>${$('sgf-fab') ? `<button data-t="sgf-fab">${ic('thu')}Góp ý</button>` : ''}</div>`}<div class="bd">${s}</div>`, { rong: true, dong });
+  h.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {                 // điện thoại: ba nút này không nằm trên màn chơi
+    if (b.dataset.t !== 'btnSound') dongHop(); $(b.dataset.t).click(); if (b.dataset.t === 'btnSound') b.innerHTML = $('btnSound').innerHTML + 'Âm thanh'; });
   h.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { const l = +b.dataset.l; if (l > max) return hoiMatKhau(l, mo, dong); khiDong = null; dongHop(); vao(l); });
 }
 /** Mật khẩu do máy chủ kiểm nên không nằm trong mã trang. */

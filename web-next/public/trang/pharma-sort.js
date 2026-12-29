@@ -1,7 +1,7 @@
-import { sortLevelConfig, randomCard, cardOfGroup } from '/js/gpp/sort-data.js?v=gpp1229b';
-import { groupIcon } from '/js/gpp/artwork.js?v=gpp1229b';
+import { sortLevelConfig, randomCard, cardOfGroup } from '/js/gpp/sort-data.js?v=gpp1229e';
+import { groupIcon } from '/js/gpp/artwork.js?v=gpp1229e';
 import { sfx, unlock, setMuted, isMuted } from '/js/gpp/sfx.js?v=gpp0728b';
-import * as T from '/js/gpp/tro-choi.js?v=gpp1229b';
+import * as T from '/js/gpp/tro-choi.js?v=gpp1229e';
 const { $, so, ic, gon } = T;
 
 const SAVE = 'pharma_sort_progress_v1';
@@ -24,15 +24,15 @@ function hud() {
 }
 const noi = (h) => { $('vua').innerHTML = h; };
 function veTu() {
-  $('lanes').innerHTML = cfg.lanes.map((g, i) => `<button class="tt" data-i="${i}" style="--m:${g.hex}"><span class="bien">${groupIcon(g.name, g.hex, 24)}<b>${gon(g.name)}</b></span><span class="kinh"></span><em>0</em></button>`).join('');
+  $('lanes').innerHTML = cfg.lanes.map((g, i) => `<button class="tt" data-i="${i}" style="--m:${g.hex}"><span class="bien">${groupIcon(g.name, g.hex, 24)}<small>Chạm vào thuốc</small><b>${gon(g.name)}</b></span><span class="kinh"></span><em>0</em></button>`).join('');
 }
 function veHop(el, c, w, h) {
   el.innerHTML = `<div class="hopo">${T.ruotHop(c.drug, w, h, { hex: cfg.showColor ? c.hex : '#8aa0a8' })}</div>`; el.style.width = w + 'px'; el.style.height = h + 'px';
 }
 function doCo() {
   const q = $('quay'), w = q.clientWidth - 20, h = q.clientHeight - 20; if (w < 100 || h < 60) return false;
-  if (cfg.kieu === 'bang') { W = Math.min(150, Math.max(84, w / 5)) | 0; H = Math.min(172, h - 46, W * 1.25) | 0; return true; }
-  cot = w > 760 ? Math.min(8, Math.round(w / 145)) : w > 520 ? 6 : 5; const hg = Math.max(2, Math.min(4, Math.floor(h / (w > 520 ? 92 : 82))));
+  if (cfg.kieu === 'bang') { W = Math.min(150, w < 520 ? w / 3.1 : Math.max(84, w / 5)) | 0; H = Math.min(172, h - 46, W * 1.25) | 0; return true; }
+  cot = w > 760 ? Math.min(8, Math.round(w / 145)) : w > 520 ? 6 : w > 430 ? 5 : 4; const hg = Math.max(2, Math.min(4, Math.floor(h / (w > 520 ? 92 : 104))));
   W = Math.min(160, w / cot) | 0; H = Math.min(h / hg, W * 1.3) | 0; const n = cot * hg;
   while (the.length < n) the.push(theMoi()); the.length = n;
   $('grid').style.cssText = `width:${W * cot}px;--h:${H}px;grid-template-columns:repeat(${cot},${W}px)`; return true;
@@ -85,7 +85,7 @@ function veDau() {
   $('goi').style.setProperty('--m', '#f4b63f'); $('goi').innerHTML = `<p><b>${b.card.drug.ten}</b>${b.card.drug.bd && b.card.drug.bd !== b.card.drug.ten ? ` (${b.card.drug.bd})` : ''} vào tủ nào?</p>`;
 }
 function chayBang(dt) {
-  const w = $('quay').clientWidth, dau = dauBang(), v = CACH() / cfg.nhipMs * dt / w * (dau && dau.x < .4 ? 6 : 1);   // xếp nhanh thì hộp sau được đẩy tới ngay
+  const w = $('quay').clientWidth, dau = dauBang(), v = CACH() / (cfg.nhipMs * (w < 520 ? 1.35 : 1)) * dt / w * (dau && dau.x < .4 ? 6 : 1);   // xếp nhanh thì hộp sau được đẩy tới ngay
   if (ngung > 0) { ngung -= dt; $('grid').classList.toggle('dung', ngung > 0); }
   else for (const b of bang) if (!b.di) b.x += v;
   const cuoi = bang[bang.length - 1]; if (!cuoi || cuoi.x * w > CACH() - W) themBang();
@@ -118,7 +118,7 @@ function xep(card, el, i, nhanh, xong) {
     if (T.nhoDung(d, 2)) moi.push(d);
     sfx.match(Math.min(chuoi, 4)); chuBay('+' + duoc, tu);
     const a = el.querySelector('.anh'), h = a.innerHTML; el.classList.add('mat');
-    T.bay(a, tu.querySelector('.kinh'), h, () => { const k = tu.querySelector('.kinh'); k.insertAdjacentHTML('beforeend', `<i>${h}</i>`); while (k.children.length > 4) k.firstElementChild.remove(); const e = tu.querySelector('em'); e.textContent = +e.textContent + 1; tu.classList.add('nhan-hop'); setTimeout(() => tu.classList.remove('nhan-hop'), 280); }, 420);
+    const den = tu.querySelector('.kinh'); T.bay(a, den.offsetWidth ? den : tu, h, () => { const k = tu.querySelector('.kinh'); k.insertAdjacentHTML('beforeend', `<i>${h}</i>`); while (k.children.length > 4) k.firstElementChild.remove(); const e = tu.querySelector('em'); e.textContent = +e.textContent + 1; tu.classList.add('nhan-hop'); setTimeout(() => tu.classList.remove('nhan-hop'), 280); }, 420);
     noi(`<h2 style="color:${g.hex}">${gon(g.name)}</h2><div class="ds">${T.dongThuoc(d)}</div><p>${g.desc}</p>`); xong(true);
   } else {
     chuoi = 0; nham.push(d); T.nhoSai(d); sfx.wrong(); el.classList.add('lac'); tu.classList.add('sai'); setTimeout(() => { el.classList.remove('lac'); tu.classList.remove('sai'); }, 450);
@@ -148,7 +148,7 @@ function vaoMan(l) {
   $('tc').classList.toggle('co-bang', cfg.kieu === 'bang'); $('grid').innerHTML = ''; $('grid').style.cssText = ''; veTu();
   $('bShuffle').querySelector('span').textContent = cfg.kieu === 'bang' ? 'Dừng băng' : 'Đổi hộp'; hud(); het = false;
   if (cfg.kieu === 'bang') { $('grid').className = 'bang'; doCo(); { const w = $('quay').clientWidth, k = CACH() / w; for (let x = .5; x > -k; x -= k) themBang(x); datBang(); } noi(`<h2>Băng chuyền</h2><p>Hộp có viền vàng là hộp cần xếp. <b>Chạm vào tủ</b> đúng nhóm trước khi hộp rơi khỏi băng.</p>`); }
-  else { doCo(); veQuay(true); goiTiep(); noi(`<h2>Màn ${l}</h2><p>Tủ nào <b>sáng đèn</b> thì chạm vào những hộp thuộc nhóm đó trên quầy.</p>`); }
+  else { doCo(); veQuay(true); goiTiep(); noi(`<h2>Màn ${l}</h2><p>Chạm vào những hộp thuộc nhóm của tủ đang <b>sáng đèn</b>.</p>`); }
 }
 const banDo = (dong) => T.moBanDo({ max, sao: null, dangChoi: level, nhan: (l) => l % 3 === 0 ? 'Băng chuyền' : '', vao: vaoMan, mo: (l) => { max = Math.max(max, l); luu(); vaoMan(l); }, dong });
 

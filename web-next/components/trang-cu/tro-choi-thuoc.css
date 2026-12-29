@@ -53,7 +53,7 @@
 .bo-mode #board .o:not(.kin):hover .hopo{filter:drop-shadow(0 0 6px var(--do))} .bo-mode .ke{box-shadow:0 0 0 4px var(--do),0 18px 40px rgba(3,26,30,.42)}
 .tia{position:absolute;pointer-events:none;z-index:6;background:linear-gradient(90deg,transparent,#fff3c8,transparent);box-shadow:0 0 18px 6px rgba(244,182,63,.8);animation:tia .5s ease-out forwards} .tia.doc{background:linear-gradient(180deg,transparent,#fff3c8,transparent)} @keyframes tia{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 .chu-bay{position:absolute;z-index:9;transform:translate(-50%,0);pointer-events:none;font-size:24px;font-weight:900;color:#0c5c39;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 9px #fff;animation:chubay 1s ease-out forwards;white-space:nowrap}
-.chu-bay.to{font-size:36px;color:#9a5b00;text-align:center} .chu-bay small{display:block;font-size:17px;font-weight:800} .chu-bay.man-hinh{position:fixed;z-index:60}
+.chu-bay.to{padding:0;background:none;font-size:36px;color:#9a5b00;text-align:center} .chu-bay small{display:block;font-size:17px;font-weight:800} .chu-bay.man-hinh{position:fixed;z-index:60}
 @keyframes chubay{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.08)}100%{opacity:0;transform:translate(-50%,-52px)}}
 .bay{position:fixed;z-index:55;pointer-events:none} .bay img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))} .bay svg{width:100%} .bay.keo{transform:rotate(-4deg)}
 .giay{position:fixed;top:-16px;width:9px;height:14px;z-index:90;pointer-events:none;animation:giay linear forwards} @keyframes giay{to{transform:translateY(108vh) rotate(760deg)}}
@@ -130,23 +130,38 @@ body:has(.mask.mo) #sgf-fab{display:none!important}
 @media (max-width:1000px) and (min-width:721px){#tc.crush{grid-template-columns:190px minmax(0,1fr) 210px} .tn small{display:none} .duoi{grid-template-columns:minmax(0,1fr) 330px} .bien b{font-size:13.5px} .cong-cu button{font-size:12.5px}}
 @media (max-height:600px) and (min-width:721px){.tn small{display:none} .tt{height:112px} .duoi{height:76px}}
 
-/* ---------- điện thoại ---------- */
+/* ---------- điện thoại ----------
+   Sinh viên chủ yếu chơi ở đây. Mỗi lúc chỉ có: mục tiêu, một dòng kiến thức, hộp thuốc và vài nút.
+   Bản đồ, sổ tay, âm thanh, góp ý nằm trong nút "Màn"; điểm và sao để tới lúc kết màn. */
+.bien small,.bd-nut{display:none} .mt span small{font-size:inherit}
 @media (max-width:720px){
-  #tc{padding:calc(6px + env(safe-area-inset-top)) 6px calc(8px + env(safe-area-inset-bottom));gap:7px}
-  #tc.crush{grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr);grid-template-areas:"dau" "tu" "giua" "vua" "cc"}
-  .dau{flex-wrap:wrap;gap:5px} .nut{width:40px;height:40px;border-radius:10px} .man,.nuoc{height:40px;line-height:40px;padding:0 8px;gap:4px;border-radius:10px} .man small,.nuoc small{font-size:12px} .man b,.nuoc b{font-size:20px} .diem{flex:1 1 0;min-width:44px} .diem b{font-size:19px}
-  .muc{order:9;flex:1 0 100%;gap:6px} .mt{flex:1;max-width:none;height:40px;padding:0 10px 5px 8px;border-radius:10px} .mt p{flex:1;justify-content:space-between;gap:6px} .mt span{font-size:13px} .mt b{font-size:16px}
-  .ke{padding:5px 6px 7px;border-radius:11px} .don{font-size:9px;padding:2px 3px}
-  .tu{flex-direction:row;gap:5px} .tu h2,.thuoc-roi,.tn p small{display:none} .tn{flex:1 1 0;min-width:0;flex-direction:column;gap:1px;padding:4px 2px 3px;border-left:0;border-top:4px solid var(--m);border-radius:8px;text-align:center;position:relative;justify-content:flex-start} .tn>svg{width:21px;height:21px} .tn p{flex:none} .tn b{font-size:12px;line-height:1.05} .tn em{position:absolute;right:4px;top:3px;font-size:13px}
-  .vua{height:78px;padding:7px 10px;border-radius:11px;overflow:auto;scrollbar-width:none} .vua h2{font-size:15px;margin:0 0 3px} .vua p{font-size:13px;margin:2px 0 0;line-height:1.3} .vua p.chinh,.vp{display:none}
-  .vua .ds{display:flex;gap:8px} .vua .dt{flex:1 1 0;min-width:0;gap:5px;padding:0;align-items:center} .vua .dt i,.duoi .vua .dt i{width:34px;height:32px} .vua .dt b{font-size:12.5px;line-height:1.1} .vua .dt small{display:none} .vua .dt em{font-size:12px} .vua .ds+p{display:none}
-  .cong-cu{grid-template-columns:1fr 1fr 1fr 1.5fr;gap:6px} .cong-cu button{min-height:50px;border-radius:10px;font-size:12px;padding:5px 3px} .cong-cu .do{grid-column:auto;flex-direction:row;gap:5px;font-size:12px;min-height:50px;padding:4px} .cong-cu .do svg{display:none} .cong-cu button svg{width:19px;height:19px}
-  #tc.sort{grid-template-rows:auto auto auto minmax(0,1fr) auto} .day-tu{gap:4px} .tt{height:122px;border-radius:9px} .bien{flex-direction:column;gap:1px;min-height:58px;padding:3px 2px} .bien svg{width:20px;height:20px} .bien b{font-size:12px;line-height:1.05} .kinh{margin:3px 3px 4px;padding:3px 3px 2px} .kinh i:nth-last-child(n+3){display:none} .tt em{top:61px;right:4px;font-size:13px;line-height:18px;padding:0 5px}
-  .goi{min-height:42px;gap:7px;padding:4px 8px 8px} .goi p{font-size:15px} .goi>svg{width:24px;height:24px} .luoi{box-shadow:0 0 0 4px #fff}
-  .duoi{grid-template-columns:1fr;height:auto;gap:6px} .duoi .vua{height:64px;display:block} .duoi .vua h2{max-width:none;margin:0 0 2px} .duoi .cong-cu{grid-template-columns:1fr 1fr 1.6fr}
-  .cong-cu,.duoi .cong-cu{padding-left:50px} .duoi{padding-left:0} body:has(#tc) #sgf-fab{left:6px!important;bottom:calc(11px + env(safe-area-inset-bottom))!important}
-  .hop{padding:20px 15px;border-radius:15px} .hop h2{font-size:22px} .kq-ds{grid-template-columns:1fr} .do-thuoc img{height:104px} .do-nhom button,.do-hop button{font-size:14px;padding:9px} .do-hop i{height:74px}
+  #tc{--tren:0px;padding:calc(8px + var(--tren)) 8px calc(10px + env(safe-area-inset-bottom));gap:8px}
+  #tc.crush{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"dau" "vua" "giua" "cc"}
+  .dau{gap:6px} .dau .nut:not(a),.dau .diem,.tu,.cong-cu .do,body:has(#tc) #sgf-fab{display:none!important}
+  .nut{width:42px;height:42px} .man,.nuoc{height:42px;line-height:42px;padding:0 10px;gap:4px} .man::after{content:'▾';font-size:13px;color:var(--mo)} .man b,.nuoc b{font-size:20px} .nuoc small{display:none} .nuoc{min-width:46px;justify-content:center}
+  .muc{gap:6px} .mt{flex:1;max-width:none;height:42px;padding:0 10px 5px 8px;gap:7px} .mt p{flex:1;align-items:center;justify-content:space-between;gap:6px} .mt span{font-size:13px;line-height:1.05} .mt span small{display:none} .mt b{font-size:16px} .mt:not(:only-child) span{display:none} .mt:not(:only-child) p{justify-content:center}
+  /* dòng kiến thức */
+  .vua,.duoi .vua{height:72px;padding:8px 12px;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:3px} .vua h2,.duoi .vua h2{margin:0;font-size:16px;max-width:none} .vua p,.duoi .vua p{margin:0;font-size:14px;line-height:1.25} .vp,.vua .ds+p,.vua:has(.chinh) h2{display:none} .vua p.chinh{font-size:15px} .vua .chinh.mot:has(+p),.vua .chinh:not(.mot)+p,.vua p svg{display:none} .chu-bay.to{font-size:29px}
+  .vua .ds,.duoi .vua .ds{display:flex;gap:8px} .vua .dt{flex:1 1 0;min-width:0;gap:6px;padding:0} .vua .dt:nth-child(n+4){display:none} .vua .dt i,.duoi .vua .dt i{width:34px;height:30px} .vua .dt b{font-size:13px;line-height:1.1} .vua .dt small{display:none} .vua .dt em{font-size:13px}
+  .vua .ds:only-child .dt i{width:64px;height:50px} .vua .ds:only-child .dt b{font-size:17px} .vua .ds:only-child .dt em{font-size:15px}
+  /* hộp thuốc: bỏ nhãn kê đơn khi mục tiêu của màn không cần tới, bỏ dấu sao */
+  .ke{padding:5px 6px 7px;border-radius:12px} .don{font-size:10px;padding:2px 3px} #tc:not(.can-don) .o .don,.o .nhom.sao1{display:none} .nhan{box-shadow:none;border-color:transparent transparent var(--m)}
+  .cong-cu,.duoi .cong-cu{grid-template-columns:repeat(3,1fr);gap:8px} .cong-cu button{flex-direction:row;gap:7px;min-height:48px;padding:0 6px;font-size:13.5px;background:rgba(255,255,255,.14);color:#fff} .cong-cu button:hover:not(:disabled){background:rgba(255,255,255,.22)} .cong-cu button b{position:static;color:var(--vang)} .cong-cu button svg{width:20px;height:20px;flex:none}
+  /* Sort, màn sáng đèn: chỉ hiện đúng một tủ đang gọi */
+  #tc.sort{grid-template-rows:auto auto auto minmax(0,1fr) auto} .day-tu{display:block;min-height:92px} .day-tu .tt{display:none;height:92px;width:100%;flex-direction:row;border-radius:14px} .day-tu .tt.sang{display:flex;transform:none;animation:toi .3s ease-out} @keyframes toi{from{transform:translateX(40px);opacity:0}}
+  .day-tu .bien{flex:0 0 58%;display:grid;grid-template-columns:auto 1fr;align-content:center;gap:0 10px;padding:0 12px;text-align:left} .day-tu .bien svg{width:40px;height:40px;grid-row:1/3} .day-tu .bien small{display:block;align-self:end;font-size:13px;font-weight:700;opacity:.92} .day-tu .bien b{align-self:start;font-size:19px;font-weight:900} .day-tu .kinh{margin:8px} .tt em{display:none} .kinh i:nth-last-child(n+4){display:none}
+  .goi{min-height:18px;padding:0;border:0;border-radius:0;background:none;overflow:visible;gap:12px} .goi>:not(.cham,.gio){display:none!important} .cham{order:-1} .cham i{background:rgba(255,255,255,.3)} .cham i.on{background:var(--vang)} .gio{position:static;flex:1;height:8px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.2)}
+  .sort .quay{background:none} .luoi{box-shadow:0 0 0 5px #fff}
+  .duoi{display:flex;flex-direction:column;height:auto;gap:8px;padding:0} .duoi .vua{height:56px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px} .duoi .cong-cu{grid-template-columns:1fr 1fr} .duoi .vua h2{flex:none;max-width:44%} .duoi .vua:not(:has(.ds)) h2{display:none}
+  .sort .vua .ds:only-child .dt i{width:44px;height:40px}
+  /* Sort, băng chuyền: năm tủ thành năm nút lớn ngay tầm ngón cái */
+  #tc.co-bang{grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr)} .co-bang .goi{display:none} .co-bang .dau{order:0} .co-bang .duoi{display:contents} .co-bang .vua{order:1} .co-bang .quay{order:2} .co-bang .day-tu{order:3;display:grid;grid-template-columns:repeat(6,1fr);gap:8px} .co-bang .cong-cu{order:4}
+  .co-bang .day-tu .tt{display:flex;grid-column:span 2;height:66px} .co-bang .day-tu .tt:nth-child(n+4){grid-column:span 3} .co-bang .kinh{display:none} .co-bang .day-tu .bien{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:4px;text-align:center} .co-bang .day-tu .bien svg{width:26px;height:26px} .co-bang .day-tu .bien small{display:none} .co-bang .day-tu .bien b{align-self:auto;font-size:14.5px;font-weight:800}
+  /* cửa sổ */
+  .hop{padding:20px 15px;border-radius:16px} .hop h2{font-size:22px} .kq-ds{grid-template-columns:1fr} .kq-ds .dt:nth-child(n+4){display:none} .do-thuoc img{height:104px} .do-nhom button,.do-hop button{font-size:14px;padding:9px} .do-hop i{height:74px}
+  .bd-nut{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:14px} .bd-nut svg{width:19px;height:19px;flex:none} .bd-nut button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 4px;border:0;border-radius:12px;background:var(--muc);color:#fff;white-space:nowrap;font-size:13.5px;font-weight:800}
   .st-dau{flex-wrap:wrap;gap:4px 12px} .st{grid-template:auto minmax(0,1fr)/minmax(0,1fr);height:calc(100dvh - 170px);gap:10px} .st-nhom{flex-direction:row;overflow-x:auto;padding-bottom:4px} .st-nhom button{min-height:44px;background:#eef5f5;white-space:nowrap} .st-hop{grid-template-columns:repeat(3,minmax(0,1fr))} .bd{grid-template-columns:repeat(4,1fr);gap:7px}
 }
-@media (max-width:720px) and (max-height:640px){.vua{height:58px} .tt{height:104px}}
+/* chỉ chừa tai thỏ khi mở như ứng dụng; trong Zalo, Messenger phần đó trình duyệt đã chừa rồi */
+@media (max-width:720px) and (display-mode:standalone){#tc{--tren:env(safe-area-inset-top)!important}}
 @media (prefers-reduced-motion:reduce){.trang-cu *{animation-duration:.01s!important;transition-duration:.01s!important}}
