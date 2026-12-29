@@ -5,23 +5,24 @@
 // Phần này không đụng tới DOM để kiểm thử được bằng node.
 // =====================================================================
 
-/** Nhóm chơi được. `re` khớp cột "Nhóm dược lý"; `gon` là tên ghi trên biển tủ. */
+/** Nhóm chơi được. `re` khớp cột "Nhóm dược lý"; `gon` là tên ghi trên biển tủ.
+ *  Tám màu dùng chung cho 15 nhóm, chọn sao cho các nhóm đứng cùng một màn (CHUONG) luôn khác màu (có test). */
 export const NHOM = [
-  { name: 'Giảm đau – hạ sốt – NSAID', gon: 'Giảm đau, chống viêm', re: /GIẢM ĐAU/, hex: '#e5484d', tag: 'NSAID', desc: 'Giảm đau, hạ sốt, chống viêm.' },
-  { name: 'Kháng sinh', gon: 'Kháng sinh', re: /KHÁNG SINH/, hex: '#3f9d4b', tag: 'KS', desc: 'Diệt hoặc kìm hãm vi khuẩn.' },
-  { name: 'Kháng histamin H1', gon: 'Dị ứng (kháng H1)', re: /HISTAMIN/, hex: '#9a4fd1', tag: 'H1', desc: 'Chống dị ứng nhờ ức chế thụ thể histamin H1.' },
-  { name: 'Tiêu hoá', gon: 'Tiêu hoá', re: /TIÊU H/, hex: '#159a9c', tag: 'TH', desc: 'Dạ dày, ruột, bù nước điện giải.' },
-  { name: 'Tim mạch', gon: 'Tim mạch', re: /TIM MẠCH/, hex: '#e07a1f', tag: 'TM', desc: 'Tăng huyết áp, suy tim, loạn nhịp, đau thắt ngực, lợi tiểu.' },
-  { name: 'Đái tháo đường', gon: 'Đái tháo đường', re: /ĐÁI THÁO/, hex: '#2f86d6', tag: 'ĐTĐ', desc: 'Hạ đường huyết: thuốc uống và insulin.' },
-  { name: 'Hormon và kháng hormon', gon: 'Hormon', re: /HORMON/, hex: '#d4457f', tag: 'HM', desc: 'Corticoid, hormon sinh dục, tuyến giáp và thuốc kháng hormon.' },
-  { name: 'Rối loạn lipid máu', gon: 'Mỡ máu', re: /LIPID/, hex: '#b98a14', tag: 'LIPID', desc: 'Statin và fibrat, hạ cholesterol, triglycerid.' },
-  { name: 'Hô hấp', gon: 'Hô hấp', re: /HÔ HẤP/, hex: '#2aa57c', tag: 'HH', desc: 'Giãn phế quản, long đờm, giảm ho.' },
-  { name: 'Điều trị lao', gon: 'Điều trị lao', re: /LAO$/, hex: '#8d5a3a', tag: 'LAO', desc: 'Isoniazid, rifampicin, pyrazinamid, ethambutol, streptomycin.' },
-  { name: 'Kháng virus', gon: 'Kháng virus', re: /VIRUS/, hex: '#5668d8', tag: 'KV', desc: 'Ức chế virus nhân lên: herpes, cúm, viêm gan B.' },
-  { name: 'Thần kinh', gon: 'Thần kinh', re: /TKTV|TKTW/, hex: '#64748b', tag: 'TK', desc: 'Thuốc tác dụng trên thần kinh thực vật và thần kinh trung ương.' },
-  { name: 'Vitamin và khoáng chất', gon: 'Vitamin, khoáng chất', re: /VITAMIN/, hex: '#8fae12', tag: 'VIT', desc: 'Bổ sung vitamin, sắt, acid folic.' },
-  { name: 'Dịch truyền', gon: 'Dịch truyền', re: /DỊCH TRUYỀN/, hex: '#4aa7c9', tag: 'DT', desc: 'Bù nước, điện giải, đường, acid amin theo đường tĩnh mạch.' },
-  { name: 'Chống nấm', gon: 'Chống nấm', re: /NẤM/, hex: '#a0522d', tag: 'NẤM', desc: 'Azol, nystatin, griseofulvin.' },
+  { name: 'Giảm đau – hạ sốt – NSAID', gon: 'Giảm đau, chống viêm', re: /GIẢM ĐAU/, hex: '#dd3640', tag: 'NSAID', desc: 'Giảm đau, hạ sốt, chống viêm.' },
+  { name: 'Kháng sinh', gon: 'Kháng sinh', re: /KHÁNG SINH/, hex: '#23933a', tag: 'KS', desc: 'Diệt hoặc kìm hãm vi khuẩn.' },
+  { name: 'Kháng histamin H1', gon: 'Dị ứng (kháng H1)', re: /HISTAMIN/, hex: '#8b46d3', tag: 'H1', desc: 'Chống dị ứng nhờ ức chế thụ thể histamin H1.' },
+  { name: 'Tiêu hoá', gon: 'Tiêu hoá', re: /TIÊU H/, hex: '#0b90a4', tag: 'TH', desc: 'Dạ dày, ruột, bù nước điện giải.' },
+  { name: 'Tim mạch', gon: 'Tim mạch', re: /TIM MẠCH/, hex: '#e8690b', tag: 'TM', desc: 'Tăng huyết áp, suy tim, loạn nhịp, đau thắt ngực, lợi tiểu.' },
+  { name: 'Đái tháo đường', gon: 'Đái tháo đường', re: /ĐÁI THÁO/, hex: '#c78500', tag: 'ĐTĐ', desc: 'Hạ đường huyết: thuốc uống và insulin.' },
+  { name: 'Hormon và kháng hormon', gon: 'Hormon', re: /HORMON/, hex: '#d9478f', tag: 'HM', desc: 'Corticoid, hormon sinh dục, tuyến giáp và thuốc kháng hormon.' },
+  { name: 'Rối loạn lipid máu', gon: 'Mỡ máu', re: /LIPID/, hex: '#d9478f', tag: 'LIPID', desc: 'Statin và fibrat, hạ cholesterol, triglycerid.' },
+  { name: 'Hô hấp', gon: 'Hô hấp', re: /HÔ HẤP/, hex: '#2f74e0', tag: 'HH', desc: 'Giãn phế quản, long đờm, giảm ho.' },
+  { name: 'Điều trị lao', gon: 'Điều trị lao', re: /LAO$/, hex: '#dd3640', tag: 'LAO', desc: 'Isoniazid, rifampicin, pyrazinamid, ethambutol, streptomycin.' },
+  { name: 'Kháng virus', gon: 'Kháng virus', re: /VIRUS/, hex: '#0b90a4', tag: 'KV', desc: 'Ức chế virus nhân lên: herpes, cúm, viêm gan B.' },
+  { name: 'Thần kinh', gon: 'Thần kinh', re: /TKTV|TKTW/, hex: '#2f74e0', tag: 'TK', desc: 'Thuốc tác dụng trên thần kinh thực vật và thần kinh trung ương.' },
+  { name: 'Vitamin và khoáng chất', gon: 'Vitamin, khoáng chất', re: /VITAMIN/, hex: '#c78500', tag: 'VIT', desc: 'Bổ sung vitamin, sắt, acid folic.' },
+  { name: 'Dịch truyền', gon: 'Dịch truyền', re: /DỊCH TRUYỀN/, hex: '#0b90a4', tag: 'DT', desc: 'Bù nước, điện giải, đường, acid amin theo đường tĩnh mạch.' },
+  { name: 'Chống nấm', gon: 'Chống nấm', re: /NẤM/, hex: '#8b46d3', tag: 'NẤM', desc: 'Azol, nystatin, griseofulvin.' },
 ];
 
 /* ---------- tên ngắn trên nhãn ---------- */
@@ -98,7 +99,8 @@ export function nhomCuaMan(level, kho, n) {
   const ten = [...c.slice(k), ...c.slice(0, k)];
   for (const g of kho) if (!ten.includes(g.name)) ten.push(g.name);                    // kho dự phòng thiếu nhóm thì lấy nhóm khác thế vào
   // rifampicin, streptomycin cũng là kháng sinh: hai nhóm này không bao giờ đứng chung một màn
-  const cam = c.includes(LAO) ? KS : LAO, co = ten.filter((t) => t !== cam && kho.some((g) => g.name === t));
+  const cam = c.includes(LAO) ? KS : LAO, mau = new Set(), co = [];
+  for (const t of ten) { const g = t !== cam && kho.find((x) => x.name === t); if (g && !mau.has(g.hex)) { mau.add(g.hex); co.push(t); } }     // hai nhóm trùng màu không đứng chung một màn
   let r = [];
   for (let k2 = n; k2 <= co.length && r.length < n; k2++) r = layNhom(kho, co.slice(0, k2)).filter((g) => g.drugs.length >= 2);
   return r.slice(0, n);

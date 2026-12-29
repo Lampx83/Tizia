@@ -3,6 +3,7 @@ import { pageMeta } from '@/lib/seo';
 import TrangCu from '@/components/trang-cu/TrangCu';
 import { HTML } from './noi-dung';
 import '@/components/trang-cu/tro-choi-thuoc.css';
+import './pharma-crush.css';
 
 export const metadata: Metadata = pageMeta({
   title: "Pharma Crush · Ghép đúng nhóm – Nhớ đúng thuốc",
@@ -13,7 +14,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, maxi
 
 const SCRIPTS = [
   {
-    src: '/trang/pharma-crush.js?v=1229e',
+    src: '/trang/pharma-crush.js?v=1229f',
     module: true
   }
 ];

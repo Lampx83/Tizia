@@ -1,7 +1,7 @@
-import { sortLevelConfig, randomCard, cardOfGroup } from '/js/gpp/sort-data.js?v=gpp1229e';
-import { groupIcon } from '/js/gpp/artwork.js?v=gpp1229e';
+import { sortLevelConfig, randomCard, cardOfGroup } from '/js/gpp/sort-data.js?v=gpp1229f';
+import { hinh } from '/js/gpp/vien.js?v=gpp1229f';
 import { sfx, unlock, setMuted, isMuted } from '/js/gpp/sfx.js?v=gpp0728b';
-import * as T from '/js/gpp/tro-choi.js?v=gpp1229e';
+import * as T from '/js/gpp/tro-choi.js?v=gpp1229f';
 const { $, so, ic, gon } = T;
 
 const SAVE = 'pharma_sort_progress_v1';
@@ -24,7 +24,7 @@ function hud() {
 }
 const noi = (h) => { $('vua').innerHTML = h; };
 function veTu() {
-  $('lanes').innerHTML = cfg.lanes.map((g, i) => `<button class="tt" data-i="${i}" style="--m:${g.hex}"><span class="bien">${groupIcon(g.name, g.hex, 24)}<small>Chạm vào thuốc</small><b>${gon(g.name)}</b></span><span class="kinh"></span><em>0</em></button>`).join('');
+  $('lanes').innerHTML = cfg.lanes.map((g, i) => `<button class="tt" data-i="${i}" style="--m:${g.hex}"><span class="bien">${hinh(g.name, 24)}<small>Chạm vào thuốc</small><b>${gon(g.name)}</b></span><span class="kinh"></span><em>0</em></button>`).join('');
 }
 function veHop(el, c, w, h) {
   el.innerHTML = `<div class="hopo">${T.ruotHop(c.drug, w, h, { hex: cfg.showColor ? c.hex : '#8aa0a8' })}</div>`; el.style.width = w + 'px'; el.style.height = h + 'px';
@@ -57,7 +57,7 @@ function goiTiep() {
 function veGoi() {
   const g = cfg.lanes[goi.i];
   $('goi').style.setProperty('--m', g.hex);
-  $('goi').innerHTML = `${groupIcon(g.name, g.hex, 30)}<p>Chạm vào thuốc nhóm <b>${gon(g.name)}</b></p><span class="cham">${Array.from({ length: cfg.needPerCall }, (_, i) => `<i class="${i < goi.du ? 'on' : ''}"></i>`).join('')}</span><i class="gio"><u id="gio"></u></i>`;
+  $('goi').innerHTML = `<span style="color:${g.hex};line-height:0">${hinh(g.name, 30)}</span><p>Chạm vào thuốc nhóm <b>${gon(g.name)}</b></p><span class="cham">${Array.from({ length: cfg.needPerCall }, (_, i) => `<i class="${i < goi.du ? 'on' : ''}"></i>`).join('')}</span><i class="gio"><u id="gio"></u></i>`;
 }
 /** Trên quầy luôn có đủ thuốc của nhóm đang gọi, không để người chơi thua vì xui. */
 function duThe() {
@@ -132,7 +132,7 @@ function xepBang(i) { const b = dauBang(); if (hetCho() || !b || b.x < 0) return
   xep(b.card, b.el, i, Math.max(0, 1 - b.x), (dung) => { if (!dung) return; b.di = 1; bang.splice(bang.indexOf(b), 1); setTimeout(() => b.el.remove(), 300); }); }
 async function ktra() {
   if (het) return; if (done >= cfg.target) return ket(true); if (moves > 0) return;
-  if (tools.quiz > 0) { tools.quiz--; busy = true; const kq = await T.doNhanh(cfg.lanes, '5 lượt', 'Hết lượt: trả lời để chơi tiếp'); busy = false; if (kq) { moves += 5; sfx.special(); hud(); return; } }
+  if (tools.quiz > 0) { tools.quiz--; busy = true; const kq = await T.doNhanh(cfg.lanes, '5 lượt', 'Hết lượt'); busy = false; if (kq) { moves += 5; sfx.special(); hud(); return; } }
   ket(false);
 }
 function ket(thang) {

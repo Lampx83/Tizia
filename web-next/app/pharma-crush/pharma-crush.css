@@ -1,0 +1,37 @@
+/* Pharma Crush: bàn viên thuốc kiểu Candy Crush. Trên màn chỉ có mục tiêu, số lượt, một dòng kiến thức, bàn thuốc và nút Gợi ý.
+   Một cột cho mọi cỡ màn; máy tính chỉ to hơn. Cửa sổ, sổ tay, bản đồ dùng chung tro-choi-thuoc.css. */
+#tc.crush{padding:calc(8px + var(--tren,0px)) 10px calc(10px + env(safe-area-inset-bottom));gap:8px;grid-template:auto auto minmax(0,1fr) auto/minmax(0,600px);justify-content:center}
+.crush .tren{display:flex;align-items:center;gap:8px;min-width:0}
+.crush .nut{width:44px;height:44px}
+.crush .muc{gap:8px}
+.crush .dich{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;height:52px;padding:0 14px 0 8px;border-radius:26px;background:#fff;color:var(--muc)}
+.crush .dich span:not(.vt){font-size:15px;font-weight:800;line-height:1.05} .crush .dich b{font-size:24px;font-weight:900;line-height:1} .crush .dich b svg{color:var(--luc);display:block}
+.crush .nuoc{width:52px;height:52px;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:0;border-radius:50%;line-height:1} .crush .nuoc b{font-size:22px;line-height:1} .crush .nuoc small{display:block;font-size:12px;line-height:1.1}
+
+/* dòng kiến thức: hộp thuốc thật, tên, nhóm */
+.crush .vua{grid-area:auto;height:78px;padding:6px 14px;display:flex;flex-direction:column;justify-content:center;border-radius:16px;overflow:hidden}
+.crush .loi-nhac{margin:0;text-align:center;font-size:16px;line-height:1.3;color:var(--muc)}
+.crush .hien{display:flex;align-items:center;justify-content:center;gap:14px;animation:hien .25s ease-out} @keyframes hien{from{transform:scale(.86);opacity:0}}
+.crush .hien i{flex:none;width:104px;height:66px;display:block;text-align:center} .crush .hien img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(20,50,56,.3))} .crush .hien i svg{height:66px;width:auto}
+.crush .hien p{margin:0;min-width:0;display:grid;gap:5px;justify-items:start} .crush .hien b{font-size:18px;font-weight:900;line-height:1.1;color:var(--muc)} .crush .hien em{font-style:normal;font-size:14px;font-weight:800;line-height:1;color:#fff;background:var(--d);padding:5px 10px;border-radius:20px}
+.crush .hien.sai{animation:lac .38s}
+
+/* bàn và viên */
+.crush .giua{grid-area:auto} .crush #board{background:rgba(3,30,34,.34);border-radius:18px;box-shadow:0 0 0 6px rgba(3,30,34,.34);overflow:hidden}
+.vien{position:absolute;left:0;top:0;padding:2px;cursor:pointer;transition:transform .28s cubic-bezier(.3,1.1,.4,1)}
+.vien .vt i{line-height:0} .vien .vt b{font-weight:800;line-height:1.1;text-align:center;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.45)} .vien .khong{display:none}
+/* viên đã tắt gợi ý: chỉ còn tên. Lớp "lo" cho lộ màu một lúc */
+.vien.trang:not(.lo) .vt{background:linear-gradient(180deg,#fff,#e6eef0);color:var(--muc);box-shadow:inset 0 -3px 0 #c3d3d6,0 2px 4px rgba(0,0,0,.3)} .vien.trang:not(.lo) :is(i,.co){display:none} .vien.trang:not(.lo) .khong{display:block;text-shadow:none}
+.vien.no .vt{box-shadow:inset 0 0 0 4px #ffd76a,0 0 12px 2px #ffd76a;animation:no 1.1s ease-in-out infinite} @keyframes no{50%{filter:brightness(1.2)}}
+.vien.chon{z-index:4} .vien.chon .vt{transform:scale(1.07);outline:4px solid #fff} .vien.di{z-index:5}
+.vien.roi .vt{animation:roi .34s cubic-bezier(.3,1.25,.5,1) backwards}
+.vien.mat .vt{transition:transform .18s,opacity .18s;transform:scale(.3);opacity:0} .vien.bung .vt{transition:transform .2s,opacity .2s;transform:scale(1.7);opacity:0}
+.vien.goiy{z-index:4} .vien.goiy .vt{animation:nhun .7s ease-in-out infinite} @keyframes nhun{50%{transform:scale(1.12);filter:brightness(1.12)}}
+.khen{position:absolute;left:0;right:0;top:40%;z-index:9;text-align:center;pointer-events:none;font-size:40px;font-weight:900;color:#fff;-webkit-text-stroke:7px #b8530a;paint-order:stroke fill;animation:khen 1s ease-out forwards} @keyframes khen{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.1);opacity:1}75%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+
+.crush .chan{display:flex;justify-content:center;gap:10px} .crush .man{height:50px;line-height:50px;border-radius:25px;background:rgba(255,255,255,.14);color:#fff;padding:0 20px} .crush .man small{color:inherit} .crush .man::after{content:none}
+.crush .goi-y{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;min-width:176px;padding:0 20px;border:0;border-radius:25px;background:var(--vang);color:#3d2a00;font-size:17px;font-weight:900} .crush .goi-y b{display:grid;place-items:center;min-width:26px;height:26px;border-radius:13px;background:rgba(255,255,255,.6);font-size:15px} .crush .goi-y:disabled{opacity:.45}
+/* sổ tay, âm thanh, góp ý nằm trong nút "Màn" ở mọi cỡ màn */
+body:has(#tc.crush) .bd-nut{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:14px;max-width:460px} body:has(#tc.crush) .bd-nut button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 6px;border:0;border-radius:12px;background:var(--muc);color:#fff;white-space:nowrap;font-size:14px;font-weight:800} body:has(#tc.crush) #sgf-fab{display:none!important}
+@media (max-height:640px){.crush .vua{height:62px} .crush .hien i,.crush .hien i svg{height:52px} #tc.crush{gap:6px}}
+@media (min-width:721px) and (min-height:760px){.crush .vua{height:104px} .crush .hien i{width:150px;height:92px} .crush .hien i svg{height:92px} .crush .hien b{font-size:22px} .crush .hien em{font-size:16px}}

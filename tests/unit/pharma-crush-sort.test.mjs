@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import * as catalog from '../../public/js/scenarios/_data/tu-thuoc-catalog.js';
 import ds from '../../public/js/gpp/ds.js';
 import { taoKho, tenNgan, tenBietDuoc, NHOM, CHUONG } from '../../public/js/gpp/kho.js';
+import { hinh } from '../../public/js/gpp/vien.js';
 import * as G from '../../public/js/gpp/crush.js';
 import { sortLevelConfig, cardOfGroup } from '../../public/js/gpp/sort-data.js';
 import { cauDo, nhoDung, nhoSai, trongSo, daThuoc, xepChu } from '../../public/js/gpp/tro-choi.js';
@@ -30,17 +31,32 @@ test('kho có đủ 15 nhóm, tên không còn quy cách đóng gói', () => {
   assert.equal(tenNgan('Metoprolol tartrat 50mg'), 'Metoprolol');
   for (const c of CHUONG) for (const t of c) assert.ok(NHOM.some((n) => n.name === t), t);
 });
-test('Pharma Crush: 40 màn đều dựng được, một đáp án', () => {
-  G.setGrid(5, 5);
-  for (let l = 1; l <= 40; l++) {
-    const c = G.levelConfig(l, kho); motDapAn(c.pool); assert.ok(c.pool.length >= 3 && c.pool.length <= 5); c.pool.forEach((g) => assert.ok(g.drugs.length >= 2, g.name));
-    const b = G.newBoard(c.pool); assert.ok(G.hasValidMove(b)); assert.equal(G.findMatches(b).size, 0); assert.ok(c.goals.every((g) => G.goalLabel(g) && g.need > 0));
+test('Pharma Crush: 40 màn đều dựng được, một đáp án, các nhóm cùng màn khác màu', () => {
+  G.setGrid(6, 5);
+  for (let l = 1; l <= 40; l++) for (const k of [kho, G.buildGroups()]) {
+    const c = G.levelConfig(l, k); motDapAn(c.pool); assert.ok(c.pool.length >= 3 && c.pool.length <= 5); c.pool.forEach((g) => assert.ok(g.drugs.length >= 2, g.name));
+    assert.equal(new Set(c.pool.map((g) => g.hex)).size, c.pool.length, 'trùng màu ở màn ' + l);
+    const b = G.newBoard(c.pool); assert.ok(G.hasValidMove(b)); assert.equal(G.findMatches(b).size, 0); assert.ok(c.moves >= 16 && c.goals.every((g) => g.need > 0 && c.pool.some((x) => x.name === g.group)));
   }
-  const du = G.buildGroups(); assert.ok(du.length >= 8); for (let l = 1; l <= 12; l++) assert.ok(G.levelConfig(l, du).pool.length >= 3);
+  G.setGrid(5, 5);
 });
+test('gợi ý màu và hình giảm dần, thuốc nhớ tốt mất gợi ý trước', () => {
+  for (const l of [1, 2, 3]) assert.equal(G.levelConfig(l, kho).trang.size, 0);
+  const tiLe = (l) => { const c = G.levelConfig(l, kho); return c.trang.size / c.pool.reduce((a, g) => a + g.drugs.length, 0); };
+  assert.ok(tiLe(4) > 0 && tiLe(4) < .3); assert.ok(tiLe(8) > tiLe(4)); assert.ok(tiLe(14) > tiLe(8)); assert.ok(tiLe(19) > tiLe(14)); assert.equal(tiLe(24), 1);
+  const nho = {}, c = G.levelConfig(9, kho, undefined, (d) => (nho[d.id] ??= Math.random()));
+  for (const g of c.pool) { const t = g.drugs.filter((d) => c.trang.has(d.id)), m = g.drugs.filter((d) => !c.trang.has(d.id)); for (const a of t) for (const b of m) assert.ok(nho[a.id] >= nho[b.id]); }
+});
+test('viên nổ: ghép bốn thì được một viên, nổ vùng 3×3 và nổ dây chuyền', () => {
+  G.setGrid(3, 5); const o = (g, sp = null) => ({ group: g, drug: { ten: g }, sp });
+  const b = [[o('A'), o('A'), o('A'), o('A'), o('B')], [o('B'), o('C'), o('B'), o('C'), o('B')], [o('C'), o('B'), o('C'), o('B'), o('C')]], p = G.planMatches(b, { r: 0, c: 1 });
+  assert.equal(p.clear.size, 4); assert.deepEqual(p.creates.map((x) => [x.r, x.c, x.sp]), [[0, 1, 'no']]);
+  b[1][1].sp = 'no'; assert.equal(G.triggerSpecial(b, 1, 1).size, 9); b[1][2].sp = 'no'; assert.equal(G.triggerSpecial(b, 1, 1).size, 12); assert.equal(G.triggerSpecial(b, 0, 0), null); G.setGrid(5, 5);
+});
+test('nhóm nào cũng có hình riêng', () => { const h = NHOM.map((n) => hinh(n.name, 24)); assert.equal(new Set(h).size, NHOM.length); });
 test('Pharma Sort: năm tủ, số lượt dư, cứ ba màn có một màn băng chuyền', () => {
   for (let l = 1; l <= 40; l++) for (const k of [kho, G.buildGroups()]) {
-    const c = sortLevelConfig(l, k); assert.equal(c.lanes.length, 5, 'màn ' + l); motDapAn(c.lanes); assert.ok(c.moves >= c.target + 5); assert.equal(c.kieu, l % 3 ? 'quay' : 'bang'); assert.equal(cardOfGroup(c.lanes[0]).group, c.lanes[0].name);
+    const c = sortLevelConfig(l, k); assert.equal(c.lanes.length, 5, 'màn ' + l); assert.equal(new Set(c.lanes.map((g) => g.hex)).size, 5, 'trùng màu ở màn ' + l); motDapAn(c.lanes); assert.ok(c.moves >= c.target + 5); assert.equal(c.kieu, l % 3 ? 'quay' : 'bang'); assert.equal(cardOfGroup(c.lanes[0]).group, c.lanes[0].name);
   }
 });
 test('chỉ ghi nhầm khi hộp rơi vào cạnh một cặp khác nhóm', () => {

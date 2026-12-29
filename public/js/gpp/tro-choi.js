@@ -2,9 +2,10 @@
 // Phần dùng chung của Pharma Crush và Pharma Sort: tải kho thuốc, vẽ hộp, sổ tay sưu tập, câu đố, bản đồ màn.
 // Tiến độ học (thuốc đã thuộc, thuốc hay nhầm) lưu ngay trên máy người học, hai trò chơi dùng chung.
 // =====================================================================
-import { taoKho, NHOM } from './kho.js?v=gpp1229e';
-import { buildGroups } from './crush.js?v=gpp1229e';
-import { drugArt, groupIcon } from './artwork.js?v=gpp1229e';
+import { taoKho, NHOM } from './kho.js?v=gpp1229f';
+import { buildGroups } from './crush.js?v=gpp1229f';
+import { drugArt } from './artwork.js?v=gpp1229f';
+import { vienNho } from './vien.js?v=gpp1229f';
 
 export const $ = (id) => document.getElementById(id);
 export const cho = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,7 +32,7 @@ export function ganIcon(goc = document) { goc.querySelectorAll('[data-ic]').forE
 /** Danh mục thật của Nhà thuốc thực hành; không tải được thì dùng danh mục nhỏ đi kèm để vẫn chơi được. */
 export async function taiKho() {
   try {
-    const [dm, ds] = await Promise.all([fetch('/api/content/tu-thuoc-catalog').then((r) => r.json()), import('./ds.js?v=gpp1229e').then((m) => m.default)]);
+    const [dm, ds] = await Promise.all([fetch('/api/content/tu-thuoc-catalog').then((r) => r.json()), import('./ds.js?v=gpp1229f').then((m) => m.default)]);
     const kho = taoKho(dm.items || [], ds);
     if (kho.length >= 8) return kho;
   } catch (e) { console.warn('[pharma] chưa tải được danh mục, dùng danh mục dự phòng', e); }
@@ -76,8 +77,8 @@ export function choNgat(t) {
   return tot;
 }
 /** Xếp tên thuốc vào ô w×h: chọn cách xuống dòng cho chữ to nhất. Không bao giờ cắt cụt tên thuốc. */
-export function xepChu(ten, w, h, max = 15) {
-  const k = ten + '|' + w + '|' + h + '|' + max; if (nho.has(k)) return nho.get(k);
+export function xepChu(ten, w, h, max = 15, ngat = 9.4) {
+  const k = [ten, w, h, max, ngat].join('|'); if (nho.has(k)) return nho.get(k);
   const tu = []; for (const t of ten.split(' ')) { if (t === '+' && tu.length) tu[tu.length - 1] += ' +'; else tu.push(t); }
   const thu = (ds) => {
     let tot = { px: 0, html: '', n: 9 };
@@ -91,16 +92,16 @@ export function xepChu(ten, w, h, max = 15) {
     return tot;
   };
   let r = thu(tu);
-  if (r.px < 9.4) {                                               // từ dài quá thì ngắt từ dài nhất sau một nguyên âm gần giữa, có gạch nối
+  if (r.px < ngat) {                                               // từ dài quá thì ngắt từ dài nhất sau một nguyên âm gần giữa, có gạch nối
     const i = tu.reduce((a, t, j) => t.length > tu[a].length ? j : a, 0), t = tu[i], g = choNgat(t.replace(' +', ''));
     if (t.length > 9) { const r2 = thu([...tu.slice(0, i), t.slice(0, g) + '-', '\u200b' + t.slice(g), ...tu.slice(i + 1)]); if (r2.px > r.px * 1.15) r = r2; }
   }
   r.px = Math.floor(r.px * 10) / 10; nho.set(k, r); return r;
 }
 /** Ruột một ô: hộp thuốc đứng trên kệ, nhãn tên ở gờ kệ. */
-export function ruotHop(d, w, h, { hex = '#94a3b8', to = false, bieuTuong = '' } = {}) {
+export function ruotHop(d, w, h, { hex = '#94a3b8', to = false } = {}) {
   const hn = Math.round(Math.max(27, Math.min(46, h * (to ? .4 : .33)))), c = xepChu(d.ten, w - (w < 95 ? 7 : 10), hn - 5, w < 78 ? 12 : w < 95 ? 13.5 : to ? 17 : 15), rx = (d.keDon || '').startsWith('ETC');
-  return `<div class="anh" style="height:${h - hn - 2}px">${anh(d, hex)}</div>${bieuTuong}<i class="don ${rx ? 'rx' : ''}">${rx ? 'Rx' : 'OTC'}</i>
+  return `<div class="anh" style="height:${h - hn - 2}px">${anh(d, hex)}</div><i class="don ${rx ? 'rx' : ''}">${rx ? 'Rx' : 'OTC'}</i>
     <div class="nhan" style="height:${hn}px;font-size:${c.px}px;--m:${hex}"><span>${c.html}</span></div>`;
 }
 export const dongThuoc = (d, them = '') => `<div class="dt" style="--m:${mauNhom(d.nhom)}"><i>${anh(d)}</i><p><b>${TR(d.ten)}</b>${d.bd ? `<small>${TR(d.bd)}</small>` : ''}${them}</p></div>`;
@@ -154,7 +155,7 @@ export function doNhanh(nhom, thuong, dauDe = 'Đố nhanh') {
     const q = cauDo(nhom); let kq = null;
     const h = moHop(`<h2>${dauDe}</h2><p class="phu">Đúng được thêm ${thuong}.</p>
       ${q.kieu === 'nhom' ? `<div class="do-thuoc">${anh(q.thuoc)}<b>${TR(q.thuoc.ten)}</b><small>${TR(q.thuoc.bd || '')}</small></div><p class="hoi">Thuốc này thuộc nhóm nào?</p>
-        <div class="do-nhom">${q.chon.map((c) => `<button data-m="${TR(c.ma)}">${groupIcon(c.ma, c.nhom.hex, 26)}<span>${gon(c.ma)}</span></button>`).join('')}</div>`
+        <div class="do-nhom">${q.chon.map((c) => `<button data-m="${TR(c.ma)}">${vienNho(c.ma, 34)}<span>${gon(c.ma)}</span></button>`).join('')}</div>`
       : `<p class="hoi">Hộp nào thuộc nhóm <b style="color:${q.nhom.hex}">${gon(q.nhom.name)}</b>?</p>
         <div class="do-hop">${q.chon.map((c) => `<button data-m="${TR(c.ma)}"><i>${anh(c.thuoc)}</i><b>${TR(c.thuoc.ten)}</b></button>`).join('')}</div>`}
       <div class="do-kq" id="doKq"></div>`, { dong: () => xong(kq) });
@@ -175,7 +176,7 @@ export function moSoTay(kho, dauTien, dong) {
   const [a, n] = demThuoc(kho);
   const h = moHop(`<div class="st-dau"><h2>Sổ tay thuốc</h2><p>Đã thuộc <b>${a}</b>/${n}</p><i class="thanh"><u style="width:${a / n * 100}%"></u></i></div>
     <div class="st"><div class="st-nhom">${nham.length ? `<button data-g="nham"><em>${ic('do', 20)}</em><span>Hay nhầm</span><small>${nham.length}</small></button>` : ''}
-      ${kho.map((g) => `<button data-g="${TR(g.name)}">${groupIcon(g.name, g.hex, 22)}<span>${g.gon || g.name}</span><small>${g.drugs.filter((d) => daThuoc(d)).length}/${g.drugs.length}</small></button>`).join('')}</div>
+      ${kho.map((g) => `<button data-g="${TR(g.name)}">${vienNho(g.name, 26)}<span>${g.gon || g.name}</span><small>${g.drugs.filter((d) => daThuoc(d)).length}/${g.drugs.length}</small></button>`).join('')}</div>
       <div class="st-ke"><p class="st-ta" id="stTa"></p><div class="st-hop" id="stHop"></div></div></div>`, { rong: true, dong });
   const ve = (k) => {
     h.querySelectorAll('[data-g]').forEach((b) => b.classList.toggle('on', b.dataset.g === k));
@@ -196,7 +197,7 @@ export function moBanDo({ max, sao, dangChoi, nhan, vao, mo, dong }) {
   for (let l = 1; l <= n; l++) { const o = l <= max;
     s += `<button data-l="${l}" class="${o ? '' : 'kin'} ${l === dangChoi ? 'day' : ''} ${nhan(l) ? 'thach' : ''}"><b>${o ? l : ic('khoa', 18)}</b><small>${o ? (sao ? '<i>' + '★'.repeat(sao[l] || 0) + '</i>' + '★'.repeat(3 - (sao[l] || 0)) : l < max ? 'đã qua' : 'mới') : 'Màn ' + l}</small>${nhan(l) ? `<em>${nhan(l)}</em>` : ''}${l === MAN_KHOA ? `<u title="Qua màn này nhận chìa khoá nhà thuốc">${ic('chia', 16)}</u>` : ''}</button>`; }
   const h = moHop(`<h2>Bản đồ màn</h2><p class="phu">Qua màn ${MAN_KHOA} nhận chìa khoá nhà thuốc. Màn còn khoá mở được bằng mật khẩu của giảng viên.</p>${dong ? '' : `<div class="bd-nut"><button data-t="btnBook">${ic('so')}Sổ tay</button><button data-t="btnSound">${$('btnSound').innerHTML}Âm thanh</button>${$('sgf-fab') ? `<button data-t="sgf-fab">${ic('thu')}Góp ý</button>` : ''}</div>`}<div class="bd">${s}</div>`, { rong: true, dong });
-  h.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {                 // điện thoại: ba nút này không nằm trên màn chơi
+  h.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => {
     if (b.dataset.t !== 'btnSound') dongHop(); $(b.dataset.t).click(); if (b.dataset.t === 'btnSound') b.innerHTML = $('btnSound').innerHTML + 'Âm thanh'; });
   h.querySelectorAll('[data-l]').forEach((b) => b.onclick = () => { const l = +b.dataset.l; if (l > max) return hoiMatKhau(l, mo, dong); khiDong = null; dongHop(); vao(l); });
 }
@@ -218,7 +219,7 @@ function hoiMatKhau(l, mo, dong) {
 export function ketMan({ thang, level, sao, diem, dong1, nham, moi, coChia, tiep, banDo, khac }) {
   const xem = [...new Map(nham.map((d) => [d.id, d])).values()].slice(0, 6), moiThat = moi.filter((d) => !nham.some((x) => x.id === d.id)), dsMoi = moiThat.slice(0, 6);
   const h = moHop(`<div class="kq-sao">${[0, 1, 2].map((i) => `<i class="${i < sao ? 'on' : ''}" style="animation-delay:${i * .13}s">${ic('sao', 46)}</i>`).join('')}</div>
-    <h2>${thang ? 'Xong màn ' + level : 'Hết lượt'}</h2><p class="phu">${dong1} Điểm <b>${so(diem)}</b>.</p>
+    <h2>${thang ? 'Xong màn ' + level : 'Hết lượt'}</h2><p class="phu">${dong1}${diem == null ? '' : ` Điểm <b>${so(diem)}</b>.`}</p>
     ${coChia ? `<div class="chia">${ic('chia', 30)}<p><b>Bạn đã có chìa khoá nhà thuốc.</b> Về cửa nhà thuốc và bấm vào cánh cửa để vào trong.</p><a class="to" href="/nhathuocthuchanh">Tới cửa nhà thuốc</a></div>` : ''}
     ${xem.length ? `<h3>Xem lại</h3><div class="kq-ds">${xem.map((d) => dongThuoc(d, `<em>${gon(d.nhom)}</em>`)).join('')}</div>` : ''}
     ${dsMoi.length ? `<h3>Vừa thuộc thêm ${moiThat.length} thuốc</h3><div class="kq-ds">${dsMoi.map((d) => dongThuoc(d, `<em>${gon(d.nhom)}</em>`)).join('')}</div>` : ''}
