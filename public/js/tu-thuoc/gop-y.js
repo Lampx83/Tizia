@@ -58,16 +58,33 @@
     try{ const r = await fetch('/api/tt/feedback/mine?sessionId=' + encodeURIComponent(sid), { credentials: 'same-origin', cache: 'no-store' }); return r.ok ? (await r.json()).rows || [] : []; }catch(e){ return []; }
   }
   function cham(n){ const b = document.getElementById('gyFab'); if(b){ b.classList.toggle('co-tin', n > 0); b.setAttribute('aria-label', n ? `Góp ý: có ${n} trả lời mới` : 'Góp ý cho mô phỏng nhà thuốc'); } }
+  // Chấm đỏ trên nút quá kín, nhiều bạn vào lại vẫn chưa đọc trả lời (29/12/2026) → thêm bong bóng cạnh nút.
+  // Đóng rồi thì thôi trong tab này: trang tải lại mỗi lần mở tủ, không hiện lại mãi.
+  const TIN_KEY = 'gyTinDaDong';
+  function boTin(){ document.getElementById('gyTin')?.remove(); }
+  function baoTin(rows){
+    const moi = rows.filter(x => x.moi && x.reply); boTin(); if(!moi.length) return;
+    const ma = moi.map(x => x.id).join(',');
+    try{ if(sessionStorage.getItem(TIN_KEY) === ma) return; }catch(e){}
+    const t = document.createElement('div'); t.id = 'gyTin'; t.className = 'gy-tin'; t.setAttribute('role', 'status');
+    t.innerHTML = `<button type="button" class="gy-tin-x" aria-label="Đóng thông báo">✕</button><button type="button" class="gy-tin-m">${moi.length > 1 ? moi.length + ' góp ý' : 'Góp ý của bạn'} đã có trả lời</button>`;
+    t.querySelector('.gy-tin-m').addEventListener('click', e => { e.stopPropagation(); open(); });
+    t.querySelector('.gy-tin-x').addEventListener('click', e => { e.stopPropagation(); try{ sessionStorage.setItem(TIN_KEY, ma); }catch(_){} boTin(); });
+    document.body.appendChild(t); const b = document.getElementById('gyFab'); if(b) place(b);
+  }
   async function veCuaToi(el){
     const rows = await cuaToi(); if(!rows.length || !el.isConnected) return;
     const moi = rows.filter(x => x.moi).length;
     el.innerHTML = `<details class="gy-mine"${moi ? ' open' : ''}><summary>Góp ý của bạn (${rows.length})${moi ? ` <b>${moi} trả lời mới</b>` : ''}</summary>${rows.map(x => `<div class="gy-row${x.moi ? ' moi' : ''}">
       <span class="gy-st st-${H(x.status)}">${H(x.label)}</span> <small>${new Date(x.t).toLocaleDateString('vi-VN')}</small><p>${H(x.message)}</p>${x.reply ? `<p class="gy-rep">${H(x.reply)}</p>` : ''}</div>`).join('')}</details>`;
-    if(moi){ cham(0); fetch('/api/tt/feedback/seen', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sidNow() }) }).catch(() => {}); }
+    if(moi){
+      const o = el.closest('.qm-body'), ta = o && o.querySelector('textarea');
+      if(ta && !ta.value){ ta.blur(); o.scrollTop = 0; }
+      cham(0); fetch('/api/tt/feedback/seen', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sidNow() }) }).catch(() => {}); }
   }
 
   function open(){
-    document.getElementById('gyOv')?.remove();
+    document.getElementById('gyOv')?.remove(); boTin();
     const ov = document.createElement('div'); ov.id = 'gyOv'; ov.className = 'quy-ov';
     const cur = doingMission();
     ov.innerHTML = `<div class="quy-modal gy-modal" role="dialog" aria-modal="true" aria-labelledby="gyT">
@@ -93,7 +110,8 @@
     ov.querySelector('.qm-x').addEventListener('click', close);
     const ta = ov.querySelector('#gyMsg'), err = ov.querySelector('#gyErr');
     ta.addEventListener('input', () => { ov.querySelector('#gyN').textContent = ta.value.length + '/2000'; err.textContent = ''; });
-    setTimeout(() => ta.focus(), 50);
+    // có trả lời mới thì để người học đọc đã: đặt con trỏ vào ô nhập làm hộp cuộn xuống, trả lời trôi mất
+    setTimeout(() => { if(!document.getElementById('gyFab')?.classList.contains('co-tin') && !ov.querySelector('.gy-row.moi')) ta.focus({ preventScroll: true }); }, 50);
     const pics = [];   // { data: dataURL jpeg đã nén }
     const imgsEl = ov.querySelector('#gyImgs'), addL = ov.querySelector('#gyAddL'), fileIn = ov.querySelector('#gyFile');
     const drawPics = () => {
@@ -146,6 +164,8 @@
     const f = document.getElementById('edututor-fab'), r = f && f.getBoundingClientRect();
     if(r && r.width){ b.style.right = Math.max(4, innerWidth - r.right) + 'px'; b.style.bottom = Math.max(8, innerHeight - r.top + 10) + 'px'; }
     else { b.style.right = '12px'; b.style.bottom = '136px'; }
+    const t = document.getElementById('gyTin'), k = t && (innerWidth <= 560 && r && r.width ? r : b.getBoundingClientRect());   // điện thoại: nằm cạnh nút Trợ lý AI, chỗ cạnh nút Góp ý là nút Hướng dẫn, Tiến độ
+    if(k && k.width){ t.style.right = Math.max(8, innerWidth - k.left + 10) + 'px'; t.style.bottom = Math.max(8, innerHeight - k.bottom) + 'px'; }
   }
   function mount(){
     if(document.getElementById('gyFab')) return;
@@ -161,6 +181,6 @@
   }
   mount();
   // chờ có phiên rồi hỏi một lần xem có trả lời mới không
-  let cho = 0; const doi = setInterval(async () => { if(sidNow()){ clearInterval(doi); cham((await cuaToi()).filter(x => x.moi).length); } else if(++cho > 150) clearInterval(doi); }, 2000);
+  let cho = 0; const doi = setInterval(async () => { if(sidNow()){ clearInterval(doi); const rows = await cuaToi(); cham(rows.filter(x => x.moi).length); baoTin(rows); } else if(++cho > 150) clearInterval(doi); }, 2000);
   window.TT_GOPY = { open };
 })();
