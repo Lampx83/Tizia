@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { tuHaDoNet } from './do-net.js?v=1';
 
 export const { PI, sin, cos, tan, atan2, sqrt, abs, min, max, round, floor, ceil, hypot, exp } = Math;
 export const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => min(b, max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
@@ -25,7 +26,7 @@ export async function createLab(root, id, data, cb = {}) {
   const on = (t, e, f, o) => { t.addEventListener(e, f, o); offs.push(() => t.removeEventListener(e, f, o)); };
 
   const L = {
-    THREE, scene, cam, ctl, R, v, data: data || {}, calm, root, on,
+    THREE, scene, cam, ctl, R, v, data: data || {}, calm, root, on, don: (f) => { offs.push(f); },
     /** Nền và ánh sáng: 'sang' phòng thí nghiệm, 'toi' vũ trụ hoặc phòng tối, 'troi' ngoài trời. */
     stage(kind = 'sang', { floor: fl = 0, size = 3, color } = {}) {
       const bg = color || { sang: '#e6edf0', toi: '#0c121c', troi: '#cfe6f2' }[kind]; scene.background = new THREE.Color(bg); root.dataset.tone = kind === 'toi' ? 'toi' : 'sang'; scene.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(R), 0.04).texture;
@@ -76,10 +77,11 @@ export async function createLab(root, id, data, cb = {}) {
   const ray = new THREE.Raycaster(), mp = new THREE.Vector2(); let dn = null; const hits = (e) => { const b = R.domElement.getBoundingClientRect(); mp.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(mp, cam); return ray.intersectObjects(def.picks?.() || [], true); }; L.ray = ray;
   const own = (o) => { while (o && o.userData.id === undefined) o = o.parent; return o; };
   on(R.domElement, 'pointerdown', (e) => { dn = [e.clientX, e.clientY]; }); on(R.domElement, 'pointerup', (e) => { if (!dn || hypot(e.clientX - dn[0], e.clientY - dn[1]) > 8 || !def.pick) return; const h = hits(e)[0]; def.pick(h ? own(h.object) : null, h); goals(); }); on(R.domElement, 'pointermove', (e) => { if (e.pointerType === 'touch' || e.buttons || !def.picks) return; const h = hits(e)[0], o = h && own(h.object); R.domElement.style.cursor = o ? 'pointer' : 'grab'; def.hover?.(o); });
+  const net = tuHaDoNet(R.getPixelRatio()); L.net = net;   // máy chậm thì tự giảm độ nét, giữ thao tác mượt
   let raf = 0, last = 0, T = 0, seen = true, acc = 0; const io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; }); io.observe(view);
-  const frame = (ms) => { raf = requestAnimationFrame(frame); if (!seen || document.hidden) return; const dt = min(0.05, (ms - last) / 1000 || 0); last = ms; L.advance(dt); };
+  const frame = (ms) => { raf = requestAnimationFrame(frame); if (!seen || document.hidden) { last = 0; return; } if (last) { const n = net.buoc(ms - last); if (n) { R.setPixelRatio(n); def.resize?.(view.clientWidth, view.clientHeight); } } const dt = last ? min(0.05, (ms - last) / 1000 || 0) : 0; last = ms; L.advance(dt); };
   L.advance = (dt) => { T += dt; def.tick?.(dt, T); acc += dt; if (acc > 0.12) { acc = 0; read(); goals(); } if (ctl.enabled) ctl.update(); def.render ? def.render() : R.render(scene, cam); };
   L.dau?.(); L.advance(0); read(); raf = requestAnimationFrame(frame); window.__lab = L;
-  L.dispose = () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); clearTimeout(say); clearTimeout(gw); offs.forEach((f) => f()); def.dispose?.(); try { speechSynthesis.cancel(); } catch { /* không có giọng đọc */ } scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose(); }); }); ctl.dispose(); R.dispose(); root.replaceChildren(); };
+  L.dispose = () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); clearTimeout(say); clearTimeout(gw); offs.forEach((f) => f()); def.dispose?.(); try { speechSynthesis.cancel(); } catch { /* không có giọng đọc */ } scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { for (const q in m) m[q]?.isTexture && m[q].dispose(); m.dispose(); }); }); scene.environment?.dispose(); ctl.dispose(); R.dispose(); root.replaceChildren(); };
   return L;
 }

@@ -142,3 +142,35 @@
   .tn-root:not([data-dock='nho']) .tn-cell span { display: block; font-size: 12px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tn-root:not([data-dock='nho']) .tn-cell b { font-size: 15px; line-height: 1.25; white-space: nowrap; }
 }
+
+/* Ngăn gập "Công thức" và "Bảng đo" của Lab Vật lý đại cương */
+.tn-ngan { border-top: 1px solid var(--line); scroll-margin-top: 0; }
+.tn-ngan[hidden] { display: none; }
+.tn-ngan + .tn-ngan { margin-top: -16px; }
+.tn-ngan summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 15.5px; font-weight: 650; cursor: pointer; list-style: none; touch-action: manipulation; }
+.tn-ngan summary::-webkit-details-marker { display: none; }
+.tn-ngan summary::after { content: ''; width: 9px; height: 9px; margin: 0 5px 4px 0; border: solid var(--tn); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .2s; }
+.tn-ngan[open] summary::after { transform: rotate(-135deg); margin-bottom: -5px; }
+.tn-ngan summary:focus-visible { outline: 3px solid #f0a92e; outline-offset: -2px; }
+.tn-ngan[open] { padding-bottom: 14px; }
+.tn-ct { padding: 2px 0 14px; }
+.tn-ct[hidden] { display: none; }
+.tn-ct > b { display: block; font-size: 14px; font-weight: 600; }
+.tn-ct p, .tn-huong, .tn-kq, .tn-chu { margin: 4px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--soft); }
+.tn-mt { overflow-x: auto; overflow-y: hidden; padding: 5px 0 3px; font-size: 17px; }
+.tn-mt math { margin: 0; padding: 3px 0 7px; text-align: left; width: max-content; }
+.tn-thay { font-size: 15px; color: var(--tn); font-variant-numeric: tabular-nums; padding-top: 0; }
+.tn-huong { margin: 10px 0 8px; font-size: 14px; color: inherit; }
+.tn-dothi { width: 100%; display: block; }
+.tn-kq { font-size: 14px; color: inherit; margin-bottom: 10px; }
+.tn-nut { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; }
+.tn-nut .tn-btn { padding: 7px 10px; }
+.tn-nut .tn-btn:disabled { opacity: .45; cursor: default; }
+.tn-bang { max-height: 190px; overflow: auto; margin-top: 10px; }
+.tn-bang table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.tn-bang :is(th, td) { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+.tn-bang :is(th, td):first-child { text-align: left; }
+.tn-bang th { font-weight: 600; color: var(--soft); }
+.tn-bang .khac { opacity: .42; }
+@media (max-width: 820px) { .tn-ngan + .tn-ngan { margin-top: -12px; } }
+@media (prefers-reduced-motion: reduce) { .tn-ngan summary::after { transition: none; } }
