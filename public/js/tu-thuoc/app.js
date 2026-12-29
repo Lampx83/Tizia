@@ -2566,7 +2566,7 @@ function m2Sync(){
   document.body.classList.toggle('m2-enter', x.step === 'inbox');
   let crate = document.getElementById('m2CrateMap');
   const m3 = getM3State(); const m3crate = m3CrateStep(m3.step);
-  const at = m3crate ? [175, 268] : (x.step === 'inbox' || x.step === 'packaging' || x.step === 'quality' || x.step === 'price' || x.step === 'ledger') ? [175, 268] : (x.step === 'toProcess' || x.step === 'mail') ? [160, 402] : null;
+  const at = m3crate || ['inbox','packaging','quality','price','ledger'].includes(x.step) ? [175, 402] : (x.step === 'toProcess' || x.step === 'mail') ? [175, 268] : null;
   if(at && typeof pMap !== 'undefined' && pMap){
     if(!crate){
       crate = document.createElement('button'); crate.type = 'button'; crate.id = 'm2CrateMap'; crate.className = 'm2-crate-map'; crate.textContent = '📦';
