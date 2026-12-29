@@ -4,7 +4,7 @@ import express from 'express';
 import { llmGenerate, llmGenerateStream, openaiGenerate, openaiGenerateStream, isOpenAIConfigured } from './ai.js';
 import { SCENARIOS } from '../public/js/pharmacy/scenarios.js';
 import { computeScore } from '../public/js/pharmacy/score.js';
-import { daSuaHoSo, dungCoDinh, laySo, systemBenhNhan } from './pharmacy-prompts.js';
+import { HE_PHAN_MUC, MOT_LAN_HOI, chiChao, conSoGoc, daNoiMotLan, daSuaHoSo, docMotLan, docSoat, dungCoDinh, gachMuc, layHoSo, laySo, phanMucHoi, soatLuotHoi, systemBenhNhan } from './pharmacy-prompts.js';
 import { EMPATHY_RE, REASON_RE, REASSURE_RE, updateMoodState } from './pharmacy-mood.js';
 
 const sessions = new Map();
@@ -43,15 +43,43 @@ _sweep.unref?.();
 // Build conversation prompt for the LLM. Matches the OpenAI persona pattern used in
 // upstream src/lib/llm/openai.ts but uses a single prompt string (wrapped as one user message) for our local model.
 // daSua: hồ sơ do giảng viên viết lại có quy tắc cần nhớ cả buổi (đã trấn an chưa, đã hỏi đủ chưa) nên gửi trọn hội thoại.
-function buildPrompt(history, userMessage, daSua = false) {
+function buildPrompt(history, userMessage, daSua = false, soat = '') {
   const lines = [];
   for (const m of daSua ? history.slice(0, -1).slice(-80) : history.slice(-12)) {
     if (m.role === 'user') lines.push(`Dược sĩ: ${m.content}`);
     else if (m.role === 'npc') lines.push(`NPC: ${m.content}`);
   }
   lines.push(`Dược sĩ: ${userMessage}`);
+  if (soat) lines.push(`\n(Ghi chú riêng cho người đóng vai ở lượt này, phải làm theo, không đọc ra:\n${soat})\n`);
   lines.push(`NPC:`);
   return lines.join('\n');
+}
+
+/** Hồ sơ do giảng viên viết thường có điều kiện trải dài cả buổi (đã đồng cảm chưa, đã hỏi đủ chưa). Mô hình trả lời ngay thì hay bỏ sót,
+ *  nên trước mỗi lượt cho nó tự soát rồi mới nói. Phần đầu prompt giống hệt lượt trả lời nên máy AI dùng lại được bộ nhớ đệm. Hỏng thì bỏ qua. */
+const NHO = new WeakMap();      // danh sách tin của phiên → { yen: đang yên tâm chưa, con: các mục dược sĩ chưa hỏi }
+const MOT_LAN = new Map();      // hồ sơ → lời thoại chỉ nói một lần và điều kiện của nó
+async function timMotLan(gen, system, hoSo) {
+  if (!MOT_LAN.has(hoSo)) {
+    if (MOT_LAN.size > 40) MOT_LAN.clear();
+    MOT_LAN.set(hoSo, docMotLan(await gen({ prompt: MOT_LAN_HOI, system, temperature: 0, maxTokens: 140 }), hoSo));
+  }
+  return MOT_LAN.get(hoSo);
+}
+async function soatLuot(gen, scenario, history, userMessage, system, nhap) {
+  if (!daSuaHoSo(scenario.id, nhap)) return '';
+  try {
+    const cua = (vai) => history.filter((m) => m.role === vai).map((m) => m.content).join(' . ');
+    const motLan = await timMotLan(gen, system, layHoSo(scenario.id, nhap)), daNoi = cua('npc'), nho = NHO.get(history) || { yen: false, con: motLan?.muc || [] };
+    // Mỗi từ mô hình viết ra đều bắt sinh viên chờ, nên chỉ hỏi điều chưa biết.
+    const chao = !daNoi && chiChao(userMessage), hoi = (o) => gen({ temperature: 0, maxTokens: 40, ...o });
+    const con = chao || !nho.con.length || daNoiMotLan(motLan, daNoi) ? nho.con
+      : gachMuc(await hoi({ prompt: phanMucHoi(userMessage, nho.con, buildPrompt(history, '', true).split('\n').slice(-4, -2).join('\n')), system: HE_PHAN_MUC }), nho.con);
+    const r = chao || nho.yen ? '' : await hoi({ prompt: buildPrompt(history, userMessage, true).replace(/NPC:$/, () => soatLuotHoi(userMessage, motLan)), system });
+    const kq = docSoat(r, { daNoi, dsNoi: cua('user'), cau: userMessage, daYen: nho.yen, motLan, con });
+    NHO.set(history, kq);
+    return kq.dan;
+  } catch (e) { console.error('[pharmacy] bước soát lượt lỗi, bỏ qua:', e.message); return ''; }
 }
 
 // Các route chat không cần đăng nhập: GPT tốn tiền nên phải bật rõ ràng bằng env; câu người học được cắt độ dài.
@@ -116,24 +144,25 @@ function trimReply(s, maxSentences = 2, maxChars = 200) {
 // trước, tiện sửa luôn khi refactor cho việc chọn mô hình).
 function npcGenConfig(scenario, userMessage, nhap) {
   const isPro = scenario.npcKind === 'professional';
+  const vietLai = (k) => !isPro && daSuaHoSo(scenario.id, nhap) && conSoGoc(k, nhap);   // hồ sơ viết lại có thể đòi trả lời kèm lời than lo: 2 câu là cắt mất
   const teachBack = !isPro && /(nhắc lại|nói lại|lặp lại|kể lại)/i.test(userMessage);
   return {
     isPro,
     teachBack,
     system: isPro ? (scenario.npcPersona || '') + PROFESSIONAL_RULES : systemBenhNhan(scenario.id, teachBack, nhap),
     temperature: isPro ? 0.55 : laySo('bn.temperature', nhap),
-    maxSent: isPro ? 3 : Math.max(laySo('bn.so_cau', nhap), teachBack ? 3 : 1),
-    maxCh: isPro ? 300 : Math.max(laySo('bn.so_ky_tu', nhap), teachBack ? 330 : 1),
-    maxTokens: isPro ? 200 : Math.max(laySo('bn.max_tokens', nhap), teachBack ? 200 : 1)
+    maxSent: isPro ? 3 : Math.max(laySo('bn.so_cau', nhap), vietLai('bn.so_cau') ? 4 : teachBack ? 3 : 1),
+    maxCh: isPro ? 300 : Math.max(laySo('bn.so_ky_tu', nhap), vietLai('bn.so_ky_tu') || teachBack ? 330 : 1),
+    maxTokens: isPro ? 200 : Math.max(laySo('bn.max_tokens', nhap), vietLai('bn.max_tokens') || teachBack ? 200 : 1)
   };
 }
 
 // useGpt=true → gọi OpenAI (GPT) thay Qwen (vLLM nội bộ); caller đã tự kiểm isOpenAIConfigured().
 async function npcReply(scenario, history, userMessage, useGpt = false, nhap = null) {
-  const prompt = buildPrompt(history, userMessage, daSuaHoSo(scenario.id, nhap));
   const cfg = npcGenConfig(scenario, userMessage, nhap);
   try {
     const gen = useGpt ? openaiGenerate : llmGenerate;
+    const prompt = buildPrompt(history, userMessage, daSuaHoSo(scenario.id, nhap), await soatLuot(gen, scenario, history, userMessage, cfg.system, nhap));
     const reply = await gen({
       prompt,
       system: cfg.system,
@@ -762,8 +791,9 @@ export function attachPharmacy(r) {
     try {
       let started = false, pending = '', emitted = '';
       const streamFn = useGpt ? openaiGenerateStream : llmGenerateStream;
+      const soat = await soatLuot(useGpt ? openaiGenerate : llmGenerate, scenario, s.messages, text, cfg.system, NHAP.get(s));
       const full = await streamFn({
-        prompt: buildPrompt(s.messages, text, daSuaHoSo(scenario.id, NHAP.get(s))),
+        prompt: buildPrompt(s.messages, text, daSuaHoSo(scenario.id, NHAP.get(s)), soat),
         system: cfg.system,
         temperature: cfg.temperature,
         maxTokens: cfg.maxTokens,

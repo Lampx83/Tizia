@@ -242,6 +242,8 @@ export function promptCo(moduleId, messages, actions, nhap) {
   return dien(lay('cd.co.khuon', nhap), { ...d, hoi_thoai: d.hoi_thoai || '(không có)', nhat_ky_thao_tac_3d: d.nhat_ky_thao_tac_3d || '(không có)' });
 }
 export const danhSachCo = (nhap) => loiCo(lay('cd.co.khuon', nhap)).map((x) => x.text);
+/** Thông số giảng viên chưa đụng tới (vẫn là số gốc), nên hệ thống được nới cho hợp hồ sơ đã viết lại; đã sửa thì phải theo số của giảng viên. */
+export const conSoGoc = (k, nhap) => laySo(k, nhap) === Number(MUC[k].goc);
 /** Giảng viên đã viết lại hồ sơ của tình huống này (bản nháp hoặc bản đang dùng) hay chưa. */
 export const daSuaHoSo = (moduleId, nhap) => Object.hasOwn(MUC, 'bn.hoso.' + moduleId) && layHoSo(moduleId, nhap).trim() !== MUC['bn.hoso.' + moduleId].goc.trim();
 /** Câu viết sẵn soạn theo hồ sơ GỐC, nên hồ sơ đã viết lại thì không dùng nữa: nếu giữ, bệnh nhân vẫn nói theo prompt cũ. */
@@ -255,10 +257,55 @@ const LUAT_GON = `GIỚI HẠN VAI (BẮT BUỘC):
 - Dữ kiện y khoa không có trong hồ sơ thì nói không nhớ hoặc không để ý, không bịa.
 - Chỉ dùng tiếng Việt có dấu, lời nói đời thường, thường 1 đến 2 câu. Không markdown, không gạch đầu dòng, không ghi tên vai ở đầu câu.`;
 const UU_TIEN = 'HỒ SƠ TÌNH HUỐNG do giảng viên soạn. Chỗ nào khác với các quy tắc ở trên thì LÀM THEO HỒ SƠ này:';
-const TRUOC_KHI_DAP = `TRƯỚC KHI ĐÁP mỗi lượt, đọc lại toàn bộ hội thoại và tự kiểm (không nói ra):
-1. Hồ sơ có quy định thái độ hay lời nói phụ thuộc vào việc dược sĩ ĐÃ hoặc CHƯA làm gì từ đầu buổi không (đồng cảm, trấn an, giải thích, hỏi đủ thông tin)? Nếu lượt này chạm đúng điều kiện đó thì PHẢI thể hiện, nói ngay sau phần trả lời câu hỏi.
-2. Điều hồ sơ chỉ cho nói khi được hỏi đích danh thì chưa hỏi tới là chưa nói.
-Chỉ viết ra lời thoại của nhân vật, ngắn gọn.`;
+const gon = (x) => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** Hỏi MỘT lần cho mỗi bản hồ sơ (kết quả được nhớ): hồ sơ có lời thoại cảm xúc nào chỉ kích hoạt một lần, và phải hỏi đủ những gì thì nó kích hoạt. */
+export const MOT_LAN_HOI = `(TẠM DỪNG đóng vai, chỉ đọc HỒ SƠ. Tìm lời thoại cảm xúc mà hồ sơ ghi là chỉ kích hoạt 1 lần. Điền đúng 3 dòng:
+LỜI THOẠI: chép nguyên văn câu đầu của lời thoại đó; hồ sơ không có thì ghi "không"
+CÁC MỤC: các thông tin dược sĩ phải hỏi đủ thì lời thoại đó kích hoạt, mỗi mục 1 đến 4 từ, cách nhau dấu phẩy; hồ sơ không nêu thì ghi "không"
+LẤY THUỐC SỚM: hồ sơ có nói lời thoại đó cũng kích hoạt khi dược sĩ lấy thuốc hoặc báo giá mà chưa giải thích đầy đủ không; "có" hoặc "không")`;
+export function docMotLan(r, hoSo) {
+  const d = (k) => (String(r || '').match(new RegExp(k + '\\s*[:：]\\s*(.+)', 'i')) || [])[1]?.replace(/["“”*]/g, '').trim() || '';
+  const loi = d('LỜI THOẠI');
+  if (gon(loi).split(' ').length < 3 || !gon(hoSo).includes(gon(loi))) return null;   // không có, hoặc mô hình bịa ra câu không nằm trong hồ sơ
+  const muc = d('CÁC MỤC').replace(/\.$/, '');
+  return { loi, muc: /^không/i.test(muc) ? [] : muc.split(/\s*[,;]\s*/).filter(Boolean).slice(0, 12), som: /^có/i.test(d('LẤY THUỐC SỚM')) };
+}
+/** Câu hỏi của bước soát, thay cho "NPC:" ở cuối hội thoại. Không nhắc tới nội dung riêng của tình huống nào. Bắt trả lời thật ngắn vì mỗi từ đều bắt sinh viên chờ. */
+export const soatLuotHoi = (cauVuaNoi, motLan) => `NPC: (đã trả lời xong câu trên)
+
+(TẠM DỪNG đóng vai, chưa viết lời thoại. Câu dược sĩ vừa nói: «${String(cauVuaNoi).slice(0, 400)}», nhân vật đã trả lời xong. Đối chiếu hội thoại tới lúc này với HỒ SƠ rồi điền các dòng sau, thật ngắn, giữ nguyên nhãn, không giải thích thêm:
+ĐỒNG CẢM: ${motLan ? `từ sau khi nhân vật nói "${motLan.loi}" (chưa nói thì từ đầu buổi)` : 'từ đầu buổi'}, dược sĩ đã nói câu nào thấu hiểu nỗi lo chưa; "có" hoặc "chưa"
+TRẤN AN: cũng trong khoảng đó, dược sĩ đã cam kết hỗ trợ hoặc giải thích để trấn an chưa; "có" hoặc "chưa". Câu hỏi thông tin chưa hỏi KHÔNG tính vào hai dòng này)`;
+/** Câu dược sĩ vừa nói hỏi tới mục nào. Hỏi riêng, không kèm hồ sơ dài: vừa đúng hơn vừa chỉ mất một phần nhỏ của giây. */
+export const HE_PHAN_MUC = 'Bạn phân loại câu hỏi của dược sĩ. Trả lời thật ngắn, không giải thích.';
+export const phanMucHoi = (cau, con, truoc = '') => `${truoc ? `Hội thoại ngay trước đó:\n${truoc}\n\n` : ''}Câu dược sĩ vừa nói: «${String(cau).slice(0, 400)}»
+Các mục: ${con.join('; ')}; mục khác (số lần, triệu chứng, tính chất, chào hỏi, giải thích…).
+Câu này hỏi về mục nào? Chép đúng tên mục, nhiều mục thì cách nhau dấu phẩy.`;
+export const gachMuc = (r, con) => { const x = ` ${gon(r)} `; return con.filter((m) => !x.includes(` ${gon(m)} `)); };
+/** Dược sĩ mới chào mà chưa hỏi gì. */
+export const chiChao = (cau) => { const c = String(cau).trim(); return c.split(/\s+/).length <= 12 && /chào/i.test(c) && !/[?]|giúp|cần|tư vấn|hỏi|mua/i.test(c); };
+/** Dược sĩ chuyển sang lấy thuốc hoặc báo giá. */
+const CHUYEN_BUOC = /(^|[\s,.])(lấy|bán|gửi|đưa|chuẩn bị)\s[^.?!]*(thuốc|cho (bé|cháu|chị|anh|cô|chú|bác|mình))|(tổng|hết|tất cả)[^.?!]*(đồng|nghìn|ngàn|\d+k)/i;
+/** Lời thoại một lần đã được nói ra chưa. */
+export const daNoiMotLan = (motLan, daNoi) => !motLan || gon(daNoi).includes(gon(motLan.loi));
+/** Đổi các dòng soát thành lời dặn cho lượt trả lời. `daNoi`: mọi câu nhân vật đã nói, để lời thoại một lần (`motLan`) không lặp lại;
+ *  `dsNoi`: mọi câu dược sĩ đã nói (giải thích tình trạng rồi thì không bật lời thoại đó nữa); `con`: các mục còn chưa hỏi; `daYen`: lượt trước đã yên tâm thì giữ, không để mô hình soát lệch một lượt làm nhân vật bỗng dưng lo lại. Không đọc được thì `dan` rỗng. */
+export function docSoat(r, { daNoi = '', cau = '', daYen = false, dsNoi = '', motLan = null, con = [] } = {}) {
+  const d = (k) => (String(r || '').match(new RegExp('^\\s*' + k + '\\s*[:：]\\s*(.+)', 'im')) || [])[1]?.replace(/["“”.()…*]/g, '').trim() || '';
+  const c = String(cau).trim(), it = c.split(/\s+/).length, dc = d('ĐỒNG CẢM'), ta = d('TRẤN AN'), ml = motLan?.loi || '', out = [];
+  if (!daNoi && chiChao(c)) return { dan: 'Dược sĩ mới chào, CHƯA hỏi cần gì: chỉ chào lại một câu ngắn rồi dừng, chưa nói lý do đến.', yen: false, con };
+  const du = /^có/i.test(dc) && /^có/i.test(ta), GIAI = /(tiêu chảy|bệnh|tình trạng|triệu chứng)[^.!?]*(thông thường|nhẹ)|chưa có dấu hiệu|không (đáng lo|nguy hiểm|nghiêm trọng)|theo dõi (thêm )?tại nhà/i, daGiaiThich = GIAI.test(c) || GIAI.test(dsNoi) || /yên tâm/i.test(c);
+  const kichHoat = (!!motLan?.muc.length && !con.length) || (!!motLan?.som && CHUYEN_BUOC.test(c));
+  const noi = ml && kichHoat && !daGiaiThich && !daNoiMotLan(motLan, daNoi);
+  const yen = !noi && (du || daYen);
+  if (noi) out.push(`Trả lời câu hỏi (nếu có) rồi PHẢI nói trọn lời thoại trong hồ sơ bắt đầu bằng "${ml.slice(0, 120)}".`);
+  else if (yen) out.push('Dược sĩ đã đồng cảm và trấn an đủ: nhân vật yên tâm, không than lo, không hỏi lại "có làm sao không".');
+  else if (/^chưa/i.test(dc) || /^chưa/i.test(ta)) out.push('Dược sĩ chưa đồng cảm và trấn an đủ: nếu hồ sơ nói lúc này nhân vật còn lo thì trả lời câu hỏi rồi PHẢI kèm một câu lo lắng ngắn, khác câu đã nói.');
+  if (it <= 10 && /bị (làm )?sao|bị gì|bị thế nào|sao rồi|tình hình/i.test(c)) out.push('Đây là câu hỏi CHUNG: chỉ nhắc lại đúng lý do đến đã nói, không thêm một chi tiết mới nào về tuổi, thời gian, số lần hay tính chất.');
+  if (out.length) out.push('Không khai thêm điều chưa được hỏi đích danh.');
+  return { dan: out.join('\n'), yen, con };
+}
+const TRUOC_KHI_DAP = `Khi đáp: trả lời đúng điều được hỏi trước, rồi mới tới lời thoại bắt buộc hoặc câu lo lắng nếu hồ sơ đòi hỏi ở lượt này. Giữ đúng cách xưng hô hồ sơ quy định. Chỉ viết lời thoại của nhân vật.`;
 export const systemBenhNhan = (moduleId, nhacLai, nhap) => {
   const hs = layHoSo(moduleId, nhap), sua = daSuaHoSo(moduleId, nhap), chung = lay('bn.luat', nhap);
   const luat = [sua && chung.trim() === LUAT_BENH_NHAN.trim() ? LUAT_GON : chung, ...(nhacLai ? [lay('bn.nhaclai', nhap)] : [])];
