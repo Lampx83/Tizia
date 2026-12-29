@@ -79,7 +79,7 @@ export async function createLab(root, id, data, cb = {}) {
   let raf = 0, last = 0, T = 0, seen = true, acc = 0; const io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; }); io.observe(view);
   const frame = (ms) => { raf = requestAnimationFrame(frame); if (!seen || document.hidden) return; const dt = min(0.05, (ms - last) / 1000 || 0); last = ms; L.advance(dt); };
   L.advance = (dt) => { T += dt; def.tick?.(dt, T); acc += dt; if (acc > 0.12) { acc = 0; read(); goals(); } if (ctl.enabled) ctl.update(); def.render ? def.render() : R.render(scene, cam); };
-  L.advance(0); read(); raf = requestAnimationFrame(frame); window.__lab = L;
+  L.dau?.(); L.advance(0); read(); raf = requestAnimationFrame(frame); window.__lab = L;
   L.dispose = () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); clearTimeout(say); clearTimeout(gw); offs.forEach((f) => f()); def.dispose?.(); try { speechSynthesis.cancel(); } catch { /* không có giọng đọc */ } scene.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose(); }); }); ctl.dispose(); R.dispose(); root.replaceChildren(); };
   return L;
 }

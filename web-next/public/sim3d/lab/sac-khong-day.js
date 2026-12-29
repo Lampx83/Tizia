@@ -65,7 +65,7 @@ export function sacKhongDay(L) {
     dt.position.set(r * S, Yc + d * S, 0); op.position.set(r * S, dt.position.y - 0.135, 0); op.visible = L.v.vat === 'op' && L.v.nhin !== 'boc'; xu.visible = L.v.vat === 'xu' && L.v.nhin !== 'boc'; xu.position.set(0.2, Yc + 0.15, 0.15); const dm = L.v.vat === 'khong' ? 4 : L.v.vat === 'op' ? 6 : 7; if (L.v.d < dm) L.put('d', dm); else veDuong();
   };
   const nhin = () => { const n = L.v.nhin; B.bo(); B.boc(n === 'boc' ? 1 : 0); Q.toi(n === 'boc' ? [9.6, 7.4, 13.8, 0, 3.75, 0, 1.12] : n === 'xuyen' ? [3.0, 3.5, 5.6, 0, 0.55, 0, 1.2] : [6.2, 5.4, 10.2, 0, 0.7, 0, 1.15], 1.6); B.co(n === 'boc' ? 0.42 : 0.24); };
-  const e2t = () => (L.v.ng === 'ac' ? kq.e2 * (loi === 'Có vật kim loại' ? 0 : 1) : 0); setTimeout(() => { tinh(); nhin(); });
+  const e2t = () => (L.v.ng === 'ac' ? kq.e2 * (loi === 'Có vật kim loại' ? 0 : 1) : 0); L.dau = () => { tinh(); nhin(); };
   return {
     cam: [6.2, 5.4, 10.2], look: [0, 0.7, 0], wide: 1.15, near: 0.3, far: 1.6,
     controls: [{ id: 'd', type: 'range', label: 'Khoảng cách hai cuộn', min: 4, max: 40, step: 1, value: 40, digits: 0, unit: 'mm' }, { id: 'r', type: 'range', label: 'Đặt lệch tâm', min: 0, max: 30, step: 1, value: 0, digits: 0, unit: 'mm' }, { id: 'nhin', type: 'choice', label: 'Kiểu nhìn', value: 'ngoai', options: [['ngoai', 'Bên ngoài'], ['xuyen', 'Nhìn xuyên'], ['boc', 'Bóc lớp']] }, { id: 'ng', type: 'choice', label: 'Dòng vào cuộn phát', value: 'ac', options: [['ac', 'Xoay chiều'], ['dc', 'Một chiều']] }, { id: 'vat', type: 'choice', label: 'Vật chen giữa', value: 'khong', options: [['khong', 'Không'], ['op', 'Ốp nhựa'], ['xu', 'Đồng xu']] }],

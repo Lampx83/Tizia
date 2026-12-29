@@ -65,7 +65,7 @@ export function mayMri(L) {
   const chupLai = () => { hang = 0; thu(); }, xemLat = () => latC.position.x = -1.53 - L.v.lat / 1000 * 1.86;
 
   const NUM = { may: ['nhin', 'duong', 'vao', 'b0'], proton: ['b0', 'mo', 'x90', 'x180', 'cho', 'he'], anh: ['b0', 'kieu', 'tr', 'te', 'lat', 'phan', 'lai'] }, ids = [...new Set(Object.values(NUM).flat())];
-  const chon = () => { const k = L.v.xem; gM.visible = k === 'may'; gP.visible = k === 'proton'; gA.visible = k === 'anh'; ids.forEach((id) => hienNum(L, id, NUM[k].includes(id))); dtP.hien(k === 'proton'); BM.bo(); L.say(''); if (k === 'may') nhinM(); else if (k === 'proton') { datLai(); Q.toi([0.2, 3.9, 11.0, -0.35, 2.05, 0, 1.5], 1.3); } else { if (L.v.b0 !== 3) L.put('b0', 3); xemLat(); veTT(); chupLai(); L.say('Ảnh tính từ mẫu đầu người vẽ bằng công thức, không phải ảnh của bệnh nhân.', 5500); Q.toi([-0.3, 3.7, 12.0, -0.35, 2.42, 0, 1.45], 1.3); } }; setTimeout(chon);
+  const chon = () => { const k = L.v.xem; gM.visible = k === 'may'; gP.visible = k === 'proton'; gA.visible = k === 'anh'; ids.forEach((id) => hienNum(L, id, NUM[k].includes(id))); dtP.hien(k === 'proton'); BM.bo(); L.say(''); if (k === 'may') nhinM(); else if (k === 'proton') { datLai(); Q.toi([0.2, 3.9, 11.0, -0.35, 2.05, 0, 1.5], 1.3); } else { if (L.v.b0 !== 3) L.put('b0', 3); xemLat(); veTT(); chupLai(); L.say('Ảnh tính từ mẫu đầu người vẽ bằng công thức, không phải ảnh của bệnh nhân.', 5500); Q.toi([-0.3, 3.7, 12.0, -0.35, 2.42, 0, 1.45], 1.3); } }; L.dau = chon;
   const s1 = (t) => D.tinHieu(mo(t, L.v.b0), L.v.tr, L.v.te);
   return {
     cam: [5.6, 4.0, 9.6], look: [0, 1.75, 1.3], wide: 1.35, near: 0.3, far: 1.9,
