@@ -14,7 +14,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, maxi
 
 const SCRIPTS = [
   {
-    src: '/trang/pharma-crush.js?v=1229f',
+    src: '/trang/pharma-crush.js?v=1229g',
     module: true
   }
 ];

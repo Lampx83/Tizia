@@ -32,7 +32,7 @@ test('kho có đủ 15 nhóm, tên không còn quy cách đóng gói', () => {
   for (const c of CHUONG) for (const t of c) assert.ok(NHOM.some((n) => n.name === t), t);
 });
 test('Pharma Crush: 40 màn đều dựng được, một đáp án, các nhóm cùng màn khác màu', () => {
-  G.setGrid(6, 5);
+  G.setGrid(5, 5);
   for (let l = 1; l <= 40; l++) for (const k of [kho, G.buildGroups()]) {
     const c = G.levelConfig(l, k); motDapAn(c.pool); assert.ok(c.pool.length >= 3 && c.pool.length <= 5); c.pool.forEach((g) => assert.ok(g.drugs.length >= 2, g.name));
     assert.equal(new Set(c.pool.map((g) => g.hex)).size, c.pool.length, 'trùng màu ở màn ' + l);

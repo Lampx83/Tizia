@@ -17,7 +17,7 @@ const laTrang = (d) => cfg.trang.has(d.id || d.ten);
 /* ---------- vẽ ---------- */
 function doCo() {
   const g = $('giua'), w = g.clientWidth - 12, h = g.clientHeight - 12; if (w < 100 || h < 100) return false;
-  W = Math.floor(Math.min(w / G.COLS, 104)); H = Math.floor(Math.min(h / G.ROWS, W * 1.08)); W = Math.min(W, Math.floor(H * 1.25));
+  W = Math.floor(Math.min(w / G.COLS, 104)); H = Math.floor(Math.min(h / G.ROWS, W * 1.18)); W = Math.min(W, Math.floor(H * 1.25));
   const b = $('board'); b.style.width = W * G.COLS + 'px'; b.style.height = H * G.ROWS + 'px'; return true;
 }
 const dau = (c) => [c.sp || '', W, H, c.drug.id || c.drug.ten].join('|');
@@ -67,7 +67,7 @@ function henGoiY() { clearTimeout(hen); hen = setTimeout(() => { if (!busy && !T
 
 /* ---------- vòng chơi ---------- */
 function vaoMan(l) {
-  level = l; G.setGrid(6, 5); cfg = G.levelConfig(l, kho, (d) => T.trongSo(d), (d) => (T.soTay.nho[d.id] || 0) - 2 * (T.soTay.nham[d.id] || 0)); board = G.newBoard(cfg.pool);
+  level = l; G.setGrid(5, 5); cfg = G.levelConfig(l, kho, (d) => T.trongSo(d), (d) => (T.soTay.nho[d.id] || 0) - 2 * (T.soTay.nham[d.id] || 0)); board = G.newBoard(cfg.pool);
   cfg.pool.forEach((g) => g.drugs.forEach((d) => { if (d.anh) new Image().src = d.anh; }));
   by = {}; moves = cfg.moves; sel = null; busy = false; goiY = 3; daDo = false; nham = []; moi = []; els.forEach((e) => e.remove()); els.clear();
   loi(l <= 3 ? 'Ghép ba viên <b>cùng màu</b>. Cùng màu là cùng nhóm thuốc.' : cfg.trang.size && l <= 6 ? 'Viên trắng đã mất màu. Nhớ xem thuốc đó <b>thuộc nhóm nào</b>.' : `Gom thuốc nhóm <b>${cfg.goals.map((g) => gon(g.group)).join('</b> và <b>')}</b>`);
