@@ -1,7 +1,7 @@
 {
   "app.js": "mb62",
   "m45.js": "22",
-  "ngu-canh.js": "1",
+  "ngu-canh.js": "2",
   "notifications-bell.js": "url1",
   "map3d.js": "6",
   "mat-tien.js": "4",
@@ -9,7 +9,7 @@
   "ca.js": "4",
   "gop-y.js": "5",
   "tt-access.js": "18",
-  "tutor-floating.js": "tt2",
+  "tutor-floating.js": "tt3",
   "auth-header.js": "url1",
   "style.css": "mb58"
 }

@@ -6,6 +6,6 @@ window.EduTutorContext = function(){
     return `Trang "Nhà thuốc thực hành" (mô phỏng 3D nhà thuốc đạt chuẩn GPP cho sinh viên dược). Người học đang làm nhiệm vụ ${n} `
       + `(1: Lập dự trù và mua thuốc; 2: Kiểm nhập thuốc, niêm yết giá; 3: Bảo quản thuốc và sắp xếp hàng hóa; 4: Kiểm kê và kiểm soát chất lượng định kỳ; 5: Xử lý thuốc bị thu hồi). Gợi ý bước hiện tại trên màn hình: ${hint}. `
       + (typeof hintsOffFor === 'function' && hintsOffFor(n) ? 'Người học đã làm nhiệm vụ này từ 2 lần, gợi ý trên màn hình đã ẩn: hướng dẫn theo kiểu gợi mở, hỏi lại để người học tự nghĩ. ' : '')
-      + 'Hãy hướng dẫn cách làm, giải thích quy định GPP liên quan; KHÔNG làm hộ hay đưa thẳng đáp án của bài.';
+      + 'Khi được hỏi về bước đang làm: chỉ cách làm và lý do, không làm hộ hay đưa thẳng đáp án của bài.';
   }catch(e){ return 'Trang Nhà thuốc thực hành GPP'; }
 };

@@ -44,14 +44,6 @@
     school: 'phổ thông GDPT 2018', general: 'giáo dục tổng quát',
   };
 
-  const TUTOR_STYLE_DOC = {
-    it: 'Khi giải thích code, dùng pseudo-code tiếng Việt trước rồi mới đến cú pháp. Khuyến khích test trên SQL playground / code lab có sẵn của Tizia.',
-    pharmacy: 'Khi tư vấn dùng thuốc, luôn nhắc về liều, đường dùng, tương tác, chống chỉ định. Tham chiếu được tới các lab sắc ký / chuẩn độ / antibiogram có sẵn.',
-    medical: 'Khi giải thích triệu chứng, theo cấu trúc SOAP. Nhấn mạnh khi nào cần khám bác sĩ.',
-    school: 'Bám sát Chương trình GDPT 2018 của Bộ GD&ĐT VN, dùng ví dụ học sinh Việt quen thuộc.',
-    general: 'Giải thích đơn giản, có ví dụ, không thuật ngữ Anh không cần thiết.',
-  };
-
   // ──────────────────────────────────────────────────────────
   // UI
   // ──────────────────────────────────────────────────────────
@@ -277,7 +269,7 @@
     if (!history.length) {
       addMsg('bot', `Xin chào! Mình là AI tutor của Tizia — chuyên lĩnh vực <b>${DOMAIN_LABEL[autoDomain] || autoDomain}</b>. Bạn cần mình giúp gì ở trang này?`);
     } else {
-      for (const h of history) addMsg(h.role === 'user' ? 'user' : 'bot', h.content, /*skipSpeak*/ true);
+      for (const h of history) addMsg(h.role === 'user' ? 'user' : 'bot', h.role === 'user' ? h.content : formatReply(h.content), /*skipSpeak*/ true);
     }
   }
 
@@ -346,7 +338,6 @@
           context: (typeof window.EduTutorContext === 'function' && window.EduTutorContext()) || autoContext,
           history: history.slice(-MAX_HISTORY).slice(0, -1),
           message: text,
-          styleNote: TUTOR_STYLE_DOC[autoDomain] || TUTOR_STYLE_DOC.general,
           // Socratic mode — đọc từ localStorage, mặc định OFF.
           mode: localStorage.getItem('edututor_mode') === 'socratic' ? 'socratic' : 'direct',
         }),
@@ -380,6 +371,7 @@
     return escapeHtml(s)
       .replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:4px;font-size:12px;">$1</code>')
       .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/(?:^|\n)((?:[-•] .+(?:\n|$))+)/g, (_, ds) => '<ul style="margin:6px 0;padding-left:18px;">' + ds.trim().split('\n').map((x) => '<li>' + x.replace(/^[-•] /, '') + '</li>').join('') + '</ul>')
       .replace(/\n/g, '<br>');
   }
   function escapeHtml(s) {
