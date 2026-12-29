@@ -148,7 +148,7 @@ const KHUON_CO = `Hồ sơ tình huống:\n{ho_so_tinh_huong}\n\nHội thoại:\
 const HS = '{ho_so_tinh_huong}', HT = '{hoi_thoai}', NK = '{nhat_ky_thao_tac_3d}', TC = '{tieu_chi}';
 /** Danh mục các mục sửa được. kieu: van (văn bản) | so (số) | bat ('1' bật, '0' tắt). */
 export const MUC = {
-  'bn.luat': { nhom: 'bn', ten: 'Quy tắc chung', kieu: 'van', goc: LUAT_BENH_NHAN, moTa: 'Áp cho mọi tình huống. Máy chủ ghép ngay sau hồ sơ bệnh nhân.' },
+  'bn.luat': { nhom: 'bn', ten: 'Quy tắc chung', kieu: 'van', goc: LUAT_BENH_NHAN, moTa: 'Áp cho mọi tình huống. Chỗ nào khác với hồ sơ cô đã sửa thì AI theo hồ sơ.' },
   'bn.hoso.otc01': { nhom: 'bn', ten: 'Hồ sơ OTC-01, trẻ tiêu chảy', kieu: 'van', goc: SCENARIOS.otc01.npcPersona, moTa: 'Vai, tính cách, dữ kiện và câu thoại mẫu của chị H.' },
   'bn.hoso.otc02': { nhom: 'bn', ten: 'Hồ sơ OTC-02, mua Alaxan', kieu: 'van', goc: SCENARIOS.otc02.npcPersona, moTa: 'Vai, tính cách, dữ kiện và câu thoại mẫu của anh T.' },
   'bn.hoso.gpp': { nhom: 'bn', ten: 'Hồ sơ OTC-03, xin kháng sinh', kieu: 'van', goc: SCENARIOS.gpp.npcPersona, moTa: 'Vai, tính cách, dữ kiện của chị Lan.' },
@@ -157,7 +157,7 @@ export const MUC = {
   'bn.max_tokens': { nhom: 'bn', ten: 'max_tokens', kieu: 'so', goc: '120', min: 40, max: 600, nguyen: true, moTa: 'Riêng lượt nhắc lại cách dùng luôn có ít nhất 200.' },
   'bn.so_cau': { nhom: 'bn', ten: 'Số câu tối đa mỗi lượt', kieu: 'so', goc: '2', min: 1, max: 8, nguyen: true, moTa: 'Máy chủ cắt phần thừa. Riêng lượt nhắc lại có ít nhất 3 câu.' },
   'bn.so_ky_tu': { nhom: 'bn', ten: 'Số ký tự tối đa mỗi lượt', kieu: 'so', goc: '200', min: 60, max: 1200, nguyen: true, moTa: 'Riêng lượt nhắc lại có ít nhất 330.' },
-  'bn.co_dinh': { nhom: 'bn', ten: 'Dùng câu trả lời cố định', kieu: 'bat', goc: '1', moTa: 'Bật: câu chào, câu than, câu hỏi chung… trả lời bằng câu viết sẵn theo kịch bản, không qua AI. Tắt: mọi câu do AI trả lời theo prompt.' },
+  'bn.co_dinh': { nhom: 'bn', ten: 'Dùng câu trả lời cố định', kieu: 'bat', goc: '1', moTa: 'Bật: câu chào, câu than, câu hỏi chung… trả lời bằng câu viết sẵn theo kịch bản, không qua AI. Tắt: mọi câu do AI trả lời theo prompt. Tình huống nào cô đã sửa hồ sơ thì luôn trả lời theo prompt, không dùng câu viết sẵn.' },
   'cd.system': { nhom: 'cd', ten: 'Vai trò người chấm', kieu: 'van', goc: 'Bạn là giảng viên dược chấm kỹ năng giao tiếp bán thuốc. Bám sát mô tả từng mức của rubric, chỉ dựa vào bằng chứng có trong bản ghi. Chỉ trả về JSON hợp lệ.', moTa: 'System prompt của AI chấm điểm.' },
   'cd.khuon': { nhom: 'cd', ten: 'Nguyên tắc và khuôn trả lời', kieu: 'van', goc: KHUON_CHAM, can: [HS, HT, NK, TC, '"scores"'], moTa: 'Giữ nguyên các chỗ {…} và khuôn JSON ở cuối để phần mềm đọc được điểm.' },
   'cd.tieuchi': { nhom: 'cd', ten: 'Tiêu chí chung', kieu: 'van', goc: vietTieuChi(false), tieuChi: true, moTa: 'Mỗi tiêu chí bắt đầu bằng dòng “### Mã. Tên”. Dùng cho mọi tình huống trừ OTC-02.' },
@@ -242,4 +242,16 @@ export function promptCo(moduleId, messages, actions, nhap) {
   return dien(lay('cd.co.khuon', nhap), { ...d, hoi_thoai: d.hoi_thoai || '(không có)', nhat_ky_thao_tac_3d: d.nhat_ky_thao_tac_3d || '(không có)' });
 }
 export const danhSachCo = (nhap) => loiCo(lay('cd.co.khuon', nhap)).map((x) => x.text);
-export const systemBenhNhan = (moduleId, nhacLai, nhap) => [layHoSo(moduleId, nhap), lay('bn.luat', nhap), ...(nhacLai ? [lay('bn.nhaclai', nhap)] : [])].join('\n\n');
+/** Giảng viên đã viết lại hồ sơ của tình huống này (bản nháp hoặc bản đang dùng) hay chưa. */
+export const daSuaHoSo = (moduleId, nhap) => Object.hasOwn(MUC, 'bn.hoso.' + moduleId) && layHoSo(moduleId, nhap).trim() !== MUC['bn.hoso.' + moduleId].goc.trim();
+/** Câu viết sẵn soạn theo hồ sơ GỐC, nên hồ sơ đã viết lại thì không dùng nữa: nếu giữ, bệnh nhân vẫn nói theo prompt cũ. */
+export const dungCoDinh = (moduleId, nhap) => bat('bn.co_dinh', nhap) && !daSuaHoSo(moduleId, nhap);
+const UU_TIEN = 'HỒ SƠ TÌNH HUỐNG do giảng viên soạn. Chỗ nào khác với các quy tắc ở trên (kể cả cách xưng hô, câu mẫu, số lần nói lại nỗi lo) thì LÀM THEO HỒ SƠ này:';
+const TRUOC_KHI_DAP = `TRƯỚC KHI ĐÁP mỗi lượt, đọc lại toàn bộ hội thoại và tự kiểm (không nói ra):
+1. Hồ sơ có quy định thái độ hay lời nói phụ thuộc vào việc dược sĩ ĐÃ hoặc CHƯA làm gì từ đầu buổi không (đồng cảm, trấn an, giải thích, hỏi đủ thông tin)? Nếu lượt này chạm đúng điều kiện đó thì PHẢI thể hiện, nói ngay sau phần trả lời câu hỏi.
+2. Điều hồ sơ chỉ cho nói khi được hỏi đích danh thì chưa hỏi tới là chưa nói.
+Chỉ viết ra lời thoại của nhân vật, ngắn gọn.`;
+export const systemBenhNhan = (moduleId, nhacLai, nhap) => {
+  const hs = layHoSo(moduleId, nhap), luat = [lay('bn.luat', nhap), ...(nhacLai ? [lay('bn.nhaclai', nhap)] : [])];
+  return (daSuaHoSo(moduleId, nhap) ? [...luat, UU_TIEN, hs, TRUOC_KHI_DAP] : [hs, ...luat]).join('\n\n');
+};

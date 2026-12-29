@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MUC, MA_TIEU_CHI, kiemMuc, kiemNhap, datDangDung, lay, laySo, layHoSo, promptCham, promptCo, danhSachCo, systemBenhNhan } from '../../server/pharmacy-prompts.js';
+import { MUC, MA_TIEU_CHI, kiemMuc, kiemNhap, datDangDung, lay, laySo, layHoSo, promptCham, promptCo, danhSachCo, systemBenhNhan, dungCoDinh } from '../../server/pharmacy-prompts.js';
 
 const msg = [{ speaker: 'patient', content: 'Tôi đau răng {tieu_chi} $&' }, { speaker: 'student', content: 'Anh đau lâu chưa ạ?' }];
 
@@ -36,3 +36,10 @@ test('nháp chỉ áp cho lượt thử, bản đã áp dụng dùng cho mọi l
   datDangDung(new Map());
 });
 test('đủ 20 tiêu chí AI chấm và 5 lỗi an toàn', () => { assert.equal(MA_TIEU_CHI.length, 20); assert.equal(danhSachCo().length, 5); });
+test('hồ sơ đã viết lại thì được ưu tiên và không dùng câu viết sẵn của kịch bản gốc', () => {
+  const nhap = { 'bn.hoso.otc01': 'HỒ SƠ MỚI CỦA CÔ' }, vb = systemBenhNhan('otc01', false, nhap);
+  assert.ok(vb.indexOf('HỒ SƠ MỚI CỦA CÔ') > vb.indexOf('LÀM THEO HỒ SƠ') && vb.indexOf('LÀM THEO HỒ SƠ') > vb.indexOf('QUY TẮC ĐIỀU KHIỂN'));
+  assert.equal(dungCoDinh('otc01', nhap), false); assert.equal(dungCoDinh('otc02', nhap), true); assert.equal(dungCoDinh('otc01'), true);
+  assert.equal(dungCoDinh('otc01', { 'bn.hoso.otc01': MUC['bn.hoso.otc01'].goc + '\n' }), true); assert.equal(dungCoDinh('hospital'), true);
+  datDangDung(new Map(Object.entries(nhap))); assert.equal(dungCoDinh('otc01'), false); datDangDung(new Map());
+});

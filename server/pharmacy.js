@@ -4,7 +4,7 @@ import express from 'express';
 import { llmGenerate, llmGenerateStream, openaiGenerate, openaiGenerateStream, isOpenAIConfigured } from './ai.js';
 import { SCENARIOS } from '../public/js/pharmacy/scenarios.js';
 import { computeScore } from '../public/js/pharmacy/score.js';
-import { bat, laySo, systemBenhNhan } from './pharmacy-prompts.js';
+import { daSuaHoSo, dungCoDinh, laySo, systemBenhNhan } from './pharmacy-prompts.js';
 import { EMPATHY_RE, REASON_RE, REASSURE_RE, updateMoodState } from './pharmacy-mood.js';
 
 const sessions = new Map();
@@ -42,9 +42,10 @@ _sweep.unref?.();
 
 // Build conversation prompt for the LLM. Matches the OpenAI persona pattern used in
 // upstream src/lib/llm/openai.ts but uses a single prompt string (wrapped as one user message) for our local model.
-function buildPrompt(persona, history, userMessage) {
+// daSua: hồ sơ do giảng viên viết lại có quy tắc cần nhớ cả buổi (đã trấn an chưa, đã hỏi đủ chưa) nên gửi trọn hội thoại.
+function buildPrompt(history, userMessage, daSua = false) {
   const lines = [];
-  for (const m of history.slice(-12)) {
+  for (const m of daSua ? history.slice(0, -1).slice(-80) : history.slice(-12)) {
     if (m.role === 'user') lines.push(`Dược sĩ: ${m.content}`);
     else if (m.role === 'npc') lines.push(`NPC: ${m.content}`);
   }
@@ -129,7 +130,7 @@ function npcGenConfig(scenario, userMessage, nhap) {
 
 // useGpt=true → gọi OpenAI (GPT) thay Qwen (vLLM nội bộ); caller đã tự kiểm isOpenAIConfigured().
 async function npcReply(scenario, history, userMessage, useGpt = false, nhap = null) {
-  const prompt = buildPrompt(scenario.npcPersona, history, userMessage);
+  const prompt = buildPrompt(history, userMessage, daSuaHoSo(scenario.id, nhap));
   const cfg = npcGenConfig(scenario, userMessage, nhap);
   try {
     const gen = useGpt ? openaiGenerate : llmGenerate;
@@ -488,8 +489,8 @@ export function attachPharmacy(r) {
     // Guard ĐẶC THÙ bệnh nhân (né "không rành thuốc", tiết lộ 2 lớp, chào, thụ động,
     // triệu chứng chính) CHỈ áp cho NPC bệnh nhân. NPC chuyên môn (bác sĩ/trưởng khoa)
     // bỏ qua các guard này để không bị "bắt" nói giọng bệnh nhân. Mặc định = bệnh nhân.
-    // Giảng viên tắt “câu trả lời cố định” (tab Prompt AI) → bỏ mọi guard kịch bản, AI trả lời thẳng theo prompt.
-    const coDinh = bat('bn.co_dinh', NHAP.get(s));
+    // Giảng viên đã viết lại hồ sơ, hoặc tắt “câu trả lời cố định” (tab Prompt AI) → bỏ mọi guard kịch bản, AI trả lời thẳng theo prompt.
+    const coDinh = dungCoDinh(s.moduleId, NHAP.get(s));
     const isPatient = scenario.npcKind !== 'professional' && coDinh;
     // Bộ chọn mô hình (chat UI): 'qwen' (mặc định, vLLM nội bộ) hoặc 'gpt' (OpenAI,
     // chỉ dùng khi ĐÃ cấu hình OPENAI_API_KEY — thiếu key thì tự rơi về Qwen).
@@ -662,8 +663,8 @@ export function attachPharmacy(r) {
     const s = getSession(sessionId);
     if (!s) return res.status(404).json({ error: 'session not found' });
     const scenario = SCENARIOS[s.moduleId];
-    // Giảng viên tắt “câu trả lời cố định” (tab Prompt AI) → bỏ mọi guard kịch bản, AI trả lời thẳng theo prompt.
-    const coDinh = bat('bn.co_dinh', NHAP.get(s));
+    // Giảng viên đã viết lại hồ sơ, hoặc tắt “câu trả lời cố định” (tab Prompt AI) → bỏ mọi guard kịch bản, AI trả lời thẳng theo prompt.
+    const coDinh = dungCoDinh(s.moduleId, NHAP.get(s));
     const isPatient = scenario.npcKind !== 'professional' && coDinh;
     // Bộ chọn mô hình — xem chú thích tương tự ở /chat phía trên.
     const provider = req.body?.provider === 'gpt' ? 'gpt' : 'qwen';
@@ -762,7 +763,7 @@ export function attachPharmacy(r) {
       let started = false, pending = '', emitted = '';
       const streamFn = useGpt ? openaiGenerateStream : llmGenerateStream;
       const full = await streamFn({
-        prompt: buildPrompt(scenario.npcPersona, s.messages, text),
+        prompt: buildPrompt(s.messages, text, daSuaHoSo(scenario.id, NHAP.get(s))),
         system: cfg.system,
         temperature: cfg.temperature,
         maxTokens: cfg.maxTokens,
