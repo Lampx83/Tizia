@@ -1,0 +1,38 @@
+// Công thức cho các phòng khoa học tự nhiên phổ thông. Thuần số, không đụng tới 3D nên kiểm tra được bằng node --test.
+const { PI, sin, cos, sqrt, hypot, sinh, cosh, floor, max } = Math;
+export const G = 9.8, R = 8.314, NA = 6.02214076e23, KB = 1.380649e-23;
+
+// ── con lắc lò xo ──
+export const chuKiLoXo = (m, k) => 2 * PI * sqrt(m / k);
+/** Một bước Runge–Kutta bậc 4 của m·a = −k(x − Y·sinωt) − b·v. s = [x, v]. */
+export function buocLoXo(s, { m, k, b = 0, Y = 0, w = 0 }, t, h) {
+  const a = (x, v, q) => (-k * (x - Y * sin(w * q)) - b * v) / m, [x, v] = s, k1 = v, l1 = a(x, v, t), k2 = v + h / 2 * l1, l2 = a(x + h / 2 * k1, k2, t + h / 2), k3 = v + h / 2 * l2, l3 = a(x + h / 2 * k2, k3, t + h / 2), k4 = v + h * l3, l4 = a(x + h * k3, k4, t + h);
+  s[0] = x + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4); s[1] = v + h / 6 * (l1 + 2 * l2 + 2 * l3 + l4); return s;
+}
+/** Biên độ dao động cưỡng bức khi đã ổn định. */
+export const bienDoCuongBuc = ({ m, k, b, Y, w }) => k * Y / m / hypot(k / m - w * w, b * w / m);
+
+// ── va chạm một chiều; e: hệ số phục hồi (1 đàn hồi, 0 dính nhau) ──
+export const vaCham = (m1, v1, m2, v2, e = 1) => { const p = m1 * v1 + m2 * v2, M = m1 + m2, d = e * (v1 - v2); return [(p - m2 * d) / M, (p + m1 * d) / M]; };
+
+// ── chất khí ──
+export const apSuat = (n, T, V) => n * R * T / V;
+export const theTich = (n, T, p) => n * R * T / p;
+/** Tốc độ căn quân phương của phân tử, M tính theo kg/mol. */
+export const tocDoPhanTu = (T, M = 0.029) => sqrt(3 * R * T / M);
+export const dongNangPhanTu = (T) => 1.5 * KB * T;
+/** Nhiệt độ sau khi nén hay dãn không trao đổi nhiệt. */
+export const doanNhiet = (T0, V0, V, g = 1.4) => T0 * (V0 / V) ** (g - 1);
+
+// ── sóng ──
+/** Tốc độ sóng dài trên lớp nước nông, h tính bằng mét. */
+export const tocDoNuoc = (h) => sqrt(G * h);
+/** Số đường cực đại, cực tiểu cắt đoạn nối hai nguồn cùng pha cách nhau a (không kể hai nguồn). */
+export const soCucDai = (a, l) => { const q = a / l, n = floor(q - 1e-9); return 2 * max(0, n) + 1; };
+export const soCucTieu = (a, l) => 2 * max(0, floor(a / l + 0.5 - 1e-9));
+export const bienDoTongHop = (d1, d2, l) => Math.abs(2 * cos(PI * (d2 - d1) / l));
+/** Biên độ dây có một đầu rung với biên độ Y, đầu kia cố định, cách đầu rung x. al: tắt dần trên một mét. */
+export function bienDoDay(x, { L, f, v, al, Y }) { const k = 2 * PI * f / v, s = (u) => hypot(sin(k * u) * cosh(al * u), cos(k * u) * sinh(al * u)); return Y * s(L - x) / s(L); }
+/** Pha của điểm x trên dây so với đầu rung. */
+export function phaDay(x, { L, f, v, al }) { const k = 2 * PI * f / v, g = (u) => Math.atan2(-cos(k * u) * sinh(al * u), sin(k * u) * cosh(al * u)); return g(L - x) - g(L); }
+export const tocDoDay = (luc, mu) => sqrt(luc / mu);

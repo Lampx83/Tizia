@@ -30,6 +30,10 @@ export const LUAT = [
   // Vật lí
   ['don-bay', 'khtn vat-ly', [8, 10], /đòn bẩy|mômen lực/i],
   ['con-lac', 'vat-ly', [11, 12], /con lắc đơn/i],
+  ['con-lac-lo-xo', 'vat-ly', [10, 12], /con lắc lò xo|dao động điều hoà|năng lượng dao động|dao động tắt dần|định luật hooke/i],
+  ['va-cham', 'vat-ly', [10, 10], /va chạm|bảo toàn động lượng|định luật I{1,3} newton|chuyển động thẳng (đều|biến đổi đều)|động năng/i],
+  ['chat-khi', 'vat-ly', [10, 12], /đẳng nhiệt|đẳng tích|đẳng áp|khí l[ýí] tưởng|nội năng|nhiệt động lực học|động học phân tử/i],
+  ['song-co', 'vat-ly', [11, 12], /sóng cơ|giao thoa sóng|sóng dừng/i],
   ['nem-xien', 'vat-ly', [10, 10], /ném xiên/i],
   ['quang-dien', 'vat-ly', [12, 12], /quang điện|lượng tử/i],
   ['mach-dien', 'khoa-hoc khtn vat-ly cong-nghe', [5, 12], /mạch điện đơn giản|mạch điện gia đình đơn giản|định luật (ôm|ohm)|nối tiếp và song song/i],

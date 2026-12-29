@@ -52,7 +52,7 @@ export function bongChan(L, w, d, x = 0, y = 0.004, z = 0, p = L.scene, { dam = 
 }
 /** Mặt bàn hộp bo cạnh, mặt trên ở y = 0. */
 export function ban(L, w, d, m, { day = w * 0.03, vien = '#59646a', x = 0, z = 0 } = {}) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); L.scene.add(g); const t = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); t.rotation.x = -PI / 2; t.receiveShadow = true; g.add(t); const v = new THREE.Mesh(new THREE.BoxGeometry(w, day, d), new THREE.MeshStandardMaterial({ color: vien, roughness: 0.6 })); v.position.y = -day / 2 - 0.002; g.add(v); g.traverse((o) => { o.raycast = () => {}; }); return g;
+  const g = new THREE.Group(); g.position.set(x, 0, z); L.scene.add(g); const t = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); t.rotation.x = -PI / 2; t.receiveShadow = true; g.add(t); const v = new THREE.Mesh(new THREE.BoxGeometry(w, day, d), new THREE.MeshStandardMaterial({ color: vien, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 40 })); v.position.y = -day / 2 - 0.006; g.add(v); g.traverse((o) => { o.raycast = () => {}; }); return g;
 }
 /** Tấm nhãn in dán trên máy. ve(k, w, h) vẽ bằng bút 2D. */
 export const nhanIn = (L, w, h, px, ve, p, x, y, z, { ngua = false, xoay = 0, bong = false } = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new (bong ? THREE.MeshBasicMaterial : THREE.MeshStandardMaterial)({ map: anh(px, Math.round(px * h / w), ve), transparent: true, ...(bong ? { toneMapped: false } : { roughness: 0.5 }) })); if (ngua) m.rotation.set(-PI / 2, 0, xoay); else m.rotation.y = xoay; m.position.set(x, y, z); (p || L.scene).add(m); return m; };

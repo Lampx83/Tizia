@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-30-v20-lab-vat-ly';
+export const CATALOG_VERSION = '2026-12-30-v21-vat-li-pho-thong';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -324,6 +324,18 @@ export const BUILTIN_APPS = [
   { alias: 'tn-may-phat-dien', name: 'Máy phát điện', icon: '🧲',
     description: 'Đẩy nam châm qua cuộn dây, quay máy phát để thắp sáng đèn.',
     target_url: '/thi-nghiem/may-phat-dien', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-con-lac-lo-xo', name: 'Con lắc lò xo', icon: '🌀',
+    description: 'Kéo quả nặng rồi thả, đo chu kì, nhúng vào nước hay dầu cho tắt dần, bật máy rung để tìm cộng hưởng.',
+    target_url: '/thi-nghiem/con-lac-lo-xo', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-va-cham', name: 'Xe va chạm trên đệm khí', icon: '🚃',
+    description: 'Cho hai xe đâm nhau rồi so động lượng, động năng trước và sau; kéo xe bằng quả nặng để đo gia tốc.',
+    target_url: '/thi-nghiem/va-cham', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-chat-khi', name: 'Chất khí trong xi lanh', icon: '🎈',
+    description: 'Nén, dãn, đun nóng khí trong xi lanh và nhìn phân tử chuyển động, đọc áp suất trên áp kế.',
+    target_url: '/thi-nghiem/chat-khi', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-song-co', name: 'Sóng nước và sóng dừng', icon: '🌊',
+    description: 'Tạo sóng trên mặt nước, cho hai nguồn giao thoa, cho sóng qua khe và tìm sóng dừng trên sợi dây.',
+    target_url: '/thi-nghiem/song-co', category: 'lab', domain: 'highschool' },
   { alias: 'tn-sac-khong-day', name: 'Sạc không dây', icon: '🔋',
     description: 'Đặt điện thoại lên đế sạc, nhìn từ trường xuyên qua hai cuộn dây và bóc từng lớp linh kiện.',
     target_url: '/thi-nghiem/sac-khong-day', category: 'lab', domain: 'it' },
