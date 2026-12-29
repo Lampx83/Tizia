@@ -877,6 +877,9 @@
     if(zone.classList.contains('z-consult') && x5.step === 'ret' && m5Unlocked()){ openReturn(); return true; }
     return false;
   };
+  // Nơi làm của bước đang đứng, dùng khi giảng viên thử thẳng một bước ('' = phải tự tìm tủ)
+  window.m45Noi = n => n === 4 ? { book:'#zCashier', group:'#zCashier', report:'#zCashier', dispose:'.pm-zone.z-process' }[get4().step] || ''
+    : { check:'#zCashier', notice:'.pm-zone.z-board', stop:'#zCashier', quarantine:'.pm-zone.z-process', customers:'#zCashier', ret:'.pm-zone.z-consult', book:'#zCashier', ncc:'#zCashier' }[get5().step] || '';
   // Làm sáng khu vực cần tới
   window.m45Highlight = () => {
     const x5 = get5(), x4 = get4();

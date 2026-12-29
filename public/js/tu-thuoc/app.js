@@ -3534,7 +3534,7 @@ function ttJumpM3(idx){
   saveM3State(x);
   return msg.join(' ');
 }
-function ttJumpTo(n, idx){
+function ttJumpTo(n, idx, mo){
   if(!ttAllOpen()) return;
   n = Number(n); idx = Number(idx);
   try{ document.querySelectorAll('.overlay').forEach(o => { o.classList.remove('open'); o.style.display = ''; }); }catch(e){}
@@ -3552,8 +3552,26 @@ function ttJumpTo(n, idx){
   const label = `🧪 Giảng viên thử${xb ? ` ở bậc ${xb.lv} (${XEM_BAC[xb.lv].ten})` : ''}: đã bắt đầu Nhiệm vụ ${n} từ bước ${idx + 1}. ${extra} ${xb && xb.lv >= 2 ? '' : hint || ''}`.replace(/\s+/g, ' ').trim();
   if(pmZoneLabel) pmZoneLabel.textContent = label;
   try{ syncNoHint(); }catch(e){}
+  if(mo) ttMoViec(n);
 }
 window.ttJumpTo = ttJumpTo;
+/* 29/12/2026 (cô Lý thử NV2 trên điện thoại): bấm ▶ thì bước có đổi nhưng bảng Tiến độ vẫn che kín màn và không gì mở ra, tưởng là hỏng.
+   Nay đóng bảng rồi mở luôn chỗ làm của bước đó. Bước phải tự tìm tủ, hoặc bấm vào khu là xong luôn (chuyển hàng chờ xử lý), thì chỉ về sơ đồ. */
+function ttNoiLam(n){
+  const thu = '#zCashier', nhap = '.pm-zone.z-receive';
+  if(n === 1) return getM1State().step === 'checking' ? '' : thu;
+  if(n === 2) return { deliver:'.pm-zone.z-entrance', inbox:nhap, packaging:nhap, quality:nhap, price:nhap, ledger:thu, mail:thu }[getM2State().step] || '';
+  if(n === 3) return m3CrateStep(getM3State().step) ? nhap : '';
+  return window.m45Noi ? window.m45Noi(n) : '';
+}
+function ttMoViec(n){
+  document.querySelectorAll('#mapGuide.open,#mapLegend.open').forEach(b => b.classList.remove('open'));
+  document.body.classList.remove('side-open');
+  const q = ttNoiLam(n), z = q && document.querySelector(q);
+  if(!z || !document.body.classList.contains('view-map')) return;
+  if(z.dataset.zone !== 'door'){ const so = pmZoneLabel.textContent; pDungCanh(z); pUpdateZone(); pmZoneLabel.textContent = so; }   // giữ dòng chỉ dẫn của bước
+  doZoneAction(z);
+}
 /* Góp ý SV (19–20/12): "bấm vào NV3 thì hệ thống lại chạy các bước của NV2". Bảng Tiến độ có nút NV1–NV5 nhưng bấm chỉ để XEM bước; nút bắt đầu thật
    nằm ở "Việc của ca" (bảng Hướng dẫn). Học viên tưởng đã vào NV3, ra cửa bấm "Gọi xe giao hàng" → NV2 chạy lại từ đầu và khoá luôn NV3.
    Nay mọi nơi nhắc tới một nhiệm vụ đều bắt đầu được nhiệm vụ đó, đi chung một đường với thẻ ở "Việc của ca" (giữ luật khoá, luật mỗi lúc một nhiệm vụ). */
@@ -3598,7 +3616,7 @@ function mcXemBind(el, n){
   el.querySelector('[data-xtu]')?.addEventListener('change', e => ttVaoBac({ ...ttXemBac(), tu:Number(e.target.value) }, n));
   el.querySelector('[data-xnghe]')?.addEventListener('change', e => window.QUY.xemBac({ ...ttXemBac(), nghe:Number(e.target.value) }));
   // 29/12/2026 (thầy Lâm): thử được một bước bất kỳ mà không phải thoát bậc; các bước trước được dựng sẵn
-  el.querySelector('[data-xbuoc]')?.addEventListener('change', e => { if(e.target.value !== '') ttJumpTo(n, Number(e.target.value)); });
+  el.querySelector('[data-xbuoc]')?.addEventListener('change', e => { if(e.target.value !== '') ttJumpTo(n, Number(e.target.value), true); });
   el.querySelector('[data-xthoi]')?.addEventListener('click', () => ttVaoBac(null, n));
 }
 function mcStartHtml(n){
@@ -3628,7 +3646,7 @@ function renderMissionChecklist(){
   el.querySelector('[data-start]')?.addEventListener('click', () => ttMissionStart(n));
   el.querySelector('[data-dung]')?.addEventListener('click', e => ttHoiBan(Number(e.currentTarget.dataset.dung), 0));
   el.querySelectorAll('[data-mc]').forEach(b => b.addEventListener('click', () => { mcChon(Number(b.dataset.mc)); renderMissionChecklist(); }));
-  el.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); ttJumpTo(n, Number(b.dataset.jump)); }));
+  el.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); ttJumpTo(n, Number(b.dataset.jump), true); }));
 }
 window.renderMissionChecklist = renderMissionChecklist;
 // ===================== req #236: ẩn gợi ý sau 2 lần hoàn thành một nhiệm vụ =====================
@@ -4147,8 +4165,33 @@ function pStandBeside(z){
     }
   return best || [charX, charY];
 }
-function pUpdateZone(){
-  const ccx = charX + C_W/2, ccy = charY + C_H/2;
+/* Đặt dược sĩ đứng ngay trước một khu và đưa khu đó vào giữa màn. */
+let docGiu = 0;
+function pDungCanh(z){
+  if(!z) return;
+  pComputeRects();
+  // thử lần lượt phía trước, bên phải, bên trái, phía sau: lấy chỗ mà khu gần nhất chính là khu này (thùng hàng nằm sát bảng thông tin)
+  const x0 = z.offsetLeft, y0 = z.offsetTop, w = z.offsetWidth, h = z.offsetHeight, gx = x0 + w/2 - C_W/2, gy = y0 + h/2 - C_H/2;
+  let cho = null;
+  for(const [x, y] of [[gx, y0 + h], [x0 + w, gy], [x0 - C_W, gy], [gx, y0 - C_H]]){
+    charX = x; charY = y;
+    const c = pStandBeside(z); cho = cho || c;
+    if(pKhuGan(c[0] + C_W/2, c[1] + C_H/2).el === z){ cho = c; break; }
+  }
+  [charX, charY] = cho;
+  pPath = null; pPendingZone = null; targetX = targetY = null;
+  pChar.style.left = charX + 'px'; pChar.style.top = charY + 'px';
+  docGiu = performance.now() + 4000;               // vừa đặt chỗ thì đừng trượt ngay sang khu khác
+  if(mapStage.classList.contains('doc-ok')) mapStage.scrollLeft = (charX + C_W/2) * mapScale - mapStage.clientWidth/2;
+}
+/* 29/12/2026 (cô Lý): ra khỏi tủ nào thì đứng trước tủ đó. Vào tủ là tải lại trang nên phải nhớ tủ vừa xem, trước đây lúc nào cũng về Lối vào. */
+const LS_TU_VUA_XEM = 'tt:tu-vua-xem';
+function pTuVuaXem(){
+  let m = ''; try{ m = sessionStorage.getItem(LS_TU_VUA_XEM) || ''; sessionStorage.removeItem(LS_TU_VUA_XEM); }catch(e){}
+  if(/^(rx|otc|ks|kt)$/.test(m)) pDungCanh(pMap.querySelector(`.pm-zone[data-zone="tu-${m}"]`));
+}
+window.addEventListener('pageshow', e => { if(e.persisted && document.body.classList.contains('view-map')) pTuVuaXem(); });
+function pKhuGan(ccx, ccy){
   let best = null, bd = 1e9;
   for(const r of pRects){
     const dx = Math.max(r.x - ccx, 0, ccx - (r.x+r.w));
@@ -4156,11 +4199,15 @@ function pUpdateZone(){
     const d = Math.hypot(dx, dy);
     if(d < bd){ bd = d; best = r; }
   }
+  return { el: best && best.el, d: bd };
+}
+function pUpdateZone(){
+  const gan = pKhuGan(charX + C_W/2, charY + C_H/2);
   /* Hàm này chạy MỖI KHUNG HÌNH (~60 lần/giây). Trước đây nó ghi lại lớp 'here', dòng "Bạn đang ở…" và nút hành động
      ở mọi khung hình kể cả khi không có gì đổi — đứng yên ở Lối vào là ~900 thay đổi DOM/giây. Safari trên iPhone/iPad
      thấy trang "đổi nội dung" ngay lúc chạm nên coi cú chạm là rê chuột và BỎ cú bấm → sinh viên chạm vào tủ/quầy
      không có tác dụng (nhất là sau khi ra mặt tiền rồi vào lại: nhân vật đứng ở Lối vào). Nay chỉ ghi khi thật sự khác. */
-  const hereEl = (best && bd < 46) ? best.el : null;   // đứng sát cạnh quầy thì tâm nhân vật cách mép ~21px
+  const hereEl = gan.d < 46 ? gan.el : null;   // đứng sát cạnh quầy thì tâm nhân vật cách mép ~21px
   if(hereEl !== pLastHereEl){
     pZoneEls.forEach(z=> z.classList.remove('here'));
     if(hereEl) hereEl.classList.add('here');
@@ -4276,6 +4323,7 @@ function docTheo(dangDi, dt){
   if(docDem++ % 20) return;
   const z = pMap.querySelector('.pm-zone.m1-next');
   if(z === docNext) return;
+  if(performance.now() < docGiu){ docNext = z; return; }
   docNext = z; if(z) mapStage.scrollTo({ left:(z.offsetLeft + z.offsetWidth / 2) * mapScale - nua, behavior:'smooth' });
 }
 
@@ -4385,6 +4433,7 @@ function showFacade(){
   stopHandTracking();
   document.body.classList.remove('view-map','view-pharmacy','doors-open');
   document.body.classList.add('view-facade');
+  try{ sessionStorage.removeItem(LS_TU_VUA_XEM); }catch(e){}
   history.replaceState(null, '', location.pathname);
   try{ m2Sync(); }catch(e){}
 }
@@ -4396,12 +4445,13 @@ function showMap(){
   stopHandTracking(); document.body.classList.remove('view-pharmacy','view-facade'); document.body.classList.add('view-map');
   // F5 giữ nguyên màn sơ đồ thay vì bật lại mặt tiền — xem điểm khởi động cuối file.
   history.replaceState(null, '', location.pathname + '?view=map');
-  pStart(); fitMap(); requestAnimationFrame(fitMap); setTimeout(fitMap,60);
+  pTuVuaXem(); pStart(); fitMap(); requestAnimationFrame(fitMap); setTimeout(fitMap,60);
   try{ m2Sync(); applyM1Highlight(); }catch(e){}
 }
 function showPharmacy(){
   pStop();
   document.body.classList.remove('view-map','view-facade'); document.body.classList.add('view-pharmacy');
+  try{ sessionStorage.setItem(LS_TU_VUA_XEM, TU_MODE); }catch(e){}
   /* the cabinet was in a hidden screen so it never got sized — size it now,
      directly (layout is synchronous) plus a couple of timer retries in case
      fonts/images settle the row height a touch late */
