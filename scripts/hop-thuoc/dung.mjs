@@ -12,7 +12,7 @@ const THEM_RX = { 'Vit B6 H100ô Vĩnh Phúc': [240, 46, '#fff'], 'Vitamin C 500
   'Klamentin 500/62.5 H24g Hậu Giang': [212, 38, '#444', 14], 'Cloramphenicol 0,4% L8ml Thephaco': [14, 82, '#1f3f93', 13], 'Spasmaverine 40NE H60v Sanofi': [120, 40, '#12508f'],
   'Babycanyl L60ml Hà Tây': [16, 66, '#12508f', 13], 'Nystafar 100.000IU G H10g Pharmedic': [20, 60, '#444', 14], 'Griseofulvin 5% TU10g Mekophar': [24, 40, '#444', 14] };
 const ra = process.argv[2]; fs.mkdirSync(ra, { recursive: true }); let n = 0;
-for (const f of ['mau-1.mjs', 'mau-2.mjs', 'mau-3.mjs']) {
+for (const f of ['mau-1.mjs', 'mau-2.mjs', 'mau-3.mjs', 'mau-4.mjs']) {
   if (!fs.existsSync(new URL(f, import.meta.url))) continue;
   const M = (await import('./' + f)).default;
   for (const [ten, ve] of Object.entries(M)) {
