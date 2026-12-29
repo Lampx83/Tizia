@@ -170,7 +170,7 @@ function xepLaiTu(moRoi){
   cabinets.length = 0;
   xs.forEach((c, i) => {
     const gs = [...new Set(c.ngan.flatMap(ng => ng.map(sg => sg.g)))], id = 'tu-' + (i + 1);
-    const ten = c.loai === 'ks' ? 'Kiểm soát đặc biệt' + (gs.length === 1 ? ': ' + tenGon(gs[0]).toLowerCase() : '') : [...new Set(gs.map(tenGon))].join(' · ');
+    const ten = c.loai === 'ks' ? (gs.length === 1 && gs[0] === M3_KIND.banned ? 'Thuốc có chất bị cấm trong một số ngành' : 'Thuốc kiểm soát đặc biệt') : [...new Set(gs.map(tenGon))].join(' · ');
     const cab = { id, ten, nhom: gs, loai: c.loai, ks: c.loai === 'ks', ngan: c.ngan, items: c.ngan.flatMap(ng => ng.flatMap(sg => sg.items)) };
     cab.items.forEach(it => { it._cabinetId = id; it._cabIdx = i; it._cabinetLabel = `${it._unit.buoi} · Tủ ${i + 1}: ${ten}`; });
     cabinets.push(cab);
@@ -419,6 +419,35 @@ units.forEach(u => u.items.forEach(it => {
     showTooltip(e, it, u, btn);
   });
 }));
+/* Tủ thuốc kiểm soát đặc biệt: hai cánh kính LUÔN đóng và khoá. Muốn xem số lượng, lấy hay xếp thuốc phải mở khoá trước;
+   rời sang tủ khác thì tủ tự khoá lại (Thông tư 18/2026/TT-BYT, Điều 3: tủ riêng có khoá chắc chắn, không để cùng thuốc khác). */
+function dungCuaKhoa(cab, tu, glass){
+  const cua = document.createElement('button'), n = CAPACITY / COLS;
+  cua.type = 'button'; cua.className = 'cua-ks'; cua.style.height = cab.ngan.length / n * 100 + '%';
+  cua.setAttribute('aria-label', 'Tủ ' + cab.ten + ' đang khoá. Bấm để mở khoá');
+  cua.innerHTML = `<span class="canh trai"></span><span class="canh phai"></span>
+    <span class="o-khoa"><i class="mat-khoa"></i><i class="chia"><svg viewBox="0 0 46 20" aria-hidden="true"><path fill="#d9a930" stroke="#8a6410" stroke-width="1" d="M10 1a9 9 0 0 1 8.6 6.4H42l3 2.6-3 2.6h-3v4h-3.4v-4h-3v3h-3.4v-3H18.600A9 9 0 1 1 10 1zm-2.600 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></i></span>
+    <span class="cua-nhac">Tủ đang khoá. Bấm để mở</span>`;
+  glass.appendChild(cua);
+  cua.addEventListener('click', e => { e.stopPropagation(); moKhoa(cab); });
+  tu.querySelector('.khoa-lai').addEventListener('click', e => { e.stopPropagation(); khoaTu(cab); });
+  khoaTu(cab);
+}
+function khoaTu(cab){
+  if(!cab._tu || !cab.ks) return;
+  if(cab._mo && tooltip._btn && cab._tu.contains(tooltip._btn)) hideTooltip();   // chỉ khi tủ từng mở: lúc dựng trang tooltip chưa có
+  clearTimeout(cab._moT); cab._mo = false;
+  cab._tu.classList.remove('mo', 'dang-mo'); cab._tu.classList.add('khoa');
+  cab._tu.querySelectorAll('.shelf-row').forEach(x => { x.inert = true; });
+}
+function moKhoa(cab){
+  if(cab._mo || !cab._tu || cab._tu.classList.contains('dang-mo')) return;
+  cab._tu.classList.add('dang-mo');   // tra chìa, vặn, rồi cánh mới mở
+  cab._moT = setTimeout(() => {
+    cab._mo = true; cab._tu.classList.remove('khoa', 'dang-mo'); cab._tu.classList.add('mo');
+    cab._tu.querySelectorAll('.shelf-row').forEach(x => { x.inert = false; });
+  }, 620);
+}
 /* dựng lại dãy tủ theo cabinets */
 function dungTu(){
   cabinetsRow.innerHTML = '';
@@ -427,7 +456,7 @@ function dungTu(){
     tu.className = 'tu-thuoc tu-' + cab.loai + (cab.ngan.every(ng => ng.reduce((a, sg) => a + sg.items.length, 0) <= 2) ? ' hep' : ''); tu.id = cab.id;
     const mau = MAU_TU[cab.loai] || MAU_TU.rx;
     tu.style.setProperty('--hieu', mau[0]); tu.style.setProperty('--hieu-dam', mau[1]);
-    tu.innerHTML = `<div class="tu-plaque" title="${esc(cab.ten)}"><b>${cabIdx+1}</b><span>${esc(cab.ten)}</span>${cab.ks ? O_KHOA : ''}</div>
+    tu.innerHTML = `<div class="tu-plaque" title="${esc(cab.ten)}"><b>${cabIdx+1}</b><span>${esc(cab.ten)}</span>${cab.ks ? `<button type="button" class="khoa-lai">${O_KHOA} Khoá tủ</button>` : ''}</div>
       <div class="tu-frame"><div class="tu-glass"></div></div><div class="tu-base"></div>`;
     const glass = tu.querySelector('.tu-glass'), coBien = cab.nhom.length > 1 || cab.ks || cab.loai === 'khac';
     cab.ngan.forEach(ng => {
@@ -448,6 +477,7 @@ function dungTu(){
     const du = CAPACITY / COLS - cab.ngan.length;
     if(du > 0){ const c = document.createElement('div'); c.className = 'tu-canh'; c.style.flexGrow = du; c.innerHTML = '<i></i><i></i>'; glass.appendChild(c); }
     cab._tu = tu;
+    if(cab.ks) dungCuaKhoa(cab, tu, glass);
     cabinetsRow.appendChild(tu);
   });
 }
@@ -705,7 +735,7 @@ function hienTu(){
   if(p < tuDau || p >= tuDau + soTuHien) tuDau = p;
   tuDau = Math.max(0, Math.min(tuDau, mo.length - soTuHien));
   const hien = new Set(mo.slice(tuDau, tuDau + soTuHien));
-  cabinets.forEach((cab,i)=>{ if(!cab._tu) return; const d = hien.has(i) ? '' : 'none'; if(cab._tu.style.display !== d) cab._tu.style.display = d; cab._tu.classList.toggle('dang-xem', i === activeCabIdx && soTuHien > 1); });
+  cabinets.forEach((cab,i)=>{ if(!cab._tu) return; const d = hien.has(i) ? '' : 'none'; if(cab._mo && (d || (cabinets[activeCabIdx] && !cabinets[activeCabIdx].ks))) khoaTu(cab); if(cab._tu.style.display !== d) cab._tu.style.display = d; cab._tu.classList.toggle('dang-xem', i === activeCabIdx && soTuHien > 1); });
   [...cabinetTabs.children].forEach(t=>{ const i = parseInt(t.dataset.idx,10); t.classList.toggle('active', i===activeCabIdx); t.classList.toggle('dang-hien', i!==activeCabIdx && hien.has(i)); });
 }
 function showCabinet(idx){
@@ -961,7 +991,9 @@ function makeBoxDraggable(box){
       } else {
         box.style.position = ''; box.style.left = ''; box.style.top = ''; box.style.width = ''; box.style.zIndex = '';
         if(homeNext) homeParent.insertBefore(box, homeNext); else homeParent.appendChild(box);
-        if(commit && moved) attemptDrop(box, target);
+        const cua = hitEl && hitEl.closest && hitEl.closest('.cua-ks');
+        if(commit && moved && cua) showCartMsg('Tủ kiểm soát đặc biệt đang khoá. Bấm vào ổ khoá để mở rồi mới xếp thuốc.', false);
+        else if(commit && moved) attemptDrop(box, target);
       }
     }
     function onUp(ev){ finish(ev, true); }
