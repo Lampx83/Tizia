@@ -1,0 +1,59 @@
+// Pharma Crush, Pharma Sort: kho thuốc lấy từ danh mục thật, màn nào cũng chỉ có một đáp án đúng.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as catalog from '../../public/js/scenarios/_data/tu-thuoc-catalog.js';
+import { taoKho, tenNgan, tenBietDuoc, NHOM, CHUONG } from '../../public/js/gpp/kho.js';
+import * as G from '../../public/js/gpp/crush.js';
+import { sortLevelConfig, cardOfGroup } from '../../public/js/gpp/sort-data.js';
+import { cauDo, nhoDung, nhoSai, trongSo, daThuoc, xepChu } from '../../public/js/gpp/tro-choi.js';
+import { bangAnh } from '../../scripts/hop-thuoc/ds.mjs';
+
+const dm = Object.values(catalog).find(Array.isArray), ds = JSON.parse(fs.readFileSync(new URL('../../public/hop-thuoc/ke/ds.json', import.meta.url)));
+const kho = taoKho(dm, ds);
+const motDapAn = (nhom) => {
+  assert.ok(!['Kháng sinh', 'Điều trị lao'].every((t) => nhom.some((g) => g.name === t)), 'kháng sinh và thuốc lao chung màn');                                         // không hoạt chất nào nằm ở hai nhóm cùng màn
+  const o = new Map(), bo = /^(natri|kali|calci|glucose|magnesi|nhôm)/i;
+  for (const g of nhom) for (const d of g.drugs) for (const c of d.chat || []) { if (bo.test(c)) continue; const k = c.toLowerCase(); if (o.has(k)) assert.equal(o.get(k), g.name, k); o.set(k, g.name); }
+};
+
+test('bảng ảnh ds.json khớp danh mục và ảnh đang có', async () => {
+  assert.deepEqual(ds, await bangAnh());
+  for (const g of kho) for (const d of g.drugs) assert.ok(fs.existsSync(new URL('../../public' + d.anh.split('?')[0], import.meta.url)), d.anh);
+});
+test('kho có đủ 15 nhóm, tên không còn quy cách đóng gói', () => {
+  assert.equal(kho.length, NHOM.length);
+  const all = kho.flatMap((g) => g.drugs); assert.ok(all.length > 200); assert.equal(new Set(all.map((d) => d.id)).size, all.length);
+  for (const d of all) { assert.ok(d.ten.length > 1); assert.doesNotMatch(d.bd, /\bH\d+|\d(NE|NA)\b/, d.bd); assert.doesNotMatch(d.ten, / {2}|vinpocetin|tyrothricin/i); }
+  assert.equal(tenBietDuoc('Augmentin 1gNE tím H14v GSK'), 'Augmentin 1g'); assert.equal(tenBietDuoc('Decolgen ND H120v United'), 'Decolgen ND'); assert.equal(tenBietDuoc('Alaxan4v NE H100v United'), 'Alaxan');
+  assert.equal(tenNgan('Metoprolol tartrat 50mg'), 'Metoprolol');
+  for (const c of CHUONG) for (const t of c) assert.ok(NHOM.some((n) => n.name === t), t);
+});
+test('Pharma Crush: 40 màn đều dựng được, một đáp án', () => {
+  G.setGrid(5, 5);
+  for (let l = 1; l <= 40; l++) {
+    const c = G.levelConfig(l, kho); motDapAn(c.pool); assert.ok(c.pool.length >= 3 && c.pool.length <= 5); c.pool.forEach((g) => assert.ok(g.drugs.length >= 2, g.name));
+    const b = G.newBoard(c.pool); assert.ok(G.hasValidMove(b)); assert.equal(G.findMatches(b).size, 0); assert.ok(c.goals.every((g) => G.goalLabel(g) && g.need > 0));
+  }
+  const du = G.buildGroups(); assert.ok(du.length >= 8); for (let l = 1; l <= 12; l++) assert.ok(G.levelConfig(l, du).pool.length >= 3);
+});
+test('Pharma Sort: năm tủ, số lượt dư, cứ ba màn có một màn băng chuyền', () => {
+  for (let l = 1; l <= 40; l++) for (const k of [kho, G.buildGroups()]) {
+    const c = sortLevelConfig(l, k); assert.equal(c.lanes.length, 5, 'màn ' + l); motDapAn(c.lanes); assert.ok(c.moves >= c.target + 5); assert.equal(c.kieu, l % 3 ? 'quay' : 'bang'); assert.equal(cardOfGroup(c.lanes[0]).group, c.lanes[0].name);
+  }
+});
+test('chỉ ghi nhầm khi hộp rơi vào cạnh một cặp khác nhóm', () => {
+  G.setGrid(3, 3); const o = (g) => ({ group: g, drug: { ten: g } }), b = [[o('A'), o('B'), o('C')], [o('D'), o('E'), o('A')], [o('C'), o('B'), o('E')]];
+  assert.equal(G.nghiNham(b, { r: 0, c: 0 }, { r: 0, c: 1 }), null);
+  const d = [[o('X'), o('K'), o('K')], [o('D'), o('E'), o('A')], [o('C'), o('B'), o('E')]], n = G.nghiNham(d, { r: 1, c: 0 }, { r: 0, c: 0 });
+  assert.deepEqual([n.nhom, n.voi], ['D', 'K']); G.setGrid(5, 5);
+});
+test('câu đố có đúng một đáp án; thuốc hay nhầm được gặp nhiều hơn', () => {
+  const st = { nho: {}, nham: {} }, pool = G.levelConfig(13, kho).pool, d = pool[0].drugs[0];
+  for (let i = 0; i < 200; i++) { const q = cauDo(pool, st); assert.equal(q.chon.filter((c) => c.ma === q.dung).length, 1); assert.equal(new Set(q.chon.map((c) => c.ma)).size, 4); if (q.kieu === 'hop') assert.equal(q.chon.filter((c) => c.thuoc.nhom === q.nhom.name).length, 1); }
+  const t0 = trongSo(d, st); nhoSai(d, st); assert.ok(trongSo(d, st) > t0);
+  nhoDung(d, 3, st); assert.equal(nhoDung(d, 3, st), true); assert.ok(daThuoc(d, st)); assert.equal(st.nham[d.id], undefined);
+});
+test('nhãn không bao giờ cắt cụt tên thuốc', () => {
+  for (const g of kho) for (const d of g.drugs) { const r = xepChu(d.ten, 60, 24, 13.5); assert.equal(r.html.replace(/<br>/g, '').replace(/ /g, ''), d.ten.replace(/ /g, '')); assert.ok(r.px >= 6, d.ten + ' ' + r.px); }
+});

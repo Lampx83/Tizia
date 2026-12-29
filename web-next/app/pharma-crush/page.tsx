@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { pageMeta } from '@/lib/seo';
 import TrangCu from '@/components/trang-cu/TrangCu';
 import { HTML } from './noi-dung';
-import './trang.css';
+import '@/components/trang-cu/tro-choi-thuoc.css';
 
 export const metadata: Metadata = pageMeta({
   title: "Pharma Crush · Ghép đúng nhóm – Nhớ đúng thuốc",
@@ -13,7 +13,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, maxi
 
 const SCRIPTS = [
   {
-    src: '/trang/pharma-crush.js',
+    src: '/trang/pharma-crush.js?v=1229a',
     module: true
   }
 ];
@@ -26,7 +26,7 @@ export default function Trang() {
       html={HTML}
       scripts={SCRIPTS}
       tran
-      css={['https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap']}
+      css={['https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap']}
     />
   );
 }
