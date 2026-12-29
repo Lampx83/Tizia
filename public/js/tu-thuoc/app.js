@@ -73,37 +73,118 @@ records.slice().sort((a,b)=> ksLast(a) - ksLast(b)).forEach(rec=>{
 sessions.forEach(s=>{ s.buoi = Array.from(s.buoiSet).sort((a,b)=>buoiSortKey(a)-buoiSortKey(b)).join(', '); });
 let uid=0;
 
-/* every item renders as the same "hộp thuốc" carton, 4 per shelf row.
-   Every cabinet always has exactly 5 shelf rows (20 slots) so cabinets
-   stay the same height; sessions with more than 20 drugs are split into
-   several numbered cabinets filled in order (first 20, then the rest),
-   and a cabinet's unused trailing shelf rows are simply left empty
-   rather than padded with repeated stock. */
+/* 29/12/2026 (thầy Lâm): tủ trống quá thì dồn lại, nhưng phân loại vẫn phải hợp lý. Từ nay tách hai khái niệm:
+   · units    = NHÓM THUỐC, đơn vị người học mở bằng Quỹ nhà thuốc. Thứ tự và cách chia (20 thuốc/nhóm) giữ y như trước,
+                nên số nhóm đã mua, thẻ thuốc và bậc nhiệm vụ của người học không đổi (quy.js › cabList chia giống hệt).
+   · cabinets = TỦ TRƯNG BÀY: mỗi tủ gom vài nhóm dược lý gần nhau, mỗi ngăn gắn biển tên nhóm.
+   Sản phẩm KHÔNG phải thuốc (thực phẩm bảo vệ sức khoẻ…) luôn ở kệ riêng; thuốc kiểm soát đặc biệt ở tủ riêng có khoá. */
 const COLS = 4;
-const CAPACITY = 20; // 5 shelf rows x 4 columns
-function cssId(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
-const cabinets = [];
-let groupIdx = 0;
+const CAPACITY = 20; // 5 ngăn x 4 hộp
+const units = [];
 sessions.forEach(s=>{
-  groupIdx++;
-  const chunks = [];
-  for(let idx=0; idx<s.items.length; idx+=CAPACITY){
-    chunks.push(s.items.slice(idx, idx+CAPACITY));
+  const n = Math.max(1, Math.ceil(s.items.length / CAPACITY));
+  for(let ci=0; ci<n; ci++){
+    const u = { idx: units.length, topic:s.topic, part: n>1 ? `(${ci+1}/${n})` : '', buoi:s.buoi, hue:s.hue, ks:s.ks, items:s.items.slice(ci*CAPACITY, (ci+1)*CAPACITY) };
+    units.push(u); u.items.forEach(it=>{ it._unit = u; });
   }
-  if(chunks.length===0) chunks.push([]);
-  chunks.forEach((chunk,ci)=>{
-    const id = 'tu-g'+groupIdx+'-'+cssId(s.topic)+(chunks.length>1?('-'+(ci+1)):'');
-    const label = chunks.length>1 ? `${s.buoi} · Tủ ${ci+1}/${chunks.length}` : s.buoi;
-    const part = chunks.length>1 ? `(Tủ ${ci+1}/${chunks.length})` : '';
-    cabinets.push({ id, label, part, buoi:s.buoi, topic:s.topic, hue:s.hue, items:chunk, realCount:chunk.length, ks:s.ks });
-    chunk.forEach(it=>{ it._cabinetId = id; it._cabinetLabel = label; });
-  });
 });
+const laThuoc = r => !/tpbvsk|thực phẩm|mỹ phẩm|thiết bị y tế/i.test(r['Rx/OTC'] || '');   // cột Rx/OTC của danh mục ghi rõ khi sản phẩm không phải thuốc
+/*XEP-KE*/
+/* Chia dãy hộp của một tủ thành các ngăn (quy hoạch động): ưu tiên mỗi ngăn một nhóm, ít chỗ trống, ít ngăn;
+   nhóm lẻ 1–2 hộp thì ghép chung ngăn với nhóm cạnh nó. ds = [{ g: tên nhóm }]; trả về [[đầu, cuối)…] hoặc null nếu quá số ngăn. */
+function chiaNgan(ds, maxNgan, cot, rong){   // rong(tên nhóm) = số hộp một ngăn chứa được khi cả ngăn cùng nhóm đó
+  const n = ds.length, best = Array.from({ length: maxNgan + 1 }, () => Array(n + 1).fill(null));
+  best[0][0] = { c: 0, tu: -1 };
+  for(let k = 0; k < maxNgan; k++) for(let i = 0; i < n; i++){
+    if(!best[k][i]) continue;
+    const nh = new Set();
+    for(let j = i + 1; j <= n; j++){
+      nh.add(ds[j-1].g);
+      const len = j - i, cap = nh.size === 1 ? rong(ds[i].g) : cot;
+      if(len > Math.max(cap, cot)) break;
+      if(len > cap) continue;
+      const trong = Math.max(0, cot - len), c = best[k][i].c + (nh.size - 1) * .5 + trong * trong * .15 + .3;
+      if(!best[k+1][j] || c < best[k+1][j].c) best[k+1][j] = { c, tu: i };
+    }
+  }
+  let kb = -1; for(let k = 1; k <= maxNgan; k++) if(best[k][n] && (kb < 0 || best[k][n].c < best[kb][n].c)) kb = k;
+  if(kb < 0) return null;
+  const out = []; for(let k = kb, j = n; k > 0; k--){ const i = best[k][j].tu; out.unshift([i, j]); j = i; }
+  return out;
+}
+/* Xếp nhóm vào tủ theo sơ đồ so = [{ loai, nhom:[RegExp] }]. Nhóm dài hơn sức chứa thì phần dư chảy sang tủ sau có khai cùng nhóm,
+   không có thì mở thêm tủ. Nhóm mới trong danh mục mà sơ đồ chưa có vẫn được một tủ riêng (không thuốc nào bị rơi). */
+function xepTu(nhom, so, cot = 4, maxNgan = 5){   // nhom = [{ g, items }]
+  const con = nhom.map(x => ({ g: x.g, items: x.items.slice() })), out = [];
+  const rong = g => /DỊCH TRUYỀN/i.test(g) ? cot + 1 : cot;   // chai dịch truyền hẹp ngang nên một ngăn đứng được thêm một chai
+  const dat = (c, cac) => {
+    let ds = cac.flatMap(x => x.items.map(it => ({ g: x.g, it }))); if(!ds.length) return;
+    let m = ds.length, r = null; while(m > 0 && !(r = chiaNgan(ds.slice(0, m), maxNgan, cot, rong))) m--;
+    ds.slice(0, m).forEach(d => { const x = cac.find(y => y.g === d.g); x.items.splice(x.items.indexOf(d.it), 1); });
+    out.push({ loai: c.loai, ngan: r.map(([i, j]) => { const seg = []; ds.slice(i, j).forEach(d => { const t = seg[seg.length-1]; if(t && t.g === d.g) t.items.push(d.it); else seg.push({ g: d.g, items: [d.it] }); }); return seg; }) });
+  };
+  so.forEach((c, k) => { const cac = c.nhom.flatMap(re => con.filter(x => x.items.length && re.test(x.g)));
+    dat(c, cac);
+    const sau = so.slice(k + 1).flatMap(d => d.nhom); let phong = 0;
+    while(phong++ < 9 && cac.some(x => x.items.length && !sau.some(re => re.test(x.g)))) dat(c, cac.filter(x => x.items.length && !sau.some(re => re.test(x.g)))); });
+  con.filter(x => x.items.length).forEach(x => { let phong = 0; while(x.items.length && phong++ < 9) dat({ loai: so[0].loai }, [x]); });
+  return out;
+}
+/* Dồn tủ: hai tủ đứng cạnh nhau, cùng loại, tổng số ngăn vẫn vừa một tủ thì gộp lại. */
+function gopTu(xs, maxNgan){
+  const out = [];
+  xs.forEach(c => { const t = out[out.length-1]; if(t && t.loai === c.loai && t.ngan.length + c.ngan.length <= maxNgan) t.ngan = t.ngan.concat(c.ngan); else out.push(Object.assign({}, c)); });
+  return out;
+}
+/*HET-XEP-KE*/
+const KHONG_THUOC = 'THỰC PHẨM BẢO VỆ SỨC KHOẺ';
+const SO_TU = TU_MODE === 'rx' ? [
+  { loai:'rx', nhom:[/TKTV|TKTW/, /GIẢM ĐAU/] },
+  { loai:'rx', nhom:[/TIM MẠCH/] },
+  { loai:'rx', nhom:[/LIPID/, /ĐÁI THÁO/, /VITAMIN/] },
+  { loai:'rx', nhom:[/HORMON/, /HISTAMIN/, /HÔ HẤP/] },
+  { loai:'rx', nhom:[/TIÊU H/, /DỊCH TRUYỀN/] },
+  { loai:'rx', nhom:[/KHÁNG SINH/] },
+  { loai:'rx', nhom:[/KHÁNG SINH/, /VIRUS/, /NẤM/, /NGUYÊN SINH/, /LAO/] },
+  { loai:'ks', nhom:[new RegExp('^(' + ['narc','psy','pre','combo','toxic'].map(k => M3_KIND[k]).join('|') + ')$')] },
+  { loai:'ks', nhom:[new RegExp('^' + M3_KIND.banned)] },
+] : [
+  { loai:'otc', nhom:[/GIẢM ĐAU/, /HÔ HẤP/] },
+  { loai:'otc', nhom:[/HISTAMIN/, /TKTV|TKTW/, /VIRUS/, /NẤM/, /HORMON/] },
+  { loai:'otc', nhom:[/TIÊU H/, /VITAMIN/] },
+  { loai:'khac', nhom:[new RegExp(KHONG_THUOC)] },
+];
+/* tên ngắn để ghi bảng hiệu tủ */
+const TEN_GON = [[/phối hợp/i, 'Dạng phối hợp'], [/gây nghiện/i, 'Gây nghiện'], [/hướng thần/i, 'Hướng thần'], [/thuốc độc/i, 'Thuốc độc'], [/bị cấm/i, 'Chất bị cấm trong một số ngành'],
+  [/TKTV.*TKTW/, 'Thần kinh'], [/TKTV/, 'Thần kinh thực vật'], [/TKTW/, 'Thần kinh trung ương'], [/GIẢM ĐAU/, 'Giảm đau, chống viêm'], [/TIM MẠCH/, 'Tim mạch'], [/LIPID/, 'Mỡ máu'], [/ĐÁI THÁO/, 'Đái tháo đường'],
+  [/VITAMIN/, 'Vitamin'], [/HORMON/, 'Hormon'], [/HISTAMIN/, 'Dị ứng'], [/HÔ HẤP/, 'Hô hấp'], [/TIÊU H/, 'Tiêu hoá'], [/DỊCH TRUYỀN/, 'Dịch truyền'], [/KHÁNG SINH/, 'Kháng sinh'], [/VIRUS/, 'Kháng virus'], [/NẤM/, 'Chống nấm'],
+  [/NGUYÊN SINH/, 'Động vật nguyên sinh'], [/LAO/, 'Lao'], [new RegExp(KHONG_THUOC), 'Không phải thuốc']];
+function tenGon(g){ const x = TEN_GON.find(([re]) => re.test(g)); return x ? x[1] : tenBien(g); }
+const cabinets = [];
+/* Xếp tủ từ các nhóm ĐÃ MỞ. Nhóm chưa mở không chiếm chỗ; hai tủ liền nhau cùng loại mà gộp vẫn vừa thì dồn làm một. */
+function xepLaiTu(moRoi){
+  const by = new Map(), them = (g, it) => { if(!by.has(g)) by.set(g, []); by.get(g).push(it); };
+  units.forEach(u => u.items.forEach(it => { it._cabinetId = it._cabIdx = null; if(moRoi(it)) them(u.ks ? M3_KIND[ksdbKind(it)] : laThuoc(it) ? u.topic : KHONG_THUOC, it); }));
+  const cuoi = c => c.loai === 'ks' || c.loai === 'khac' ? 1 : 0;   // tủ kiểm soát đặc biệt, kệ không phải thuốc luôn đứng cuối dãy
+  const xs = gopTu(xepTu([...by].map(([g, items]) => ({ g, items })), SO_TU, COLS, CAPACITY / COLS).sort((a, b) => cuoi(a) - cuoi(b)), CAPACITY / COLS);
+  cabinets.length = 0;
+  xs.forEach((c, i) => {
+    const gs = [...new Set(c.ngan.flatMap(ng => ng.map(sg => sg.g)))], id = 'tu-' + (i + 1);
+    const ten = c.loai === 'ks' ? 'Kiểm soát đặc biệt' + (gs.length === 1 ? ': ' + tenGon(gs[0]).toLowerCase() : '') : [...new Set(gs.map(tenGon))].join(' · ');
+    const cab = { id, ten, nhom: gs, loai: c.loai, ks: c.loai === 'ks', ngan: c.ngan, items: c.ngan.flatMap(ng => ng.flatMap(sg => sg.items)) };
+    cab.items.forEach(it => { it._cabinetId = id; it._cabIdx = i; it._cabinetLabel = `${it._unit.buoi} · Tủ ${i + 1}: ${ten}`; });
+    cabinets.push(cab);
+  });
+}
+/* tên nhóm trên biển: bỏ chữ "THUỐC" ở đầu cho gọn, viết hoa chữ đầu, giữ chữ viết tắt */
+function tenBien(g){
+  const w = g.replace(/^THUỐC (?=(GIẢM|TÁC|KHÁNG|CHỐNG|ĐIỀU|TIM|TIÊU|HÔ) )/, '').split(' ').map(x => /\d|^[A-Z]+-[A-Z]+$|^TK/.test(x) || x !== x.toUpperCase() ? x : x.toLowerCase()).join(' ');
+  return (w.charAt(0).toUpperCase() + w.slice(1)).replace(/ - /g, ', ').replace('steroid', 'steroid').replace('histamin h1', 'histamin H1');
+}
 
 /* ---------- real photos: drop a file named "<slug>.jpg" (or .png) into
    the hop-thuoc/ folder, matching the drug's "Tên hoạt chất" ---------- */
 const PHOTO_DIR = 'hop-thuoc/';
-const PHOTO_EXTS = ['jpg','png','jpeg'];
 /* slugs that actually have a real photo file in hop-thuoc/ — used to pick
    realistic "new delivery" items for the putaway drag-and-drop exercise */
 const PHOTO_SLUGS = new Set([
@@ -169,6 +250,14 @@ function photoSlugOfRec(r){
   const s = slugify(r._gen || r['Tên hoạt chất']);
   return PHOTO_SLUGS.has(s) ? s : null;
 }
+/* 29/12/2026: ảnh hộp tách nền để đứng trên kệ (hop-thuoc/ke/*.webp, nhẹ). Có hai nguồn:
+   · hộp có ảnh chụp thật: cắt từ ảnh đó;
+   · hộp chưa có ảnh: MÔ PHỎNG theo ảnh hộp tham khảo trên mạng (scripts/hop-thuoc), khoá theo tên biệt dược, luôn ghi rõ là hình mô phỏng. */
+const ANH_KE_V = '1';
+const MO_PHONG = new Set(('acyclovir-800mg-h50v-stella aginalxic-500ne-h100v-agimexpharm alvesin-40-ti-l500ml-berlin-chemie amoxicilin-500na-h100v-vidiphar ampicillin-1g-ti-h50lo-mekophar aspirin-81-h56v-stada babycanyl-l60ml-ha-tay berodual-xit-l10ml-boehringer betaloc-zok-25ne-h14v-astra betaloc-zok-50ne-h28v-astrazeneca biosubtyl-ii-g-h25g-biopharco bisacodyl-ne-h100v-hau-giang bisolvon-8ne-h30v-opella cafunten-1-tu10g-medipharco captopril-25ne-h100v-stada carbamazepin-200mg-l100v-danaphar ceelin-l60ml-united cefixim-200-h20v-cuu-long cefotaxim-ti-an chloramphenicol-250na-h100v-mekophar cimetidin-200-h100v-mekophar ciprofloxacin-500ne-h100v-an clarithromycine-500-h28v-stada cloramphenicol-0-4-l8ml-thephaco collydexa-gold-l5ml-ha-noi coxileb-200mg-h30v-glomed dexamethason-0-5mg-h600v-armephaco dexamethason-0-5ne-h200v-mekophar dexamethason-h10o-vinh-phuc diamicronmr-30ne-h60v-servier digoxine-h30v-thanh-nam diltiazem-stella-60ne-h30v-stellapharm dimedrol-ti-h100o-vinh-phuc doxycyclin-100na-h100v-domesco efferalgan-80d-h10v-phap eldoper-2na-h100v-micro-labs enalapril-10mg-h100v-stella ethambutol-400ne-h100v-mekophar falcidin-40-320ne-h8v-mekophar famotidin-40ne-h100v-hataphar fansidar-vi felodipin-stella-5-retard-5ne-h100v-stellapharm fenofibrate-200na-h30v-domesco fluconazol-h1v-stada gastropulgite-2-5g-h30g-ipsen gentamicin-80mg-2ml-ti-h100o-vidipha glucose-5-l500ml-fresenius-kabi-bidiphar glucovance-500mg-5mg-h30v-phap glumerif-2ne-h30v-dhg-pharma gofen-400mg-h50v-mega griseofulvin-5-tu10g-mekophar griseofulvin-500ne-h20v-mekophar hanodimenal-50ne-h500v-ha-noi heptaminol-h20v-ne-dong-thap hydrite-h30g-united hydrocortison-100ti-h1lo-bidiphar ketoconazol-200ne-h20v-mekophar klamentin-500-62-5-h24g-hau-giang lansoprazol-30-h30v-stada levothyrox-50ne-h30v-duc lidocain-h100o-vinh-phuc lincomycin-600-h10o-vinh-phuc lorastad-sp-5mg-5ml-si-l60ml-stellapharm maalox-400-400ne-h48v-sanofi marcaine-spinal-heavy-0-5-20mg-4ml-ti-h5o-astrazeneca mekotricin-1mgdt-h24v-mekophar meritintab-100ne-h100v-dae-hwa metformin-500mg-h60v-stella methyldopa-h100v-ne-tpc metronidazol-250ne-h500v-ha-tay micardis-40-h30v-duc mifestad-10ne-h1v-stada misoclear-200mcgne-h30v-stada mitisalz-500ne-h30v-phapharco mixtard-30-100iu-ml-ti-l10ml-novo-nordisk mixtard-30-flexpen-100iu-ml-ti-h5but-novo-nordisk morihepamin-ti-tui200ml-ay-pharmaceuticals nacl-0-9-l500ml-binh-dinh natrilix-rs-1-5ne-h30v-servier newchoice-ne-h28v-nam-ha nitromint-0-4mg-lieu-kd-l10g-egis noigel-15ml-g-h30g-il-yang novocain-3-h100o-hai-duong nurofen-for-children-100mg-5ml-l60ml-reckitt nystafar-100-000iu-g-h10g-pharmedic oresol-245-4-1g-h20g-dhg-pharma oresol-27-9g-h20g-bidiphar oxytocin-5iu-1ml-ti-h100o-gedeon-richter pallas-250mg-5ml-h30o-an-thien panadol-500ne-h120v-gsk papaverin-40mg-h100v-vidipha piroxicam-20ne-h100v-an postinor-h1v-hung prednisolon-5mg-h40v-nam-ha progesterone-25mg-1ml-ti-h10o-rotexmedica progestogel-1-tu80g-besins promethazin-15ne-h100v-nadyphar promethazine-tu-mediphar propranolol-40ne-h100v-tv-pharm pyme-sezipam-5mg-h100v-pymepharco pyrazinamide-500ne-h100v-mekophar rifampicin-300na-h100v-mekophar ringer-lactate-l500ml-binh-dinh rosuvastatin-10ne-h30v-stellapharm rosuvastatin-20ne-h30v-stellapharm salbutamol-2ne-h100v-tw2 salbutamol-4ne-h100v-tw2 scanneuron-h100v-stada seretide-accuhaler-50-250kd-h1-gsk simvastatin-20-h30v-stada sorbitol-5g-h20g-hau-giang spasmaverine-40ne-h60v-sanofi stacytine-200-h100v-stada stadnolol-50ne-h100v-stellapharm stadnolon-50mg-h100v-stada stadovas-5mg-h30v-stada sustanon-250-ti-h1o-aspen symbicort-160-4-5-l120lieu-astrazeneca tatanol-ultra tavanic-500-h5v-sanofi terpin-codein-10mg-h80v-dp-cuu-long tetracyclin-500na-h100v-mekophar theralene-0-05-l90ml-sanofi theralene-5ne-h40v-sanofi thevinin-10mg-2mlti-h10o-thephaco thyrozol-5mg-duc tobrex-l5ml-alcon trepmycin-1g-ti-h50lo-pharbaco ventoline-xit-l200lieu-gsk vinfadin-20mg-2ml-ti-h10o-vinphaco vit-b12-bong-ti-vinh-phuc vit-b6-250mg-l100v-dai-uy vit-b6-h100o-vinh-phuc vit-c-500mg-h100v-quang-binh vit-k-ti-h10o-vinh-phuc vitamin-a-5000iu-na-h100v-mekophar vitamin-b1-250-h100v-mekophar vitamin-b2-2mgne-h180v-traphaco vitamin-c-500-5ml-ti-h100o-pharbaco voltaren-75mg-3ml-ti-h5o-novartis xyzal-5mg-h10v-gsk yumangel-1g-15ml-g-h20g-yuhan zaromax-500mg-h30v-hau-giang zidocin-750-000iu-125ne-h20v-dhg').split(' '));
+function moPhongSlug(r){ const s = r && !photoSlugOfRec(r) ? slugify(r['Tên hoạt chất']) : ''; return MO_PHONG.has(s) ? s : null; }
+function keUrl(r){ const s = photoSlugOfRec(r) || moPhongSlug(r); return s ? PHOTO_DIR + 'ke/' + s + '.webp?v=' + ANH_KE_V : null; }
+function anhGhiChu(r){ return photoSlugOfRec(r) ? '' : '<div class="anh-mp">Hình hộp mô phỏng, không phải ảnh chụp</div>'; }
 function realPhotoUrl(r){ const s = photoSlugOfRec(r); return s ? PHOTO_DIR + s + '.jpg' : null; }
 const _fakeBox = new Map();
 function fakeBoxUrl(r, name){
@@ -208,69 +297,11 @@ function fakeBoxUrl(r, name){
   _fakeBox.set(brand, url);
   return url;
 }
-function drugImgUrl(r, name){ return realPhotoUrl(r) || fakeBoxUrl(r, name); }
+function drugImgUrl(r, name){ return keUrl(r) || fakeBoxUrl(r, name); }
 function setDrugImg(imgEl, rec){
-  const s = photoSlugOfRec(rec);
-  if(s) return attachPhoto(imgEl, s);
-  imgEl.dataset.cropped = '1'; imgEl.classList.add('fake-photo');
   imgEl.addEventListener('load', () => { const b = imgEl.closest('.med-item'); if(b) b.classList.add('has-photo'); });
-  imgEl.src = fakeBoxUrl(rec);
-}
-/* product photos are usually shot on a plain white/pale studio backdrop,
-   which reads as ugly excess whitespace once boxed into a small shelf
-   slot. Trim the near-white margin from the edges (in-browser, via
-   canvas) so the box itself fills its slot — works for any future photo
-   without needing it pre-cropped. */
-function autoCropWhite(imgEl){
-  const w = imgEl.naturalWidth, h = imgEl.naturalHeight;
-  if(!w || !h) return;
-  const src = document.createElement('canvas');
-  src.width = w; src.height = h;
-  const sctx = src.getContext('2d');
-  sctx.drawImage(imgEl,0,0);
-  let data;
-  try{ data = sctx.getImageData(0,0,w,h).data; }
-  catch(e){ return; } // local file:// canvases can be tainted — just skip cropping then
-  const THRESH = 243;
-  function rowIsWhite(y){
-    for(let x=0;x<w;x+=2){ const i=(y*w+x)*4; if(data[i]<THRESH||data[i+1]<THRESH||data[i+2]<THRESH) return false; }
-    return true;
-  }
-  function colIsWhite(x){
-    for(let y=0;y<h;y+=2){ const i=(y*w+x)*4; if(data[i]<THRESH||data[i+1]<THRESH||data[i+2]<THRESH) return false; }
-    return true;
-  }
-  let top=0, bottom=h-1, left=0, right=w-1;
-  while(top<bottom && rowIsWhite(top)) top++;
-  while(bottom>top && rowIsWhite(bottom)) bottom--;
-  while(left<right && colIsWhite(left)) left++;
-  while(right>left && colIsWhite(right)) right--;
-  const pad = Math.round(Math.min(w,h)*0.015);
-  top=Math.max(0,top-pad); left=Math.max(0,left-pad);
-  bottom=Math.min(h-1,bottom+pad); right=Math.min(w-1,right+pad);
-  const cw = right-left+1, ch = bottom-top+1;
-  if(cw<=0 || ch<=0 || (cw===w && ch===h)) return; // nothing worth cropping
-  const out = document.createElement('canvas');
-  out.width = cw; out.height = ch;
-  out.getContext('2d').drawImage(src,left,top,cw,ch,0,0,cw,ch);
-  imgEl.src = out.toDataURL('image/jpeg',0.92);
-}
-function attachPhoto(imgEl, slug){
-  let i=0;
-  imgEl.addEventListener('load', ()=>{
-    const btn = imgEl.closest('.med-item');
-    btn.classList.add('has-photo');
-    if(!imgEl.dataset.cropped){
-      imgEl.dataset.cropped = '1';
-      autoCropWhite(imgEl); // may reset src, which re-fires this same load handler once cropped
-    }
-  });
-  imgEl.addEventListener('error', ()=>{
-    i++;
-    if(i<PHOTO_EXTS.length) imgEl.src = PHOTO_DIR+slug+'.'+PHOTO_EXTS[i];
-    else imgEl.remove(); // no photo yet: drawn box underneath stays visible
-  });
-  imgEl.src = PHOTO_DIR+slug+'.'+PHOTO_EXTS[0];
+  imgEl.addEventListener('error', () => { if(!imgEl.dataset.loi){ imgEl.dataset.loi = '1'; imgEl.src = fakeBoxUrl(rec); } });
+  imgEl.src = drugImgUrl(rec);
 }
 
 /* the sheet has no real stock-on-hand count, so each drug gets a plausible
@@ -346,7 +377,7 @@ if(new URLSearchParams(location.search).has('tu')) document.title = TU_NAME + ' 
   sw.textContent = 'Sang ' + (TU_MODE === 'otc' ? 'tủ thuốc kê đơn' : 'tủ thuốc không kê đơn') + ' →'; }
 statsBar.innerHTML = `
   <span class="chip">Tổng số thuốc: <b>${totalDrugs}</b></span>
-  <span class="chip">Số tủ: <b>${cabinets.length}</b></span>
+  <span class="chip">Số tủ: <b id="chipSoTu">${cabinets.length}</b></span>
 `;
 
 /* dropdown = fastest way to reach a specific cabinet: one click, zero
@@ -366,94 +397,67 @@ function scrollToCabinet(id){
 }
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 
-/* each cabinet is tinted by its group's hue (same hue for every sub-cabinet
-   of a split group) so a session broken into several cabinets still reads
-   as one visual group, distinct from neighbouring groups on the shelf */
-function cabinetPalette(hue){
-  return {
-    wood: `hsl(${hue},55%,20%)`,
-    woodLight: `hsl(${hue},50%,31%)`,
-    woodDark: `hsl(${hue},65%,11%)`,
-    trim: `hsl(${hue},45%,91%)`,
-  };
-}
+/* màu bảng hiệu theo loại tủ: kê đơn xanh lam, không kê đơn xanh lá, kiểm soát đặc biệt đỏ, không phải thuốc cam */
+const MAU_TU = { rx:['#1d5f94','#0f3d63'], otc:['#1f7d4d','#0f4f2e'], ks:['#a32a2a','#6b1414'], khac:['#b86a10','#7a4305'] };
+const O_KHOA = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 
-cabinets.forEach((cab,cabIdx)=>{
-  const tu = document.createElement('div');
-  tu.className = 'tu-thuoc';
-  tu.id = cab.id;
-  const pal = cabinetPalette(cab.hue);
-  tu.style.setProperty('--wood', pal.wood);
-  tu.style.setProperty('--wood-light', pal.woodLight);
-  tu.style.setProperty('--wood-dark', pal.woodDark);
-  tu.style.setProperty('--trim', pal.trim);
-
-  tu.innerHTML = `
-    <div class="tu-plaque" title="${esc(cab.topic)}">${esc(cab.topic)}</div>
-    <div class="tu-cornice"></div>
-    <div class="tu-frame">
-      <div class="tu-glass"></div>
-    </div>
-    <div class="tu-base"></div>
-  `;
-
-  const glass = tu.querySelector('.tu-glass');
-
-  /* always build all 5 shelf rows so every cabinet is the same height;
-     rows/cells beyond this group's actual stock are simply left empty */
-  const totalRows = CAPACITY / COLS;
-  const rows = [];
-  for(let r=0;r<totalRows;r++){
-    const row = document.createElement('div');
-    row.className = 'shelf-row';
-    glass.appendChild(row);
-    rows.push(row);
-  }
-
-  cab.items.forEach((it,i)=>{
-    const row = rows[Math.floor(i/COLS)];
-    const light = 90 - (i%3)*8;
-    const dark = light-20;
-    const btn = document.createElement('button');
-    btn.className = 'med-item';
-    btn.id = 'box'+(uid++);
-    btn.style.setProperty('--c', `hsl(${cab.hue},55%,${light}%)`);
-    btn.style.setProperty('--c2', `hsl(${cab.hue},55%,${dark}%)`);
-    btn.innerHTML = `<span class="icon"><span class="shape-medbox">
-        <span class="band"></span>
-        <span class="label">${dnRec(it)}</span>
-        <span class="barcode"></span>
-      </span></span>${it['Link google drive']?'<span class="photo-dot"></span>':''}`;
-    btn.dataset.search = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+cab.label).toLowerCase();
-    btn.dataset.drug = it['Tên hoạt chất'];
-    const img = document.createElement('img');
-    img.className = 'real-photo';
-    img.alt = '';
-    img.loading = 'lazy';
-    setDrugImg(img, it);
-    btn.querySelector('.icon').appendChild(img);
-    { const q1 = m1CabQty(it['Tên hoạt chất']); applyStock(btn, q1 != null ? q1 : illustrativeQty()); }
-    it._btn = btn;
-    it._cabIdx = cabIdx;
-    btn.addEventListener('click', e=> {
-      e.stopPropagation();
-      cancelHideTooltip();
-      if(tooltip.classList.contains('show') && tooltip._btn === btn){ hideTooltip(); return; }
-      showTooltip(e, it, cab, btn);
-    });
-    row.appendChild(btn);
+/* mỗi thuốc có đúng một hộp (nút) dùng suốt phiên; xếp lại tủ chỉ chuyển hộp sang ngăn khác nên tồn kho, lô, hạn dùng giữ nguyên */
+units.forEach(u => u.items.forEach(it => {
+  const btn = document.createElement('button');
+  btn.className = 'med-item'; btn.id = 'box'+(uid++); btn.type = 'button';
+  btn.setAttribute('aria-label', it['Tên hoạt chất'] || '(Chưa rõ tên)');
+  btn.innerHTML = '<span class="icon"></span>';
+  btn.dataset.drug = it['Tên hoạt chất'];
+  // hộp thứ hai đứng phía sau, chỉ hiện khi còn 2 hộp (CSS theo data-qty)
+  ['real-photo sau', 'real-photo'].forEach(k => { const img = document.createElement('img'); img.className = k; img.alt = ''; img.loading = 'lazy'; img.draggable = false; setDrugImg(img, it); btn.firstChild.appendChild(img); });
+  { const q1 = m1CabQty(it['Tên hoạt chất']); applyStock(btn, q1 != null ? q1 : illustrativeQty()); }
+  it._btn = btn;
+  btn.addEventListener('click', e=> {
+    e.stopPropagation();
+    cancelHideTooltip();
+    if(tooltip.classList.contains('show') && tooltip._btn === btn){ hideTooltip(); return; }
+    showTooltip(e, it, u, btn);
   });
-
-  cab._tu = tu;
-  cabinetsRow.appendChild(tu);
-});
+}));
+/* dựng lại dãy tủ theo cabinets */
+function dungTu(){
+  cabinetsRow.innerHTML = '';
+  cabinets.forEach((cab,cabIdx)=>{
+    const tu = document.createElement('div');
+    tu.className = 'tu-thuoc tu-' + cab.loai + (cab.ngan.every(ng => ng.reduce((a, sg) => a + sg.items.length, 0) <= 2) ? ' hep' : ''); tu.id = cab.id;
+    const mau = MAU_TU[cab.loai] || MAU_TU.rx;
+    tu.style.setProperty('--hieu', mau[0]); tu.style.setProperty('--hieu-dam', mau[1]);
+    tu.innerHTML = `<div class="tu-plaque" title="${esc(cab.ten)}"><b>${cabIdx+1}</b><span>${esc(cab.ten)}</span>${cab.ks ? O_KHOA : ''}</div>
+      <div class="tu-frame"><div class="tu-glass"></div></div><div class="tu-base"></div>`;
+    const glass = tu.querySelector('.tu-glass'), coBien = cab.nhom.length > 1 || cab.ks || cab.loai === 'khac';
+    cab.ngan.forEach(ng => {
+      const row = document.createElement('div'); row.className = 'shelf-row';
+      const tong = ng.reduce((a, sg) => a + sg.items.length, 0); if(tong > COLS) row.dataset.n = tong;
+      ng.forEach(sg => {
+        const seg = document.createElement('div'), ten = tenBien(sg.g), chu = sg.items.length === 1 || cab.ks ? tenGon(sg.g) : ten; seg.className = 'shelf-seg'; seg.style.flexGrow = sg.items.length;
+        seg.innerHTML = `<div class="ke-hop"></div>${coBien ? `<div class="bien" style="--nhom:hsl(${sg.items[0]._unit.hue},58%,40%)" title="${esc(ten)}"><span>${esc(chu)}</span></div>` : ''}`;
+        sg.items.forEach(it => {
+          it._btn.dataset.search = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+it._cabinetLabel).toLowerCase();
+          seg.firstChild.appendChild(it._btn);
+        });
+        row.appendChild(seg);
+      });
+      glass.appendChild(row);
+    });
+    // tủ ít ngăn thì phần dưới là cánh tủ đóng, như tủ quầy thuốc thật, không để ngăn trống
+    const du = CAPACITY / COLS - cab.ngan.length;
+    if(du > 0){ const c = document.createElement('div'); c.className = 'tu-canh'; c.style.flexGrow = du; c.innerHTML = '<i></i><i></i>'; glass.appendChild(c); }
+    cab._tu = tu;
+    cabinetsRow.appendChild(tu);
+  });
+}
 
 /* ---------- delivery cart: putaway drag-and-drop exercise ----------
    picks 5 random items that have a real photo, shows them as a "new
    delivery", and asks the user to drag each one onto its own actual box
    on the shelf. correctness = dropped exactly on that same drug's
    existing .med-item (not just "somewhere in the right tủ"). */
-const photoItems = cabinets.flatMap(cab=>cab.items).filter(it=>it['Tên hoạt chất'] && !ksdbKind(it)); // 08/12/2026: mọi thuốc đều có ảnh (thật hoặc minh hoạ)
+const photoItems = units.flatMap(u=>u.items).filter(it=>it['Tên hoạt chất'] && !ksdbKind(it)); // 08/12/2026: mọi thuốc đều có ảnh (thật hoặc minh hoạ)
 const cartItemsEl = document.getElementById('cartItems');   // the carton's single-box slot
 const cartProgressEl = document.getElementById('cartProgress');
 const cartMsgEl = document.getElementById('cartMsg');
@@ -529,19 +533,20 @@ function m1CabNeed(){
     const m3n = m3SortItemsFor(TU_MODE); if(m3n) names = names.concat(m3n);   // req #225: tủ phải hiện ra để sắp xếp
     let mx = 0;
     names.forEach(nm => {
-      const i = cabinets.findIndex(c => c.items.some(r => r['Tên hoạt chất'] === nm || r._gen === nm));
-      if(i >= 0 && !cabinets[i].ks && i + 1 > mx) mx = i + 1;   // tủ KSĐB luôn mở, không kéo rộng số tủ theo mức
+      const i = units.findIndex(c => c.items.some(r => r['Tên hoạt chất'] === nm || r._gen === nm));
+      if(i >= 0 && !units[i].ks && i + 1 > mx) mx = i + 1;   // tủ KSĐB luôn mở, không kéo rộng số nhóm theo mức
     });
     return mx;
   }catch(e){ return 0; }
 }
 // Tủ kiểm soát đặc biệt (req #235) là tủ riêng cố định như tủ lạnh: luôn mở ở mọi mức, không tính vào số tủ theo mức.
-function cabOpen(i){ return i < cartWindow || !!(cabinets[i] && cabinets[i].ks); }
+const moRoi = it => !!it._unit && (it._unit.ks || it._unit.idx < cartWindow);   // nhóm của thuốc này đã mở chưa
+function cabOpen(i){ return !!cabinets[i]; }   // cabinets chỉ gồm các nhóm đã mở
 /* 08/12/2026 (thầy Lâm): bỏ "2 lượt tự lên mức" — số tủ mở = số tủ người học đã MUA bằng tiền trong Quỹ nhà thuốc (quy.js).
    quy.js chưa nạp (trang khác) thì giữ cách cũ theo mức. */
 function quyCabs(cls){ return window.QUY && window.QUY.ready ? window.QUY.cabs(cls) : m1TierCabs()[m1SharedTier()]; }
 function quyCabsChanged(){ try{ cartWindow = tierCabinets(); applyCabinetVisibility(); renderGameUI(); }catch(e){} try{ window.refreshMissionsList?.(); }catch(e){} }
-function tierCabinets(){ return Math.min(Math.max(quyCabs(TU_MODE), m1CabNeed()), cabinets.length); }
+function tierCabinets(){ return Math.min(Math.max(quyCabs(TU_MODE), m1CabNeed()), units.length); }
 let cartWindow = tierCabinets();
 function drugSlugOf(it){ return slugify(it._gen||it['Tên hoạt chất']); }
 function currentTitle(){ let t=TITLES[0]; for(const x of TITLES){ if(game.stars>=x.min) t=x; } return t; }
@@ -564,7 +569,7 @@ function renderGameUI(){
   game.progress = game.tier >= TIERS.length-1 ? 100 : ((game.plays % PLAYS_PER_TIER) / PLAYS_PER_TIER) * 100;
   const Q = window.QUY && window.QUY.ready ? window.QUY.info() : null;
   if(Q){ game.progress = Q.pct; gpBarWrap.title = 'Tiến độ lên bậc nghề tiếp theo — mỗi thao tác đúng đều được thưởng tiền vào Quỹ nhà thuốc.'; }
-  gpTier.textContent = Q ? `🗄️ ${tierCabinets()} tủ` : `${T.name} · ${tierCabinets()} tủ`;
+  gpTier.textContent = Q ? `${tierCabinets()} nhóm thuốc` : `${T.name} · ${tierCabinets()} nhóm thuốc`;
   gpTitle.textContent = Q ? Q.rankIco + ' ' + Q.rankName : '🎖️ ' + currentTitle().name;
   gpBar.style.width = Math.max(0, Math.min(100, game.progress)) + '%';
   gpBarLabel.textContent = Math.round(game.progress) + '%';
@@ -682,22 +687,31 @@ function buildTabs(){
   const html = [];
   cabinets.forEach((cab,idx)=>{
     if(!cabOpen(idx)) return;
-    const pal = cabinetPalette(cab.hue);
+    const mau = MAU_TU[cab.loai] || MAU_TU.rx;
     html.push(
-      `<button type="button" class="cab-tab" data-idx="${idx}" title="${esc(cab.topic)}${cab.part?(' '+esc(cab.part)):''} · gõ số ${idx+1} để nhảy nhanh" style="--wood:${pal.wood};--wood-dark:${pal.woodDark}">`+
+      `<button type="button" class="cab-tab" data-idx="${idx}" title="${esc([...new Set(cab.ngan.flatMap(ng => ng.map(sg => tenBien(sg.g))))].join(' · '))} · gõ số ${idx+1} để nhảy nhanh" style="--wood:${mau[0]};--wood-dark:${mau[1]}">`+
         `<span class="ct-num">${idx+1}</span>`+
-        `<span class="ct-topic">${esc(cab.topic)}${cab.part?(' '+esc(cab.part)):''}</span>`+
+        `<span class="ct-topic">${esc(cab.ten)}</span>`+
         `<span class="ct-dot"></span>`+
       `</button>`);
   });
   cabinetTabs.innerHTML = html.join('');
 }
 
+/* Màn rộng thì hiện 2–3 tủ cạnh nhau như dãy tủ trong nhà thuốc; màn hẹp hoặc đang có phiếu kiểm nằm cạnh tủ thì một tủ. */
+let tuCua = null, soTuHien = 1, tuDau = 0;   // tuDau = vị trí (trong các tủ đang mở) của tủ ngoài cùng bên trái
+function hienTu(){
+  const mo = cabinets.map((c,i)=>i).filter(i => cabOpen(i) || i === activeCabIdx), p = Math.max(0, mo.indexOf(activeCabIdx));
+  if(p < tuDau || p >= tuDau + soTuHien) tuDau = p;
+  tuDau = Math.max(0, Math.min(tuDau, mo.length - soTuHien));
+  const hien = new Set(mo.slice(tuDau, tuDau + soTuHien));
+  cabinets.forEach((cab,i)=>{ if(!cab._tu) return; const d = hien.has(i) ? '' : 'none'; if(cab._tu.style.display !== d) cab._tu.style.display = d; cab._tu.classList.toggle('dang-xem', i === activeCabIdx && soTuHien > 1); });
+  [...cabinetTabs.children].forEach(t=>{ const i = parseInt(t.dataset.idx,10); t.classList.toggle('active', i===activeCabIdx); t.classList.toggle('dang-hien', i!==activeCabIdx && hien.has(i)); });
+}
 function showCabinet(idx){
   if(idx==null || idx<0 || idx>=cabinets.length) idx = 0;
   activeCabIdx = idx;
-  cabinets.forEach((cab,i)=>{ if(cab._tu) cab._tu.style.display = (i===idx) ? '' : 'none'; });
-  [...cabinetTabs.children].forEach(t=> t.classList.toggle('active', parseInt(t.dataset.idx,10)===idx));
+  hienTu();
   const at = cabinetTabs.querySelector('.cab-tab.active');
   if(at) at.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
   syncBoxSize();
@@ -707,6 +721,13 @@ function showCabinet(idx){
    screen (called on init, on level change, and when a level-up unlocks a
    new cabinet) */
 function applyCabinetVisibility(){
+  if(tuCua !== cartWindow){   // số nhóm đã mở thay đổi → xếp lại dãy tủ, giữ người học ở đúng tủ có nhóm đang xem
+    const dangXem = cabinets[activeCabIdx] && cabinets[activeCabIdx].items[0];
+    if(tuCua !== null) hideTooltip();
+    tuCua = cartWindow; xepLaiTu(moRoi); dungTu();
+    activeCabIdx = dangXem && dangXem._cabIdx != null ? dangXem._cabIdx : 0;
+    const chip = document.getElementById('chipSoTu'); if(chip) chip.textContent = cabinets.length;
+  }
   buildTabs();
   if(!cabOpen(activeCabIdx)) activeCabIdx = 0;
   showCabinet(activeCabIdx);
@@ -726,7 +747,7 @@ function pickDelivery(){
     deliveryQueue = photoItems.filter(it => (m3names.includes(it['Tên hoạt chất']) || m3names.includes(it._gen)));
     if(!deliveryQueue.length) deliveryQueue = weightedPick(photoItems, Math.min(5, photoItems.length));
   } else {
-    let poolItems = photoItems.filter(it=> it._cabIdx < cartWindow);
+    let poolItems = photoItems.filter(moRoi);
     if(poolItems.length===0) poolItems = photoItems; // window too narrow to have any photographed drug — fall back rather than show an empty carton
     deliveryQueue = weightedPick(poolItems, Math.min(5, poolItems.length));
   }
@@ -982,7 +1003,7 @@ function syncBoxSize(){
   const chromeW = parseFloat(frameCS.paddingLeft) + parseFloat(frameCS.paddingRight)
                 + parseFloat(glassCS.paddingLeft) + parseFloat(glassCS.paddingRight)
                 + parseFloat(rowCS.paddingLeft) + parseFloat(rowCS.paddingRight)
-                + parseFloat(rowCS.columnGap || rowCS.gap || '0') * (COLS - 1);
+                + (parseFloat(getComputedStyle(row.querySelector('.ke-hop')).columnGap) || 0) * (COLS - 1);
   const rowVPad = parseFloat(rowCS.paddingTop) + parseFloat(rowCS.paddingBottom);
 
   /* below the mobile breakpoint #pharmacyScreen switches to a stacked
@@ -1010,16 +1031,23 @@ function syncBoxSize(){
        the column's own width (which is JS-driven and would be circular). */
     availW = window.innerWidth * 0.68 - 34;
   }
+  const phieu = document.getElementById('m1Checklist'), motTu = stacked || (phieu && !phieu.hidden);   // phiếu kiểm nằm cạnh tủ nên cần chỗ
+  const rowBox = getComputedStyle(cabinetsRow), rongDay = cabinetsRow.clientWidth - parseFloat(rowBox.paddingLeft) - parseFloat(rowBox.paddingRight), khe = parseFloat(rowBox.columnGap) || 0;
   const rowH = row.getBoundingClientRect().height; // flex has already filled the height
   let boxH = rowH - rowVPad;
   if(boxH <= 0) return;
   let boxW = boxH * 122/90;
-  let tuW = boxW*4 + chromeW;
+  let tuW = boxW*COLS + chromeW;
   if(tuW > availW){                 // too tall/narrow a viewport: cap by width
-    boxW = (availW - chromeW) / 4;
+    boxW = (availW - chromeW) / COLS;
     tuW = availW;
   }
   if(boxW <= 0) return;
+  // chọn số tủ hiện cùng lúc: nhiều nhất có thể mà hộp không nhỏ đi quá 18%
+  const soMo = cabinets.filter((c,i) => cabOpen(i)).length; let so = 1;
+  if(!motTu) for(let k = 2; k <= Math.min(3, soMo); k++){ const w = (rongDay - khe * (k - 1)) / k; if(w >= tuW * .82){ so = k; } }
+  if(so > 1){ const w = (rongDay - khe * (so - 1)) / so; if(w < tuW){ tuW = w; boxW = (w - chromeW) / COLS; } }
+  if(so !== soTuHien){ soTuHien = so; hienTu(); }
   /* whichever dimension ended up binding, re-derive the OTHER one from the
      fixed 122:90 carton aspect ratio — otherwise the width-capped branch
      above would leave boxH at its original (taller) value and every box
@@ -1052,6 +1080,10 @@ if(window.ResizeObserver){
   });
   ro.observe(cabinetColEl);
 }
+{ // phiếu kiểm tủ hiện ra hay ẩn đi thì đổi số tủ bày cạnh nhau (phiếu cần chỗ bên cạnh tủ)
+  const p = document.getElementById('m1Checklist');
+  if(p && window.MutationObserver) new MutationObserver(syncBoxSize).observe(p, { attributes:true, attributeFilter:['hidden'] });
+}
 window.addEventListener('resize', ()=>{
   clearTimeout(window._boxResizeT);
   window._boxResizeT = setTimeout(syncBoxSize, 120);
@@ -1080,7 +1112,7 @@ function showTooltip(e, it, s, btn){
   } else {
     tooltip.dataset.mode = 'simple';
     tooltip.style.pointerEvents = 'none';
-    const photo = btn.querySelector('.real-photo');
+    const photo = btn.querySelector('.real-photo:not(.sau)');
     const photoHTML = photo ? `<img class="t-photo" src="${photo.currentSrc||photo.src}" alt="">` : '';
     tooltip.innerHTML = `
       ${photoHTML}
@@ -1132,9 +1164,9 @@ function hideTooltip(){
 /* -- interactive FEFO panel: reorder the boxes, check FEFO order, sell -- */
 function fefoLabel(i,len){ return i===0?'Hộp ngoài':i===len-1?'Hộp trong cùng':`Hộp giữa ${i}`; }
 function renderFefoPanel(){
-  const btn = tooltip._btn, it = tooltip._it, s = tooltip._s;
+  const btn = tooltip._btn, it = tooltip._it;
   const units = btn._units;
-  const photo = btn.querySelector('.real-photo');
+  const photo = btn.querySelector('.real-photo:not(.sau)');
   const photoHTML = photo ? `<img class="t-photo" src="${photo.currentSrc||photo.src}" alt="">` : '';
 
   if(!units || units.length===0){
@@ -1159,6 +1191,7 @@ function renderFefoPanel(){
   tooltip.innerHTML = `
     ${photoHTML}
     <div class="t-name">${esc(it['Tên hoạt chất']||'(Chưa rõ tên)')}</div>
+    ${anhGhiChu(it)}
     <div class="t-row">Tồn kho: <b>${units.length} hộp</b>${btn===fefoBlockedBtn?' · <b style="color:#c0392b">🔒 Đang khoá xếp hàng mới</b>':''}</div>
     <div class="fefo-list">${rows}</div>
     ${feedback}
@@ -1385,7 +1418,7 @@ searchInput.addEventListener('input', ()=>{
   records.forEach(it=>{
     const key = it['Tên hoạt chất']+'|'+it._cabinetId;
     if(seen.has(key)) return;
-    const hay = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+it._cabinetLabel).toLowerCase();
+    const hay = (it['Tên hoạt chất']+' '+it['Tên biệt dược']+' '+it['STT Buổi']+' '+it['Tên Bài']+' '+(it._cabinetId ? it._cabinetLabel : '')).toLowerCase();
     if(hay.includes(q)){ seen.add(key); matches.push(it); }
   });
 
@@ -1397,7 +1430,7 @@ searchInput.addEventListener('input', ()=>{
     searchResults.innerHTML =
       `<div class="sr-count">${matches.length} kết quả — bấm để đến đúng tủ</div>` +
       shown.map(it=>
-        `<button type="button" data-cabinet="${esc(it._cabinetId)}"><b>${esc(it['Tên hoạt chất'])}</b><span class="sr-buoi">${esc(it._cabinetLabel)}</span></button>`
+        `<button type="button" data-cabinet="${esc(it._cabinetId || '')}"><b>${esc(it['Tên hoạt chất'])}</b><span class="sr-buoi">${esc(it._cabinetId ? it._cabinetLabel : 'Nhóm chưa mở: ' + tenBien(it._unit.topic))}</span></button>`
       ).join('') +
       (more>0 ? `<div class="sr-count">+ ${more} kết quả khác, gõ cụ thể hơn để thu hẹp</div>` : '');
   }
@@ -1405,7 +1438,9 @@ searchInput.addEventListener('input', ()=>{
 });
 searchResults.addEventListener('click', e=>{
   const btn = e.target.closest('button[data-cabinet]');
-  if(btn) scrollToCabinet(btn.dataset.cabinet);
+  if(!btn) return;
+  if(btn.dataset.cabinet) scrollToCabinet(btn.dataset.cabinet);
+  else if(window.QUY && window.QUY.ready) window.QUY.open();
 });
 
 /* ==================================================================
@@ -2755,7 +2790,7 @@ const M2_PROBLEMS = [
 const M2_REASON_TXT = { expired:'sản phẩm đã quá hạn dùng', dent:'bao bì móp méo', mold:'bao bì ẩm mốc', blur:'thông tin trên bao bì mờ, nhoè', seal:'niêm phong bị rách', inout:'bao bì trong và ngoài không thống nhất', color:'màu sắc bất thường', shape:'hình dáng, thể chất bất thường' };
 function m2Reasons(it){ const r = []; if(it.defect) r.push(it.defect); if(it.q5) r.push(it.q5); return r; }
 // ảnh THẬT khớp tên biệt dược (null nếu chưa có / ảnh là hộp khác) — nhận tên hiển thị, tên mẫu hoặc bản ghi
-function m2PhotoUrl(name){ const r = name && typeof name === 'object' ? name : recOfName(name); return r ? realPhotoUrl(r) : null; }
+function m2PhotoUrl(name){ const r = name && typeof name === 'object' ? name : recOfName(name); return r ? realPhotoUrl(r) || keUrl(r) : null; }
 function m2SealSvg(broken){
   return `<svg viewBox="0 0 220 130" width="220" height="130" xmlns="http://www.w3.org/2000/svg" aria-label="Hộp thuốc có niêm phong">
     <rect x="20" y="30" width="180" height="80" rx="6" fill="#fff" stroke="#9aa5b1" stroke-width="3"/>
@@ -2968,7 +3003,7 @@ function pkgViewer(it){
   }
   const dd = pkgData(it), photo = m2PhotoUrl(it.name), e = esc;
   const banner = (['narc','psy','pre'].includes(dd.kind) ? `<div class="bn">${M3_KIND[dd.kind].toUpperCase()}</div>` : '') + (dd.rx ? '<div class="bn rx">Rx · Thuốc bán theo đơn</div>' : '');
-  const front = `<div class="pkg-face" data-face="front">${photo ? `<img src="${photo}" alt="Mặt trước ${e(it.name)}" onerror="this.remove()">` : ''}<div class="pkg-gen">${banner}<h4>${e(dd.brand || it.name)}</h4><div>${e(dd.strength)}</div><div>${e(dd.form)}</div><div class="fine">Hộp thuốc — mặt trước (hình minh hoạ)</div></div></div>`;
+  const front = `<div class="pkg-face" data-face="front">${photo ? `<img src="${photo}" alt="Mặt trước ${e(it.name)}" onerror="this.remove()">${anhGhiChu(recOfName(it.name))}` : ''}<div class="pkg-gen">${banner}<h4>${e(dd.brand || it.name)}</h4><div>${e(dd.strength)}</div><div>${e(dd.form)}</div><div class="fine">Hộp thuốc — mặt trước (hình minh hoạ)</div></div></div>`;
   const back = `<div class="pkg-face" data-face="back" hidden><div class="pkg-gen">${banner}<h4>${e(it.name)}</h4><table><tbody>
       <tr><th>Thành phần / hàm lượng</th><td>${e(dd.strength || it.name)}</td></tr>${dd.form ? `<tr><th>Dạng bào chế</th><td>${e(dd.form)}</td></tr>` : ''}<tr><th>Số đăng ký (SĐK)</th><td>${e(dd.reg)}${dd.realReg ? '' : ' <small>(số minh hoạ)</small>'}</td></tr>
       <tr><th>Số lô SX</th><td>${dd.lot}${dd.realLot ? '' : ' <small>(minh hoạ)</small>'}</td></tr><tr><th>Hạn dùng (HSD)</th><td>${dd.exp}${dd.realLot ? '' : ' <small>(minh hoạ)</small>'}</td></tr><tr><th>Nhà sản xuất</th><td>${e(dd.maker)}</td></tr></tbody></table></div></div>`;
@@ -3504,7 +3539,7 @@ function mcXemHtml(){
   const x = ttXemBac();
   return `<div class="mc-xem"><b>👩‍🏫 Xem thử theo bậc</b>
     <div class="mc-xb">${[1,2,3].map(l => `<button type="button" data-xb="${l}" class="${x && x.lv === l ? 'on' : ''}"><b>${l}</b>${XEM_BAC[l].ten}</button>`).join('')}</div>
-    ${x ? `<label>Số tủ <select data-xtu>${TIERS.map((t,i) => { const het = i === TIERS.length - 1; return `<option value="${t.cabinets}"${t.cabinets === x.tu ? ' selected' : ''}>${het ? 'Đủ tất cả tủ' : `${t.cabinets} tủ · ${t.name}`}</option>`; }).join('')}</select></label>
+    ${x ? `<label>Số nhóm thuốc <select data-xtu>${TIERS.map((t,i) => { const het = i === TIERS.length - 1; return `<option value="${t.cabinets}"${t.cabinets === x.tu ? ' selected' : ''}>${het ? 'Đủ tất cả nhóm' : `${t.cabinets} nhóm · ${t.name}`}</option>`; }).join('')}</select></label>
     <label>Bậc nghề <select data-xnghe>${window.QUY.bacNghe.map((t,i) => `<option value="${i}"${i === x.nghe ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
     <p class="mc-xn">Đang ở bậc ${x.lv}: cứ làm nhiệm vụ như sinh viên.</p>
     <button type="button" class="mc-xt" data-xthoi>Thoát bậc ${x.lv}, về chế độ giảng viên</button>` : ''}</div>`;
@@ -3788,7 +3823,7 @@ function renderM1Checklist(){
     const tier = Math.min(4, Math.floor(plays / PLAYS_PER_TIER)), inTier = tier >= 4 ? PLAYS_PER_TIER : plays % PLAYS_PER_TIER;
     // 08/12/2026: có Quỹ nhà thuốc thì thay thanh "Mức độ" bằng thẻ bậc nghề + số tủ đã mua (quy.js)
     // 08/12/2026: có Quỹ nhà thuốc thì bỏ thanh "Mức độ"; ví + nút mua tủ / thẻ thuốc chỉ ở MỘT chỗ (#quyPill, quy.js)
-    el.innerHTML = (window.QUY && window.QUY.ready ? '' : `<div style="font:800 .72rem 'Nunito',sans-serif;color:#26405f">Mức độ: <b>${names[tier]}</b> · thuốc trong ${cabs[tier]} tủ</div>
+    el.innerHTML = (window.QUY && window.QUY.ready ? '' : `<div style="font:800 .72rem 'Nunito',sans-serif;color:#26405f">Mức độ: <b>${names[tier]}</b> · thuốc trong ${cabs[tier]} nhóm</div>
       <div style="height:8px;background:#dfe6ee;border-radius:6px;overflow:hidden;margin:3px 0"><div style="height:100%;width:${tier>=4?100:Math.round(inTier/PLAYS_PER_TIER*100)}%;background:#2e8256"></div></div>
       <div style="font:600 .62rem 'Nunito',sans-serif;color:#8a97ab">${tier>=4 ? 'Đã đạt mức cao nhất' : inTier + '/' + PLAYS_PER_TIER + ' lượt hoàn thành (nhiệm vụ 1 → ' + (ttMissionOpen(3) ? 3 : 2) + ') để lên mức tiếp theo'}</div>`) + `
       <div style="margin-top:6px;font:700 .66rem 'Nunito',sans-serif;color:#26405f">📚 Danh mục thuốc:

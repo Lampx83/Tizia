@@ -209,8 +209,8 @@
     if(document.getElementById('quyPill')) return;
     // 08/12/2026 (thầy Lâm): MỘT ví duy nhất; nút mua tủ và album thẻ thuốc nằm ngay dưới ví để người học thấy tiền dùng để mua
     const p = document.createElement('div'); p.id = 'quyPill';
-    p.innerHTML = `<button type="button" class="qp-w" title="Quỹ nhà thuốc — bậc nghề, mua thêm tủ"><span class="qp-ico">💰</span><span class="qp-main"><b id="quyBal">0 đ</b><span class="qp-rank" id="quyRank"></span><i class="qp-bar"><i id="quyBar"></i></i></span></button>
-      <div class="qp-acts"><button type="button" data-quy="shop" id="quyBuyBtn">🗄️ Mua thêm tủ</button><button type="button" data-quy="album" id="quyAlbBtn">📚 Thẻ thuốc</button></div>`;
+    p.innerHTML = `<button type="button" class="qp-w" title="Quỹ nhà thuốc — bậc nghề, mở thêm nhóm thuốc"><span class="qp-ico">💰</span><span class="qp-main"><b id="quyBal">0 đ</b><span class="qp-rank" id="quyRank"></span><i class="qp-bar"><i id="quyBar"></i></i></span></button>
+      <div class="qp-acts"><button type="button" data-quy="shop" id="quyBuyBtn">🗄️ Mở nhóm thuốc</button><button type="button" data-quy="album" id="quyAlbBtn">📚 Thẻ thuốc</button></div>`;
     p.querySelector('.qp-w').addEventListener('click', openPanel);
     p.querySelectorAll('[data-quy]').forEach(b => b.addEventListener('click', () => b.dataset.quy === 'album' ? openAlbum() : openPanel()));
     document.body.appendChild(p);
@@ -239,7 +239,7 @@
     const nxt = CLS.map(([k]) => st.cabs[k] < cabList(k).length ? cabPrice(st.cabs[k] + 1) : Infinity), price = Math.min(...nxt);
     const bb = document.getElementById('quyBuyBtn');
     if(bb){
-      const t = isFinite(price) ? `🗄️ Mua thêm tủ · ${fmt(price)}` : '🗄️ Đã mở đủ tủ';
+      const t = isFinite(price) ? `🗄️ Mở nhóm mới · ${fmt(price)}` : '🗄️ Đã mở đủ nhóm';
       if(bb.textContent !== t) bb.textContent = t;
       bb.classList.toggle('can', isFinite(price) && st.bal >= price);
     }
@@ -260,8 +260,8 @@
       <div class="ql-r"><b>${I.rankIco} ${H(I.rankName)}</b><span>💰 ${fmt(st.bal)}</span></div>
       <div class="ql-bar"><i style="width:${I.pct}%"></i></div>
       <div class="ql-s">${I.next ? `Còn ${fmt(I.need)} nữa lên <b>${H(I.next)}</b>` : 'Đã đạt bậc cao nhất'} · mỗi thao tác đúng đều được thưởng</div>
-      <div class="ql-s">🗄️ Kê đơn ${st.cabs.rx}/${cabList('rx').length} tủ · Không kê đơn ${st.cabs.otc}/${cabList('otc').length} tủ · 📚 Đã thuộc ${learned}/${total} thẻ</div>
-      <div class="ql-btns"><button type="button" data-quy="shop">🗄️ Mở rộng tủ</button><button type="button" data-quy="album">📚 Album thẻ thuốc</button></div></div>`;
+      <div class="ql-s">🗄️ Kê đơn ${st.cabs.rx}/${cabList('rx').length} nhóm · Không kê đơn ${st.cabs.otc}/${cabList('otc').length} nhóm · 📚 Đã thuộc ${learned}/${total} thẻ</div>
+      <div class="ql-btns"><button type="button" data-quy="shop">🗄️ Mở nhóm thuốc</button><button type="button" data-quy="album">📚 Album thẻ thuốc</button></div></div>`;
   }
 
   /* ---------- bảng Quỹ nhà thuốc: bậc nghề + mua tủ ---------- */
@@ -284,11 +284,11 @@
     const ladder = RANKS.map((r, i) => `<li class="${i < I.idx ? 'done' : i === I.idx ? 'cur' : ''}" title="${H(r[2])} — từ ${fmt(r[0])} tổng tiền đã kiếm"><span>${r[1]}</span><small>${H(r[2])}</small></li>`).join('');
     const shop = CLS.map(([k, nm]) => {
       const list = cabList(k), have = st.cabs[k];
-      if(have >= list.length) return `<div class="qs-cab"><h4>${nm}</h4><p>Đã mở đủ <b>${have}/${list.length}</b> tủ. 🎉</p></div>`;
+      if(have >= list.length) return `<div class="qs-cab"><h4>${nm}</h4><p>Đã mở đủ <b>${have}/${list.length}</b> nhóm. 🎉</p></div>`;
       const nx = list[have], price = cabPrice(have + 1), can = st.bal >= price;
-      return `<div class="qs-cab"><h4>${nm} <small>đang có ${have}/${list.length} tủ</small></h4>
-        <p>Tủ tiếp theo: <b>${H(nice(nx.topic))}${nx.part}</b> — ${nx.items.length} thuốc (nhận ${nx.items.length} thẻ thuốc mới)</p>
-        <button type="button" class="qs-buy" data-buy="${k}" ${can ? '' : 'disabled'}>🗄️ Mua tủ — ${fmt(price)}</button>
+      return `<div class="qs-cab"><h4>${nm} <small>đang có ${have}/${list.length} nhóm</small></h4>
+        <p>Nhóm tiếp theo: <b>${H(nice(nx.topic))}${nx.part}</b> — ${nx.items.length} thuốc (nhận ${nx.items.length} thẻ thuốc mới)</p>
+        <button type="button" class="qs-buy" data-buy="${k}" ${can ? '' : 'disabled'}>🗄️ Mở nhóm này — ${fmt(price)}</button>
         ${can ? '' : `<small class="qs-need">Cần thêm ${fmt(price - st.bal)} — luyện tập thêm để kiếm tiền.</small>`}</div>`;
     }).join('');
     const body = overlay('quyOv', '💰 Quỹ nhà thuốc', `
@@ -297,11 +297,11 @@
         <div class="qp-bal"><small>Số dư</small><b>${fmt(st.bal)}</b></div></div>
       <div class="ql-bar"><i style="width:${I.pct}%"></i></div>
       <ol class="qp-ladder">${ladder}</ol>
-      <h4 class="qp-h">🗄️ Mở rộng tủ thuốc</h4>
-      <p class="qp-note">Mỗi tủ mới đưa thêm thuốc vào danh mục của các nhiệm vụ (nhiệm vụ rộng và khó hơn) và cho thẻ thuốc mới để học.</p>
+      <h4 class="qp-h">🗄️ Mở thêm nhóm thuốc</h4>
+      <p class="qp-note">Mỗi nhóm mới đưa thêm thuốc lên tủ và vào danh mục của các nhiệm vụ (nhiệm vụ rộng và khó hơn) và cho thẻ thuốc mới để học.</p>
       <div class="qs-cabs">${shop}</div>
       <div class="qp-foot"><button type="button" class="qs-album">📚 Album thẻ thuốc (${Object.keys(st.cards).length}/${unlockedRecs().length} đã thuộc)</button>
-        <small>Mỗi thao tác đúng được thưởng tiền. Làm sai chỉ được nhắc, không bị trừ tiền. Mua tủ không làm giảm bậc nghề.</small></div>`);
+        <small>Mỗi thao tác đúng được thưởng tiền. Làm sai chỉ được nhắc, không bị trừ tiền. Mở nhóm không làm giảm bậc nghề.</small></div>`);
     body.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => buy(b.dataset.buy, b)));
     body.querySelector('.qs-album').addEventListener('click', openAlbum);
   }
@@ -316,7 +316,7 @@
     const body = document.querySelector('#quyOv .qm-body');
     if(body){
       const d = document.createElement('div'); d.className = 'qs-done';
-      d.innerHTML = `🎉 Đã mở <b>${k === 'rx' ? 'tủ kê đơn' : 'tủ không kê đơn'} thứ ${have + 1}</b>: ${H(nice(nx.topic))}${nx.part} — nhận <b>${nx.items.length} thẻ thuốc mới</b>. <button type="button">📚 Xem thẻ mới</button>`;
+      d.innerHTML = `🎉 Đã mở <b>nhóm ${k === 'rx' ? 'kê đơn' : 'không kê đơn'} thứ ${have + 1}</b>: ${H(nice(nx.topic))}${nx.part} — nhận <b>${nx.items.length} thẻ thuốc mới</b>. <button type="button">📚 Xem thẻ mới</button>`;
       d.querySelector('button').onclick = () => { albumCls = k; openAlbum(); };
       body.prepend(d); body.scrollTop = 0;
     }
@@ -339,7 +339,7 @@
     const body = overlay('quyAlb', '📚 Album thẻ thuốc', `
       <div class="qa-tabs">${CLS.map(([k, nm]) => `<button type="button" data-c="${k}" class="${k === albumCls ? 'on' : ''}">${nm}</button>`).join('')}</div>
       <p class="qp-note">Đã thuộc <b>${learned}/${cards.length}</b> thẻ. Bấm một thẻ để xem thông tin thuốc, rồi tự kiểm tra phân nhóm — đúng hết được thưởng ${fmt(AMT.card)}.
-        ${lockedN ? `Còn ${lockedN} thẻ ở các tủ chưa mở — mua thêm tủ để nhận.` : ''}</p>
+        ${lockedN ? `Còn ${lockedN} thẻ ở các nhóm chưa mở — mở thêm nhóm để nhận.` : ''}</p>
       <div class="qa-grid">${grid || '<p>Chưa có thẻ nào.</p>'}</div>`);
     body.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { albumCls = b.dataset.c; openAlbum(); }));
     body.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => openCard(b.dataset.k)));
@@ -387,7 +387,7 @@
         <button type="button" class="qs-buy qc-next">📚 Thẻ tiếp theo chưa học</button> <button type="button" class="qc-back">← Album</button>`;
       const nextK = unlockedRecs().map(x => m1KeyOf(x.r)).find(x => !st.cards[x]);
       const nb = body.querySelector('.qc-next');
-      if(nextK) nb.addEventListener('click', () => openCard(nextK)); else { nb.disabled = true; nb.textContent = '🎉 Đã thuộc hết thẻ của các tủ đã mở'; }
+      if(nextK) nb.addEventListener('click', () => openCard(nextK)); else { nb.disabled = true; nb.textContent = '🎉 Đã thuộc hết thẻ của các nhóm đã mở'; }
       body.querySelector('.qc-back').addEventListener('click', openAlbum);
       if(first) reward(AMT.card, 'Thuộc thẻ thuốc', body.querySelector('.qc-done'), null, null, 'card');
       renderPill();

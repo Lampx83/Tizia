@@ -127,7 +127,7 @@
   .cab-tab{
     --wood:#3a2a12;--wood-dark:#20160a;
     flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-start;
-    min-width:64px;max-width:132px;padding:6px 10px 7px;border:1px solid #d8d3c2;
+    min-width:64px;max-width:148px;padding:6px 10px 7px;border:1px solid #d8d3c2;
     border-radius:12px 12px 5px 5px;background:var(--paper);color:var(--wood-dark);cursor:pointer;
     box-shadow:0 2px 5px rgba(0,0,0,.15);transition:transform .1s, background .15s, box-shadow .15s;
     position:relative;
@@ -139,7 +139,7 @@
     background:var(--wood);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
   }
   .cab-tab .ct-topic{
-    font-size:.57rem;font-weight:700;line-height:1.12;text-align:center;color:#5c3f1c;
+    font-size:.75rem;font-weight:700;line-height:1.12;text-align:center;color:#3b2c14;
     overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
   }
   .cab-tab .ct-dot{
@@ -153,7 +153,9 @@
     box-shadow:0 5px 14px rgba(0,0,0,.35);transform:translateY(-2px);
   }
   .cab-tab.active .ct-num{background:var(--gold);color:var(--wood-dark);}
-  .cab-tab.active .ct-topic{color:rgba(255,255,255,.92);}
+  .cab-tab.active .ct-topic{color:rgba(255,255,255,.95);}
+  .cab-tab.dang-hien{box-shadow:inset 0 -3px 0 var(--wood),0 2px 5px rgba(0,0,0,.15);}   /* tủ kề bên cũng đang hiện */
+  .anh-mp{font-size:.75rem;color:#5b6b74;font-style:italic;margin:0 0 4px;}
 
   /* ---------- Delivery cart (new-stock putaway exercise) ---------- */
   .delivery-cart{
@@ -538,162 +540,130 @@
   .med-item.fefo-alert-pulse .icon{animation:fefo-alert-flash .6s;}
   @keyframes fefo-alert-flash{0%,100%{box-shadow:0 0 0 0 rgba(224,60,60,0);}40%{box-shadow:0 0 0 10px rgba(224,60,60,.65);}}
 
-  /* ---------- Pharmacy scene ---------- */
+  /* ---------- Pharmacy scene ----------
+     29/12/2026 (thầy Lâm): tủ giống tủ quầy thuốc thật: khung trắng ngà, lưng tủ sáng, đèn LED hắt từ mặt dưới mỗi ngăn,
+     mặt kệ có bề dày, biển tên nhóm cài ở nẹp mép kệ, hộp thuốc tách nền đứng trên kệ. */
   .pharmacy-scene{
     flex:1 1 auto;width:100%;margin:0;position:relative;border-radius:14px;overflow:hidden;
-    background:
-      radial-gradient(ellipse 60px 60px at 0 0, rgba(255,255,255,.35) 0 2px, transparent 3px) 0 0/60px 60px,
-      radial-gradient(ellipse 60px 60px at 30px 30px, rgba(255,255,255,.35) 0 2px, transparent 3px) 0 0/60px 60px,
-      linear-gradient(180deg,#e4e9df 0%, #e4e9df 72%, #cdbd93 72%, #b9a878 100%);
+    background:linear-gradient(180deg,#eef2f1 0%,#dfe6e4 82%,#b9c2c0 82%,#cdd4d1 83%,#b4bdba 100%);
     box-shadow:0 12px 32px rgba(0,0,0,.18);
-    padding:16px 16px 0;
+    padding:12px 12px 0;
     min-height:0;display:flex;flex-direction:column;
   }
-  .pharmacy-scene::before{ /* ceiling spotlights */
-    content:"";position:absolute;top:0;left:0;right:0;height:60px;pointer-events:none;z-index:1;
-    background:
-      radial-gradient(ellipse 90px 40px at 12% 0%, rgba(255,255,255,.55), transparent 70%),
-      radial-gradient(ellipse 90px 40px at 38% 0%, rgba(255,255,255,.5), transparent 70%),
-      radial-gradient(ellipse 90px 40px at 64% 0%, rgba(255,255,255,.5), transparent 70%),
-      radial-gradient(ellipse 90px 40px at 90% 0%, rgba(255,255,255,.55), transparent 70%);
-  }
-  .pharmacy-scene::after{ /* wood-plank floor seams */
-    content:"";position:absolute;left:0;right:0;bottom:0;height:28%;pointer-events:none;z-index:0;
-    background:repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 84px);
+  .pharmacy-scene::before{ /* ánh đèn trần */
+    content:"";position:absolute;top:0;left:0;right:0;height:120px;pointer-events:none;z-index:0;
+    background:radial-gradient(60% 100% at 50% 0%,rgba(255,255,255,.9),rgba(255,255,255,0));
   }
 
   .cabinets-row{
-    display:flex;gap:12px;overflow:hidden;padding:0 4px 14px;
+    display:flex;gap:10px;overflow:hidden;padding:0 4px 14px;
     align-items:stretch;justify-content:center;
     position:relative; z-index:1;
     flex:1;min-height:0;
   }
-  .cabinets-row::-webkit-scrollbar{height:8px;}
-  .cabinets-row::-webkit-scrollbar-thumb{background:#00000030;border-radius:4px;}
 
   .tu-thuoc{
-    scroll-snap-align:start;flex:0 0 var(--tu-w);display:flex;flex-direction:column;
-    filter:drop-shadow(0 10px 8px rgba(0,0,0,.28));
+    --nep:17px;   /* chiều cao nẹp mép kệ (chỗ cài biển tên nhóm) */
+    flex:0 0 var(--tu-w);display:flex;flex-direction:column;min-width:0;
+    box-shadow:0 14px 18px -8px rgba(20,35,45,.45),0 2px 4px rgba(20,35,45,.25);border-radius:6px 6px 3px 3px;
   }
-  .tu-plaque{
-    align-self:center;max-width:88%;background:linear-gradient(160deg,var(--wood-dark),#081b15);color:var(--gold);font-size:.68rem;
-    letter-spacing:.03em;padding:4px 12px;border-radius:8px;font-weight:700;
-    box-shadow:0 3px 4px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
-    text-align:center;line-height:1.25;
-    overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  .tu-thuoc.hep{flex-basis:calc(var(--tu-w) * .56);}   /* kệ chỉ có một, hai mặt hàng */
+  .tu-plaque{   /* bảng hiệu hộp đèn */
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:28px;padding:4px 12px;
+    background:linear-gradient(180deg,var(--hieu),var(--hieu-dam));color:#fff;border-radius:6px 6px 0 0;
+    font-size:.82rem;font-weight:800;line-height:1.2;text-align:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.2);
   }
-  .tu-cornice{
-    height:12px;background:repeating-linear-gradient(90deg,var(--wood-dark) 0 14px,var(--wood) 14px 28px);
-    box-shadow:0 2px 3px rgba(0,0,0,.35) inset, 0 2px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.2);
-  }
+  .tu-plaque b{flex:none;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#fff;color:var(--hieu-dam);font-size:.78rem;line-height:20px;}
+  .tu-plaque span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tu-plaque svg{flex:none;opacity:.9;}
   .tu-frame{
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,.06) 2px 4px),
-      linear-gradient(165deg,var(--wood-light),var(--wood) 50%,var(--wood-dark));
-    padding:7px;box-shadow:0 2px 4px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12);
-    flex:1;min-height:0;display:flex;flex-direction:column;
+    background:linear-gradient(90deg,#d3dadb 0,#fbfcfc 5px,#eef1f1 9px,#eef1f1 calc(100% - 9px),#fbfcfc calc(100% - 5px),#c9d1d2 100%);
+    padding:8px 9px 0;flex:1;min-height:0;display:flex;flex-direction:column;
   }
   .tu-glass{
-    position:relative;
-    background:linear-gradient(160deg, rgba(214,232,227,.28), rgba(146,178,168,.16) 55%, rgba(20,32,29,.55));
-    border-radius:6px;overflow:visible;
-    padding:8px 8px 4px;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.3), inset 0 0 22px rgba(0,0,0,.35);
-    flex:1;min-height:0;display:flex;flex-direction:column;
+    position:relative;border-radius:2px;padding:0;
+    background:#cfd8d8;box-shadow:inset 0 0 0 1px #b4bfc0;
+    flex:1;min-height:0;display:flex;flex-direction:column;gap:0;
   }
-  .tu-glass::after{
-    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:6px;
-    background:linear-gradient(115deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 20%,rgba(255,255,255,0) 82%,rgba(255,255,255,.12) 100%);
+  .tu-glass::after{   /* vệt phản chiếu của cánh kính */
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+    background:linear-gradient(112deg,rgba(255,255,255,.26) 0,rgba(255,255,255,0) 14%,rgba(255,255,255,0) 60%,rgba(255,255,255,.12) 66%,rgba(255,255,255,.12) 71%,rgba(255,255,255,0) 71.5%);
   }
-  .tu-glass.flash{box-shadow:0 0 0 3px var(--gold), inset 0 0 0 1px rgba(255,255,255,.3);}
-  .shelf-row{
-    /* boxes sit grounded on the shelf (flex-end) at their own true
-       aspect-correct height (--box-h) rather than being stretched to
-       fill whatever height the row happens to have — see syncBoxSize() */
-    display:flex;gap:5px;justify-content:flex-start;align-items:flex-end;
-    flex:1;min-height:0;box-sizing:border-box;
-    padding:6px 6px 9px;margin-bottom:8px;border-radius:9px;
-    background:linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.015) 45%, rgba(255,255,255,0) 100%);
-    border-bottom:2px solid rgba(205,255,240,.55);
-    box-shadow:0 2px 3px rgba(0,0,0,.25), 0 1px 5px rgba(180,255,230,.2);
+  .tu-glass.flash{box-shadow:0 0 0 3px var(--gold), inset 0 0 0 1px #b4bfc0;}
+  .shelf-row{   /* một ngăn: lưng tủ sáng dần từ đèn LED phía trên, mặt kệ ở đáy, nẹp mép kệ ở trước */
+    position:relative;display:flex;gap:0;align-items:stretch;
+    flex:none;height:20%;box-sizing:border-box;   /* mọi tủ chia năm ngăn cao bằng nhau nên mặt kệ các tủ thẳng hàng */
+    padding:9px 7px calc(var(--nep) + 5px);
+    background:
+      linear-gradient(90deg,rgba(60,85,95,.26),rgba(60,85,95,0) 9px,rgba(60,85,95,0) calc(100% - 9px),rgba(60,85,95,.26)),
+      linear-gradient(180deg,rgba(255,250,232,.95) 0,rgba(255,250,235,.25) 34%,rgba(255,255,255,0) 60%),
+      linear-gradient(180deg,#f7f8f6 0,#e4eaea 100%);
   }
-  .shelf-row:last-child{border-bottom:none;margin-bottom:0;box-shadow:none;}
-  .tu-base{
-    height:14px;background:repeating-linear-gradient(90deg,var(--wood-dark) 0 14px,var(--wood) 14px 28px);
-    border-radius:0 0 4px 4px;box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 3px rgba(0,0,0,.35);
+  .shelf-row::before{   /* thanh đèn LED dưới mặt kệ trên */
+    content:"";position:absolute;left:8px;right:8px;top:1px;height:2px;border-radius:2px;background:#fffdf2;box-shadow:0 0 7px 2px rgba(255,244,205,.95);
   }
+  .shelf-row::after{   /* mặt kệ nhìn chếch từ trên và nẹp mép kệ */
+    content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--nep) + 10px);z-index:0;pointer-events:none;
+    background:
+      linear-gradient(180deg,#fff 0,#eef2f2 2px,#d8dfe0 calc(var(--nep) - 2px),#9fabad 100%) bottom/100% var(--nep) no-repeat,
+      linear-gradient(180deg,#c3cdce,#eef2f2) top/100% 10px no-repeat;
+    clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 10px,100% 100%,0 100%,0 10px);
+  }
+  .shelf-seg{position:relative;flex:1 1 0;min-width:0;display:flex;}
+  .shelf-seg + .shelf-seg::before{   /* vách kính ngăn hai nhóm */
+    content:"";position:absolute;left:-1px;top:-4px;bottom:-5px;width:3px;z-index:2;border-radius:2px;
+    background:linear-gradient(90deg,rgba(120,160,170,.75),rgba(255,255,255,.9),rgba(120,160,170,.55));
+  }
+  .ke-hop{position:relative;z-index:1;flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;gap:5px;}
+  .bien{   /* biển tên nhóm dược lý cài ở nẹp mép kệ */
+    position:absolute;left:3px;right:3px;bottom:calc(-1 * var(--nep) - 4px);height:calc(var(--nep) - 2px);z-index:3;
+    display:flex;align-items:center;justify-content:center;border-radius:2px;background:#fff;
+    border-left:4px solid var(--nhom);box-shadow:0 1px 2px rgba(20,40,50,.4);color:#1d2f38;
+    font-size:.72rem;font-weight:800;line-height:1;padding:0 5px;
+  }
+  .bien span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tu-ks .bien{background:#fff3f2;color:#8b1a1a;}
+  .tu-canh{   /* tủ ít ngăn: phần dưới là hai cánh tủ đóng */
+    flex:1 1 0;min-height:0;box-sizing:border-box;display:flex;gap:2px;padding:3px;background:#b9c4c5;
+  }
+  .tu-canh i{position:relative;flex:1;border-radius:2px;background:linear-gradient(180deg,#fbfcfc,#e6ebeb);box-shadow:inset 0 0 0 1px #c3ccce,inset 0 0 0 9px #f3f6f6,inset 0 0 0 10px #d3dbdc;}
+  .tu-canh i::after{content:"";position:absolute;top:50%;width:5px;height:34px;margin-top:-17px;border-radius:3px;background:linear-gradient(90deg,#8c999d,#dfe5e7,#7f8c90);box-shadow:0 1px 2px rgba(0,0,0,.35);}
+  .tu-canh i:first-child::after{right:14px;} .tu-canh i:last-child::after{left:14px;}
+  .tu-base{height:12px;flex:none;background:linear-gradient(180deg,#8d999c,#5e6a6e);border-radius:0 0 3px 3px;}
 
-  /* ---------- medicine boxes (real carton look, name printed on box) ---------- */
+  /* ---------- hộp thuốc trên kệ ---------- */
   .med-item{
     position:relative;background:none;border:none;padding:0;cursor:pointer;
-    display:block;height:var(--box-h);width:var(--box-w);flex:none;
+    display:block;height:var(--box-h);width:var(--box-w);flex:0 1 var(--box-w);min-width:0;
     transition:transform .12s;
   }
   .med-item:hover, .med-item:focus-visible{ transform:translateY(-3px); outline:none; z-index:3;}
-  .med-item::after{ /* contact shadow so every box reads as standing on the shelf, not floating */
-    content:"";position:absolute;left:12%;right:12%;top:100%;margin-top:-2px;height:6px;
-    background:radial-gradient(ellipse,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 72%);pointer-events:none;
+  .med-item:focus-visible .real-photo{filter:drop-shadow(0 0 2px #1d5f94) drop-shadow(0 0 3px #1d5f94);}
+  .med-item::after{ /* bóng đổ sát chân hộp */
+    content:"";position:absolute;left:4%;right:4%;top:100%;margin-top:-4px;height:8px;z-index:-1;
+    background:radial-gradient(ellipse,rgba(25,40,50,.55) 0%,rgba(25,40,50,0) 70%);pointer-events:none;
   }
-  .med-item .icon{display:block;position:relative;width:100%;height:100%;overflow:hidden;border-radius:7px;}
-  .med-item .photo-dot{
-    position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;
-    background:#5fd38d;box-shadow:0 0 0 1px rgba(0,0,0,.4);z-index:2;
-  }
-  .med-item.dim{opacity:.12;pointer-events:none;}
-  .med-item.hit .icon{box-shadow:0 0 0 2px var(--gold), 0 0 8px 1px var(--gold);border-radius:7px;}
-  .med-item.drop-target .icon{box-shadow:0 0 0 3px #2e9d5b, 0 0 10px 2px rgba(46,157,91,.75);border-radius:7px;}
+  .med-item .icon{display:block;position:relative;width:100%;height:100%;border-radius:4px;}
   .med-item .real-photo{
-    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
-    background:var(--paper);z-index:1;
+    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;z-index:1;
   }
+  .med-item .real-photo.sau{z-index:0;transform:translate(4%,-4%);filter:brightness(.8);display:none;}   /* hộp thứ hai đứng sau */
+  .med-item[data-qty="2"] .real-photo.sau,.med-item[data-qty="3"] .real-photo.sau{display:block;}
+  .med-item.dim{opacity:.12;pointer-events:none;}
+  .med-item.hit .real-photo:not(.sau){filter:drop-shadow(0 0 2px #f2a900) drop-shadow(0 0 5px #f2a900);}
+  .med-item.drop-target .real-photo:not(.sau){filter:drop-shadow(0 0 2px #1f9d55) drop-shadow(0 0 6px #1f9d55);}
   .qty-badge{
-    position:absolute;bottom:-6px;right:-7px;z-index:3;
-    background:var(--wood-dark);color:var(--gold);font-size:12px;font-weight:700;
-    padding:2px 6px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.55);
+    position:absolute;bottom:-3px;right:-2px;z-index:3;
+    background:#fff;color:#1d2f38;font-size:12px;font-weight:800;line-height:1.1;
+    padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px #9aa8ad,0 1px 3px rgba(0,0,0,.35);
     white-space:nowrap;
   }
   .qty-badge.out-of-stock-badge{
-    background:#7a2020;color:#ffd9d9;font-size:10.5px;right:auto;left:50%;transform:translateX(-50%);
+    background:#fff1f0;color:#a32020;box-shadow:0 0 0 1px #d9a3a0;right:auto;left:50%;bottom:30%;transform:translateX(-50%);
   }
   .med-item.out-of-stock{cursor:default;}
-  .med-item.out-of-stock .icon{opacity:.45;filter:grayscale(1);}
-
-  /* single unified shape: a small pharma carton with the drug name printed on it,
-     with a bit of simulated 3D volume (gloss sheen + embossed band + grounded shadow) */
-  .shape-medbox{
-    position:absolute;inset:0;border-radius:7px;overflow:hidden;
-    background:var(--paper);
-    box-shadow: inset 0 -7px 9px -5px rgba(0,0,0,.28);
-    display:flex;flex-direction:column;
-  }
-  .shape-medbox::after{ /* glossy diagonal sheen, like light catching the carton */
-    content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-    background:linear-gradient(115deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 68%, rgba(255,255,255,.1) 100%);
-  }
-  .shape-medbox .band{
-    height:32%;position:relative;flex:none;
-    display:flex;align-items:center;justify-content:center;
-    background:
-      radial-gradient(130% 190% at 32% -25%, rgba(255,255,255,.6), transparent 55%),
-      linear-gradient(160deg,var(--c),var(--c2));
-    box-shadow:inset 0 -3px 4px -2px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.3);
-  }
-  .shape-medbox .band::before{
-    content:"";width:12px;height:12px;position:relative;z-index:1;background:
-      linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) center/100% 26% no-repeat,
-      linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) center/26% 100% no-repeat;
-    opacity:.85;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));
-  }
-  .shape-medbox .label{
-    flex:1;display:flex;align-items:center;justify-content:center;padding:2px 4px;
-    font-size:9.5px;line-height:1.15;font-weight:700;color:var(--ink);text-align:center;
-    overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;
-    word-break:break-word;
-  }
-  .shape-medbox .barcode{
-    height:3px;flex:none;margin:0 5px 3px;
-    background:repeating-linear-gradient(90deg,#0003 0 1px,transparent 1px 2.4px);
-  }
+  .med-item.out-of-stock .icon{opacity:.28;filter:grayscale(1);}
 
   .empty-note{padding:10px;font-size:.68rem;color:rgba(255,255,255,.6);}
 
@@ -763,8 +733,9 @@
   #tooltip.show{opacity:1;transform:translateY(0);}
   #tooltip .t-photo{
     display:block;width:auto;height:auto;max-width:240px;max-height:150px;border-radius:6px;
-    margin:0 auto 6px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.45);
+    margin:0 auto 6px;background:none;box-shadow:0 4px 14px rgba(0,0,0,.45);
   }
+  #tooltip .anh-mp{color:#d5dedb;}
   #tooltip .t-name{font-weight:700;font-size:.8rem;color:var(--gold);}
   #tooltip .t-brand{color:#cfe0d8;font-style:italic;margin-top:1px;}
   #tooltip .t-row{color:#d8d8ce;margin-top:3px;font-size:.68rem;}
@@ -999,7 +970,7 @@
     .cabinet-col{order:1;flex:1 1 auto;min-height:0;width:100% !important;}
     .cabinet-tabs{gap:4px;}
     .cab-tab{min-width:50px;padding:5px 8px 6px;}
-    .cab-tab .ct-topic{font-size:.53rem;}
+    .cab-tab .ct-topic{font-size:.72rem;}
     /* the cabinet must show all 5 rows with no scrollbar of its own, so
        leave shelf-row on its normal flex:1 (divides .tu-glass's real
        height evenly) — syncBoxSize() already picks a box size that fits
@@ -1010,11 +981,11 @@
        padding live, so there's nothing else to keep in sync). */
     .pharmacy-scene{padding:8px 6px 0;}
     .cabinets-row{padding:0 3px 6px;}
-    .tu-plaque{padding:3px 8px;font-size:.62rem;}
-    .tu-cornice{height:8px;}
-    .tu-frame{padding:4px;}
-    .tu-glass{padding:5px 5px 3px;}
-    .shelf-row{padding:4px 4px 6px;gap:4px;margin-bottom:5px;}
+    .tu-plaque{padding:3px 8px;font-size:.78rem;min-height:24px;}
+    .tu-thuoc{--nep:16px;}
+    .tu-frame{padding:4px 4px 0;}
+    .shelf-row{padding:6px 4px calc(var(--nep) + 3px);}
+    .ke-hop{gap:4px;}
     .tu-base{height:9px;}
 
     /* delivery cart: only the carton itself ("Hàng mới về" — tap it, the
@@ -1696,3 +1667,22 @@ body.tt-locked .gy-tin,body.tt-modal-open .gy-tin{display:none}
 .mc-xem label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px} .mc-xem select{flex:none;width:62%;min-height:32px;border:1px solid #9db8d8;border-radius:8px;background:#fff;color:#1f3b63;font:700 .74rem 'Nunito',sans-serif}
 .mc-xem .mc-xn{margin:8px 0 0}
 .mc-xem .mc-xt{display:block;width:100%;min-height:36px;margin-top:8px;border:1.5px solid #9db8d8;border-radius:10px;background:#fff;color:#1f5fa8;font:800 .76rem 'Nunito',sans-serif;cursor:pointer}
+
+/* 29/12/2026: đang xem tủ thuốc thì nút Góp ý và Trợ lý AI thu lại còn biểu tượng, chừa một dải bên phải nên không đè lên tủ */
+@media (min-width:861px){
+  body.view-pharmacy .gy-fab{padding:0;width:44px;justify-content:center}
+  body.view-pharmacy .gy-fab-l{display:none}
+  body.view-pharmacy #edututor-fab.has-label{width:48px !important;height:48px !important;min-width:0 !important;padding:0 !important;justify-content:center;border-radius:50% !important}
+  body.view-pharmacy #edututor-fab.has-label .lbl{display:none}
+  body.view-pharmacy .cabinets-row{padding-right:58px;padding-left:58px}
+  /* đang có hàng cần xếp: thùng và hộp nằm cạnh nhau, bớt phần chưa cần để hộp phải kéo luôn hiện trọn (máy 1280×660) */
+  .side-panel:has(#deliveryCart:not([style*="none"])) .mini-games-in{height:0 !important;min-height:0;margin:0 !important;padding:0 !important;overflow:hidden;visibility:hidden}   /* không display:none vì ví quỹ neo theo ô này */
+  .side-panel:has(#deliveryCart:not([style*="none"])) .stats,
+  .side-panel:has(#deliveryCart:not([style*="none"])) #quyPill .qp-acts{display:none}
+  .delivery-cart{padding:8px 12px;gap:6px}
+  .carton-stage{flex-direction:row;gap:12px;padding:0}
+  .hand-btn{position:static;padding:7px 10px;box-shadow:none}
+}
+@media (min-width:861px) and (max-height:800px){
+  .delivery-cart .cart-sub{display:none}
+}
