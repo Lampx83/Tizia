@@ -712,6 +712,9 @@ const scopedCss = `
   --pas-card-soft:#f8fafc; --pas-accent:#8b5cf6; --pas-accent-2:#ec4899;
   --pas-border:rgba(15,23,42,.12);
 }
+/* hai phần này nằm thẳng trên nền tối của trang, không có thẻ sáng bên dưới */
+.pas-templates, .pas-gallery { --pas-ink:#f1f5f9; --pas-ink-soft:#cbd5e1; }
+.pas-tpl-btn, .pas-gallery-item { --pas-ink:#1f2937; --pas-ink-soft:#475569; color:#1f2937; }
 .pas-top *, .pas-layout *, .pas-templates *, .pas-gallery *, .pas-modal *, .pas-toast {
   box-sizing:border-box; font-family:'Inter','Be Vietnam Pro',system-ui,sans-serif;
 }

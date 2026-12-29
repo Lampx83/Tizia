@@ -23,9 +23,9 @@
 #sgf-fab:active { transform: scale(1); }
 .sgf-fab-ico { font-size: 28px; line-height: 1; }
 .sgf-fab-lbl { display: none; }
-@media (max-width: 540px) {
-  #sgf-fab { left: 12px; bottom: 12px; width: 54px; height: 54px; }
-  .sgf-fab-ico { font-size: 24px; }
+@media (max-width: 540px), (max-height: 500px) and (max-width: 1000px) {
+  #sgf-fab { left: -12px; bottom: auto; top: 38%; width: 40px; height: 40px; justify-content: flex-end; padding-right: 7px; opacity: .85; }
+  .sgf-fab-ico { font-size: 18px; }
 }
 
 .sgf-modal { position: fixed; inset: 0; z-index: 2147483001; display: grid; place-items: center; }

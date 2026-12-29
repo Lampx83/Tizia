@@ -21,6 +21,8 @@ const LEGACY_CSS = `
   canvas { display: block; touch-action: none; }
   a { color: inherit; }
 
+  /* chữ trên thẻ nền sáng: không để màu chữ của giao diện tối lọt vào */
+  #topbar, #step, #mp-panel, #help-card, #result-modal .card { color: #1f2937; }
   #topbar {
     position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
     z-index: 10; display: flex; gap: 10px; align-items: center;
@@ -421,6 +423,40 @@ const LEGACY_CSS = `
     #mp-panel { width: 200px; }
     a.back { font-size: 12px; padding: 5px 10px; }
   }
+
+  /* ===== Điện thoại: bước đang làm luôn hiện ở trên, nút chọn góc nhìn thành một hàng vuốt ngang ở đáy ===== */
+  @media (max-width: 720px), (max-height: 500px) and (max-width: 1000px) {
+    a.back { top: 8px; left: 8px; width: 44px; height: 44px; padding: 0; font-size: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    a.back::before { content: '←'; font-size: 20px; }
+    #topbar { top: 8px; left: 58px; right: 8px; transform: none; width: auto; max-width: none; height: 44px; padding: 0 6px 0 12px; gap: 6px; overflow-x: auto; scrollbar-width: none; font-size: 13px; }
+    #topbar::-webkit-scrollbar, #cam-focus-bar::-webkit-scrollbar { display: none; }
+    #topbar .pill, #topbar .lvl-pill, #topbar .topbar-divider { display: none; }
+    #topbar-recipe { font-weight: 700; }
+    #topbar button { flex: none; min-height: 36px; font-size: 12.5px; }
+    #topbar #submit-btn { order: -1; }
+    #topbar-recipe { order: -2; }
+    #step { display: block; top: 58px; left: 8px; right: 60px; width: auto; padding: 8px 12px; }
+    #step .stepnum { margin: 0 6px 0 0; vertical-align: 1px; }
+    #step .title { display: inline; font-size: 14px; }
+    #step:not(.open) .body { display: none; }
+    #step .meter { margin-top: 6px; height: 6px; }
+    #step-fab { display: none; }
+    #recipe-fab { top: 58px; left: auto; right: 8px; }
+    #recipe { top: 108px; left: auto; right: 8px; width: min(300px, calc(100vw - 16px)); max-height: calc(100dvh - 250px); overflow-y: auto; z-index: 14; font-size: 14px; }
+    #cam-focus-bar { left: 0; right: 0; transform: none; max-width: none; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 4px 10px; scrollbar-width: none; }
+    #cam-focus-bar button { flex: none; min-height: 42px; font-size: 13px; }
+    #help-fab { left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    #action-fab { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    #mp-fab { right: 66px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    #help-card { left: 12px; width: min(320px, calc(100vw - 24px)); font-size: 13px; max-height: 60dvh; overflow-y: auto; z-index: 14; }
+    #action-menu { right: 12px; z-index: 14; }
+    #action-menu button { min-height: 44px; font-size: 14px; }
+    #toast { top: 40%; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; text-align: center; }
+    #hold-badge { top: auto !important; left: 50% !important; transform: translateX(-50%); bottom: calc(126px + env(safe-area-inset-bottom, 0px)); font-size: 14px; padding: 8px 8px 8px 12px; max-width: calc(100vw - 32px); }
+    #hold-badge .clear { font-size: 0; padding: 8px 12px; }
+    #hold-badge .clear::after { content: 'Bỏ xuống'; font-size: 12px; }
+  }
+  @media (pointer: coarse) { #walk-btn, #hover-press, #help-card .chuot { display: none !important; } }
 `;
 
 const SKELETON = `<a class="back" href="./">← Trang chính</a>
@@ -477,10 +513,10 @@ const SKELETON = `<a class="back" href="./">← Trang chính</a>
 <div id="help-card">
   <h5>🎮 Cách thao tác <span class="toggle" id="help-toggle">×</span></h5>
   <div class="body">
-    <div class="row"><span class="kbd">🖱️</span><span class="desc"><b>Click chai/dụng cụ</b> để cầm — vật được viền xanh + hiện badge "Đang cầm"</span></div>
-    <div class="row"><span class="kbd">🖱️</span><span class="desc"><b>Click lần 2</b> vào cốc/ống đong/cân để <b>rót / đặt</b></span></div>
-    <div class="row"><span class="kbd">Esc</span><span class="desc">Bỏ chọn vật đang cầm</span></div>
-    <div class="row"><span class="kbd">V</span><span class="desc">Vào chế độ <b>đi quanh phòng</b> (WASD + chuột)</span></div>
+    <div class="row"><span class="kbd">🖱️</span><span class="desc"><b>Chạm hoặc bấm chai/dụng cụ</b> để cầm — vật được viền xanh + hiện badge "Đang cầm"</span></div>
+    <div class="row"><span class="kbd">🖱️</span><span class="desc"><b>Chạm lần 2</b> vào cốc/ống đong/cân để <b>rót / đặt</b></span></div>
+    <div class="row chuot"><span class="kbd">Esc</span><span class="desc">Bỏ chọn vật đang cầm</span></div>
+    <div class="row chuot"><span class="kbd">V</span><span class="desc">Vào chế độ <b>đi quanh phòng</b> (WASD + chuột)</span></div>
     <div class="row"><span class="kbd">✋</span><span class="desc"><b>Pinch ngón cái + trỏ</b> qua webcam (nút "Bật điều khiển tay") — hỗ trợ <b>2 tay</b></span></div>
     <div class="row"><span class="kbd">🤲</span><span class="desc"><b>Hai tay đồng thời pinch</b> (cầm chai + chụm vào cốc) → <b>rót ổn định</b>, ít quá tay</span></div>
     <div class="row" style="margin-top:5px;border-top:1px dashed rgba(0,0,0,0.1);padding-top:5px"><span style="font-size:11px;opacity:0.75;font-weight:700">🧰 Dụng cụ thêm</span></div>
@@ -548,7 +584,7 @@ export default function CompoundingLabPage() {
     // 2) engine module gốc (ES module, có top-level await + import three qua map).
     const engine = document.createElement('script');
     engine.type = 'module';
-    engine.src = '/legacy/compounding-lab.js?v=3';
+    engine.src = '/legacy/compounding-lab.js?v=4';
     document.body.appendChild(engine);
     appended.push(engine);
 

@@ -1,3 +1,4 @@
+import { gocDoc } from '/js/3d/may-doc.js?v=1';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -88,6 +89,7 @@ scene.background = new THREE.Color(0xeef2ee);
 scene.fog = new THREE.Fog(0xeef2ee, 14, 38);
 
 const camera = new THREE.PerspectiveCamera(44, innerWidth/innerHeight, 0.05, 100);
+gocDoc(camera, 44);
 camera.position.set(0, 1.72, 2.35);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -3903,7 +3905,7 @@ submitBtn.addEventListener('click', async () => {
 // ===== Render loop =====
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
+  gocDoc(camera, 44);
   renderer.setSize(innerWidth, innerHeight);
 });
 

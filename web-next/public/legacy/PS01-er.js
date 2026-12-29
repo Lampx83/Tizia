@@ -10,6 +10,7 @@
 // proxy của Next. Content lâm sàng (actionMap, scenario) hardcode trong script gốc
 // → giữ nguyên tại đây (ngoài cây app), CHƯA đưa DB — xem risks.
 
+import { gocDoc, gapBang } from '/js/3d/may-doc.js?v=1';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -42,6 +43,8 @@ scene.background = new THREE.Color(0xeef3ee);
 scene.fog = new THREE.Fog(0xeef3ee, 14, 40);
 
 const camera = new THREE.PerspectiveCamera(44, innerWidth/innerHeight, 0.05, 100);
+gocDoc(camera, 44, { rong: 0.7, nang: 0.1 });
+gapBang(['#scenario', '#scenario-head'], ['#log', '#log h3']);
 camera.position.set(innerWidth < innerHeight ? 1.2 : 0.5, innerWidth < innerHeight ? 2.6 : 2.15, innerWidth < innerHeight ? 3.6 : 2.75);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -859,7 +862,7 @@ function render3D(t) {
 
 window.addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
+  gocDoc(camera, 44, { rong: 0.7, nang: 0.1 });
   renderer.setSize(innerWidth, innerHeight);
 });
 

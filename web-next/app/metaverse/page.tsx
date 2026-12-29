@@ -36,7 +36,11 @@ const LEGACY_CSS = `
   @media (max-width: 640px) {
     #info { font-size: 11px !important; padding: 6px 9px !important; max-width: calc(100vw - 24px); }
     #players { font-size: 11px !important; padding: 8px 10px !important; min-width: auto !important; max-width: 180px; }
-    a.back { font-size: 11px !important; padding: 4px 8px !important; }
+    a.back { left: 8px !important; top: 8px !important; transform: none !important; width: 44px; height: 44px; box-sizing: border-box; padding: 0 !important; font-size: 0 !important; border-radius: 50% !important; display: flex; align-items: center; justify-content: center; }
+    a.back::before { content: '←'; font-size: 20px; }
+    #info { left: 60px !important; max-width: calc(100vw - 260px) !important; }
+    #status { bottom: auto !important; top: 64px; right: auto !important; left: 8px; }
+    .btn-bar { width: max-content; max-width: calc(100vw - 16px); }
     .btn-bar button { padding: 8px 10px !important; font-size: 11px !important; min-height: 44px; }
     #cam-preview { width: 120px !important; height: 90px !important; bottom: 70px !important; }
   }

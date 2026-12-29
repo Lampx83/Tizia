@@ -403,6 +403,21 @@ const STYLE = `
   .rxn-card .rxn-eq { font-weight: 800; margin-bottom: 4px; font-size: 13px; }
   .rxn-card .rxn-phen { font-size: 11.5px; color: var(--muted); }
   .rxn-card .rxn-tag { display:inline-block; padding:2px 6px; border-radius:6px; font-size:10.5px; font-weight:700; margin-bottom: 4px; }
+
+  /* chữ trên thẻ nền sáng: không để màu chữ của giao diện tối lọt vào */
+  .topbar, .lab, .bottle, .mixer-slot, .challenge, .badges, .modal { color: var(--ink); }
+  /* Điện thoại: kệ hoá chất gọn 5 lọ một hàng để thấy cả ống nghiệm mà không phải cuộn */
+  @media (max-width: 720px) {
+    .topbar { flex-wrap: wrap; gap: 6px 10px; padding: 8px 12px; }
+    .lab { padding: 10px; gap: 10px; }
+    .shelf { padding: 10px; }
+    .bottles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .bottle { padding: 6px 2px; min-height: 64px; }
+    .bottle .lbl { display: none; }
+    .bottle .nm { font-size: 12px; }
+    .bottle svg { height: 30px; width: auto; }
+    .shelf kbd { display: none; }
+  }
 `;
 
 // Nguyên văn markup <body> gốc — giữ mọi id/class/data-* cho engine.

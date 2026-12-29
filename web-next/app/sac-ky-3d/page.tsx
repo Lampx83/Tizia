@@ -165,16 +165,18 @@ const LEGACY_CSS = `
     .step-pill { font-size: 10px; padding: 4px 8px; }
     .stat { font-size: 11px; }
     .tutorial {
-      bottom: 88px; padding: 12px 16px;
-      max-width: calc(100vw - 24px);
+      top: 52px; bottom: auto; left: 8px; right: 8px; width: auto; padding: 8px 12px;
     }
     .tutorial .tut-title { font-size: 14px; }
-    .tutorial .tut-body { font-size: 12px; }
-    .tutorial .tut-hint { font-size: 10px; }
+    .tutorial .tut-body { font-size: 13px; line-height: 1.4; }
+    .tutorial .tut-hint { font-size: 12px; }
+    .tutorial .tut-head { margin-bottom: 0; }
     .tutorial .tut-num { width: 26px; height: 26px; font-size: 14px; }
-    .panel { padding: 8px 12px; bottom: 12px; }
+    .panel { left: 0; right: 0; margin: 0 auto; transform: none; width: max-content; padding: 8px 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
     .panel button { padding: 11px 16px; min-height: 44px; font-size: 13px; }
-    .sfx-toggle { width: 36px; height: 36px; top: 50px; right: 12px; font-size: 14px; }
+    .sfx-toggle { width: 42px; height: 42px; top: auto !important; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); right: 10px; font-size: 15px; }
+    #uv-toggle { bottom: calc(142px + env(safe-area-inset-bottom, 0px)); }
+    #mode-toggle { right: auto; left: 10px; height: 42px !important; border-radius: 21px; }
     .modal-card { padding: 20px 22px; }
     .modal h2 { font-size: 20px; }
     .modal .score-big { font-size: 48px; }

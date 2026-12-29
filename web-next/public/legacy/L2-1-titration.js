@@ -1,3 +1,4 @@
+import { gocDoc, gapBang } from '/js/3d/may-doc.js?v=1';
 import * as THREE from '/vendor/three-0.160/build/three.module.js';
 import { OrbitControls } from '/vendor/three-0.160/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from '/vendor/three-0.160/examples/jsm/environments/RoomEnvironment.js';
@@ -22,6 +23,8 @@ scene.background = new THREE.Color(0xeef2ee);
 scene.fog = new THREE.Fog(0xeef2ee, 18, 50);
 
 const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.05, 100);
+gocDoc(camera, 42, { rong: 0.8, nang: 0.06 });
+gapBang(['#recipe', '#recipe-head']);
 camera.position.set(0.8, 1.65, 1.85);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -583,7 +586,7 @@ function render3D(t) {
 // Resize
 window.addEventListener('resize', () => {
   camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
+  gocDoc(camera, 42, { rong: 0.8, nang: 0.06 });
   renderer.setSize(innerWidth, innerHeight);
 });
 

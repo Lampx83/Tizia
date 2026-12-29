@@ -17,6 +17,9 @@ const STYLE = `
     --err: #ef4444;
     --warn: #fbbf24;
   }
+  /* trang này có thanh riêng, thanh chung đè lên mất đường quay lại */
+  body > header { display: none; }
+  body > main { padding: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; color: white; overflow: hidden; }
   body {
@@ -127,7 +130,11 @@ const STYLE = `
     .topbar a { font-size: 11px; }
     .step-pill { font-size: 10px; padding: 3px 8px; }
     .stat { font-size: 11px; }
-    .panel { padding: 8px 12px; bottom: 12px; }
+    .panel { left: 0; right: 0; margin: 0 auto; transform: none; width: max-content; padding: 8px 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .tutorial { bottom: auto; top: 50px; width: calc(100vw - 16px); padding: 8px 12px; }
+    .tutorial .tut-body { font-size: 13px; }
+    .tutorial .tut-hint { font-size: 12px; }
+    #hint-text { display: none; }
     .panel button { padding: 11px 16px; min-height: 44px; font-size: 12px; }
     .panel .hint { font-size: 11px; }
     .modal-card { padding: 20px 22px; }

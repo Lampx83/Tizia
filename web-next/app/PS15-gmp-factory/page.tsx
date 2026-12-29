@@ -233,6 +233,32 @@ const STYLE = `
     #panel { width: 280px; padding: 12px 14px; }
     #bottombar { min-width: 260px; padding: 8px 12px; }
   }
+
+  /* ===== Điện thoại: cảnh 3D ở giữa, bảng dài thu gọn (chạm để mở), nút thao tác to ở đáy ===== */
+  @media (max-width: 720px), (max-height: 500px) and (max-width: 1000px) {
+    a.back { top: 8px; left: 8px; width: 44px; height: 44px; padding: 0; font-size: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    a.back::before { content: '←'; font-size: 20px; }
+    #topbar { top: 8px; left: 58px; right: 8px; transform: none; height: 44px; box-sizing: border-box; padding: 0 12px; gap: 8px; white-space: nowrap; overflow: hidden; font-size: 14px; font-weight: 600; }
+    #topbar .lvl-pill { display: none; }
+    #result-card { max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; max-width: calc(100vw - 24px); }
+    #minimap { top: 58px; left: 8px; right: 8px; width: auto; padding: 6px; }
+    #minimap h3, #map-legend { display: none; }
+    #map-grid { grid-template-columns: repeat(4, 1fr); grid-template-rows: auto; aspect-ratio: auto; padding: 0; background: none; }
+    .map-cell { min-height: 48px; padding: 4px 2px; }
+    .map-cell .room-iso { font-size: 15px; }
+    .map-cell .room-name { font-size: 11px; line-height: 1.15; }
+    #panel { top: auto; left: 8px; right: 8px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); max-height: 40dvh; padding: 10px 14px; overscroll-behavior: contain; }
+    #panel, #panel li, #challenge .opt { font-size: 14px; }
+    #challenge .opt, #challenge button { min-height: 44px; }
+    #bottombar { left: 8px; right: 8px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: none; min-width: 0; padding: 8px 12px; justify-content: space-between; }
+    #bottombar button { min-height: 44px; }
+    #toast { top: 34%; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; }
+  }
+  @media (max-height: 500px) and (max-width: 1000px) {
+    #minimap { right: auto; width: 340px; }
+    #panel { left: auto; width: 320px; top: 60px; bottom: 8px; max-height: none; }
+    #bottombar { right: auto; width: 316px; }
+  }
 `;
 
 const SKELETON = `

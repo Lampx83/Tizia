@@ -517,7 +517,7 @@ export default function Lop2GhepVanClient() {
           color: #92400e;
         }
         .built .placeholder {
-          color: #d1d5db;
+          color: #64748b;
           font-style: italic;
           font-weight: 600;
           font-size: 18px;
