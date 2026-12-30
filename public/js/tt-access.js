@@ -9,14 +9,15 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const J = (url, opt) => fetch(url, Object.assign({ credentials: 'same-origin' }, opt)).then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.error || ('HTTP ' + r.status)), { status: r.status }); return d; });
   // Trang cũ nằm trong bộ nhớ (Messenger, Zalo…) → so phiên bản file với máy chủ, lệch thì tải lại ĐÚNG MỘT LẦN cho mỗi phiên bản.
-  const APPV_FILES = /^(app|m45|quy|ca|gop-y|tt-access|style)\.(js|css)$/;
-  const myVersion = () => [...document.querySelectorAll('script[src*="?v="],link[href*="?v="]')]
-    .map((e) => (e.getAttribute('src') || e.getAttribute('href') || '').match(/([\w.-]+\.(?:js|css))\?v=([\w.-]+)/))
-    .filter((m) => m && APPV_FILES.test(m[1])).map((m) => m[1] + '=' + m[2]).sort().join(',');
+  // Chỉ so những tệp trang ĐÃ nạp: ba tệp cuối có thể chưa kịp nạp lúc máy chủ trả lời, và một tệp có thể có cả thẻ nạp trước.
+  const banCu = (duong, may) => {
+    const moi = new Map(String(may || '').split(',').filter(Boolean).map((x) => x.split('=')));
+    return duong.some((u) => { const t = String(u).match(/([\w.-]+\.(?:js|css))\?v=([\w.-]+)/); return !!t && moi.has(t[1]) && moi.get(t[1]) !== t[2]; });
+  };
+  const daNap = () => [...document.querySelectorAll('script[src*="?v="],link[rel="stylesheet"][href*="?v="]')].map((e) => e.getAttribute('src') || e.getAttribute('href') || '');
   const checkVersion = (c) => {
     try {
-      const mine = myVersion();
-      if (!c || !c.appv || !/(^|,)app\.js=/.test(mine) || mine === c.appv) return;
+      if (!c || !c.appv || !banCu(daNap(), c.appv)) return;
       if (sessionStorage.getItem('tt:selfupd') === c.appv) return;   // đã thử với bản này rồi → không lặp
       sessionStorage.setItem('tt:selfupd', c.appv);
       const u = new URL(location.href); u.searchParams.set('_r', String(Date.now()));
