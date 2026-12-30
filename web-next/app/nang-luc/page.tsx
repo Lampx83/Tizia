@@ -37,10 +37,8 @@ export default async function NangLucPage() {
   ]);
 
   const children = familyRes.data?.children || [];
-  // GV chỉ thấy lớp do mình tạo (teacher_name khớp display_name); admin thấy tất.
-  const classes = (classesRes.data || []).filter(
-    (c) => me.role === 'admin' || c.teacher_name === me.display_name,
-  );
+  // API đã lọc: giáo viên chỉ nhận lớp mình dạy, quản trị viên nhận tất cả.
+  const classes = Array.isArray(classesRes.data) ? classesRes.data : [];
 
   return (
     <NangLucClient

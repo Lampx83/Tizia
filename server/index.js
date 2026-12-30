@@ -1,11 +1,11 @@
-import { duocXemHocTap, laNhanSu } from './contexts/identity/quyen-xem.js';
+import { duocXemHocTap, duocXemLop, laChinhMinh, laNhanSu } from './contexts/identity/quyen-xem.js';
 import express from 'express';
 import compression from 'compression';
 import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { db, initDb, insertAttempt, getLeaderboard, getStats, getRecent, getAllAttempts, getHistogram, getConfusion, getAchievements, unlockAchievement, createClass, getClassByCode, listClasses, getClassMembers, getClassAttempts, getPlayerAttempts, createRequest, listRequests, voteRequest, setRequestStatus, getRequestStats, getRequestById, addRequestMessage, listRequestMessages, reopenRequestIfClosed, listNotifications, countUnreadNotifications, markNotificationRead, markAllNotificationsRead, getUserWallet, upsertUserWallet, getScenarioRunsForUser, recordScenarioRunDb, getUserState, putUserState } from './db.js';
+import { db, initDb, insertAttempt, getLeaderboard, getStats, getRecent, getAllAttempts, getHistogram, getConfusion, getAchievements, unlockAchievement, createClass, getClassByCode, listClasses, getClassMembers, getClassAttempts, getPlayerAttempts, createRequest, listRequests, voteRequest, setRequestStatus, getRequestStats, getRequestById, addRequestMessage, listRequestMessages, reopenRequestIfClosed, listNotifications, countUnreadNotifications, markNotificationRead, markAllNotificationsRead, getUserWallet, upsertUserWallet, getScenarioRunsForUser, recordScenarioRunDb, getUserState, putUserState, getClassRole, teachesPlayer, listClassTeachers, addCoTeacher, removeCoTeacher, getUserByUsername } from './db.js';
 import { attachRoom } from './room.js';
 import { attachAi } from './ai.js';
 import { attachTts } from './tts.js';
@@ -1124,9 +1124,19 @@ function genCode(len = 6) {
   return s;
 }
 
-r.post('/api/classes', async (req, res) => {
+// Giáo viên (do quản trị viên cấp quyền) chỉ xem được lớp mình dạy: người tạo lớp và đồng giảng viên. Quản trị viên xem tất cả.
+const requireStaff = (req, res, next) => (laNhanSu(req.user)
+  ? next() : res.status(403).json({ error: 'forbidden' }));
+const requireClassTeacher = async (req, res, next) => {
+  try {
+    if (await duocXemLop(req.user, req.params.code, getClassRole)) return next();
+    res.status(403).json({ error: 'not_class_teacher', message: 'Bạn không dạy lớp này.' });
+  } catch (e) { next(e); }
+};
+
+r.post('/api/classes', requireAuth, requireStaff, async (req, res) => {
   const name = String(req.body?.name || '').trim().slice(0, 60);
-  const teacherName = String(req.body?.teacherName || 'GV').trim().slice(0, 40);
+  const teacherName = String(req.body?.teacherName || req.user.display_name || 'GV').trim().slice(0, 40);
   if (!name) return res.status(400).json({ error: 'name required' });
   let code = null;
   for (let i = 0; i < 8; i++) {
@@ -1134,15 +1144,11 @@ r.post('/api/classes', async (req, res) => {
     if (!(await getClassByCode(c))) { code = c; break; }
   }
   if (!code) return res.status(500).json({ error: 'could not generate code' });
-  const result = await createClass({ code, name, teacher_name: teacherName });
+  const result = await createClass({ code, name, teacher_name: teacherName, owner_id: req.user.id });
   res.json({ id: result.id, code, name, teacherName });
 });
 
-// Vai trò giáo viên do quản trị viên cấp. Lớp chưa gắn chủ nên giáo viên nào cũng xem được mọi lớp.
-const requireStaff = (req, res, next) => (laNhanSu(req.user)
-  ? next() : res.status(403).json({ error: 'forbidden' }));
-
-r.get('/api/classes', requireAuth, requireStaff, async (_req, res) => res.json(await listClasses()));
+r.get('/api/classes', requireAuth, requireStaff, async (req, res) => res.json(await listClasses(req.user.role === 'admin' ? null : req.user.id)));
 
 r.get('/api/classes/:code', async (req, res) => {
   const cls = await getClassByCode(req.params.code);
@@ -1150,20 +1156,46 @@ r.get('/api/classes/:code', async (req, res) => {
   res.json(cls);
 });
 
-r.get('/api/classes/:code/members', requireAuth, requireStaff, async (req, res) => {
+// Đồng giảng viên, trợ giảng: chủ lớp (hoặc quản trị viên) thêm bằng tên đăng nhập; phải là tài khoản giáo viên.
+r.get('/api/classes/:code/teachers', requireAuth, requireClassTeacher, async (req, res) => {
+  const cls = await getClassByCode(req.params.code);
+  if (!cls) return res.status(404).json({ error: 'class not found' });
+  const teachers = await listClassTeachers(cls.id);
+  res.json({ teachers, can_edit: req.user.role === 'admin' || teachers.some((t) => t.user_id === req.user.id && t.vai_tro === 'chu') });
+});
+const requireClassOwner = async (req, res, next) => {
+  try {
+    if (req.user.role === 'admin' || (req.user.role === 'teacher' && (await getClassRole(req.params.code, req.user.id)) === 'chu')) return next();
+    res.status(403).json({ error: 'not_class_owner', message: 'Chỉ người tạo lớp mới thêm hoặc gỡ đồng giảng viên.' });
+  } catch (e) { next(e); }
+};
+r.post('/api/classes/:code/teachers', requireAuth, requireClassOwner, async (req, res) => {
+  const cls = await getClassByCode(req.params.code);
+  if (!cls) return res.status(404).json({ error: 'class not found' });
+  const u = await getUserByUsername(req.body?.username);
+  if (!u || !laNhanSu(u)) return res.status(404).json({ error: 'teacher_not_found', message: 'Không tìm thấy tài khoản giáo viên này.' });
+  res.json({ ok: true, added: await addCoTeacher(cls.id, u.id) });
+});
+r.delete('/api/classes/:code/teachers/:userId', requireAuth, requireClassOwner, async (req, res) => {
+  const cls = await getClassByCode(req.params.code);
+  if (!cls) return res.status(404).json({ error: 'class not found' });
+  res.json({ ok: await removeCoTeacher(cls.id, req.params.userId) });
+});
+
+r.get('/api/classes/:code/members', requireAuth, requireClassTeacher, async (req, res) => {
   const cls = await getClassByCode(req.params.code);
   if (!cls) return res.status(404).json({ error: 'class not found' });
   res.json(await getClassMembers(req.params.code));
 });
 
-r.get('/api/classes/:code/attempts', requireAuth, requireStaff, async (req, res) => {
+r.get('/api/classes/:code/attempts', requireAuth, requireClassTeacher, async (req, res) => {
   const cls = await getClassByCode(req.params.code);
   if (!cls) return res.status(404).json({ error: 'class not found' });
   const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
   res.json(await getClassAttempts(req.params.code, limit));
 });
 
-r.get('/api/classes/:code/export.csv', requireAuth, requireStaff, async (req, res) => {
+r.get('/api/classes/:code/export.csv', requireAuth, requireClassTeacher, async (req, res) => {
   const cls = await getClassByCode(req.params.code);
   if (!cls) return res.status(404).send('class not found');
   const rows = await getClassAttempts(req.params.code, 5000);
@@ -1179,9 +1211,10 @@ r.get('/api/classes/:code/export.csv', requireAuth, requireStaff, async (req, re
 
 r.get('/api/players/:name/attempts', requireAuth, async (req, res) => {
   // Lịch sử làm bài là dữ liệu cá nhân: chỉ của chính mình, hoặc giáo viên/admin.
-  if (!duocXemHocTap(req.user, req.params.name)) return res.status(403).json({ error: 'forbidden' });
+  if (!(await duocXemHocTap(req.user, req.params.name, teachesPlayer))) return res.status(403).json({ error: 'forbidden' });
   const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
-  res.json(await getPlayerAttempts(req.params.name, limit));
+  const caNhan = req.user.role === 'admin' || laChinhMinh(req.user, req.params.name);
+  res.json(await getPlayerAttempts(req.params.name, limit, caNhan ? null : req.user.id));   // giáo viên: chỉ các lượt trong lớp mình dạy
 });
 
 r.get('/api/achievements', async (req, res) => {
@@ -1189,7 +1222,7 @@ r.get('/api/achievements', async (req, res) => {
   // (giáo viên xem học sinh — sau có thể gate theo role).
   const player = String(req.query.player || req.user?.display_name || '').trim();
   if (!player) return res.status(400).json({ error: 'player required' });
-  if (!duocXemHocTap(req.user, player)) return res.status(403).json({ error: 'forbidden' });
+  if (!(await duocXemHocTap(req.user, player, teachesPlayer))) return res.status(403).json({ error: 'forbidden' });
   const rows = await getAchievements(player);
   res.json(rows.map(row => ({ ...row, badge: BADGES.find(b => b.id === row.badge_id) })));
 });

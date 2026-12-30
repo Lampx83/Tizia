@@ -1,5 +1,6 @@
 'use client';
 
+import ChaMeXacNhan, { canChaMe } from '@/components/ChaMeXacNhan';
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ export default function CompleteProfile() {
   const [f, setF] = useState({ grade: '', major: '', cohort: '', schoolName: '' });
   const [roleSel, setRoleSel] = useState('student');
   const [age, setAge] = useState('');
+  const [chaMe, setChaMe] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -62,6 +64,7 @@ export default function CompleteProfile() {
       const n = Number(age);
       if (!Number.isFinite(n) || n < 3 || n > 100) { setErr('Vui lòng nhập tuổi (từ 3 đến 100)'); setBusy(false); return; }
       payload.age = n; payload.role = roleSel;
+      if (canChaMe(age)) payload.parentConfirm = chaMe;
     }
     if (role === 'pupil') { payload.grade = Number(f.grade) || 0; if (f.schoolName) payload.schoolName = f.schoolName; }
     else if (role === 'student') {
@@ -133,6 +136,8 @@ export default function CompleteProfile() {
             {role === 'teacher' && (
               <Field label="Trường đang công tác (không bắt buộc)" ph="VD: ĐH Kinh tế Quốc dân" v={f.schoolName} on={(v) => set('schoolName', v)} />
             )}
+
+            {onboarding && canChaMe(age) && <ChaMeXacNhan v={chaMe} on={setChaMe} />}
 
             {err && <p className="rounded-md bg-destructive/15 px-3 py-2 text-sm text-destructive">{err}</p>}
 

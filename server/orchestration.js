@@ -35,6 +35,8 @@
 
 import { WebSocketServer } from 'ws';
 import { getCurrentUser } from './contexts/identity/auth.js';
+import { duocXemLop } from './contexts/identity/quyen-xem.js';
+import { getClassByCode, getClassRole } from './db.js';
 
 const PALETTE = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#06b6d4','#84cc16','#fbbf24','#a855f7'];
 
@@ -130,6 +132,12 @@ export function attachOrchestration(httpServer, basePath = '') {
           if (role === 'teacher' && !['teacher', 'admin'].includes(user?.role)) {
             send(ws, { type: 'error', error: 'teacher_unauthorized' });
             try { ws.close(4403, 'teacher_unauthorized'); } catch {}
+            return;
+          }
+          // Mã trùng một lớp đã tạo thì chỉ giáo viên dạy lớp đó mới điều khiển được; mã tự đặt cho buổi học lẻ vẫn dùng tự do.
+          if (role === 'teacher' && (await getClassByCode(classCode)) && !(await duocXemLop(user, classCode, getClassRole))) {
+            send(ws, { type: 'error', error: 'teacher_unauthorized' });
+            try { ws.close(4403, 'not_class_teacher'); } catch {}
             return;
           }
           conn.role = role;

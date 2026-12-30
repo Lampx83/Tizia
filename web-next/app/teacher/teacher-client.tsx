@@ -50,6 +50,54 @@ function fmt(ms?: number | null): string {
   return new Date(ms).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
 }
 
+type Teacher = { user_id: number; username: string; display_name: string; vai_tro: 'chu' | 'dong' };
+
+function DongGiangVien({ code }: { code: string }) {
+  const [ds, setDs] = useState<Teacher[]>([]);
+  const [suaDuoc, setSuaDuoc] = useState(false);
+  const [ten, setTen] = useState('');
+  const [loi, setLoi] = useState('');
+  const url = `/api/classes/${code}/teachers`;
+  const nap = useCallback(async () => {
+    const r = await fetch(url, { credentials: 'same-origin' });
+    if (!r.ok) return;
+    const d = await r.json();
+    setDs(d.teachers);
+    setSuaDuoc(d.can_edit);
+  }, [url]);
+  useEffect(() => { nap(); }, [nap]);
+  const them = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoi('');
+    const r = await fetch(url, {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: ten.trim() }),
+    });
+    if (r.ok) { setTen(''); nap(); } else setLoi((await r.json().catch(() => ({}))).message || 'Chưa thêm được.');
+  };
+  const go = async (id: number) => { await fetch(`${url}/${id}`, { method: 'DELETE', credentials: 'same-origin' }); nap(); };
+  return (
+    <div className="mb-3.5 flex flex-wrap items-center gap-2 text-sm">
+      <span className="text-muted-foreground">Người dạy lớp này:</span>
+      {ds.map((t) => (
+        <span key={t.user_id} className="rounded-md border border-border px-2 py-1">
+          {t.display_name}
+          {suaDuoc && t.vai_tro === 'dong' && (
+            <button type="button" onClick={() => go(t.user_id)} className="ml-2 text-destructive hover:underline">Gỡ</button>
+          )}
+        </span>
+      ))}
+      {suaDuoc && (
+        <form onSubmit={them} className="flex gap-2">
+          <Input value={ten} onChange={(e) => setTen(e.target.value)} required maxLength={32} placeholder="Tên đăng nhập đồng giảng viên" className="h-9 w-60" />
+          <Button type="submit" size="sm" variant="outline">Thêm</Button>
+        </form>
+      )}
+      {loi && <span className="w-full text-destructive">{loi}</span>}
+    </div>
+  );
+}
+
 export default function TeacherClient({ initialClasses }: { initialClasses: ClassSummary[] }) {
   const [classes, setClasses] = useState<ClassSummary[]>(initialClasses);
   const [active, setActive] = useState<string | null>(null);
@@ -239,6 +287,8 @@ export default function TeacherClient({ initialClasses }: { initialClasses: Clas
                 {copied ? '✓ Đã sao chép' : 'Sao chép link'}
               </button>
             </div>
+
+            <DongGiangVien code={info.code} />
 
             <div className="mb-4 grid grid-cols-[repeat(auto-fit,minmax(110px,1fr))] gap-2">
               <Stat v={members.length} l="Sinh viên" />

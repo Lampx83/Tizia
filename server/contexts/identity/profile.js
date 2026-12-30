@@ -34,3 +34,11 @@ export function defaultRouteForUser(user) {
   }
   return '/'; // fallback: trang chủ có school selector
 }
+
+/** Người dưới 16 tuổi cần cha mẹ hoặc người giám hộ xác nhận. Tài khoản đã khai dưới 16 từ trước (tuoiCu < 16) không bị chặn lại. */
+export const TUOI_CAN_CHA_ME = 16;
+export const LOI_CHA_ME = 'Bạn dưới 16 tuổi nên cần cha mẹ hoặc người giám hộ xác nhận.';
+export function canChaMeXacNhan({ tuoiMoi, tuoiCu = null, daXacNhan = false }) {
+  if (tuoiMoi == null || tuoiMoi >= TUOI_CAN_CHA_ME || daXacNhan) return false;
+  return tuoiCu == null || tuoiCu >= TUOI_CAN_CHA_ME;
+}

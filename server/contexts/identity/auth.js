@@ -3,7 +3,7 @@
 
 import { scryptSync, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
-  createUser, getUserByUsername, getUserById, touchLogin, updateDisplayName, updateUserEditable, setOnboardingRole,
+  createUser, getUserByUsername, getUserById, touchLogin, updateDisplayName, updateUserEditable, setOnboardingRole, setParentConfirmed,
   createSession, getSession, deleteSession,
   getBestParentPlanForChild,
   getEnrolledDomain, setEnrolledDomain,
@@ -11,7 +11,7 @@ import {
 } from '../../db.js';
 import { effectivePlan, effectivePlanWithFamily, meetsPlan, USER_PLANS } from '../billing/user-plans.js';
 import { loginGuard, LOGIN_LOCKED_MESSAGE } from '../security/login-guard.js';
-import { VALID_STUDENT_MAJORS, isProfileComplete, defaultRouteForUser } from './profile.js';
+import { VALID_STUDENT_MAJORS, isProfileComplete, defaultRouteForUser, canChaMeXacNhan, TUOI_CAN_CHA_ME, LOI_CHA_ME } from './profile.js';
 export { isProfileComplete, defaultRouteForUser };
 
 const COOKIE_NAME = 'tizia_sid';
@@ -388,6 +388,8 @@ export function attachAuth(r) {
     if (age == null || age < 3 || age > 100) {
       return res.status(400).json({ error: 'tuổi phải từ 3 đến 100' });
     }
+    const chaMe = b.parentConfirm === true;
+    if (canChaMeXacNhan({ tuoiMoi: age, daXacNhan: chaMe })) return res.status(400).json({ error: LOI_CHA_ME, code: 'parent_confirm_required' });
     if (await getUserByUsername(username)) {
       return res.status(409).json({ error: 'username đã tồn tại' });
     }
@@ -407,6 +409,7 @@ export function attachAuth(r) {
       role, age,
       grade, major, cohort, school_name,
     });
+    if (chaMe && age < TUOI_CAN_CHA_ME) await setParentConfirmed(id);
     const token = randomBytes(32).toString('hex');
     const { expires_at } = await createSession({ token, user_id: id, ttlMs: SESSION_TTL_MS });
     await touchLogin(id);
@@ -540,6 +543,8 @@ export function attachAuth(r) {
     // Trục 1: cho phép sửa thêm grade/major/cohort/school_name. Giữ giá trị cũ nếu
     // body không gửi (undefined) — chỉ ghi đè khi key có trong b.
     const cur = await getUserById(req.user.id) || {};
+    const chaMe = b.parentConfirm === true;
+    if (canChaMeXacNhan({ tuoiMoi: age, tuoiCu: cur.age, daXacNhan: chaMe || !!cur.parent_confirmed_at })) return res.status(400).json({ error: LOI_CHA_ME, code: 'parent_confirm_required' });
     const grade = b.grade === undefined ? cur.grade
       : (Number.isFinite(Number(b.grade)) ? Math.floor(Number(b.grade)) : null);
     const major = b.major === undefined ? cur.major
@@ -557,6 +562,7 @@ export function attachAuth(r) {
     }
 
     await updateUserEditable(req.user.id, { display_name: name, age, email, grade, major, cohort, school_name });
+    if (chaMe && age < TUOI_CAN_CHA_ME) await setParentConfirmed(req.user.id);
     const full = await getUserById(req.user.id);
     res.json({
       ok: true,
@@ -597,6 +603,7 @@ export function attachAuth(r) {
       if (age == null || age < 3 || age > 100) {
         return res.status(400).json({ error: 'Vui lòng nhập tuổi (từ 3 đến 100)' });
       }
+      if (canChaMeXacNhan({ tuoiMoi: age, daXacNhan: b.parentConfirm === true })) return res.status(400).json({ error: LOI_CHA_ME, code: 'parent_confirm_required' });
       const roleRaw = String(b.role || cur.role).toLowerCase();
       role = ['pupil', 'student'].includes(roleRaw) ? roleRaw : cur.role;
     }
@@ -612,6 +619,7 @@ export function attachAuth(r) {
     }
     // teacher: cho qua, không bắt buộc.
 
+    if (onboarding && age < TUOI_CAN_CHA_ME) await setParentConfirmed(cur.id);
     if (onboarding && role !== cur.role) await setOnboardingRole(cur.id, role);
     await updateUserEditable(cur.id, {
       display_name: cur.display_name, age, email: cur.email,

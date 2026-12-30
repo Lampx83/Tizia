@@ -6,7 +6,8 @@
 // Class leaderboard: top HS trong lớp theo weekly XP / streak / mastery.
 // ============================================================
 
-import { db, listClasses, getClassByCode } from '../../db.js';
+import { db, listClasses, getClassByCode, getClassRole } from '../../db.js';
+import { duocXemLop } from '../identity/quyen-xem.js';
 import { requireAuth } from '../identity/auth.js';
 
 const _getActiveStmt = db.prepare(`
@@ -29,8 +30,8 @@ async function inClass(userId, classCode) {
 
 export function attachTeacher(router) {
   // GV xem các lớp họ làm chủ nhiệm
-  router.get('/api/teacher/classes', requireAuth, teacherOnly, async (_req, res) => {
-    const list = await listClasses();
+  router.get('/api/teacher/classes', requireAuth, teacherOnly, async (req, res) => {
+    const list = await listClasses(req.user.role === 'admin' ? null : req.user.id);
     res.json({ classes: list });
   });
 
@@ -45,6 +46,7 @@ export function attachTeacher(router) {
     const rewardXp   = Math.max(0, Math.min(2000, Number(b.reward_xp) || 0));
     const durationDays = Math.max(1, Math.min(30, Number(b.duration_days) || 7));
     if (!(await getClassByCode(classCode))) return res.status(404).json({ error: 'class_not_found' });
+    if (!(await duocXemLop(req.user, classCode, getClassRole))) return res.status(403).json({ error: 'not_class_teacher' });
     if (!title) return res.status(400).json({ error: 'title_required' });
     const now = Date.now();
     const info = await db.prepare(`
@@ -93,6 +95,7 @@ export function attachTeacher(router) {
   router.get('/api/teacher/team-quest/active', requireAuth, async (req, res) => {
     const classCode = String(req.query.class_code || '').toUpperCase();
     if (!classCode) return res.status(400).json({ error: 'class_code_required' });
+    if (!(await duocXemLop(req.user, classCode, getClassRole))) return res.status(403).json({ error: 'not_class_teacher' });
     const items = await Promise.all((await _getActiveStmt.all(classCode)).map(async tq => {
       const totalXp = (await db.prepare(`SELECT SUM(xp_contributed) AS s FROM team_quest_contribs WHERE team_quest_id = ?`).get(tq.id)).s || 0;
       const contribCount = (await db.prepare(`SELECT COUNT(*) AS n FROM team_quest_contribs WHERE team_quest_id = ?`).get(tq.id)).n;
@@ -111,6 +114,7 @@ export function attachTeacher(router) {
     const code = String(req.params.code).toUpperCase();
     const cls = await getClassByCode(code);
     if (!cls) return res.status(404).json({ error: 'not_found' });
+    if (!(await duocXemLop(req.user, code, getClassRole))) return res.status(403).json({ error: 'not_class_teacher' });
     // Lấy member của lớp qua attempts
     const memberRows = await db.prepare(`
       SELECT u.id, u.display_name, u.role,

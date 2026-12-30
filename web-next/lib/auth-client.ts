@@ -22,7 +22,7 @@ export const loginRequest = (username: string, password: string) =>
   post('/api/auth/login', { username, password });
 
 export const registerRequest = (b: {
-  username: string; displayName: string; password: string; role: string; age: number;
+  username: string; displayName: string; password: string; role: string; age: number; parentConfirm?: boolean;
 }) => post('/api/auth/register', b);
 
 export const completeProfileRequest = (b: Record<string, unknown>) =>

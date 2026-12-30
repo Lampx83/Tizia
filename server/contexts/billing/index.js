@@ -11,7 +11,7 @@
 // ============================================================
 
 import { db,
-         linkChildToParent, unlinkChildFromParent, listChildrenOfParent,
+         linkChildToParent, unlinkChildFromParent, listChildrenOfParent, listPendingChildren, listParentsOfChild, respondFamilyLink, createNotification,
          getUserByUsername, getUserById, setUserPlan } from '../../db.js';
 import { USER_PLANS as USER_PLANS_B2C } from './user-plans.js';
 
@@ -150,8 +150,11 @@ export function attachBilling(r) {
       return res.status(400).json({ error: 'child_not_pupil', message: 'Chỉ link được tài khoản Học sinh.' });
     }
     const out = await linkChildToParent({ parent_user_id: req.user.id, child_user_id: child.id });
-    if (!out.linked) return res.status(409).json({ error: 'already_linked' });
-    res.json({ ok: true, child: { id: child.id, username: child.username, display_name: child.display_name } });
+    if (!out.linked) return res.status(409).json({ error: 'already_linked', message: 'Đã có yêu cầu với tài khoản này. Xem trạng thái ở danh sách bên dưới.' });
+    // Báo cho học sinh; không nêu tên người gửi vì hộp thông báo nhận theo tên hiển thị, có thể trùng.
+    await createNotification({ user_display_name: child.display_name, title: 'Có người muốn liên kết làm phụ huynh của bạn', body: 'Mở trang Gia đình để xem là ai, rồi chọn Đồng ý hoặc Từ chối.', url: '/family' })
+      .catch((e) => console.warn('[family] notify:', e.message));
+    res.json({ ok: true, pending: true, child: { id: child.id, username: child.username } });
   });
 
   r.post('/api/family/unlink', async (req, res) => {
@@ -162,15 +165,25 @@ export function attachBilling(r) {
     res.json({ ok: out.unlinked });
   });
 
+  // POST /api/family/respond { linkId, accept } — học sinh đồng ý, từ chối, hoặc rút lại đồng ý.
+  r.post('/api/family/respond', async (req, res) => {
+    if (!req.user) return res.status(401).json({ error: 'unauthorized' });
+    const linkId = Number(req.body?.linkId);
+    if (!Number.isInteger(linkId) || linkId < 1 || typeof req.body?.accept !== 'boolean') return res.status(400).json({ error: 'bad_request' });
+    if (!(await respondFamilyLink({ link_id: linkId, child_user_id: req.user.id, accept: req.body.accept }))) return res.status(404).json({ error: 'not_found' });
+    res.json({ ok: true });
+  });
+
   // GET /api/family/me — list con của user (chỉ trả nếu canBeParent)
   r.get('/api/family/me', async (req, res) => {
     if (!req.user) return res.status(401).json({ error: 'unauthorized' });
-    if (!canBeParent(req.user)) return res.json({ children: [], can_be_parent: false });
+    const parents = await listParentsOfChild(req.user.id);
+    if (!canBeParent(req.user)) return res.json({ children: [], can_be_parent: false, parents });
     const me = await getUserById(req.user.id);
     const meEff = me ? me.plan || 'free' : 'free';
     const children = await listChildrenOfParent(req.user.id);
     res.json({
-      children, can_be_parent: true,
+      children, pending: await listPendingChildren(req.user.id), parents, can_be_parent: true,
       parent_plan: meEff,
       message: meEff === 'free'
         ? 'Mua gói Plus/Pro để chia sẻ cho con đã link.'

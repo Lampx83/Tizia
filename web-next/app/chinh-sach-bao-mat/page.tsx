@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
 
 // Cập nhật ngày này mỗi khi sửa nội dung bên dưới.
-const UPDATED = '28/11/2026';
+const UPDATED = '31/12/2026';
 const CONTACT_EMAIL = 'phamxuanlam@gmail.com';
 
 export const metadata: Metadata = pageMeta({
@@ -135,6 +135,7 @@ export default function PrivacyPolicyPage() {
         </P>
         <UL>
           <li>Nếu bạn dưới 16 tuổi, hãy đăng ký và dùng Tizia khi đã được cha mẹ hoặc người giám hộ đồng ý.</li>
+          <li>Khi người dưới 16 tuổi đăng ký, Tizia yêu cầu cha mẹ hoặc người giám hộ xác nhận và lưu thời điểm xác nhận.</li>
           <li>Tizia chỉ hỏi những thông tin cần cho việc học (tuổi, lớp) và không yêu cầu địa chỉ nhà, số điện thoại hay
             giấy tờ tuỳ thân của trẻ.</li>
           <li>Cha mẹ hoặc người giám hộ có thể yêu cầu xem, sửa hoặc xoá toàn bộ dữ liệu của con bằng cách gửi email tới

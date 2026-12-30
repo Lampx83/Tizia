@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { registerRequest } from '@/lib/auth-client';
 import { UserPlus } from 'lucide-react';
 import OAuthButtons from '@/components/OAuthButtons';
+import ChaMeXacNhan, { canChaMe } from '@/components/ChaMeXacNhan';
 
 const ROLES = [
   { id: 'pupil', label: '🎒 Học sinh (K-12)' },
@@ -22,6 +23,7 @@ function RegisterForm() {
   const retQuery = ret ? `?return=${encodeURIComponent(ret)}` : '';
 
   const [f, setF] = useState({ username: '', displayName: '', password: '', role: 'student', age: '' });
+  const [chaMe, setChaMe] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k: string, v: string) => setF((p) => ({ ...p, [k]: v }));
@@ -32,6 +34,7 @@ function RegisterForm() {
     const res = await registerRequest({
       username: f.username.trim(), displayName: f.displayName.trim() || f.username.trim(),
       password: f.password, role: f.role, age: Number(f.age),
+      ...(canChaMe(f.age) ? { parentConfirm: chaMe } : {}),
     });
     if (res.ok) {
       // Sau đăng ký thường vào /complete-profile (khai ngành/lớp) — trang này còn ở
@@ -85,12 +88,14 @@ function RegisterForm() {
               </div>
             </div>
 
+            {canChaMe(f.age) && <ChaMeXacNhan v={chaMe} on={setChaMe} />}
+
             {err && <p className="rounded-md bg-destructive/15 px-3 py-2 text-sm text-destructive">{err}</p>}
 
             <p className="text-xs text-muted-foreground">
               Bằng việc tạo tài khoản, bạn xác nhận đã đọc{' '}
-              <Link href="/chinh-sach-bao-mat" className="text-primary hover:underline">Chính sách riêng tư</Link>. Nếu bạn dưới
-              16 tuổi, hãy đăng ký khi đã được cha mẹ hoặc người giám hộ đồng ý.
+              <Link href="/chinh-sach-bao-mat" className="text-primary hover:underline">Chính sách riêng tư</Link>. Người dưới
+              16 tuổi cần cha mẹ hoặc người giám hộ xác nhận.
             </p>
 
             <Button type="submit" className="w-full" disabled={busy}>
