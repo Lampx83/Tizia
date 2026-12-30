@@ -7,7 +7,7 @@ import { TU_THUOC_CATALOG_2 as DM } from '../../public/js/scenarios/_data/tu-thu
 
 const src = readFileSync(new URL('../../public/js/tu-thuoc/app.js', import.meta.url), 'utf8');
 const doan = (a, b) => src.slice(src.indexOf(`/*${a}*/`), src.indexOf(`/*${b}*/`));
-const { xepNganThat } = new Function(doan('XEP-KE', 'HET-XEP-KE') + '; return { xepNganThat };')();
+const { xepNganThat, xepTu, gopTu } = new Function(doan('XEP-KE', 'HET-XEP-KE') + '; return { xepNganThat, xepTu, gopTu };')();
 const { doiTienDo } = new Function(doan('DOI-DM', 'HET-DOI-DM') + '; return { doiTienDo };')();
 const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9%.,/]+/g, ' ').trim();
 const thuoc = (r) => ['Rx', 'OTC'].includes(r['Rx/OTC']);
@@ -41,6 +41,14 @@ test('thuốc phụ khoa kê đơn đứng chung một ngăn; loại có chất 
   assert.equal(pk.length, 1);
   assert.deepEqual(pk[0].map((s) => s.items.map((r) => r['Tên biệt dược']).sort()), [['Betadine vaginal douche', 'Famiga', 'Metrima', 'Polygynax', 'Vigisup']]);
   for (const t of ['Canvey', 'Gynoternan', 'Menystin', 'Neo-penotran']) assert.equal(DM.find((r) => r['Tên biệt dược'] === t)['Tủ'], 'KSĐB', t);
+});
+test('tủ kiểm soát đặc biệt: thuốc có chất bị cấm trong một số ngành đứng gọn một tủ', () => {
+  const ks = DM.filter((r) => r['Tủ'] === 'KSĐB'), cam = /bị cấm/, so = [{ loai: 'ks', nhom: [/độc/, /phối hợp/] }, { loai: 'ks', nhom: [cam] }];
+  const nhom = [...new Set(ks.map((r) => r['KSĐB']))].map((g) => ({ g, items: ks.filter((r) => r['KSĐB'] === g) }));
+  const tu = gopTu(xepTu(nhom, so, 5, 5), 5);
+  assert.equal(tu.length, 2);
+  assert.equal(tu.flatMap((c) => c.ngan.flat(2)).flatMap((s) => s.items).length, ks.length);
+  assert.equal(tu.filter((c) => c.ngan.flat().some((s) => cam.test(s.g))).length, 1);
 });
 test('ảnh dùng lại đúng tên biệt dược của danh mục 1', () => {
   const ten = new Set(DM1.map((r) => r['Tên biệt dược']));

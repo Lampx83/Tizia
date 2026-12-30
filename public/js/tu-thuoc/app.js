@@ -243,7 +243,9 @@ function xepLaiTu(moRoi){
   const by = new Map(), them = (g, it) => { if(!by.has(g)) by.set(g, []); by.get(g).push(it); };
   units.forEach(u => u.items.forEach(it => { it._cabinetId = it._cabIdx = null; if(moRoi(it)) them(u.ks ? M3_KIND[ksdbKind(it)] : laThuoc(it) ? u.topic : KHONG_THUOC(it), it); }));
   const cuoi = c => c.loai === 'ks' || c.loai === 'khac' ? 1 : 0;   // tủ kiểm soát đặc biệt, kệ không phải thuốc luôn đứng cuối dãy
-  const xs = gopTu(xepTu([...by].map(([g, items]) => ({ g, items })), SO_TU, COLS, CAPACITY / COLS).sort((a, b) => cuoi(a) - cuoi(b)), CAPACITY / COLS);
+  const lam = cot => gopTu(xepTu([...by].map(([g, items]) => ({ g, items })), SO_TU, cot, CAPACITY / COLS).sort((a, b) => cuoi(a) - cuoi(b)), CAPACITY / COLS);
+  let xs = lam(COLS);
+  if(DM2){ const x5 = lam(COLS + 1); if(x5.length < xs.length) xs = x5; }   // tủ kiểm soát đặc biệt của danh mục 2: xếp 5 hộp một hàng nếu nhờ vậy bớt được một tủ
   cabinets.length = 0;
   xs.forEach((c, i) => {
     const gs = [...new Set(c.ngan.flatMap(ng => ng.map(sg => sg.g)))], id = 'tu-' + (i + 1);
