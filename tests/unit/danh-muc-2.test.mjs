@@ -53,15 +53,27 @@ for (const [man, loc] of Object.entries(MAN)) test(`màn ${man}: mọi mặt hà
   const so = ra.map((r) => Number(r['Tủ'] + r['Ngăn'])); assert.deepEqual(so, so.slice().sort((a, b) => a - b));
   tu.forEach((c) => {
     assert.ok(c.ngan.length >= 1 && c.ngan.length <= 5, c.noi);
-    c.ngan.forEach((h) => assert.ok(h.reduce((a, s) => a + s.items.length, 0) <= (h.length === 1 && h[0].g === 'Phụ khoa' ? 5 : 4), c.noi));
+    c.ngan.forEach((h) => assert.ok(h.reduce((a, s) => a + s.items.length, 0) <= 5, c.noi));
     assert.equal(new Set(c.ngan.flatMap((h) => h.flatMap((s) => s.items.map((r) => r['Tủ'])))).size, 1, c.noi);
   });
 });
-test('ngăn dài thì tách, ngăn ngắn liền nhau thì đứng chung một tủ', () => {
-  const n = (tu, ng, k) => ({ tu, ngan: ng, items: Array.from({ length: k }, (_, i) => `${tu}.${ng}#${i}`) });
-  const x = xepNganThat([n('1', '1', 25), n('1', '2', 4), n('1', '3', 8), n('2', '1', 4), n('2', '2', 0)], () => 'A');
-  assert.deepEqual(x.map((c) => c.noi), ['Tủ 1, ngăn 1 (1/2)', 'Tủ 1, ngăn 1 (2/2)', 'Tủ 1, ngăn 2–3', 'Tủ 2, ngăn 1']);
-  assert.deepEqual(x.map((c) => c.ngan.length), [4, 3, 3, 1]);
+test('ngăn dài thì xếp 5 hộp một hàng rồi mới tách; ngăn liền nhau cùng nhóm hoặc còn chỗ thì đứng chung', () => {
+  const n = (tu, ng, k, g) => ({ tu, ngan: ng, items: Array.from({ length: k }, () => g) });
+  const x = (...ds) => xepNganThat(ds, (r) => r).map((c) => [c.noi, c.ngan.length]);
+  assert.deepEqual(x(n('1', '1', 25, 'A'), n('1', '2', 4, 'B'), n('1', '3', 8, 'C'), n('2', '1', 4, 'D'), n('2', '2', 0, 'E')),
+    [['Tủ 1, ngăn 1', 5], ['Tủ 1, ngăn 2–3', 3], ['Tủ 2, ngăn 1', 1]]);
+  assert.deepEqual(x(n('1', '1', 26, 'A')), [['Tủ 1, ngăn 1 (1/2)', 4], ['Tủ 1, ngăn 1 (2/2)', 3]]);
+  assert.deepEqual(x(n('3', '3', 6, 'A'), n('3', '4', 13, 'A')), [['Tủ 3, ngăn 3–4', 5]]);
+});
+test('một nhóm vừa một tủ thì không để ra hai tủ', () => {
+  for (const loc of Object.values(MAN)) {
+    const o = new Map(), ds = DM.filter(loc);
+    xepNganThat(ngan(ds), (r) => r['Thẻ']).forEach((c, i) => c.ngan.flat().forEach((s) => { if (!o.has(s.g)) o.set(s.g, new Set()); o.get(s.g).add(i); }));
+    for (const [g, v] of o) {
+      if (ds.filter((r) => r['Thẻ'] === g).length <= 25) assert.equal(v.size, 1, g);
+      const a = [...v]; assert.equal(Math.max(...a) - Math.min(...a), a.length - 1, `${g}: các tủ phải liền nhau`);
+    }
+  }
 });
 test('đổi danh mục: nhiệm vụ dở của mỗi danh mục được cất và lấy lại', () => {
   const K = 'tu-thuoc-mo-phong:', kho = { [K + 'mission1']: 'a', [K + 'm1items']: 'x', [K + 'm1count']: '3' };

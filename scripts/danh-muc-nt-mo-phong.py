@@ -104,6 +104,10 @@ def ksdb(d):
 # 30/12/2026 (thầy Lâm): sáu thuốc đặt âm đạo này dán thẻ "Phụ khoa"; bốn thuốc có metronidazol, cloramphenicol vẫn đứng ở tủ kiểm soát đặc biệt
 PHU_KHOA = {'Canvey', 'Gynoternan', 'Menystin', 'Neo-penotran', 'Polygynax', 'Vigisup'}
 
+# 30/12/2026 (thầy Lâm): một nhóm không để ra hai tủ. Nhóm nằm rải rác thì dồn về một ngăn (loại, thẻ) → (tủ, ngăn)
+DON = {('Rx', 'Tim mạch'): ('1', '1'), ('Rx', 'Nội tiết'): ('1', '2'), ('Rx', 'Tiêu hóa'): ('1', '6'), ('Rx', 'Tiết niệu'): ('1', '8'), ('Rx', 'Xương khớp'): ('2', '3'),
+       ('OTC', 'Đông dược'): ('5', '3'), ('Thực phẩm', 'Thực phẩm'): ('4', '6'), ('Mỹ phẩm', 'Mỹ phẩm'): ('4', '7')}
+
 # Thuốc có cùng sản phẩm ở danh mục 1 (cùng biệt dược, hàm lượng, dạng, nhà sản xuất; đã đối chiếu tay): dùng lại ảnh hộp và điều kiện bảo quản
 CUNG = {
     'Vitamin B2 Traphaco': 'Vitamin B2 2mgNE H180v Traphaco',
@@ -181,6 +185,7 @@ def main(tep):
             print(f"SỬA TÊN dòng {i} {d['ten']} → Vitamin B2 Traphaco (hoạt chất {d['hc']}, SĐK {d['sdk']})"); d['ten'] = 'Vitamin B2 Traphaco'
         d['loai'] = LOAI.get(d['rx'].lower(), d['rx']); d['han'] = han(d['hd'])
         if d['ten'] in PHU_KHOA: d['the'] = 'Phụ khoa Rx'
+        if d['ten'] == 'Volhasan creamgel': d['the'] = 'Dùng ngoài Rx'   # gel bôi (thầy Lâm 30/12/2026)
         ds.append(d)
     # 1) kê đơn / không kê đơn theo số đăng ký kiểu mới
     for d in ds:
@@ -228,6 +233,11 @@ def main(tep):
             t, n = (re.split(r'[–-]', den)[-1]).split('.')
             if d.get('doi') and (d['loai'] == 'Rx') != (t in '12'): t, n = ('2', '1') if d['tu'] == '5' else (d['tu'], d['ngan'])
             d['tu'], d['ngan'] = t, n
+        the = re.sub(r' (Rx|OTC)$', '', d['the'])
+        d['truoc_don'] = f"{d['tu']}.{d['ngan']}"
+        if (d['loai'], the) in DON: d['tu'], d['ngan'] = DON[d['loai'], the]
+        elif the == 'Thuốc tiêm truyền' and d['ngan'] == '6': d['ngan'] = '8'   # 2.6 chỉ còn nhóm Mắt-Mũi-Tai
+        elif the == 'TPBVSK' and d['tu'] == '5': d['tu'], d['ngan'] = '4', '5'
         if d['goc'] != f"{d['tu']}.{d['ngan']}": print(f"CHUYỂN dòng {d['dong']} {d['ten']}: {d['goc']} → {d['tu']}.{d['ngan']}")
         if (d['loai'] == 'Rx') != (d['tu'] in '12') or (d['loai'] == 'OTC' and d['tu'] not in '35'): print('!! chỗ đứng không khớp loại:', d['dong'], d['ten'], d['loai'], d['tu'], d['ngan'])
     # 4) quy cách
@@ -254,6 +264,10 @@ def main(tep):
     RA.write_text('// SINH TỰ ĐỘNG bởi scripts/danh-muc-nt-mo-phong.py — danh mục 2 "Nhà thuốc mô phỏng" của Nhà thuốc thực hành, xếp theo tủ và ngăn thật.\n'
                   '// Đổi dữ liệu: sửa bảng rồi chạy lại script (hoặc sửa thẳng ở đây), sau đó seed --only=tu-thuoc-catalog-2.\n'
                   'export const TU_THUOC_CATALOG_2 = [\n' + ',\n'.join(json.dumps(o, ensure_ascii=False) for o in ra) + '\n];\n', encoding='utf-8')
+    if len(sys.argv) > 2:   # chỗ đứng mới của từng dòng trong bảng, để ghi cột Ghi chú
+        moi = {id(x): c for v in nhom.values() for c in v[:1] for x in v}
+        json.dump([{'dong': d['dong'], 'ten': d['ten'], 'goc': d['goc'], 'giu': moi[id(d)]['dong'], 'ten_giu': moi[id(d)]['ten'], 'moi': f"{moi[id(d)]['tu']}.{moi[id(d)]['ngan']}", 'truoc': moi[id(d)].get('truoc_don', ''),
+                    'the': moi[id(d)]['the'], 'loai': moi[id(d)]['loai'], 'loai_doi': moi[id(d)].get('doi', 0), 'ks': moi[id(d)]['ks']} for d in ds], open(sys.argv[2], 'w'), ensure_ascii=False)
     print(f'\n{len(ds)} dòng → {len(ra)} mặt hàng')
 
 main(sys.argv[1])
