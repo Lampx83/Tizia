@@ -564,7 +564,7 @@
   function xetThongBao(text, x, ngayHD){
     const t = ' ' + norm(text) + ' ', co = w => !!w && t.includes(' ' + w), dau = s => norm(s).split(' ')[0] || '';
     if(!t.trim()) return 'Bảng còn trống — viết thông báo thu hồi thuốc lên bảng.';
-    if(!co('thu hoi')) return 'Chưa nói rõ đây là thông báo thu hồi thuốc.';
+    if(!co('thu hoi')) return 'Chưa nói rõ đây là thông báo thu hồi thuốc — thêm dòng "Thu hồi thuốc" lên đầu bảng.';
     if(!co(dau(x.brand))) return 'Thiếu tên thuốc hoặc tên thuốc chưa đúng — ghi theo công văn.';
     const so = (norm(x.strength).match(/\d+/) || [])[0];
     if(!co(dau(x.strength)) || (so && !t.includes(so))) return 'Thiếu hoạt chất, hàm lượng hoặc ghi chưa đúng — ghi theo công văn.';
@@ -587,7 +587,7 @@
       return;
     }
     const body = modal(5, 'Bước 2 — Viết thông báo thu hồi thuốc lên bảng', `<div class="tt-bang-hai">
-        <div>${cvHtml(x)}<p class="pos-note goi-y">Thông báo cần có: tên thuốc; hoạt chất, hàm lượng; số lô; hạn dùng; nhà sản xuất.</p></div>
+        <div>${cvHtml(x)}<p class="pos-note goi-y">Thông báo cần có: chữ "Thu hồi thuốc"; tên thuốc; hoạt chất, hàm lượng; số lô; hạn dùng; nhà sản xuất.</p></div>
         <div>${bangHtml('<textarea class="tt-bang-chu" id="m5Bang" rows="8" spellcheck="false" autocomplete="off" aria-label="Viết thông báo lên bảng" placeholder="Viết lên bảng…"></textarea>')}
           <button type="button" class="pos-btn" id="m5NotOk">Viết xong</button><div class="pos-err"></div></div></div>`);
     const ta = body.querySelector('#m5Bang');
@@ -707,7 +707,7 @@
       <div style="overflow-x:auto;margin-top:8px"><table class="pos-table" style="font-size:.74rem;min-width:900px"><thead>
         <tr><th rowspan="2">STT</th><th rowspan="2">Số, ngày tháng của công văn</th><th rowspan="2">Thuốc bị thu hồi (tên, nồng độ/hàm lượng, SĐK)</th><th rowspan="2">Số lô, hạn dùng</th><th rowspan="2">Công ty SX</th><th colspan="4">Số lượng (${x.it.unit})</th><th rowspan="2">Khách hàng trả lại</th><th rowspan="2">Xử lý của cơ sở</th></tr>
         <tr><th>Mua</th><th>Bán</th><th>Còn lại</th><th>Thu hồi từ KH</th></tr></thead><tbody><tr>
-        <td>1</td><td><input type="text" id="m5Cv" style="width:120px" placeholder="số/ký hiệu, ngày"></td>
+        <td>1</td><td><input type="text" id="m5Cv" style="width:200px" placeholder="Số công văn, ngày tháng" aria-label="Số, ngày tháng của công văn"></td>
         <td>${dn(x.it)}<br><small>SĐK ${esc(x.reg)}</small></td><td>${x.L1}<br>${fmtD(x.hd)}</td><td>${esc(x.maker)}</td>
         <td>${n('buy')}</td><td>${n('sell')}</td><td>${n('left')}</td><td>${n('back')}</td>
         <td><select id="m5Who" style="max-width:150px"><option value="">— chọn —</option><option value="-">Không có</option>${x.sales.map(s => `<option>${esc(s.name)}</option>`).join('')}</select></td>
@@ -716,7 +716,9 @@
       <button type="button" class="pos-btn" id="m5BookOk">📝 Ghi sổ</button><div class="pos-err"></div>`;
     document.getElementById('m5BookOk').addEventListener('click', () => {
       const err = errOf(P);
-      if(!norm(document.getElementById('m5Cv').value).replace(/\s/g, '').includes(norm(x.cv.split('/')[0]))){ err.textContent = '⚠️ Số công văn chưa đúng — ghi theo công văn thu hồi.'; return; }
+      if(!norm(document.getElementById('m5Cv').value).replace(/\s/g, '').includes(norm(x.cv.split('/')[0]))){   // nhiều bạn chỉ gõ ngày: nói rõ là còn thiếu số
+        const v = document.getElementById('m5Cv').value.trim();
+        err.textContent = '⚠️ ' + (!v ? 'Chưa ghi số công văn' : /^\D*\d{1,2}\s*[\/\-.]?\s*\d{1,2}\s*[\/\-.]?\s*\d{4}$/.test(v) ? 'Mới có ngày, còn thiếu số công văn' : 'Số công văn chưa đúng') + ' — xem dòng "Số: …" ở đầu công văn.'; return; }
       const lab = { buy:'Mua', sell:'Bán', left:'Còn lại', back:'Thu hồi từ KH' };
       for(const k of Object.keys(want)){
         const v = P.querySelector(`[data-n="${k}"]`).value;
