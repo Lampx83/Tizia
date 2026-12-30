@@ -36,6 +36,12 @@ test('thuốc kiểm soát đặc biệt chỉ ở tủ KSĐB; thuốc kê đơn
     if (r['Tủ'] === '4') assert.ok(!thuoc(r), r.id);
   }
 });
+test('thuốc phụ khoa kê đơn đứng chung một ngăn; loại có chất kiểm soát đặc biệt vẫn ở tủ riêng', () => {
+  const pk = xepNganThat(ngan(DM.filter(MAN.rx)), (r) => r['Thẻ']).flatMap((c) => c.ngan).filter((h) => h.some((s) => s.g === 'Phụ khoa'));
+  assert.equal(pk.length, 1);
+  assert.deepEqual(pk[0].map((s) => s.items.map((r) => r['Tên biệt dược']).sort()), [['Betadine vaginal douche', 'Famiga', 'Metrima', 'Polygynax', 'Vigisup']]);
+  for (const t of ['Canvey', 'Gynoternan', 'Menystin', 'Neo-penotran']) assert.equal(DM.find((r) => r['Tên biệt dược'] === t)['Tủ'], 'KSĐB', t);
+});
 test('ảnh dùng lại đúng tên biệt dược của danh mục 1', () => {
   const ten = new Set(DM1.map((r) => r['Tên biệt dược']));
   for (const r of DM) if (r['Ảnh theo']) assert.ok(ten.has(r['Ảnh theo']), r.id);
@@ -47,7 +53,7 @@ for (const [man, loc] of Object.entries(MAN)) test(`màn ${man}: mọi mặt hà
   const so = ra.map((r) => Number(r['Tủ'] + r['Ngăn'])); assert.deepEqual(so, so.slice().sort((a, b) => a - b));
   tu.forEach((c) => {
     assert.ok(c.ngan.length >= 1 && c.ngan.length <= 5, c.noi);
-    c.ngan.forEach((h) => assert.ok(h.reduce((a, s) => a + s.items.length, 0) <= 4, c.noi));
+    c.ngan.forEach((h) => assert.ok(h.reduce((a, s) => a + s.items.length, 0) <= (h.length === 1 && h[0].g === 'Phụ khoa' ? 5 : 4), c.noi));
     assert.equal(new Set(c.ngan.flatMap((h) => h.flatMap((s) => s.items.map((r) => r['Tủ'])))).size, 1, c.noi);
   });
 });

@@ -170,12 +170,13 @@ function gopTu(xs, maxNgan){
 /* Danh mục 2: đi theo TỦ và NGĂN thật. ngan = [{ tu, ngan, items }] đúng thứ tự; g(it) = tên nhóm ghi trên biển.
    Mỗi ngăn thật thành một tủ trên màn hình; ngăn quá dài thì tách đều thành (1/2), (2/2); các ngăn ngắn liền nhau của cùng một tủ thật
    mà cộng lại vẫn vừa thì đứng chung. so = số ghi trên bảng hiệu, kiểu "tủ.ngăn" như trong bảng danh mục của nhà thuốc mô phỏng. */
+const NGAN_NAM = /^Phụ khoa$/;   // nhóm có đúng 5 hộp, hộp nhỏ: đứng chung một ngăn (thầy Lâm 30/12/2026)
 function xepNganThat(ngan, g, cot = 4, maxHang = 5){
   const out = [];
   ngan.forEach(n => {
     const nhom = new Map(); n.items.forEach(it => { const k = g(it); if(!nhom.has(k)) nhom.set(k, []); nhom.get(k).push({ g: k, it }); });
     const ds = [...nhom.values()].flat(); if(!ds.length) return;
-    const hang = chiaNgan(ds, Math.ceil(ds.length / cot) + nhom.size, cot, () => cot).map(([i, j]) => { const seg = []; ds.slice(i, j).forEach(d => { const t = seg[seg.length-1]; if(t && t.g === d.g) t.items.push(d.it); else seg.push({ g: d.g, items: [d.it] }); }); return seg; });
+    const hang = chiaNgan(ds, Math.ceil(ds.length / cot) + nhom.size, cot, k => NGAN_NAM.test(k) ? cot + 1 : cot).map(([i, j]) => { const seg = []; ds.slice(i, j).forEach(d => { const t = seg[seg.length-1]; if(t && t.g === d.g) t.items.push(d.it); else seg.push({ g: d.g, items: [d.it] }); }); return seg; });
     const phan = Math.ceil(hang.length / maxHang), truoc = out[out.length-1];
     if(phan === 1 && truoc && truoc.tu === n.tu && !truoc.phan && truoc.ngan.length + hang.length <= maxHang){ truoc.ngan = truoc.ngan.concat(hang); truoc.den = n.ngan; return; }
     for(let k = 0, d = 0; k < phan; k++){ const l = Math.ceil((hang.length - d) / (phan - k)); out.push({ tu: n.tu, tuNgan: n.ngan, den: n.ngan, phan: phan > 1 ? `${k + 1}/${phan}` : '', ngan: hang.slice(d, d + l) }); d += l; }

@@ -101,6 +101,9 @@ def ksdb(d):
     if re.search(r'atropin|bupivacain|procain hydro', h) and d['tu'] == '2' and d['ngan'] in ('6', '7'): return 'Thuốc độc'
     return ''
 
+# 30/12/2026 (thầy Lâm): sáu thuốc đặt âm đạo này dán thẻ "Phụ khoa"; bốn thuốc có metronidazol, cloramphenicol vẫn đứng ở tủ kiểm soát đặc biệt
+PHU_KHOA = {'Canvey', 'Gynoternan', 'Menystin', 'Neo-penotran', 'Polygynax', 'Vigisup'}
+
 # Thuốc có cùng sản phẩm ở danh mục 1 (cùng biệt dược, hàm lượng, dạng, nhà sản xuất; đã đối chiếu tay): dùng lại ảnh hộp và điều kiện bảo quản
 CUNG = {
     'Vitamin B2 Traphaco': 'Vitamin B2 2mgNE H180v Traphaco',
@@ -177,6 +180,7 @@ def main(tep):
         if d['ten'] == 'Vitamin B12' and khoa_sdk(d['sdk']) == khoa_sdk('VD-21981-14'):   # hoạt chất và số đăng ký đều là vitamin B2 của Traphaco
             print(f"SỬA TÊN dòng {i} {d['ten']} → Vitamin B2 Traphaco (hoạt chất {d['hc']}, SĐK {d['sdk']})"); d['ten'] = 'Vitamin B2 Traphaco'
         d['loai'] = LOAI.get(d['rx'].lower(), d['rx']); d['han'] = han(d['hd'])
+        if d['ten'] in PHU_KHOA: d['the'] = 'Phụ khoa Rx'
         ds.append(d)
     # 1) kê đơn / không kê đơn theo số đăng ký kiểu mới
     for d in ds:
