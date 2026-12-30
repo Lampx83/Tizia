@@ -18,4 +18,6 @@ test('các tuyến trả dữ liệu học tập của người khác đều có
   assert.match(doan(thichUng, "r.get('/api/adaptive/learner/:name'"), /duocXemHocTap/);
   for (const t of ["r.get('/api/classes',", "r.get('/api/classes/:code/members'", "r.get('/api/classes/:code/attempts'", "r.get('/api/classes/:code/export.csv'"]) assert.match(doan(index, t), /requireStaff/, t);
   assert.match(doan(index, "r.get('/api/ai-decisions'"), /requireAdmin/);
+  const thongKe = fs.readFileSync(new URL('contexts/analytics/index.js', goc), 'utf8');
+  for (const t of ['funnel', 'overview']) assert.match(thongKe, new RegExp(`r\\.get\\('/api/analytics/${t}', chiNhanSu,`), t);
 });

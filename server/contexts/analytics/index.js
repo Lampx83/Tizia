@@ -12,6 +12,7 @@
 // ============================================================
 
 import { db } from '../../db.js';
+import { laNhanSu } from '../identity/quyen-xem.js';
 
 const insertEventStmt = db.prepare(`
   INSERT INTO analytics_events (user_id, anon_id, name, props, session_id, path, ts)
@@ -254,14 +255,15 @@ export function attachAnalytics(r) {
     res.json({ ok });
   });
 
-  // Funnel + overview cho dashboard (chỉ teacher/admin). Phase sau gate role.
-  r.get('/api/analytics/funnel', async (req, res) => {
+  // Funnel + overview: chỉ giáo viên, quản trị viên.
+  const chiNhanSu = (req, res, next) => (laNhanSu(req.user) ? next() : res.status(403).json({ error: 'forbidden' }));
+  r.get('/api/analytics/funnel', chiNhanSu, async (req, res) => {
     const steps = typeof req.query.steps === 'string' && req.query.steps.trim()
       ? req.query.steps.split(',').map((s) => s.trim()).filter(Boolean) : undefined;
     const days = Math.min(Math.max(Number(req.query.days) || 30, 1), 365);
     res.json(await getFunnel(steps, days * 24 * 3600 * 1000));
   });
-  r.get('/api/analytics/overview', async (req, res) => {
+  r.get('/api/analytics/overview', chiNhanSu, async (req, res) => {
     const days = Math.min(Math.max(Number(req.query.days) || 7, 1), 365);
     res.json(await getOverview(days * 24 * 3600 * 1000));
   });

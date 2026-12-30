@@ -1138,7 +1138,7 @@ r.post('/api/classes', async (req, res) => {
   res.json({ id: result.id, code, name, teacherName });
 });
 
-// Vai trò giáo viên tự đăng ký được và lớp chưa gắn chủ, nên đây chỉ là chặn tạm cho người học; xem báo cáo rà soát.
+// Vai trò giáo viên do quản trị viên cấp. Lớp chưa gắn chủ nên giáo viên nào cũng xem được mọi lớp.
 const requireStaff = (req, res, next) => (laNhanSu(req.user)
   ? next() : res.status(403).json({ error: 'forbidden' }));
 
