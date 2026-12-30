@@ -186,6 +186,7 @@ def main(tep):
         d['loai'] = LOAI.get(d['rx'].lower(), d['rx']); d['han'] = han(d['hd'])
         if d['ten'] in PHU_KHOA: d['the'] = 'Phụ khoa Rx'
         if d['ten'] == 'Volhasan creamgel': d['the'] = 'Dùng ngoài Rx'   # gel bôi (thầy Lâm 30/12/2026)
+        if d['ten'] in ('Voltaren emulgel', 'Salonpas', 'Begesic', 'Cotilam'): d['the'] = 'Dùng ngoài OTC'   # thuốc bôi, dán ngoài da
         ds.append(d)
     # 1) kê đơn / không kê đơn theo số đăng ký kiểu mới
     for d in ds:
