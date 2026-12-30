@@ -532,6 +532,10 @@ function render(host, user) {
             <label>Tuổi</label>
             <input id="ev-f-age" type="number" min="3" max="100" inputmode="numeric" value="${user.age ?? ''}" />
           </div>
+          <label class="pf-field" id="ev-f-chame" hidden style="display:none;gap:8px;align-items:flex-start;font-size:13px">
+            <input id="ev-f-chame-ok" type="checkbox" style="width:20px;height:20px;flex:none" />
+            <span>Tôi là cha mẹ hoặc người giám hộ và đồng ý cho con dùng Tizia.</span>
+          </label>
           <div class="pf-field">
             <label>Email (tuỳ chọn)</label>
             <input id="ev-f-email" type="email" maxlength="120" placeholder="ten@email.com" value="${esc(user.email || '')}" />
@@ -568,6 +572,12 @@ function render(host, user) {
   host.querySelector('#ev-edit-btn')?.addEventListener('click', () => profile.classList.add('editing'));
   host.querySelector('#ev-cancel-btn')?.addEventListener('click', () => profile.classList.remove('editing'));
   const form = host.querySelector('#ev-edit-form');
+  // Khai tuổi dưới 16 lần đầu thì cần cha mẹ xác nhận (máy chủ kiểm lại).
+  const oTuoi = host.querySelector('#ev-f-age'), oChaMe = host.querySelector('#ev-f-chame');
+  oTuoi?.addEventListener('input', () => {
+    const can = oTuoi.value !== '' && Number(oTuoi.value) < 16 && !(user.age < 16 && user.age != null);
+    oChaMe.hidden = !can; oChaMe.style.display = can ? 'flex' : 'none';
+  });
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = host.querySelector('#ev-edit-err');
@@ -578,6 +588,7 @@ function render(host, user) {
       displayName: host.querySelector('#ev-f-name').value.trim(),
       age: Number(host.querySelector('#ev-f-age').value),
       email: host.querySelector('#ev-f-email').value.trim(),
+      ...(oChaMe.hidden ? {} : { parentConfirm: host.querySelector('#ev-f-chame-ok').checked }),
     });
     if (res?.ok) {
       // Vẽ lại header với thông tin mới, mở lại dialog ở chế độ xem.
