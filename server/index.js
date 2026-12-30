@@ -1,3 +1,4 @@
+import { duocXemHocTap, laNhanSu } from './contexts/identity/quyen-xem.js';
 import express from 'express';
 import compression from 'compression';
 import http from 'node:http';
@@ -1137,7 +1138,11 @@ r.post('/api/classes', async (req, res) => {
   res.json({ id: result.id, code, name, teacherName });
 });
 
-r.get('/api/classes', async (_req, res) => res.json(await listClasses()));
+// Vai trò giáo viên tự đăng ký được và lớp chưa gắn chủ, nên đây chỉ là chặn tạm cho người học; xem báo cáo rà soát.
+const requireStaff = (req, res, next) => (laNhanSu(req.user)
+  ? next() : res.status(403).json({ error: 'forbidden' }));
+
+r.get('/api/classes', requireAuth, requireStaff, async (_req, res) => res.json(await listClasses()));
 
 r.get('/api/classes/:code', async (req, res) => {
   const cls = await getClassByCode(req.params.code);
@@ -1145,17 +1150,13 @@ r.get('/api/classes/:code', async (req, res) => {
   res.json(cls);
 });
 
-// Vai trò giáo viên tự đăng ký được và lớp chưa gắn chủ, nên đây chỉ là chặn tạm cho người học; xem báo cáo rà soát.
-const requireStaff = (req, res, next) => (['teacher', 'admin'].includes(req.user?.role)
-  ? next() : res.status(403).json({ error: 'forbidden' }));
-
 r.get('/api/classes/:code/members', requireAuth, requireStaff, async (req, res) => {
   const cls = await getClassByCode(req.params.code);
   if (!cls) return res.status(404).json({ error: 'class not found' });
   res.json(await getClassMembers(req.params.code));
 });
 
-r.get('/api/classes/:code/attempts', async (req, res) => {
+r.get('/api/classes/:code/attempts', requireAuth, requireStaff, async (req, res) => {
   const cls = await getClassByCode(req.params.code);
   if (!cls) return res.status(404).json({ error: 'class not found' });
   const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
@@ -1178,8 +1179,7 @@ r.get('/api/classes/:code/export.csv', requireAuth, requireStaff, async (req, re
 
 r.get('/api/players/:name/attempts', requireAuth, async (req, res) => {
   // Lịch sử làm bài là dữ liệu cá nhân: chỉ của chính mình, hoặc giáo viên/admin.
-  const isSelf = [req.user.display_name, req.user.username].includes(req.params.name);
-  if (!isSelf && !['teacher', 'admin'].includes(req.user.role)) return res.status(403).json({ error: 'forbidden' });
+  if (!duocXemHocTap(req.user, req.params.name)) return res.status(403).json({ error: 'forbidden' });
   const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
   res.json(await getPlayerAttempts(req.params.name, limit));
 });
@@ -1189,6 +1189,7 @@ r.get('/api/achievements', async (req, res) => {
   // (giáo viên xem học sinh — sau có thể gate theo role).
   const player = String(req.query.player || req.user?.display_name || '').trim();
   if (!player) return res.status(400).json({ error: 'player required' });
+  if (!duocXemHocTap(req.user, player)) return res.status(403).json({ error: 'forbidden' });
   const rows = await getAchievements(player);
   res.json(rows.map(row => ({ ...row, badge: BADGES.find(b => b.id === row.badge_id) })));
 });
@@ -1476,7 +1477,7 @@ r.post('/api/requests/:id/messages', requireAuth, async (req, res) => {
   res.json({ ok: true, message_id: msg.id, reopened });
 });
 // Bảng quyết định AI gần đây của trường (cho dashboard "Ban điều hành AI").
-r.get('/api/ai-decisions', async (req, res) => {
+r.get('/api/ai-decisions', requireAuth, requireAdmin, async (req, res) => {
   const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
   res.json({ decisions: await getRecentDecisions(limit) });
 });

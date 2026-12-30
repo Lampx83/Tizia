@@ -20,6 +20,7 @@
 //          và `learning_events(...)`.
 // ============================================================
 
+import { duocXemHocTap } from './contexts/identity/quyen-xem.js';
 import { db } from './db.js';
 
 const PARAMS = {
@@ -186,6 +187,7 @@ export function attachAdaptive(r) {
   r.get('/api/adaptive/learner/:name', async (req, res) => {
     const learner = String(req.params.name || '').trim();
     if (!learner) return res.status(400).json({ error: 'learner required' });
+    if (!duocXemHocTap(req.user, learner)) return res.status(403).json({ error: 'forbidden' });
     const states = await db.prepare(`
       SELECT skill, p_known, attempts, correct_streak, fail_streak, last_at
       FROM adaptive_state WHERE learner = ? ORDER BY p_known ASC
