@@ -15,7 +15,7 @@ import { mauHop, veMatTruoc, veMatSau, veMatBen, veNap, veDay, veNhanBao, veLogo
 import { mauCua } from './nhan-mau.js?v=ph1230';
 import { dungBao, CO_BAO } from './mon-ra-le.js?v=ph1230';
 import { dungHopRaLe, dungKhayBaoBi } from './khu-ra-le.js?v=ph1230';
-import { HOP_MO } from './ra-le.js?v=ph1230';
+import { HOP_MO } from './hop-mo.js?v=ph1232';
 
 const MODELS_BASE = './models/pharmacy/';
 
@@ -1352,7 +1352,7 @@ export function buildScene(canvas, opts = {}) {
   dispense.traverse(o => { if (o.isMesh) o.userData = { labelClick: true }; });
   dispense.userData = { labelClick: true };
   scene.add(dispense);
-  // Các hộp đã mở (còn thuốc lẻ) nằm trong hộp ra lẻ; chạm vào để mở lại bàn ra lẻ.
+  // Các hộp đã mở (còn thuốc lẻ) nằm trong hộp ra lẻ; chạm vào để mở lại đúng hộp đó.
   const hopDangMo = new THREE.Group(); hopDangMo.position.y = 0.012; dispense.add(hopDangMo);
   function capNhatHopRaLe() {
     [...hopDangMo.children].forEach(c => { hopDangMo.remove(c); c.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); });

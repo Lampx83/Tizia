@@ -1,11 +1,13 @@
 // SimulationClient — port từ Pharmacy-AI/src/components/SimulationClient.tsx.
 // Wire chat panel + actions → /api/pharmacy/* + scoring panel.
-import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, makeDrugCapTex, getBoxStyle, deviceModelFor, loHan } from './scene.js?v=ph1230';
+import { buildScene, makeDrugLabelTex, makeDrugBackLabelTex, makeDrugSideLabelTex, makeDrugCapTex, getBoxStyle, deviceModelFor, loHan } from './scene.js?v=ph1232';
 import { loadDrugs, PHARMACY_INFO } from './catalog.js?v=ph0804';
 import { initMobileUI } from './mobile-ui.js?v=ph1231';
-import { quyCach } from './quy-cach.js?v=ph1230';
+import { quyCach, giaLe } from './quy-cach.js?v=ph1230';
 import { mauHop } from './nhan-hop.js?v=ph1230';
-import { moBanRaLe, tomTatHop, traVeHop } from './ra-le.js?v=ph1230';
+import { trongHop, ghiHop, traVeHop, tomTatHop, demLay } from './hop-mo.js?v=ph1232';
+import { dungXemHop } from './xem-hop.js?v=ph1232';
+import { dungMon } from './mon-ra-le.js?v=ph1230';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -211,7 +213,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     onLabelOpen: () => openLabel(),
     onLabelPlaceStart: (drugId, label) => openStickerPlacement(drugId, label),
     onPackageOpen: (packageType) => openPackageFlow(packageType),
-    onHopRaLe: (id) => { const it = (sim.getCatalog?.() || []).find(x => x.drug.id === id); if (it) openRaLe(it.drug, it.meta); },
+    onHopRaLe: (id) => { const it = (sim.getCatalog?.() || []).find(x => x.drug.id === id); if (it) openInspector({ drug: it.drug, meta: it.meta, moSan: true, confirmToTray: () => sim.pickToTray?.(id), returnToShelf: () => {} }); },
     onPendingLabelClear: () => { $('pending-label').hidden = true; },
     onBookOpen: (bookId) => openReferenceBook(bookId),
     onInspectDrug: (payload) => openInspector(payload),
@@ -761,7 +763,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
           ? (pkg.airtight
               ? 'Túi zip kín khí — chọn đơn vị rời trong khay để đựng (không in nhãn).'
               : 'Chọn đơn vị rời <b>trong khay bán hàng</b> để đóng vào bao bì. Số lượng đóng đúng bằng số đã lấy; đơn vị rời sẽ được thay bằng bao bì.')
-          : 'Chưa có đơn vị rời trong khay. Hãy mở 1 hộp → <b>“Cho … vào khay”</b> để tách vỉ/gói/ống trước.'}</div>
+          : 'Chưa có đơn vị rời trong khay. Hãy mở hộp, lấy số vỉ, gói hoặc ống cần bán rồi đưa vào khay trước.'}</div>
         <label class="le2-field">
           <span class="le2-lbl">Đơn vị rời trong khay bán hàng</span>
           <select class="pkgflow-drug">
@@ -784,7 +786,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
     overlay.querySelector('.pkgflow-next').addEventListener('click', () => {
       const chosen = choices.find(c => c.value === sel.value);
-      if (!chosen) { alert('Khay chưa có đơn vị rời. Mở 1 hộp → “Cho vỉ/gói/ống… vào khay” trước.'); return; }
+      if (!chosen) { alert('Khay chưa có đơn vị rời. Mở hộp, lấy số cần bán rồi đưa vào khay trước.'); return; }
       const drug = chosen.drug;
       const formType = chosen.unit;
       const qty = chosen.qty;
@@ -1128,26 +1130,24 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
         font-weight: 700; font-size: 12.5px; color: var(--text, #e2e8f0);
         background: rgba(56,189,248,.14); border: 1px solid rgba(56,189,248,.5); }
       .ins-check:hover:not(:disabled) { background: rgba(56,189,248,.24); }
-      .ins-check.done { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.55); cursor: default; }
+      .ins-check.done { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.55); }
+      .ins-dem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border-radius: 12px; background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.45); color: var(--text, #e2e8f0); font-size: 14px; }
+      .ins-dem[hidden], .ins-actions button[hidden] { display: none; }
+      .ins-dem p { margin: 0; flex: 1 1 100%; font-size: 15px; } .ins-dem p b { font-size: 22px; color: #fde68a; }
+      .ins-dem button { min-height: 40px; padding: 0 14px; border-radius: 9px; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.07); color: inherit; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
+      .ins-dem button:disabled { opacity: .4; cursor: default; }
+      .ins-dem .so { display: flex; align-items: center; gap: 4px; } .ins-dem .so b { min-width: 62px; text-align: center; } .ins-dem .so button { width: 42px; padding: 0; font-size: 18px; }
+      .ins-nhac { position: absolute; left: 12px; right: 12px; bottom: 12px; text-align: center; font-size: 13px; color: #3d4b57; pointer-events: none; }
+      @media (max-height: 480px) { .inspector-modal.mo .ins-meta, .inspector-modal.mo .ins-generic, .inspector-modal.mo .ins-tag { display: none; } }
+      @media (max-width: 760px) and (orientation: portrait) {
+        .inspector-modal.mo { grid-template-rows: minmax(0, 1fr) auto; } .inspector-modal.mo .ins-meta, .inspector-modal.mo .ins-generic, .inspector-modal.mo .ins-tag { display: none; }
+        .ins-dem { padding: 9px 12px; } .ins-dem p { flex: 1 1 auto; }
+      }
     `;
     document.head.appendChild(st);
   }
 
-  // Bàn ra lẻ 3D: mở hộp, lấy vỉ/gói/ống, cắt viên, cho vào bao bì có nhãn.
-  function openRaLe(drug, meta) {
-    if (document.querySelector('.rl')) return;
-    const { canvas, renderer } = acquireInspectorRenderer();
-    const traLai = (ds) => () => { ds.forEach(o => traVeHop(drug, o)); sim.capNhatHopRaLe?.(); };
-    moBanRaLe({
-      drug, meta, lo: loHan(drug), style: getBoxStyle(drug), renderer, canvas, nhathuoc: PHARMACY_INFO,
-      vaoKhay: ({ unitKind, soVien, o, build }) => (sim.pickUnitToTray?.({ drugId: drug.id, drug, unitKind, soVien, qty: 1, build, traLai: traLai([o]) }) || 0) > 0,
-      vaoBao: ({ packageType, formType, label, qty, soVien, mon }) => !!sim.addRetailPack?.({ drug, packageType, formType, label, qty, soVien, traLai: traLai(mon) }),
-      log: postAction,
-      dong: () => sim.capNhatHopRaLe?.(),
-    });
-  }
-
-  function openInspector({ drug, meta, confirmToTray, returnToShelf, fromTray = false }) {
+  function openInspector({ drug, meta, confirmToTray, returnToShelf, fromTray = false, moSan = false }) {
     injectCheckBtnStyle();
     // Khi mở từ khay bán hàng (hoặc thuốc đã nằm trong khay) → ẩn nút "Đưa vào
     // khay" vì đã ở trên khay rồi.
@@ -1161,6 +1161,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       if (/^chai/.test(p) && !/hộp/.test(p)) return 'bottle';
       return 'carton';
     })();
+    const laHop = pkgKind === 'carton' && quyCach(drug).loai !== 'thietbi' && !deviceModelFor(drug);   // hộp giấy mở nắp lấy từng đơn vị được
     const overlay = document.createElement('div');
     overlay.className = 'inspector-overlay';
     overlay.innerHTML = `
@@ -1185,6 +1186,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
               <span>💵 Đơn giá: <b>${(drug.unitPrice || 0).toLocaleString('vi')} đ</b></span>
               <span>🏷️ <code>${drug.barcode || drug.sku || '—'}</code></span>
             </div>
+            ${laHop ? '<div class="ins-dem" hidden></div>' : ''}
             <!-- Yêu cầu thầy #5: BỎ panel nhãn mô phỏng — mọi thông tin nhãn đã in
                  ĐẦY ĐỦ lên hộp + bao bì trực tiếp. (Bỏ luôn dòng hướng dẫn xoay hộp.) -->
           </div>
@@ -1192,11 +1194,12 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
             <!-- #142: hai nút KIỂM TRA có thật trong mô phỏng. Đặc tả cấm tính điểm
                  thao tác chỉ vì sinh viên NÓI đã làm, nên phải có hành động thật để
                  ghi vào nhật ký thì tiêu chí C3/C4 mới được chấm. -->
-            <button class="ins-check" type="button" data-check="info">🔍 Kiểm tra tên – hàm lượng – dạng bào chế</button>
-            <button class="ins-check" type="button" data-check="expiry">📅 Kiểm tra hạn dùng</button>
-            <button class="ins-return" type="button">↩ Trả về kệ</button>
-            ${pkgKind === 'carton' && quyCach(drug).loai !== 'thietbi' ? `<button class="ins-retail" type="button">Mở hộp${tomTatHop(drug) ? ` (còn ${tomTatHop(drug).con} ${tomTatHop(drug).tu})` : ''}</button>` : ''}
-            ${alreadyInTray ? '' : '<button class="ins-confirm" type="button">📥 Đưa vào khay (Quét barcode)</button>'}
+            <button class="ins-check" type="button" data-check="info">Kiểm tra tên – hàm lượng – dạng bào chế</button>
+            <button class="ins-check" type="button" data-check="expiry">Kiểm tra hạn dùng</button>
+            <button class="ins-return" type="button">Trả về kệ</button>
+            ${laHop ? '<button class="ins-retail" type="button"></button>' : ''}
+            ${alreadyInTray ? '' : '<button class="ins-confirm" type="button">Đưa vào khay (Quét barcode)</button>'}
+            ${laHop ? '<button class="ins-confirm ins-xong" type="button" hidden></button>' : ''}
           </div>
         </div>
       </div>`;
@@ -1261,17 +1264,18 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
     // NHÃN ÁP TRỰC TIẾP lên mặt hộp (multi-material) — KHÔNG còn plane nổi + dải
     // stripe 3D như trước → hết z-fighting, dải trang trí không đè chữ (chữ nằm
     // trong texture, luôn là lớp trên cùng của mặt hộp).
-    const tex = makeDrugLabelTex(drug); tex.anisotropy = 4;
+    let X = null;   // cảnh hộp mở nắp được (xem-hop.js); các dạng khác dựng như cũ bên dưới
+    const tex = laHop ? null : makeDrugLabelTex(drug); if (tex) tex.anisotropy = 4;
     const frontMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
     // Mặt SAU: nhãn CHI TIẾT đủ trường TT 01/VBHN-BYT (yêu cầu #4) — xoay hộp để
     // đọc đủ Thành phần/Quy cách/SĐK/Lô/NSX-HSD/Bảo quản/Cơ sở SX/Xuất xứ.
-    const tex2 = makeDrugBackLabelTex(drug); tex2.anisotropy = 4;
+    const tex2 = laHop ? null : makeDrugBackLabelTex(drug); if (tex2) tex2.anisotropy = 4;
     const backMat = new THREE.MeshStandardMaterial({ map: tex2, roughness: 0.6 });
     // Bao bì NGOÀI phải đúng QUY CÁCH đóng gói: "Chai …ml"/dịch truyền → CHAI
     // thật (không có hộp giấy ngoài). Khớp packType()+buildBottlePackage() của
     // scene.js để inspector hiện đúng hình như trên kệ (user phản ánh: kệ là chai
     // nhưng bấm vào lại ra hộp).
-    const sideTex = makeDrugSideLabelTex(drug), nd = makeDrugCapTex(drug), sideTexL = nd ? makeDrugSideLabelTex(drug, 3, true) : sideTex;   // nd: nắp và đáy của thuốc có mẫu riêng
+    const sideTex = laHop ? null : makeDrugSideLabelTex(drug), nd = laHop ? null : makeDrugCapTex(drug), sideTexL = nd ? makeDrugSideLabelTex(drug, 3, true) : sideTex;   // nd: nắp và đáy của thuốc có mẫu riêng
     // pkgKind đã tính ở đầu openInspector (dùng chung cho nút + 3D).
     const devMain = deviceModelFor(drug);
     if (devMain) {
@@ -1280,6 +1284,12 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       const g = new THREE.Group();
       scene2.add(g);
       swapUnitToGlb(g, devMain.file, Math.max(w, h) * 1.05);
+    } else if (laHop) {
+      fit(); camera2.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight); camera2.updateProjectionMatrix();
+      renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      dir1.position.set(0.35, 1.1, 0.55); dir1.castShadow = true; dir1.shadow.mapSize.set(1024, 1024); Object.assign(dir1.shadow.camera, { left: -0.6, right: 0.6, top: 0.6, bottom: -0.6, near: 0.1, far: 3 }); dir1.shadow.bias = -0.0005; dir1.shadow.normalBias = 0.002; dir1.shadow.radius = 4;
+      X = dungXemHop({ scene: scene2, camera: camera2, ctrl, canvas, drug, meta, lo: loHan(drug), style, ty: SCALE, con: trongHop(drug), khiDoi: () => veNutHop() });
+      X.xemHop(1); X.tick(2); ctrl.autoRotate = !moSan; sim.xemHop = X;   // để thử tay từ bảng điều khiển, như __sim
     } else if (pkgKind === 'carton') {
       // HỘP GIẤY: BoxGeometry material order +X,-X,+Y,-Y,+Z(trước),-Z(sau).
       const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
@@ -1345,7 +1355,7 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
           scy = Math.max(-faceH / 2 + sh / 2, Math.min(faceH / 2 - sh / 2, scy));
           const skMesh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), skMat);
           skMesh.position.set(scx, scy, d / 2 + 0.0015); // SÁT mặt hộp (chạm)
-          scene2.add(skMesh);
+          if (X) { skMesh.position.divideScalar(SCALE); skMesh.scale.setScalar(1 / SCALE); X.hop.add(skMesh); } else scene2.add(skMesh);
         } else {
           // Chai: cylinder segment ôm thân.
           const r = Math.min(w, d) * 0.5;
@@ -1363,28 +1373,35 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       }
     }
 
-    let stopped = false;
-    function tick() {
+    let stopped = false, luc = performance.now(), doiCo = false;
+    function tick(now) {
       if (stopped) return;
-      ctrl.update();
+      if (doiCo) {   // vẽ lại ngay trong khung hình này để không nháy
+        doiCo = false; fit(); const a = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+        if (Math.abs(a - camera2.aspect) > 0.002) { camera2.aspect = a; camera2.updateProjectionMatrix(); X.coLai(); }
+      }
+      X?.tick(Math.min(60, Math.max(0, now - luc))); luc = now;
+      if (!X?.dangQuay) ctrl.update();
       renderer.render(scene2, camera2);
       requestAnimationFrame(tick);
     }
     fit(); requestAnimationFrame(tick);
     const onResize = () => fit();
     window.addEventListener('resize', onResize);
+    // Khung 3D đổi cỡ cả khi cửa sổ không đổi (điện thoại: mở hộp thì phần hình cao lên) → tính lại tỉ lệ, nếu không hộp bị kéo méo.
+    const canhCo = X && window.ResizeObserver ? new ResizeObserver(() => { doiCo = true; }) : null; canhCo?.observe(canvas);
 
     function close() {
       stopped = true;
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', onResize); canhCo?.disconnect(); if (X) sim.xemHop = null;
       document.removeEventListener('keydown', insEsc);
       // KHÔNG dispose renderer — context dùng chung, giữ cho lần mở sau (mở lại
       // tức thì). Chỉ dọn tài nguyên của RIÊNG lần mở này: listener OrbitControls
       // gắn trên canvas chung, geometry (VRAM) + 3 texture tự tạo.
-      ctrl.dispose();
+      ctrl.dispose(); X?.huy(); renderer.shadowMap.enabled = false;
       scene2.traverse((o) => { o.geometry?.dispose?.(); });
       renderer.renderLists?.dispose?.();
-      tex.dispose(); tex2.dispose(); sideTex.dispose(); sideTexL.dispose(); nd?.nap.dispose(); nd?.day.dispose();
+      tex?.dispose(); tex2?.dispose(); sideTex?.dispose(); sideTexL?.dispose(); nd?.nap.dispose(); nd?.day.dispose();
       overlay.remove();
     }
     // #142 — hai nút kiểm tra: ghi nhật ký thao tác + xác nhận ngay trên màn hình
@@ -1393,14 +1410,16 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       b.addEventListener('click', () => {
         const kind = b.dataset.check;
         const base = { drugId: drug.id, drugName: drug.brand || drug.name };
+        X?.xem(kind === 'expiry' ? 'han' : 'truoc');   // xoay tới đúng mặt hộp có thông tin
+        if (b.classList.contains('done')) return;
         if (kind === 'expiry') {
           postAction('check_expiry', { ...base, expiry: meta?.expiry || drug.expiry || null });
         } else {
           postAction('check_drug_info', { ...base, strength: drug.strength || null, form: drug.form || null });
         }
         b.classList.add('done');
-        b.textContent = kind === 'expiry' ? '✅ Đã kiểm tra hạn dùng' : '✅ Đã kiểm tra tên – hàm lượng – dạng';
-        b.disabled = true;
+        b.textContent = kind === 'expiry' ? '✓ Đã kiểm tra hạn dùng' : '✓ Đã kiểm tra tên – hàm lượng – dạng';
+        b.disabled = !X;
       });
     });
     overlay.querySelector('.ins-return').addEventListener('click', () => {
@@ -1413,14 +1432,68 @@ export async function startSimulation({ moduleId = 'gpp', sandbox = false } = {}
       close();
     });
     // Click nền tối ngoài modal cũng đóng.
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) { returnToShelf?.(); close(); } });
+    overlay.addEventListener('click', (e) => { if (e.target === overlay && (!X || X.tt === 'dong')) { returnToShelf?.(); close(); } });
     // Phím ESC đóng.
     const insEsc = (e) => { if (e.key === 'Escape') { returnToShelf?.(); close(); } };
     document.addEventListener('keydown', insEsc);
-    overlay.querySelector('.ins-confirm')?.addEventListener('click', () => { confirmToTray?.(); close(); });
-    // Mở hộp: chuyển sang bàn ra lẻ 3D (ra-le.js). Bàn dùng chung renderer nên phải đóng cửa sổ này trước.
-    overlay.querySelector('.ins-retail')?.addEventListener('click', () => { close(); openRaLe(drug, meta); });
+    overlay.querySelector('.ins-confirm:not(.ins-xong)')?.addEventListener('click', () => { confirmToTray?.(); close(); });
+    if (X) { ganNutHop(); if (moSan) moHop(); }
     postAction('inspect_drug', { drugId: drug.id });
+
+    // ── Mở hộp, lấy và đếm ngay tại cửa sổ này (thiết kế của giảng viên 30/12/2026) ──
+    // đóng → (Mở hộp) → mở: lấy/bỏ lại → (Xác nhận & Đóng hộp) → xong: đưa số đã lấy vào khay
+    function moHop() { X.mo(); postAction('open_box_unit', { drugId: drug.id, drugName: drug.brand || drug.name, unit: quyCach(drug).tu }); }
+    function ganNutHop() {
+      const nut = (c) => overlay.querySelector(c), tu = quyCach(drug).tu;
+      nut('.ins-retail').addEventListener('click', () => { if (X.tt === 'mo') X.lay(); else moHop(); });
+      nut('.ins-xong').addEventListener('click', () => {
+        if (X.tt === 'xong') return vaoKhayLe();
+        const n = demLay(drug, X.daLay); X.dong();
+        postAction('close_box_unit', { drugId: drug.id, drugName: drug.brand || drug.name, unit: tu, qty: X.daLay.length ? n.chu : 0 });   // ghi nhận số đã lấy để chấm so với đơn
+      });
+      veNutHop();
+    }
+    let soCat = 0;   // đang chọn số viên cắt lẻ (0: không)
+    function veNutHop() {
+      if (!X) return; const nut = (c) => overlay.querySelector(c), q = quyCach(drug), tt = X.tt, ds = X.daLay, n = demLay(drug, ds), tong = demLay(drug, trongHop(drug)).chu, o = nut('.ins-dem');
+      const hien = (c, co) => { const b = nut(c); if (b) b.hidden = !co; };
+      nut('.inspector-modal').classList.toggle('mo', tt !== 'dong');
+      hien('[data-check=info]', tt === 'dong'); hien('[data-check=expiry]', tt === 'dong'); hien('.ins-return', tt !== 'mo'); hien('.ins-confirm:not(.ins-xong)', tt === 'dong'); hien('.ins-xong', tt !== 'dong');
+      const con = tomTatHop(drug), r = nut('.ins-retail'); r.disabled = tt === 'mo' && !X.trong.length;
+      r.textContent = tt === 'mo' ? (X.trong.length ? `Lấy 1 ${q.tu}` : 'Hộp đã hết') : tt === 'xong' ? 'Mở lại hộp' : `Mở hộp${con ? ` (còn ${con.con} ${con.tu})` : ''}`;
+      nut('.ins-xong').textContent = tt === 'xong' ? `Đưa ${n.chu} vào khay (Quét barcode)` : ds.length ? 'Xác nhận & Đóng hộp' : 'Đóng hộp';
+      let nh = nut('.ins-nhac'); if (!nh) { nh = document.createElement('div'); nh.className = 'ins-nhac'; nut('.inspector-3d').appendChild(nh); }
+      nh.textContent = tt === 'mo' && !ds.length ? `Bấm vào miệng hộp để lấy từng ${q.tu}` : tt === 'mo' && ds.length === 1 ? `Bấm vào ${q.tu} bên ngoài để bỏ lại hộp` : '';
+      o.hidden = tt === 'dong'; if (o.hidden) return;
+      const tien = ds.reduce((a, x) => a + giaLe(drug, x.length), 0);
+      o.innerHTML = `<p>Đã lấy: <b>${n.vien ? n.chu : n.nguyen}</b> / ${tong}${tien ? ` · ${tien.toLocaleString('vi')} đ` : ''}</p>`;
+      if (tt !== 'mo') return;
+      const them = (chu, f, tat, cha = o) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = chu; b.disabled = !!tat; b.addEventListener('click', f); cha.appendChild(b); return b; };
+      const m = X.viCat(); if (!m) soCat = 0;
+      if (soCat) {
+        const s = document.createElement('span'); s.className = 'so'; const doi = (k) => { soCat = Math.max(1, Math.min(m.o.length - 1, soCat + k)); X.veCat(soCat); veNutHop(); };
+        them('−', () => doi(-1), soCat <= 1, s).setAttribute('aria-label', 'Bớt một viên'); const b = document.createElement('b'); b.textContent = `${soCat} viên`; s.appendChild(b); them('+', () => doi(1), soCat >= m.o.length - 1, s).setAttribute('aria-label', 'Thêm một viên'); o.appendChild(s);
+        them('Cắt', () => { const k = soCat; soCat = 0; X.cat(k); }); them('Thôi', () => { soCat = 0; X.thoiCat(); veNutHop(); });
+        return;
+      }
+      them(`Bỏ lại 1 ${ds.length && ds[ds.length - 1].length < q.moiTam ? 'mảnh' : q.tu}`, () => X.boLai(), !ds.length);
+      if (q.loai === 'vi') them('Cắt lẻ viên', () => { soCat = Math.min(m.o.length - 1, Math.max(1, Math.round(m.o.length / 2))); X.nhinCat(); X.veCat(soCat); veNutHop(); }, !m);
+    }
+    function vaoKhayLe() {
+      // các món giống nhau vào khay cùng một lượt quét
+      const q = quyCach(drug), nhom = new Map(); for (const o of X.daLay) { const k = q.loai === 'vi' ? o.join() : ''; nhom.set(k, [...(nhom.get(k) || []), o]); }
+      const xong = []; let n = 0;
+      for (const ds of nhom.values()) {
+        const o = ds[0].slice(), le = q.loai === 'vi' && o.length < q.moiTam, lo = loHan(drug), st = getBoxStyle(drug);
+        const k = sim.pickUnitToTray?.({ drugId: drug.id, drug, unitKind: le ? 'vien' : q.loai, soVien: q.loai === 'vi' ? o.length : 1, qty: ds.length, build: () => dungMon(drug, lo, st, { o: q.loai === 'vi' ? o : null, meta }), traLai: () => { traVeHop(drug, o); sim.capNhatHopRaLe?.(); } }) || 0;
+        xong.push(...ds.slice(0, k)); n += k;
+      }
+      if (!n) return showToast?.('Khay bán hàng đã đầy.');
+      const chu = demLay(drug, xong), le = chu.vien > 0; postAction('retail_split', { drugId: drug.id, drugName: drug.brand || drug.name, unit: le ? 'viên' : q.tu, qty: le ? xong.reduce((a, o) => a + o.length, 0) : n });
+      X.boDaLay(xong); ghiHop(drug, [...X.trong, ...X.daLay]); sim.capNhatHopRaLe?.();
+      if (X.daLay.length) return showToast?.(`Khay chỉ còn chỗ cho ${chu.chu}.`);
+      close(); showToast?.(le ? `Đã đưa ${chu.chu} vào khay. Viên cắt lẻ cần bao bì ghi tên, cách dùng, hạn dùng: bấm vào khay bao bì trên quầy.` : `Đã đưa ${chu.chu} vào khay.`);
+    }
   }
 
   // P2: Modal tra cứu Dược thư 2018 / MIMS Pharmacy.
