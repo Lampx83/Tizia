@@ -2,7 +2,7 @@
 // 27/12/2026 (thầy Lâm): giảng viên xem, sửa, chạy thử và áp dụng ngay ở Khu giảng viên → tab "Prompt AI".
 // Bản sửa nằm ở bảng pharmacy_prompt_version (xem pharmacy-prompt-store.js); chưa sửa mục nào thì dùng bản gốc dưới đây.
 // File này THUẦN (không đụng DB/Express) để test độc lập.
-import { SCENARIOS } from '../public/js/pharmacy/scenarios.js';
+import { SCENARIOS, SCENARIO_CARDS } from '../public/js/pharmacy/scenarios.js';
 import { OTC_RUBRIC, OTC_PRINCIPLES, OTC_SAFETY_FLAGS } from '../public/js/pharmacy/otc-rubric.js';
 import { OTC02_LEVEL_OVERRIDES } from '../public/js/pharmacy/otc02-rubric.js';
 
@@ -146,12 +146,19 @@ CHỈ trả về JSON hợp lệ, đúng dạng:
 const KHUON_CO = `Hồ sơ tình huống:\n{ho_so_tinh_huong}\n\nHội thoại:\n{hoi_thoai}\n\nNhật ký thao tác:\n{nhat_ky_thao_tac_3d}\n\nKiểm tra sinh viên có mắc LỖI AN TOÀN nào sau đây không (chỉ gắn cờ khi có bằng chứng rõ ràng trong bản ghi):\n${OTC_SAFETY_FLAGS.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n\nCHỈ trả về JSON: {"flags":[{"n":1,"evidence":"L4: ... / A7 ..."}]} — "flags" rỗng nếu không có lỗi.`;
 
 const HS = '{ho_so_tinh_huong}', HT = '{hoi_thoai}', NK = '{nhat_ky_thao_tac_3d}', TC = '{tieu_chi}';
+// Tình huống sinh viên chọn được đều tự có mục trong tab Prompt AI: thêm thẻ vào SCENARIO_CARDS là đủ, không phải khai báo thêm ở đây.
+const TEN_NGAN = { otc01: ['trẻ tiêu chảy', 'chị H.'], otc02: ['mua Alaxan', 'anh T.'], gpp: ['xin kháng sinh', 'chị Lan'] };
+/** [{ id, code, ten }] theo thứ tự thẻ tình huống. */
+export const TINH_HUONG = SCENARIO_CARDS.filter((c) => SCENARIOS[c.id]?.npcPersona).map((c) => ({ id: c.id, code: c.code, ten: `${c.code}, ${TEN_NGAN[c.id]?.[0] || c.title}` }));
+const HO_SO = Object.fromEntries(TINH_HUONG.map((t) => ['bn.hoso.' + t.id, { nhom: 'bn', ten: `Hồ sơ ${t.ten}`, kieu: 'van', goc: SCENARIOS[t.id].npcPersona, moTa: `Vai, tính cách, dữ kiện và câu thoại mẫu của ${TEN_NGAN[t.id]?.[1] || 'nhân vật'}. Sửa ở đây thì cả lượt đóng vai và lượt chấm điểm đều theo bản mới.` }]));
+// `theo`: chưa sửa thì lấy đúng nội dung đang dùng của mục kia.
+const TIEU_CHI_RIENG = Object.fromEntries(TINH_HUONG.map((t) => ['cd.tieuchi.' + t.id, t.code === 'OTC-02'
+  ? { nhom: 'cd', ten: `Tiêu chí riêng ${t.code}`, kieu: 'van', goc: vietTieuChi(true), tieuChi: true, moTa: `Dùng thay Tiêu chí chung khi chấm ${t.ten}.` }
+  : { nhom: 'cd', ten: `Tiêu chí riêng ${t.code}`, kieu: 'van', goc: vietTieuChi(false), theo: 'cd.tieuchi', tieuChi: true, moTa: `Chưa sửa thì giống Tiêu chí chung. Sửa ở đây thì chỉ áp cho ${t.ten}.` }]));
 /** Danh mục các mục sửa được. kieu: van (văn bản) | so (số) | bat ('1' bật, '0' tắt). */
 export const MUC = {
   'bn.luat': { nhom: 'bn', ten: 'Quy tắc chung', kieu: 'van', goc: LUAT_BENH_NHAN, moTa: 'Áp cho mọi tình huống. Tình huống đã sửa hồ sơ thì theo hồ sơ, chỉ giữ phần giới hạn vai, trừ khi mục này cũng được sửa.' },
-  'bn.hoso.otc01': { nhom: 'bn', ten: 'Hồ sơ OTC-01, trẻ tiêu chảy', kieu: 'van', goc: SCENARIOS.otc01.npcPersona, moTa: 'Vai, tính cách, dữ kiện và câu thoại mẫu của chị H.' },
-  'bn.hoso.otc02': { nhom: 'bn', ten: 'Hồ sơ OTC-02, mua Alaxan', kieu: 'van', goc: SCENARIOS.otc02.npcPersona, moTa: 'Vai, tính cách, dữ kiện và câu thoại mẫu của anh T.' },
-  'bn.hoso.gpp': { nhom: 'bn', ten: 'Hồ sơ OTC-03, xin kháng sinh', kieu: 'van', goc: SCENARIOS.gpp.npcPersona, moTa: 'Vai, tính cách, dữ kiện của chị Lan.' },
+  ...HO_SO,
   'bn.nhaclai': { nhom: 'bn', ten: 'Khi được yêu cầu nhắc lại', kieu: 'van', goc: LUAT_NHAC_LAI, moTa: 'Chỉ ghép thêm ở lượt dược sĩ bảo bệnh nhân nhắc lại cách dùng.' },
   'bn.temperature': { nhom: 'bn', ten: 'temperature', kieu: 'so', goc: '0.55', min: 0, max: 1.5, moTa: 'Cao hơn thì câu trả lời đa dạng hơn, thấp hơn thì ổn định hơn.' },
   'bn.max_tokens': { nhom: 'bn', ten: 'max_tokens', kieu: 'so', goc: '120', min: 40, max: 600, nguyen: true, moTa: 'Riêng lượt nhắc lại cách dùng luôn có ít nhất 200.' },
@@ -160,13 +167,13 @@ export const MUC = {
   'bn.co_dinh': { nhom: 'bn', ten: 'Dùng câu trả lời cố định', kieu: 'bat', goc: '1', moTa: 'Bật: câu chào, câu than, câu hỏi chung… trả lời bằng câu viết sẵn theo kịch bản, không qua AI. Tắt: mọi câu do AI trả lời theo prompt. Tình huống nào cô đã sửa hồ sơ thì luôn trả lời theo prompt, không dùng câu viết sẵn.' },
   'cd.system': { nhom: 'cd', ten: 'Vai trò người chấm', kieu: 'van', goc: 'Bạn là giảng viên dược chấm kỹ năng giao tiếp bán thuốc. Bám sát mô tả từng mức của rubric, chỉ dựa vào bằng chứng có trong bản ghi. Chỉ trả về JSON hợp lệ.', moTa: 'System prompt của AI chấm điểm.' },
   'cd.khuon': { nhom: 'cd', ten: 'Nguyên tắc và khuôn trả lời', kieu: 'van', goc: KHUON_CHAM, can: [HS, HT, NK, TC, '"scores"'], moTa: 'Giữ nguyên các chỗ {…} và khuôn JSON ở cuối để phần mềm đọc được điểm.' },
-  'cd.tieuchi': { nhom: 'cd', ten: 'Tiêu chí chung', kieu: 'van', goc: vietTieuChi(false), tieuChi: true, moTa: 'Mỗi tiêu chí bắt đầu bằng dòng “### Mã. Tên”. Dùng cho mọi tình huống trừ OTC-02.' },
-  'cd.tieuchi.otc02': { nhom: 'cd', ten: 'Tiêu chí riêng OTC-02', kieu: 'van', goc: vietTieuChi(true), tieuChi: true, moTa: 'Dùng thay Tiêu chí chung khi chấm tình huống Alaxan.' },
+  'cd.tieuchi': { nhom: 'cd', ten: 'Tiêu chí chung', kieu: 'van', goc: vietTieuChi(false), tieuChi: true, moTa: 'Mỗi tiêu chí bắt đầu bằng dòng “### Mã. Tên”. Dùng cho mọi tình huống chưa có tiêu chí riêng.' },
+  ...TIEU_CHI_RIENG,
   'cd.co.system': { nhom: 'cd', ten: 'Vai trò kiểm tra an toàn', kieu: 'van', goc: 'Bạn là giảng viên dược kiểm tra an toàn thuốc. Chỉ trả về JSON hợp lệ.', moTa: 'System prompt của lượt kiểm tra lỗi an toàn.' },
   'cd.co.khuon': { nhom: 'cd', ten: 'Danh sách lỗi an toàn', kieu: 'van', goc: KHUON_CO, can: [HS, HT, NK, '"flags"'], moTa: 'Mỗi lỗi một dòng, đánh số từ 1. Cờ chỉ hiển thị, không trừ điểm.' },
   'cd.temperature': { nhom: 'cd', ten: 'temperature', kieu: 'so', goc: '0.2', min: 0, max: 1, moTa: 'Nên để thấp để các lần chấm ít lệch nhau.' },
   'cd.max_tokens': { nhom: 'cd', ten: 'max_tokens', kieu: 'so', goc: '3600', min: 1500, max: 8000, nguyen: true, moTa: 'Cho mỗi lượt chấm ba tiêu chí. Quá thấp thì kết quả bị cắt ngang.' },
-  'cd.hoso': { nhom: 'cd', ten: 'Số ký tự hồ sơ gửi cho AI chấm', kieu: 'so', goc: '3500', min: 0, max: 40000, nguyen: true, moTa: 'Ghi 0 để gửi đủ hồ sơ. Hồ sơ OTC-01 và OTC-02 hiện dài hơn 3.500 ký tự nên đang bị cắt.' },
+  'cd.hoso': { nhom: 'cd', ten: 'Số ký tự hồ sơ gửi cho AI chấm', kieu: 'so', goc: '3500', min: 0, max: 40000, nguyen: true, moTa: 'Ghi 0 để gửi đủ hồ sơ. Tình huống đã sửa hồ sơ thì luôn gửi đủ, trừ khi số này cũng được sửa.' },
   'cd.luat': { nhom: 'cd', ten: 'Áp luật điểm cố định', kieu: 'bat', goc: '1', moTa: 'Bật: chưa làm thao tác 3D thì 1 điểm, OTC-02 đếm số ý đã hỏi ở B2 và B3, trần điểm D2, C5, E1… Tắt: lấy đúng điểm AI chấm.' },
 };
 
@@ -214,7 +221,9 @@ export function kiemNhap(nhap) {
 let dangDung = new Map();   // key → bản giảng viên đang áp dụng
 export function datDangDung(m) { dangDung = m; }
 /** Giá trị đang dùng: nháp chạy thử → bản đã áp dụng → bản gốc. */
-export const lay = (key, nhap) => (nhap && Object.hasOwn(nhap, key) ? nhap[key] : dangDung.get(key) ?? MUC[key].goc);
+export const lay = (key, nhap) => (nhap && Object.hasOwn(nhap, key) ? nhap[key] : dangDung.get(key) ?? gocCua(key, nhap));
+/** Bản gốc của một mục; mục `theo` mục khác thì bản gốc là nội dung đang dùng của mục đó. */
+export const gocCua = (key, nhap) => (MUC[key].theo ? lay(MUC[key].theo, nhap) : MUC[key].goc);
 export const laySo = (key, nhap) => Number(lay(key, nhap));
 export const bat = (key, nhap) => lay(key, nhap) !== '0';
 export const layHoSo = (moduleId, nhap) => (Object.hasOwn(MUC, 'bn.hoso.' + moduleId) ? lay('bn.hoso.' + moduleId, nhap) : SCENARIOS[moduleId]?.npcPersona || '');
@@ -222,7 +231,9 @@ export const layHoSo = (moduleId, nhap) => (Object.hasOwn(MUC, 'bn.hoso.' + modu
 // Điền một lượt: nội dung hội thoại có chứa “{…}” cũng không bị thay tiếp.
 const dien = (khuon, d) => khuon.replace(/\{(ho_so_tinh_huong|hoi_thoai|nhat_ky_thao_tac_3d|tieu_chi)\}/g, (m, k) => (Object.hasOwn(d, k) ? d[k] : m));
 function duLieu(moduleId, messages, actions, nhap) {
-  const sc = SCENARIOS[moduleId], n = laySo('cd.hoso', nhap), hs = String(layHoSo(moduleId, nhap) || sc?.setting || '');
+  const sc = SCENARIOS[moduleId], hs = String(layHoSo(moduleId, nhap) || sc?.setting || '');
+  // Hồ sơ giảng viên viết lại phải tới tay AI chấm đủ cả, nếu cắt thì phần cuối (dặn dò, tạm biệt) không được đối chiếu.
+  const n = daSuaHoSo(moduleId, nhap) && conSoGoc('cd.hoso', nhap) ? 0 : laySo('cd.hoso', nhap);
   return {
     ho_so_tinh_huong: n > 0 ? hs.slice(0, n) : hs,
     hoi_thoai: messages.map((m, i) => `L${i + 1} ${m.speaker === 'student' ? 'Dược sĩ (SV)' : 'Khách hàng'}: ${m.content}`).join('\n'),
@@ -231,7 +242,7 @@ function duLieu(moduleId, messages, actions, nhap) {
 }
 export function promptCham(moduleId, messages, actions, codes, nhap) {
   const d = duLieu(moduleId, messages, actions, nhap);
-  const { muc } = tachTieuChi(lay(SCENARIOS[moduleId]?.code === 'OTC-02' ? 'cd.tieuchi.otc02' : 'cd.tieuchi', nhap));
+  const { muc } = tachTieuChi(lay(Object.hasOwn(MUC, 'cd.tieuchi.' + moduleId) ? 'cd.tieuchi.' + moduleId : 'cd.tieuchi', nhap));
   return dien(lay('cd.khuon', nhap), {
     ho_so_tinh_huong: d.ho_so_tinh_huong || '(không có)', hoi_thoai: d.hoi_thoai || '(không có lời thoại)',
     nhat_ky_thao_tac_3d: d.nhat_ky_thao_tac_3d || '(không có thao tác nào được ghi nhận)', tieu_chi: codes.map((c) => muc.get(c)).filter(Boolean).join('\n\n'),
@@ -284,6 +295,13 @@ Câu này hỏi về mục nào? Chép đúng tên mục, nhiều mục thì cá
 export const gachMuc = (r, con) => { const x = ` ${gon(r)} `; return con.filter((m) => !x.includes(` ${gon(m)} `)); };
 /** Dược sĩ mới chào mà chưa hỏi gì. */
 export const chiChao = (cau) => { const c = String(cau).trim(); return c.split(/\s+/).length <= 12 && /chào/i.test(c) && !/[?]|giúp|cần|tư vấn|hỏi|mua/i.test(c); };
+/** Dược sĩ hỏi câu mở đầu ("em giúp gì được chị?") khi nhân vật chưa nói lý do đến: nhân vật mới chỉ chào hoặc chưa nói gì. */
+export const hoiMoDau = (cau, daNoi) => gon(daNoi).split(' ').length <= 6 && !chiChao(cau) && /(giúp|cần|tư vấn|hỗ trợ|mua|tìm|hỏi|đến|muốn)[^.!?]*(gì|sao|nào|không|ạ)/i.test(String(cau)) && !/(tuổi|tháng|cân|lâu|dị ứng|triệu chứng|mấy|bao nhiêu)/i.test(String(cau));
+const DAN_MO_DAU = 'Đây là lúc nói lý do đến. Hồ sơ có câu viết sẵn cho lúc này thì nói ĐÚNG câu đó rồi DỪNG: không thêm câu hỏi, không thêm câu lo lắng, không ghép câu của lúc khác. Không khai thêm điều chưa được hỏi đích danh.';
+/** Dược sĩ dặn dò lúc cuối nhưng chưa chào tạm biệt. */
+const DAN_DO = /(về nhà|gọi (điện|lại|cho|ngay)|liên hệ|quay lại|có (vấn đề|bất thường|gì)[^.?!]*(gọi|báo|liên hệ|nhắn|đến|hỏi))/i, TAM_BIET = /chào|tạm biệt|hẹn gặp|mau khỏi|chóng khỏi|chúc/i;
+/** Dược sĩ chào kết thúc: đã nói chuyện được vài lượt, câu có lời chào và không hỏi gì thêm. */
+export const chaoTamBiet = (cau, daNoi) => gon(daNoi).split(' ').length > 25 && !/[?]/.test(cau) && /tạm biệt|hẹn gặp|(mau|chóng) khỏi|(^|[\s,.])chào (chị|anh|cô|chú|bác|em|mình|bạn|ông|bà)/i.test(String(cau));
 /** Dược sĩ chuyển sang lấy thuốc hoặc báo giá. */
 const CHUYEN_BUOC = /(^|[\s,.])(lấy|bán|gửi|đưa|chuẩn bị)\s[^.?!]*(thuốc|cho (bé|cháu|chị|anh|cô|chú|bác|mình))|(tổng|hết|tất cả)[^.?!]*(đồng|nghìn|ngàn|\d+k)/i;
 /** Lời thoại một lần đã được nói ra chưa. */
@@ -294,14 +312,17 @@ export function docSoat(r, { daNoi = '', cau = '', daYen = false, dsNoi = '', mo
   const d = (k) => (String(r || '').match(new RegExp('^\\s*' + k + '\\s*[:：]\\s*(.+)', 'im')) || [])[1]?.replace(/["“”.()…*]/g, '').trim() || '';
   const c = String(cau).trim(), it = c.split(/\s+/).length, dc = d('ĐỒNG CẢM'), ta = d('TRẤN AN'), ml = motLan?.loi || '', out = [];
   if (!daNoi && chiChao(c)) return { dan: 'Dược sĩ mới chào, CHƯA hỏi cần gì: chỉ chào lại một câu ngắn rồi dừng, chưa nói lý do đến.', yen: false, con };
+  if (hoiMoDau(c, daNoi)) return { dan: DAN_MO_DAU, yen: false, con };
+  if (chaoTamBiet(c, daNoi)) return { dan: 'Dược sĩ chào tạm biệt: chỉ đáp câu chào tạm biệt theo hồ sơ rồi dừng, không hỏi thêm, không than lo.', yen: daYen, con };
   const du = /^có/i.test(dc) && /^có/i.test(ta), GIAI = /(tiêu chảy|bệnh|tình trạng|triệu chứng)[^.!?]*(thông thường|nhẹ)|chưa có dấu hiệu|không (đáng lo|nguy hiểm|nghiêm trọng)|theo dõi (thêm )?tại nhà/i, daGiaiThich = GIAI.test(c) || GIAI.test(dsNoi) || /yên tâm/i.test(c);
   const kichHoat = (!!motLan?.muc.length && !con.length) || (!!motLan?.som && CHUYEN_BUOC.test(c));
   const noi = ml && kichHoat && !daGiaiThich && !daNoiMotLan(motLan, daNoi);
   const yen = !noi && (du || daYen);
   if (noi) out.push(`Trả lời câu hỏi (nếu có) rồi PHẢI nói trọn lời thoại trong hồ sơ bắt đầu bằng "${ml.slice(0, 120)}".`);
-  else if (yen) out.push('Dược sĩ đã đồng cảm và trấn an đủ: nhân vật yên tâm, không than lo, không hỏi lại "có làm sao không".');
+  else if (yen) out.push('Dược sĩ đã đồng cảm và trấn an đủ: nhân vật yên tâm, không than lo, không hỏi lại "có làm sao không". Hồ sơ có câu viết sẵn cho lúc này thì nói đúng câu đó rồi DỪNG, không ghép thêm câu, không nói thay lời dược sĩ.');
   else if (/^chưa/i.test(dc) || /^chưa/i.test(ta)) out.push('Dược sĩ chưa đồng cảm và trấn an đủ: nếu hồ sơ nói lúc này nhân vật còn lo thì trả lời câu hỏi rồi PHẢI kèm một câu lo lắng ngắn, khác câu đã nói.');
   if (it <= 10 && /bị (làm )?sao|bị gì|bị thế nào|sao rồi|tình hình/i.test(c)) out.push('Đây là câu hỏi CHUNG: chỉ nhắc lại đúng lý do đến đã nói, không thêm một chi tiết mới nào về tuổi, thời gian, số lần hay tính chất.');
+  if (daNoi && DAN_DO.test(c) && !TAM_BIET.test(c)) out.push('Dược sĩ mới dặn dò, CHƯA chào tạm biệt: chỉ đáp MỘT câu ngắn rằng đã nhớ lời dặn, không lặp câu đã nói, không nói câu chào tạm biệt.');
   if (out.length) out.push('Không khai thêm điều chưa được hỏi đích danh.');
   return { dan: out.join('\n'), yen, con };
 }

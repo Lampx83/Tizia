@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MUC, MA_TIEU_CHI, kiemMuc, kiemNhap, datDangDung, lay, laySo, layHoSo, promptCham, promptCo, danhSachCo, systemBenhNhan, dungCoDinh } from '../../server/pharmacy-prompts.js';
+import { MUC, MA_TIEU_CHI, kiemMuc, kiemNhap, datDangDung, lay, laySo, layHoSo, promptCham, promptCo, danhSachCo, systemBenhNhan, dungCoDinh, TINH_HUONG } from '../../server/pharmacy-prompts.js';
+import { SCENARIOS, SCENARIO_CARDS } from '../../public/js/pharmacy/scenarios.js';
 
 const msg = [{ speaker: 'patient', content: 'Tôi đau răng {tieu_chi} $&' }, { speaker: 'student', content: 'Anh đau lâu chưa ạ?' }];
 
@@ -43,4 +44,19 @@ test('hồ sơ đã viết lại thì được ưu tiên và không dùng câu v
   assert.equal(dungCoDinh('otc01', nhap), false); assert.equal(dungCoDinh('otc02', nhap), true); assert.equal(dungCoDinh('otc01'), true);
   assert.equal(dungCoDinh('otc01', { 'bn.hoso.otc01': MUC['bn.hoso.otc01'].goc + '\n' }), true); assert.equal(dungCoDinh('hospital'), true);
   datDangDung(new Map(Object.entries(nhap))); assert.equal(dungCoDinh('otc01'), false); datDangDung(new Map());
+});
+test('tình huống nào sinh viên chọn được thì tự có hồ sơ và tiêu chí trong tab Prompt AI', () => {
+  assert.equal(TINH_HUONG.length, SCENARIO_CARDS.length);
+  for (const c of SCENARIO_CARDS) { assert.equal(MUC['bn.hoso.' + c.id].goc, SCENARIOS[c.id].npcPersona); assert.ok(MUC['cd.tieuchi.' + c.id], c.id); }
+});
+test('tiêu chí riêng: chưa sửa thì theo Tiêu chí chung, sửa rồi thì chỉ áp cho tình huống đó', () => {
+  const chung = MUC['cd.tieuchi'].goc.replace('### A1. ', '### A1. CHUNG '), rieng = MUC['cd.tieuchi'].goc.replace('### A1. ', '### A1. RIÊNG ');
+  const p = (id, nhap) => promptCham(id, msg, [], ['A1'], nhap);
+  assert.ok(p('otc01', { 'cd.tieuchi': chung }).includes('A1. CHUNG')); assert.ok(!p('otc02', { 'cd.tieuchi': chung }).includes('A1. CHUNG'));
+  assert.ok(p('otc01', { 'cd.tieuchi': chung, 'cd.tieuchi.otc01': rieng }).includes('A1. RIÊNG')); assert.ok(p('gpp', { 'cd.tieuchi': chung, 'cd.tieuchi.otc01': rieng }).includes('A1. CHUNG'));
+});
+test('hồ sơ đã viết lại thì AI chấm nhận đủ, trừ khi giảng viên tự đặt giới hạn', () => {
+  const nhap = { 'bn.hoso.otc01': 'x'.repeat(9000) + ' PHẦN CUỐI' };
+  assert.ok(promptCham('otc01', msg, [], ['A1'], nhap).includes('PHẦN CUỐI')); assert.ok(promptCo('otc01', msg, [], nhap).includes('PHẦN CUỐI'));
+  assert.ok(!promptCham('otc01', msg, [], ['A1'], { ...nhap, 'cd.hoso': '4000' }).includes('PHẦN CUỐI'));
 });

@@ -53,3 +53,24 @@ test('câu hỏi soát chép câu vừa nói và cắt câu quá dài', () => {
   assert.match(soatLuotHoi('Bé mấy tháng?'), /«Bé mấy tháng\?»/);
   assert.ok(soatLuotHoi('a'.repeat(5000)).length < 2500);
 });
+test('lượt nói lý do đến: nói đúng câu hồ sơ rồi dừng, không ghép câu lo lắng', () => {
+  for (const [cau, daNoi] of [['Em chào chị, em giúp gì được cho chị ạ?', ''], ['Chị cần tư vấn gì ạ?', 'Ừ, chào em.'], ['Dạ chị cần mua thuốc gì ạ?', '']]) {
+    const x = docSoat(r('chưa', 'chưa'), { cau, daNoi, con });
+    assert.match(x.dan, /nói lý do đến/, cau); assert.doesNotMatch(x.dan, /PHẢI kèm/, cau); assert.deepEqual(x.con, con); assert.equal(x.yen, false);
+  }
+  assert.match(docSoat(r('chưa', 'chưa'), { cau: 'Bé mấy tháng rồi ạ?', daNoi: 'Ừ, chào em.' }).dan, /câu lo lắng/);
+  assert.match(docSoat(r('chưa', 'chưa'), { cau: 'Chị cần tư vấn gì thêm không ạ?', daNoi: 'Con chị bị sốt nên chị đang lo quá em ạ.' }).dan, /câu lo lắng/);
+});
+test('dược sĩ mới dặn dò, chưa chào thì nhân vật chưa chào tạm biệt', () => {
+  const dan = (cau, daNoi = 'Ừ, chị nhớ rồi, em ghi giúp chị nhé, cảm ơn em.') => docSoat('', { cau, daNoi, daYen: true }).dan;
+  assert.match(dan('Về nhà có vấn đề gì thì chị gọi cho em nhé.'), /CHƯA chào tạm biệt/);
+  assert.doesNotMatch(dan('Có gì chị gọi em nhé. Em chào chị, chúc bé mau khỏi ạ.'), /CHƯA chào/);
+  assert.doesNotMatch(dan('Bé có gì khó chịu không chị?'), /CHƯA chào/);
+});
+test('dược sĩ chào kết thúc thì chào lại, không quay về than lo; câu chào lúc mới gặp thì không tính', () => {
+  const dai = 'Con chị bị sốt từ tối qua, chị lo quá. Bé được mười hai cân. Chị chưa cho uống gì cả em ạ. Ừ, em lấy thuốc cho chị nhé.';
+  assert.match(docSoat(r('chưa', 'chưa'), { cau: 'Chào chị ạ.', daNoi: dai, motLan, con: [] }).dan, /chỉ đáp câu chào tạm biệt/);
+  assert.match(docSoat(r('chưa', 'chưa'), { cau: 'Chúc bé mau khỏi ạ', daNoi: dai }).dan, /chỉ đáp câu chào tạm biệt/);
+  assert.doesNotMatch(docSoat(r('chưa', 'chưa'), { cau: 'Em chào chị, chị cần gì ạ?', daNoi: '' }).dan, /tạm biệt/);
+  assert.doesNotMatch(docSoat(r('chưa', 'chưa'), { cau: 'Bé có mau khỏi không nhỉ, chị thấy sao?', daNoi: dai }).dan, /chỉ đáp câu chào tạm biệt/);
+});

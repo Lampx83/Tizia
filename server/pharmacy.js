@@ -4,7 +4,7 @@ import express from 'express';
 import { llmGenerate, llmGenerateStream, openaiGenerate, openaiGenerateStream, isOpenAIConfigured } from './ai.js';
 import { SCENARIOS } from '../public/js/pharmacy/scenarios.js';
 import { computeScore } from '../public/js/pharmacy/score.js';
-import { HE_PHAN_MUC, MOT_LAN_HOI, chiChao, conSoGoc, daNoiMotLan, daSuaHoSo, docMotLan, docSoat, dungCoDinh, gachMuc, layHoSo, laySo, phanMucHoi, soatLuotHoi, systemBenhNhan } from './pharmacy-prompts.js';
+import { HE_PHAN_MUC, MOT_LAN_HOI, chaoTamBiet, chiChao, conSoGoc, daNoiMotLan, daSuaHoSo, docMotLan, docSoat, dungCoDinh, gachMuc, hoiMoDau, layHoSo, laySo, phanMucHoi, soatLuotHoi, systemBenhNhan } from './pharmacy-prompts.js';
 import { EMPATHY_RE, REASON_RE, REASSURE_RE, updateMoodState } from './pharmacy-mood.js';
 
 const sessions = new Map();
@@ -72,7 +72,7 @@ async function soatLuot(gen, scenario, history, userMessage, system, nhap) {
     const cua = (vai) => history.filter((m) => m.role === vai).map((m) => m.content).join(' . ');
     const motLan = await timMotLan(gen, system, layHoSo(scenario.id, nhap)), daNoi = cua('npc'), nho = NHO.get(history) || { yen: false, con: motLan?.muc || [] };
     // Mỗi từ mô hình viết ra đều bắt sinh viên chờ, nên chỉ hỏi điều chưa biết.
-    const chao = !daNoi && chiChao(userMessage), hoi = (o) => gen({ temperature: 0, maxTokens: 40, ...o });
+    const chao = (!daNoi && chiChao(userMessage)) || hoiMoDau(userMessage, daNoi) || chaoTamBiet(userMessage, daNoi), hoi = (o) => gen({ temperature: 0, maxTokens: 40, ...o });
     const con = chao || !nho.con.length || daNoiMotLan(motLan, daNoi) ? nho.con
       : gachMuc(await hoi({ prompt: phanMucHoi(userMessage, nho.con, buildPrompt(history, '', true).split('\n').slice(-4, -2).join('\n')), system: HE_PHAN_MUC }), nho.con);
     const r = chao || nho.yen ? '' : await hoi({ prompt: buildPrompt(history, userMessage, true).replace(/NPC:$/, () => soatLuotHoi(userMessage, motLan)), system });
