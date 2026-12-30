@@ -42,7 +42,7 @@
     } catch { return 'Ẩn danh'; }
   }
   function pageName() {
-    return (location.pathname.split('/').pop() || 'index.html').replace(/^\//, '');
+    return (location.pathname.split('/').pop() || 'index').replace(/^\//, '');
   }
 
   const wsUrl = () => {
@@ -105,7 +105,7 @@
       renderPinnedBanner(msg.task);
     } else if (msg.type === 'teacher-quiz') {
       if (msg.quizId) showToast('📝 GV mở quiz: ' + msg.quizId + ' — bấm để vào', 'info', 12000, () => {
-        location.href = './quiz.html?id=' + encodeURIComponent(msg.quizId);
+        location.href = '/quiz?id=' + encodeURIComponent(msg.quizId);
       });
     } else if (msg.type === 'kicked') {
       showToast('⛔ Bạn đã bị mời ra khỏi lớp bởi ' + (msg.from || 'GV'), 'danger', 10000);

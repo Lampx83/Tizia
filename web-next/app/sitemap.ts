@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL, xmlSafeUrl } from '@/lib/seo';
+import { THI_NGHIEM } from '@/lib/thi-nghiem';
 import { DOMAIN_META, getRequiredPlan } from './school/domains';
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -20,11 +21,10 @@ const CORE: Entry[] = [
   { path: '/', priority: 1.0, freq: 'daily' },
   { path: '/kham-pha', priority: 0.9, freq: 'weekly' },
   { path: '/on-tap', priority: 0.9, freq: 'weekly' },
-  { path: '/school', priority: 0.9, freq: 'weekly' },
   { path: '/apps', priority: 0.8, freq: 'weekly' },
   { path: '/pricing', priority: 0.8, freq: 'monthly' },
   { path: '/nang-luc', priority: 0.8, freq: 'monthly' },
-  { path: '/tinh-nang.html', priority: 0.7, freq: 'monthly' },
+  { path: '/tinh-nang', priority: 0.7, freq: 'monthly' },
   { path: '/dev', priority: 0.6, freq: 'monthly' },
   { path: '/chinh-sach-bao-mat', priority: 0.3, freq: 'yearly' },
   { path: '/marketplace', priority: 0.6, freq: 'weekly' },
@@ -43,17 +43,33 @@ const LEARNING: Entry[] = [
   { path: '/bien-bao-giao-thong', priority: 0.8, freq: 'monthly' },
   { path: '/tra-cuu-bien-bao-gplx', priority: 0.8, freq: 'monthly' },
   { path: '/tu-vung-tieng-anh', priority: 0.7, freq: 'monthly' },
-  { path: '/subject?subject=toan&grade=6', priority: 0.7, freq: 'monthly' },
   { path: '/srs', priority: 0.6, freq: 'monthly' },
   { path: '/hoc-thong-minh', priority: 0.6, freq: 'monthly' },
   { path: '/ai-quiz-gen', priority: 0.6, freq: 'monthly' },
   { path: '/nha-thuoc-3d', priority: 0.7, freq: 'monthly' },
+  // Phòng mô phỏng trường Dược (12 phòng bổ sung 22/12/2026) + hub gom danh mục.
+  { path: '/mo-phong-duoc', priority: 0.8, freq: 'monthly' },
+  { path: '/do-hoa-tan', priority: 0.6, freq: 'monthly' },
+  { path: '/qc-vien-nen', priority: 0.6, freq: 'monthly' },
+  { path: '/can-phan-tich', priority: 0.6, freq: 'monthly' },
+  { path: '/do-on-dinh', priority: 0.6, freq: 'monthly' },
+  { path: '/doc-pho', priority: 0.6, freq: 'monthly' },
+  { path: '/kinh-hien-vi', priority: 0.6, freq: 'monthly' },
+  { path: '/phan-tich-hoa', priority: 0.7, freq: 'monthly' },
+  { path: '/the-gioi', priority: 0.9, freq: 'weekly' },
+  { path: '/sat-hach-lai-xe', priority: 0.8, freq: 'monthly' },
+  { path: '/chinh-lieu-than', priority: 0.6, freq: 'monthly' },
+  { path: '/khang-sinh-pkpd', priority: 0.6, freq: 'monthly' },
+  { path: '/theo-doi-inr', priority: 0.6, freq: 'monthly' },
+  { path: '/tuong-ky-tiem', priority: 0.6, freq: 'monthly' },
+  { path: '/soi-don', priority: 0.6, freq: 'monthly' },
+  { path: '/day-chuyen-lanh', priority: 0.6, freq: 'monthly' },
   { path: '/bao-che-hub', priority: 0.6, freq: 'monthly' },
-  { path: '/gpp.html', priority: 0.6, freq: 'monthly' },
-  { path: '/nha-thuoc-2d.html', priority: 0.5, freq: 'monthly' },
-  { path: '/tu-thuoc-mo-phong.html', priority: 0.5, freq: 'monthly' },
-  { path: '/pharma-crush.html', priority: 0.5, freq: 'monthly' },
-  { path: '/pharma-sort.html', priority: 0.5, freq: 'monthly' },
+  { path: '/gpp', priority: 0.6, freq: 'monthly' },
+  { path: '/nha-thuoc-2d', priority: 0.5, freq: 'monthly' },
+  { path: '/nhathuocthuchanh', priority: 0.5, freq: 'monthly' },
+  { path: '/pharma-crush', priority: 0.5, freq: 'monthly' },
+  { path: '/pharma-sort', priority: 0.5, freq: 'monthly' },
 ];
 
 // Mini-game / phòng thí nghiệm ảo — khách chơi được, mỗi trang một từ khoá riêng.
@@ -92,7 +108,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     (d) => d.status !== 'locked' && getRequiredPlan(d.id) === 'guest',
   ).map((d) => ({ path: `/school?domain=${d.id}`, priority: 0.8, freq: 'weekly' as const }));
 
-  return [...CORE, ...schools, ...LEARNING, ...PLAY].map((e) => ({
+  const labs: Entry[] = Object.keys(THI_NGHIEM).map((b) => ({ path: `/thi-nghiem/${b}`, priority: 0.7, freq: 'monthly' as const }));
+
+  return [...CORE, ...schools, ...LEARNING, ...PLAY, ...labs].map((e) => ({
     // xmlSafeUrl: bắt buộc — Next ghi thẳng chuỗi này vào <loc>, một dấu & trần
     // là hỏng cả file (xem lib/seo.ts).
     url: xmlSafeUrl(`${SITE_URL}${e.path}`),

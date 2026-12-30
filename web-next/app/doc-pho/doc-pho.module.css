@@ -1,0 +1,132 @@
+/* Phần riêng của phòng Đọc phổ. Khung chung ở components/sim/sim.module.css. */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: #071019;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  touch-action: pan-y;    /* vẫn cuộn dọc được, nhưng rê ngang là đọc phổ */
+  cursor: crosshair;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.select {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(2, 6, 23, 0.85);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 13px;
+  min-height: 46px;
+}
+.select:disabled { opacity: 0.6; }
+
+.detail {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  opacity: 0.9;
+}
+.note {
+  font-size: 11.5px;
+  line-height: 1.65;
+  opacity: 0.62;
+}
+p.note { margin: 6px 0 0; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.ctrlLabel {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+/* ── ô đỉnh đang chọn ─────────────────────────────────────── */
+.peakBox {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+}
+.peakHead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.ok, .bad {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.ok { background: rgba(52, 211, 153, 0.15); border-left: 3px solid #34d399; }
+.bad { background: rgba(248, 113, 113, 0.14); border-left: 3px solid #f87171; }
+
+.optRight { outline: 2px solid #34d399; outline-offset: 2px; }
+.optWrong { outline: 2px solid #f87171; outline-offset: 2px; }
+
+.resultBox {
+  margin-top: 14px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  background: rgba(2, 6, 23, 0.6);
+  border-left: 3px solid var(--sim-accent, #22d3ee);
+}
+
+.list {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.list li { margin-bottom: 5px; }
+
+/* ── bảng tra ─────────────────────────────────────────────── */
+.scroll { overflow-x: auto; margin-top: 10px; }
+.table {
+  width: 100%;
+  min-width: 460px;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.table th,
+.table td {
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.table th {
+  position: sticky;
+  top: 0;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  opacity: 0.6;
+  background: #0f172a;
+}
+.rowHit td { background: rgba(34, 211, 238, 0.1); }

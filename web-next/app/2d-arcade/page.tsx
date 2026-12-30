@@ -61,7 +61,7 @@ export default function Arcade2DPage() {
   .arcade-root {
     position: fixed; inset: 0; z-index: 9999;
     overflow: hidden; background: #1a1a2e;
-    font-family: system-ui, sans-serif; user-select: none;
+    font-family: TiziaIcon,system-ui, sans-serif; user-select: none;
     touch-action: none; -webkit-tap-highlight-color: transparent;
   }
   @media (max-width: 640px) {

@@ -25,7 +25,7 @@ export const PRIMARY_LOP2_SCENARIOS = {
 };
 
 // Gắn lý thuyết tuần (📖 Lý thuyết + ✍️ Ví dụ) vào từng scenario.
-// module.html sẽ hiện màn "tuần học" (weekly-lesson.js) khi scenario.lesson
+// /module sẽ hiện màn "tuần học" (weekly-lesson.js) khi scenario.lesson
 // tồn tại; phần ♾️ Học thêm + 🦉 Hỏi cô giáo AI gọi Ollama runtime.
 for (const [id, sc] of Object.entries(PRIMARY_LOP2_SCENARIOS)) {
   if (LOP2_LESSONS[id]) sc.lesson = LOP2_LESSONS[id];

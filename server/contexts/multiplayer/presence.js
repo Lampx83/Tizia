@@ -91,8 +91,6 @@ export function attachPresence(server) {
   wss.on('connection', async (ws, req) => {
     const auth = await authConn(req);
     if (!auth) {
-      const cookieRaw = req.headers.cookie || '(no cookie)';
-      console.warn('[presence] auth failed, cookies:', cookieRaw.slice(0, 200));
       ws.send(JSON.stringify({ type: 'error', error: 'unauthorized' }));
       ws.close(); return;
     }

@@ -49,15 +49,15 @@ function forgetSchool() {
 
 // Trang toàn cục (không thuộc trường nào) — ở đây phải ẩn nút và rời trường.
 const GLOBAL_PATHS = new Set([
-  '/', '/index.html',
-  '/kham-pha', '/kham-pha.html',
-  '/league', '/league.html',
-  '/leaderboard', '/leaderboard.html',
-  '/pricing', '/pricing.html',
-  '/login', '/login.html',
-  '/register', '/register.html',
-  '/complete-profile', '/complete-profile.html',
-  '/dashboard', '/dashboard.html',
+  '/',
+  '/kham-pha', '/kham-pha',
+  '/league', '/league',
+  '/leaderboard', '/leaderboard',
+  '/pricing', '/pricing',
+  '/login', '/login',
+  '/register', '/register',
+  '/complete-profile', '/complete-profile',
+  '/dashboard', '/dashboard',
 ]);
 function isGlobalPage() {
   let p = (location.pathname || '/').toLowerCase().replace(/\/+$/, '');
@@ -69,8 +69,8 @@ function isGlobalPage() {
 function domainByPath() {
   const p = (location.pathname || '').toLowerCase();
   if (/(^|\/)(it-|playground|cipher|sql|algo|code-lab|web-playground)/.test(p)) return 'it';
-  if (/(pharmacy|pharma|nha-thuoc|tu-thuoc|compounding|sac-ky|dispense|antibiogram|ps\d|bao-che|herb-garden|titration|pediatric|iv-infusion|gmp|patient-sim|gc\d|calibration-curve|pk-curve|bp-measure|dilution|3d-shelf|2d-arcade|grapher|l[12]-)/.test(p)) return 'pharmacy';
-  if (/(luat-giao-thong|bien-bao-giao-thong|driving)/.test(p)) return 'driving';
+  if (/(pharmacy|pharma|nha-thuoc|nhathuoc|tu-thuoc|compounding|sac-ky|dispense|antibiogram|ps\d|bao-che|herb-garden|titration|pediatric|iv-infusion|gmp|patient-sim|gc\d|calibration-curve|pk-curve|bp-measure|dilution|3d-shelf|2d-arcade|grapher|l[12]-|do-hoa-tan|qc-vien-nen|can-phan-tich|do-on-dinh|doc-pho|kinh-hien-vi|phan-tich-hoa|chinh-lieu-than|khang-sinh-pkpd|theo-doi-inr|tuong-ky-tiem|soi-don|day-chuyen-lanh|mo-phong-duoc)/.test(p)) return 'pharmacy';
+  if (/(luat-giao-thong|bien-bao-giao-thong|sat-hach-lai-xe|driving)/.test(p)) return 'driving';
   return null;
 }
 
@@ -461,7 +461,7 @@ function bind(root) {
 
   // Khách chưa đăng nhập: khoá nút gửi + báo NGAY khi mở form — đừng để điền xong
   // form + chọn file rồi mới vỡ lở "unauthorized" lúc upload.
-  const LOGIN_MSG_HTML = '⚠️ Bạn chưa đăng nhập. <a href="/login.html" style="color:#fbbf24;text-decoration:underline;font-weight:700">Đăng nhập</a> để gửi đề nghị tới Ban điều hành.';
+  const LOGIN_MSG_HTML = '⚠️ Bạn chưa đăng nhập. <a href="/login" style="color:#fbbf24;text-decoration:underline;font-weight:700">Đăng nhập</a> để gửi đề nghị tới Ban điều hành.';
   let guestLocked = false;
   async function checkAuth() {
     try {
@@ -553,7 +553,7 @@ function bind(root) {
       if (!r.ok) {
         const e2 = await r.json().catch(() => ({}));
         if (e2.viewOnly || e2.error === 'view_only') {
-          msg.innerHTML = `⚠️ Bạn đang ở trường khác. <a href="/school.html?domain=${encodeURIComponent(e2.your_school || '')}" style="color:#fbbf24;text-decoration:underline">Về trường của bạn</a> để gửi đề nghị.`;
+          msg.innerHTML = `⚠️ Bạn đang ở trường khác. <a href="/school?domain=${encodeURIComponent(e2.your_school || '')}" style="color:#fbbf24;text-decoration:underline">Về trường của bạn</a> để gửi đề nghị.`;
         } else if (e2.needLogin) {
           msg.innerHTML = LOGIN_MSG_HTML;
         } else if (e2.needEnroll) {
@@ -678,7 +678,7 @@ function injectStyles() {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 0; border: 0; cursor: pointer;
       background: linear-gradient(135deg,#7c3aed,#4f46e5); color: #fff;
-      font: 600 14px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+      font: 600 14px/1 TiziaIcon,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
       box-shadow: 0 8px 24px rgba(79,70,229,.45), 0 2px 6px rgba(0,0,0,.18);
       transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
     }
@@ -702,7 +702,7 @@ function injectStyles() {
       position: relative; width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - 36px);
       overflow-y: auto; overflow-x: hidden; background: #fff; color: #1f2937; border-radius: 16px;
       box-shadow: 0 30px 80px rgba(15,23,42,.45);
-      font: 15px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+      font: 15px/1.55 TiziaIcon,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
     }
     .sgf-head { display: flex; gap: 12px; align-items: flex-start; padding: 18px 20px 8px; }
     .sgf-head-ico { font-size: 30px; line-height: 1; }

@@ -1,15 +1,17 @@
+import { duocXemHocTap, duocXemLop, laChinhMinh, laNhanSu } from './contexts/identity/quyen-xem.js';
 import express from 'express';
 import compression from 'compression';
 import http from 'node:http';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { db, initDb, insertAttempt, getLeaderboard, getStats, getRecent, getAllAttempts, getHistogram, getConfusion, getAchievements, unlockAchievement, createClass, getClassByCode, listClasses, getClassMembers, getClassAttempts, getPlayerAttempts, createRequest, listRequests, voteRequest, setRequestStatus, getRequestStats, getRequestById, addRequestMessage, listRequestMessages, reopenRequestIfClosed, listNotifications, countUnreadNotifications, markNotificationRead, markAllNotificationsRead, getUserWallet, upsertUserWallet, getScenarioRunsForUser, recordScenarioRunDb, getUserState, putUserState } from './db.js';
+import { db, initDb, insertAttempt, getLeaderboard, getStats, getRecent, getAllAttempts, getHistogram, getConfusion, getAchievements, unlockAchievement, createClass, getClassByCode, listClasses, getClassMembers, getClassAttempts, getPlayerAttempts, createRequest, listRequests, voteRequest, setRequestStatus, getRequestStats, getRequestById, addRequestMessage, listRequestMessages, reopenRequestIfClosed, listNotifications, countUnreadNotifications, markNotificationRead, markAllNotificationsRead, getUserWallet, upsertUserWallet, getScenarioRunsForUser, recordScenarioRunDb, getUserState, putUserState, getClassRole, teachesPlayer, listClassTeachers, addCoTeacher, removeCoTeacher, getUserByUsername } from './db.js';
 import { attachRoom } from './room.js';
 import { attachAi } from './ai.js';
 import { attachTts } from './tts.js';
-import { attachPharmacy } from './pharmacy.js';
-import { attachPharmacyPractice } from './pharmacy-practice.js';
+import { attachPharmacy, taoPhienThu } from './pharmacy.js';
+import { attachPharmacyPractice, scoreOtc } from './pharmacy-practice.js';
+import { attachPharmacyPrompt } from './pharmacy-prompt-store.js';
 import { attachPharmacyTeacher, ensureTeacherAccount } from './pharmacy-teacher.js';
 import { attachGpp } from './gpp.js';
 import { attachTtAccess } from './tt-access.js';
@@ -22,7 +24,7 @@ import { attachFeedbackHub, attachFeedbackHubWebhook } from './contexts/feedback
 import * as scoreup from './integrations/scoreup.js';
 import * as codelab from './integrations/codelab.js';
 import { getContestProblemSlugs, getContestName, hasContestMapping } from './integrations/codelab-contests.js';
-import { countCodelabAcceptedProblems, DATA_DIR, setEnrolledDomain } from './db.js';
+import { countCodelabAcceptedProblems, DATA_DIR, setEnrolledDomain, getSession, getUserById } from './db.js';
 import { recordQuestionAttempt, getRecentQuestionAttempts, getSrsStateByPrefix, recordSrsReview, pruneScoreUpEventsSeen } from './db.js';
 import { attachAssets } from './assets.js';
 import { attachAdaptive } from './adaptive.js';
@@ -30,7 +32,6 @@ import { attachLessons } from './lessons.js';
 import { attachUser, makeAuthGate, makeProfileGate, requireAuth, requireEnrolled, attachAuth } from './contexts/identity/auth.js';
 import { attachOAuth, listEnabledProviders } from './contexts/identity/oauth.js';
 import { attachSeo } from './contexts/seo/index.js';
-import { injectSeoHead, originOf as seoOriginOf } from './contexts/seo/inject.js';
 import { attachAnalytics } from './contexts/analytics/index.js';
 import { sendGA4Event } from './contexts/analytics/ga4-mp.js';
 import { attachBilling } from './contexts/billing/index.js';
@@ -39,10 +40,12 @@ import { attachAdmin, requireAdmin, requireSchoolAccess } from './contexts/admin
 import { attachAdminDb } from './contexts/admin/db-admin.js';
 import { attachEngagement, trackEngagementProgress, initEngagement } from './contexts/engagement/index.js';
 import { addLeagueWeekXp } from './contexts/engagement/league.js';
-import { attachLearning, updateIrt, initLearning } from './contexts/learning/index.js';
+import { attachLearning, updateIrt, initLearning, gradeBankAnswer } from './contexts/learning/index.js';
+import { isValidVersion, parseAttempt } from './contexts/learning/attempt-input.js';
 import { attachCurriculum } from './contexts/curriculum/index.js';
 import { attachContent } from './contexts/content/index.js';
 import { attachPresence } from './contexts/multiplayer/presence.js';
+import { attachTheGioi, baoXong } from './contexts/multiplayer/the-gioi.js';
 import { attachUgc } from './contexts/ugc/index.js';
 import { attachEconomy, addBpXp, initEconomy } from './contexts/economy/index.js';
 import { attachParentReport } from './contexts/parent-report/index.js';
@@ -77,19 +80,6 @@ const HOST = process.env.HOST || '0.0.0.0';
 // Optional path prefix when deployed behind a reverse proxy at a sub-path
 // e.g. https://tizia.vn/ps/* → set BASE_PATH=/ps so all routes work under /ps.
 const BASE_PATH = (process.env.BASE_PATH || '').replace(/\/$/, '');
-
-const VALID_VERSIONS = new Set([
-  '2d-arcade', '3d-shelf', 'quiz', 'metaverse', 'time-attack', 'race',
-  'sac-ky-2d', 'sac-ky-3d', 'sac-ky-vr-web', 'sac-ky-quiz', 'sac-ky-meta',
-  'compounding-lab',
-]);
-
-// Module L1–L5 scenario IDs từ engine (format "L<year>.<idx>-<slug>") đều hợp lệ.
-// Cho phép qua bằng regex để khỏi phải liệt kê 38 module.
-const SCENARIO_ID_PATTERN = /^L[1-5]\.\d+(-[a-z0-9-]+)?$/;
-function isValidVersion(v) {
-  return VALID_VERSIONS.has(v) || SCENARIO_ID_PATTERN.test(v);
-}
 
 // Badge definitions used by both backend (auto-unlock) and frontend (display).
 // Trục 3: audience phân biệt HS / SV.
@@ -166,7 +156,8 @@ async function checkAndUnlockBadges(playerName, attempt, role = 'student') {
   }
   if (attempt.durationMs && attempt.durationMs < 20000) await tryUnlock('speed-demon');
   const distinct = await db.prepare(`
-    SELECT COUNT(DISTINCT version) AS c FROM attempts WHERE player_name = ?
+    SELECT COUNT(DISTINCT version) AS c FROM attempts
+    WHERE player_name = ? AND version IN ('2d-arcade', '3d-shelf', 'quiz', 'metaverse', 'time-attack', 'race')
   `).get(playerName);
   if ((distinct?.c ?? 0) >= 4) await tryUnlock('all-modes');
   if (attempt.version === 'metaverse') await tryUnlock('metaverse-host');
@@ -270,15 +261,11 @@ app.use(['/api/auth/login', '/api/auth/register'], sensitiveAuthLimiter);
 // SEO: Content-Language vi cho mọi response (Tizia là sản phẩm VN), + X-Robots-Tag
 // noindex,nofollow cho trang nội bộ/quản trị/cast (backup ngoài auth gate + meta robots).
 // Áp sớm để cả file static lẫn route động đều nhận header.
-// Cả hai dạng URL: .html (trang legacy do Express phục vụ) và URL sạch (trang đã
-// migrate sang Next nhưng vẫn có thể rơi xuống Express qua fallback).
 const NOINDEX_HEADER_EXACT = new Set([
-  '/admin.html', '/dashboard.html', '/family.html', '/teacher.html',
-  '/complete-profile.html', '/lesson-builder.html', '/cast.html', '/devices.html',
   '/admin', '/dashboard', '/family', '/teacher', '/teacher-live',
   '/complete-profile', '/lesson-builder', '/cast', '/devices',
-  '/admin-curriculum.html', '/admin-grants.html',
-  '/pharmacomm-giang-vien.html', '/pharmacomm-ket-qua.html',
+  '/admin-curriculum', '/admin-grants',
+  '/pharmacomm-giang-vien', '/pharmacomm-ket-qua',
 ]);
 const NOINDEX_HEADER_PREFIXES = ['/admin/', '/parent/', '/gv/', '/live-quiz/', '/api/', '/sim/', '/uploads/'];
 app.use((req, res, next) => {
@@ -291,7 +278,7 @@ app.use((req, res, next) => {
 });
 
 // Đăng nhập là điều kiện tiên quyết để dùng Tizia.
-// attachUser luôn gắn req.user (nullable). makeAuthGate redirect HTML chưa login về /login.html
+// attachUser luôn gắn req.user (nullable). makeAuthGate redirect HTML chưa login về /login
 // và trả 401 cho /api/* (trừ /api/auth/*, /api/health). Phải nằm TRƯỚC attachAppProxies để
 // các app anh em (/scoreup, /codelab, …) cũng được gate trên cùng origin.
 app.use((req, _res, next) => { attachUser(req, _res, next).catch(next); });
@@ -308,7 +295,7 @@ app.use('/api', apiLimiter);
 // friendly). Targets are configurable per deployment via *_TARGET env vars;
 // *_PUBLIC_PATH only when the upstream was built with a basePath != its mount.
 // Apps that aren't running degrade to a graceful "chưa chạy" page. Surfaced to
-// users via public/apps.html. MUST stay before express.json (stream POST bodies).
+// users via trang /apps. MUST stay before express.json (stream POST bodies).
 attachAppProxies(app, [
   {
     id: 'scoreup', label: 'ScoreUp', mount: `${BASE_PATH}/scoreup`,
@@ -334,7 +321,7 @@ attachAppProxies(app, [
     publicPath: process.env.FEEDBACK_PUBLIC_PATH || undefined,
     startHint: 'cd FeedBackMe && pnpm db:up && pnpm dev',
   },
-].map((c) => ({ ...c, publicPath: c.publicPath || c.mount, backHref: `${BASE_PATH || ''}/apps.html` })));
+].map((c) => ({ ...c, publicPath: c.publicPath || c.mount, backHref: `${BASE_PATH || ''}/apps` })));
 
 // ScoreUp webhook receiver — POST /api/webhooks/scoreup với express.raw()
 // (cần raw bytes để verify HMAC). MUST nằm trước express.json. Auth gate đã
@@ -350,6 +337,8 @@ attachFeedbackHubWebhook(app);
 // user-state đồng bộ nhiều khoá cùng lúc nên lớn hơn request thường; mỗi giá trị vẫn bị giới hạn 32KB ở putUserState.
 // Trước đây vượt 64KB là 413 ở tầng parser và client thử lại mãi, tiến độ không lưu được lên server.
 app.use(`${BASE_PATH}/api/user-state`, express.json({ limit: '1mb' }));
+// Bộ prompt của Nhà thuốc 3D (giảng viên sửa) dài hơn 64KB khi gửi cả bản nháp.
+app.use(`${BASE_PATH}/api/pharmacy/teacher/prompts`, express.json({ limit: '512kb' }));
 app.use(express.json({ limit: '64kb' }));
 // CSRF double-submit (R4) — sau express.json (cần req.body cho fallback _csrf).
 // Log-only mặc định; CSRF_ENFORCE=1 để chặn (khi FE đã gửi header X-CSRF-Token).
@@ -431,29 +420,17 @@ attachDashboard(r);
 
 
 r.post('/api/attempts', requireAuth, requireEnrolled, async (req, res) => {
-  const b = req.body ?? {};
-  const version = String(b.version || '');
-  if (!isValidVersion(version)) {
-    return res.status(400).json({ error: `version must be one of ${[...VALID_VERSIONS].join(', ')}` });
-  }
-  const score   = Number.isFinite(b.score)   ? Math.floor(b.score)   : null;
-  const correct = Number.isFinite(b.correct) ? Math.floor(b.correct) : null;
-  const total   = Number.isFinite(b.total)   ? Math.floor(b.total)   : null;
-  if (score === null || correct === null || total === null) {
-    return res.status(400).json({ error: 'score, correct, total are required numbers' });
-  }
+  const parsed = parseAttempt(req.body);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  const { version, score, correct, total, durationMs, details, classCode, level: levelN } = parsed.value;
   // playerName lấy từ session — client không thể giả mạo. Không login → 401 ở requireAuth.
   const playerName = String(req.user.display_name || req.user.username || 'Ẩn danh').slice(0, 60);
-  const durationMs = Number.isFinite(b.durationMs) ? Math.floor(b.durationMs) : null;
-  const details = b.details != null ? JSON.stringify(b.details).slice(0, 4000) : null;
-  const classCode = (typeof b.classCode === 'string' && b.classCode.trim())
-    ? b.classCode.trim().slice(0, 16) : null;
-  const levelN = Number.isFinite(b.level) ? Math.floor(b.level) : null;
   const result = await insertAttempt({
     version, player_name: playerName, score, correct, total,
     duration_ms: durationMs, details, created_at: Date.now(),
     class_code: classCode, level_n: levelN,
   });
+  if (total > 0 && correct >= total) baoXong(req.user, version);
   const newBadges = await checkAndUnlockBadges(playerName, { version, score, correct, total, durationMs, details }, req.user.role);
   // GA4: bắn quiz_submit từ server (nguồn chân lý — client không can thiệp được
   // vào score). + 1 event badge_unlock cho mỗi huy hiệu mới mở.
@@ -657,8 +634,44 @@ r.get('/api/quiz/random', requireAuth, async (req, res) => {
   }
 });
 
+// Câu thuộc ngân hàng Tizia (trang Học thông minh): chấm từ curriculum_content, không cần ScoreUp.
+async function bankAttempt(req, res) {
+  const questionId = String(req.body.question_id), subjectId = String(req.body.subject_id || '');
+  const answer = req.body.answer;
+  if (answer == null) return res.status(400).json({ error: 'answer required' });
+  try {
+    const g = await gradeBankAnswer({ questionId, subjectId, answer });
+    if (!g) return res.status(404).json({ error: 'question_not_found' });
+    if (req.user.role !== 'admin' && g.domain !== req.user.enrolled_domain) return res.status(403).json({ error: 'view_only', viewOnly: true });
+    // XP chỉ cho lần đầu làm đúng câu đó: đã thấy đáp án rồi làm lại thì không cộng nữa.
+    const solved = g.correct && await db.prepare(
+      `SELECT 1 AS x FROM question_attempts WHERE user_id = ? AND question_external_id = ? LIMIT 1`
+    ).get(req.user.id, questionId);
+    const attempt = await recordQuestionAttempt({
+      user_id: req.user.id, question_external_id: questionId, subject_id: subjectId, chapter_id: g.scenarioId,
+      answers: [String(Array.isArray(answer) ? answer[0] : answer)], correct: g.correct, score: g.correct ? 1 : 0,
+      duration_ms: Number.isFinite(req.body.durationMs) ? Math.floor(req.body.durationMs) : null,
+    });
+    if (g.correct && !solved) {
+      try { await trackEngagementProgress(req.user.id, 'quiz', 1); } catch (e) { console.warn('[quiz/bank] quest', e.message); }
+      try { await addLeagueWeekXp(req.user.id, 5); } catch (e) { console.warn('[quiz/bank] league', e.message); }
+    }
+    try {
+      await updateIrt({ user_id: req.user.id, question_id: questionId, subject_id: subjectId, correct: g.correct, b0: g.b0 });
+    } catch (e) { console.warn('[quiz/bank] irt', e.message); }
+    res.json({
+      ok: true, attempt_id: attempt.id, correct: g.correct, score: g.correct ? 1 : 0,
+      correct_answers: [g.correctId], correct_text: g.correctText, explanation: g.explanation,
+    });
+  } catch (e) {
+    console.error('[quiz/bank]', e);
+    res.status(500).json({ error: 'internal' });
+  }
+}
+
 // Submit câu trả lời: server fetch lại câu để chấm (không tin client), lưu attempt.
 r.post('/api/quiz/attempt', requireAuth, requireEnrolled, async (req, res) => {
+  if (String(req.body?.question_id || '').startsWith('tz:')) return bankAttempt(req, res);
   if (!scoreup.isConfigured()) return res.status(503).json({ error: 'scoreup_not_configured' });
   const qid = String(req.body?.question_id || '');
   const userAnswer = req.body?.answer; // string hoặc array (mcq_multi/matching/ordering)
@@ -1073,6 +1086,7 @@ attachPharmacy(r);
 // mất sạch mỗi lần khởi động lại.
 // ============================================================
 attachPharmacyPractice(r);
+attachPharmacyPrompt(r, { taoPhienThu, scoreOtc });   // giảng viên xem, sửa, chạy thử prompt AI
 attachPharmacyTeacher(r);          // req #143: đăng nhập + khu quản lý giảng viên
 ensureTeacherAccount();            // tạo sẵn tài khoản giảng viên khi khởi động
 
@@ -1110,9 +1124,19 @@ function genCode(len = 6) {
   return s;
 }
 
-r.post('/api/classes', async (req, res) => {
+// Giáo viên (do quản trị viên cấp quyền) chỉ xem được lớp mình dạy: người tạo lớp và đồng giảng viên. Quản trị viên xem tất cả.
+const requireStaff = (req, res, next) => (laNhanSu(req.user)
+  ? next() : res.status(403).json({ error: 'forbidden' }));
+const requireClassTeacher = async (req, res, next) => {
+  try {
+    if (await duocXemLop(req.user, req.params.code, getClassRole)) return next();
+    res.status(403).json({ error: 'not_class_teacher', message: 'Bạn không dạy lớp này.' });
+  } catch (e) { next(e); }
+};
+
+r.post('/api/classes', requireAuth, requireStaff, async (req, res) => {
   const name = String(req.body?.name || '').trim().slice(0, 60);
-  const teacherName = String(req.body?.teacherName || 'GV').trim().slice(0, 40);
+  const teacherName = String(req.body?.teacherName || req.user.display_name || 'GV').trim().slice(0, 40);
   if (!name) return res.status(400).json({ error: 'name required' });
   let code = null;
   for (let i = 0; i < 8; i++) {
@@ -1120,11 +1144,11 @@ r.post('/api/classes', async (req, res) => {
     if (!(await getClassByCode(c))) { code = c; break; }
   }
   if (!code) return res.status(500).json({ error: 'could not generate code' });
-  const result = await createClass({ code, name, teacher_name: teacherName });
+  const result = await createClass({ code, name, teacher_name: teacherName, owner_id: req.user.id });
   res.json({ id: result.id, code, name, teacherName });
 });
 
-r.get('/api/classes', async (_req, res) => res.json(await listClasses()));
+r.get('/api/classes', requireAuth, requireStaff, async (req, res) => res.json(await listClasses(req.user.role === 'admin' ? null : req.user.id)));
 
 r.get('/api/classes/:code', async (req, res) => {
   const cls = await getClassByCode(req.params.code);
@@ -1132,24 +1156,46 @@ r.get('/api/classes/:code', async (req, res) => {
   res.json(cls);
 });
 
-// Vai trò giáo viên tự đăng ký được và lớp chưa gắn chủ, nên đây chỉ là chặn tạm cho người học; xem báo cáo rà soát.
-const requireStaff = (req, res, next) => (['teacher', 'admin'].includes(req.user?.role)
-  ? next() : res.status(403).json({ error: 'forbidden' }));
+// Đồng giảng viên, trợ giảng: chủ lớp (hoặc quản trị viên) thêm bằng tên đăng nhập; phải là tài khoản giáo viên.
+r.get('/api/classes/:code/teachers', requireAuth, requireClassTeacher, async (req, res) => {
+  const cls = await getClassByCode(req.params.code);
+  if (!cls) return res.status(404).json({ error: 'class not found' });
+  const teachers = await listClassTeachers(cls.id);
+  res.json({ teachers, can_edit: req.user.role === 'admin' || teachers.some((t) => t.user_id === req.user.id && t.vai_tro === 'chu') });
+});
+const requireClassOwner = async (req, res, next) => {
+  try {
+    if (req.user.role === 'admin' || (req.user.role === 'teacher' && (await getClassRole(req.params.code, req.user.id)) === 'chu')) return next();
+    res.status(403).json({ error: 'not_class_owner', message: 'Chỉ người tạo lớp mới thêm hoặc gỡ đồng giảng viên.' });
+  } catch (e) { next(e); }
+};
+r.post('/api/classes/:code/teachers', requireAuth, requireClassOwner, async (req, res) => {
+  const cls = await getClassByCode(req.params.code);
+  if (!cls) return res.status(404).json({ error: 'class not found' });
+  const u = await getUserByUsername(req.body?.username);
+  if (!u || !laNhanSu(u)) return res.status(404).json({ error: 'teacher_not_found', message: 'Không tìm thấy tài khoản giáo viên này.' });
+  res.json({ ok: true, added: await addCoTeacher(cls.id, u.id) });
+});
+r.delete('/api/classes/:code/teachers/:userId', requireAuth, requireClassOwner, async (req, res) => {
+  const cls = await getClassByCode(req.params.code);
+  if (!cls) return res.status(404).json({ error: 'class not found' });
+  res.json({ ok: await removeCoTeacher(cls.id, req.params.userId) });
+});
 
-r.get('/api/classes/:code/members', requireAuth, requireStaff, async (req, res) => {
+r.get('/api/classes/:code/members', requireAuth, requireClassTeacher, async (req, res) => {
   const cls = await getClassByCode(req.params.code);
   if (!cls) return res.status(404).json({ error: 'class not found' });
   res.json(await getClassMembers(req.params.code));
 });
 
-r.get('/api/classes/:code/attempts', async (req, res) => {
+r.get('/api/classes/:code/attempts', requireAuth, requireClassTeacher, async (req, res) => {
   const cls = await getClassByCode(req.params.code);
   if (!cls) return res.status(404).json({ error: 'class not found' });
   const limit = Math.min(Math.max(Number(req.query.limit) || 100, 1), 500);
   res.json(await getClassAttempts(req.params.code, limit));
 });
 
-r.get('/api/classes/:code/export.csv', requireAuth, requireStaff, async (req, res) => {
+r.get('/api/classes/:code/export.csv', requireAuth, requireClassTeacher, async (req, res) => {
   const cls = await getClassByCode(req.params.code);
   if (!cls) return res.status(404).send('class not found');
   const rows = await getClassAttempts(req.params.code, 5000);
@@ -1165,10 +1211,10 @@ r.get('/api/classes/:code/export.csv', requireAuth, requireStaff, async (req, re
 
 r.get('/api/players/:name/attempts', requireAuth, async (req, res) => {
   // Lịch sử làm bài là dữ liệu cá nhân: chỉ của chính mình, hoặc giáo viên/admin.
-  const isSelf = [req.user.display_name, req.user.username].includes(req.params.name);
-  if (!isSelf && !['teacher', 'admin'].includes(req.user.role)) return res.status(403).json({ error: 'forbidden' });
+  if (!(await duocXemHocTap(req.user, req.params.name, teachesPlayer))) return res.status(403).json({ error: 'forbidden' });
   const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
-  res.json(await getPlayerAttempts(req.params.name, limit));
+  const caNhan = req.user.role === 'admin' || laChinhMinh(req.user, req.params.name);
+  res.json(await getPlayerAttempts(req.params.name, limit, caNhan ? null : req.user.id));   // giáo viên: chỉ các lượt trong lớp mình dạy
 });
 
 r.get('/api/achievements', async (req, res) => {
@@ -1176,6 +1222,7 @@ r.get('/api/achievements', async (req, res) => {
   // (giáo viên xem học sinh — sau có thể gate theo role).
   const player = String(req.query.player || req.user?.display_name || '').trim();
   if (!player) return res.status(400).json({ error: 'player required' });
+  if (!(await duocXemHocTap(req.user, player, teachesPlayer))) return res.status(403).json({ error: 'forbidden' });
   const rows = await getAchievements(player);
   res.json(rows.map(row => ({ ...row, badge: BADGES.find(b => b.id === row.badge_id) })));
 });
@@ -1463,7 +1510,7 @@ r.post('/api/requests/:id/messages', requireAuth, async (req, res) => {
   res.json({ ok: true, message_id: msg.id, reopened });
 });
 // Bảng quyết định AI gần đây của trường (cho dashboard "Ban điều hành AI").
-r.get('/api/ai-decisions', async (req, res) => {
+r.get('/api/ai-decisions', requireAuth, requireAdmin, async (req, res) => {
   const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 200);
   res.json({ decisions: await getRecentDecisions(limit) });
 });
@@ -1510,74 +1557,7 @@ r.get('/api/export.csv', requireAuth, requireAdmin, async (_req, res) => {
   res.send('﻿' + lines.join('\n'));
 });
 
-// HTML injection middleware — gắn các widget global vào mọi trang HTML:
-//   • auth-header.js: header chung (logo Tizia + breadcrumb + chuông + chip user)
-//   • suggestion-fab.js: nút "🏛️ Đề nghị" góc dưới phải
-//   • notifications-bell.js: chuông notification (tự mount vào slot trong header)
-// Page muốn opt-out: thêm thuộc tính tương ứng vào <body>:
-//   data-no-auth-header, data-no-notifications-bell, data-no-suggestion-fab.
-// Tránh phải sửa thủ công 59+ file.
-// Đường dẫn TUYỆT ĐỐI (kèm BASE_PATH) — KHÔNG dùng relative "js/...": trang nằm
-// trong thư mục con (vd /campus-proto/b-iso-canvas.html) sẽ phân giải relative
-// thành /campus-proto/js/... → 404. Absolute /js/... đúng cho mọi độ sâu.
-const HEADER_TAG = `<script type="module" src="${BASE_PATH}/js/auth-header.js?v=notts1"></script>`;
-// suggestion-fab.js (?v=data-files cache-bust) + notifications-bell.js được
-// dựng inline trong middleware để áp opt-out per-page (xem bên dưới).
-// Analytics: chỉ gtag loader (analytics.js). Consent banner đã được bỏ theo
-// yêu cầu user (jun 2026) — gây phiền và che nội dung. Analytics vẫn hoạt
-// động theo mặc định "denied" (xem analytics.js) cho đến khi có cơ chế consent
-// khác. `analytics.js` phải là script thường (không module) để global
-// window.tiziaTrack/gtag khả dụng cho mọi inline script + module sau này.
-const ANALYTICS_TAG = `<script src="${BASE_PATH}/js/analytics.js"></script>`;
-r.get(/.*/, async (req, res, next) => {
-  const u = req.path;
-  if (u.startsWith('/api/') || u.startsWith('/vendor/')) return next();
-  let rel;
-  if (u === '/' || u.endsWith('/')) rel = (u + 'index.html').slice(1);
-  else if (u.endsWith('.html')) rel = u.slice(1);
-  else if (/\.[a-z0-9]+$/i.test(u)) return next();        // không phải HTML
-  else rel = u.slice(1) + '.html';                         // express.static({extensions:['html']})
-  const file = path.resolve(PUBLIC_DIR, rel);
-  if (!file.startsWith(PUBLIC_DIR + path.sep)) return next(); // chống path traversal
-  try {
-    const html = await fs.readFile(file, 'utf8');
-    // Tránh nhúng trùng nếu trang đã include sẵn auth-header.js / analytics.js.
-    const hasHeader = /auth-header\.js/i.test(html);
-    const hasAnalytics = /\banalytics\.js/i.test(html);
-    // Opt-out (đúng như phần chú thích trên): trang tự tắt widget global qua
-    //   <body data-no-auth-header|data-no-suggestion-fab|data-no-notifications-bell|data-no-analytics>.
-    // KHÔNG chỉ tự-vô-hiệu ở runtime — phải BỎ HẲN thẻ, vì các script này gọi
-    // fetch('api/...') tương đối; trang ở thư mục con (vd /campus-proto/*) sẽ
-    // phân giải thành /campus-proto/api/... → 404. Ngoài ra ?embed=1 (canvas
-    // nhúng trong iframe) không cần bất kỳ chrome global nào → bỏ tất cả.
-    const bodyOpen = (html.match(/<body[^>]*>/i) || [''])[0];
-    const embed = req.query.embed != null || /\bdata-embed\b/i.test(bodyOpen);
-    const noHeader = embed || /\bdata-no-auth-header\b/i.test(bodyOpen);
-    const noSgf    = embed || /\bdata-no-suggestion-fab\b/i.test(bodyOpen);
-    const noBell   = embed || /\bdata-no-notifications-bell\b/i.test(bodyOpen);
-    const noAnalytics = embed || /\bdata-no-analytics\b/i.test(bodyOpen);
-    const sgfTag =
-      (noSgf ? '' : `<script type="module" src="${BASE_PATH}/js/suggestion-fab.js?v=oneScroll1"></script>\n`)
-      + (noBell ? '' : `<script type="module" src="${BASE_PATH}/js/notifications-bell.js?v=oneScroll1"></script>`);
-    const tags =
-      ((hasAnalytics || noAnalytics) ? '' : ANALYTICS_TAG + '\n')
-      + ((hasHeader || noHeader) ? '' : HEADER_TAG + '\n')
-      + sgfTag;
-    const idx = html.lastIndexOf('</body>');
-    let out = idx >= 0 ? html.slice(0, idx) + tags + '\n' + html.slice(idx) : html + tags;
-    // SEO: bổ sung default meta (favicon, og:image, canonical, twitter card, robots)
-    // vào trang nào còn thiếu. Idempotent — không đè meta thủ công đã có.
-    try {
-      const origin = seoOriginOf(req, BASE_PATH);
-      out = injectSeoHead(out, { origin, urlPath: req.path, basePath: BASE_PATH });
-    } catch {}
-    res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
-    res.send(out);
-  } catch {
-    next();
-  }
-});
+// Trang HTML: từ 22/12/2026 mọi trang do Next (web-next/) dựng động, Express không còn phục vụ file .html nào.
 
 // Vendored MediaPipe (mounted as relative path inside the Router)
 // Đính kèm "Ban điều hành AI" — ảnh chụp màn hình + file của HS gửi kèm yêu cầu.
@@ -1609,10 +1589,10 @@ r.use('/vendor/mediapipe', express.static(MEDIAPIPE_DIR, {
 }));
 
 // Static frontend (served last so /api/* wins on conflicts). Cache aggressively
-// cho asset có hash/version, vừa phải cho HTML (HTML đã có middleware riêng phía trên).
+// cho asset có hash/version.
 // SEO bonus: header Cache-Control giúp Lighthouse score + giảm tải server.
 r.use(express.static(PUBLIC_DIR, {
-  extensions: ['html'],
+  index: false,
   setHeaders: (res, filePath) => {
     if (/\.(?:js|css|woff2?|ttf|otf|eot)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
@@ -1624,11 +1604,9 @@ r.use(express.static(PUBLIC_DIR, {
   },
 }));
 
-// 404 fallback → trang 404 chuyên dụng (status 404 + body riêng, không "soft 404").
-// Google phân biệt: 404 + nội dung "không tìm thấy" → drop; 404 + landing page → soft 404
-// và có thể giữ index nhầm. Trang 404.html đã có meta noindex,follow.
+// Không khớp gì → 404 gọn. Người dùng đi qua Next nên thấy trang web-next/app/not-found.tsx.
 r.use((_req, res) => {
-  res.status(404).sendFile(path.join(PUBLIC_DIR, '404.html'));
+  res.status(404).type('text/plain; charset=utf-8').send('Không tìm thấy.');
 });
 
 // Mount the Router. With BASE_PATH='/ps', all routes serve under /ps.
@@ -1657,6 +1635,7 @@ for (const [name, fn] of Object.entries({ initEconomy, initEngagement, initLearn
 const httpServer = http.createServer(app);
 attachRoom(httpServer, BASE_PATH);
 attachPresence(httpServer);  // /ws-presence — multiplayer campus avatars
+attachTheGioi(httpServer, { getSession, getUserById });  // /ws-thegioi — thế giới 3D chung
 attachLiveQuizWs(httpServer, BASE_PATH);  // /ws-live
 // Prune scoreup_webhook_events_seen mỗi 6h, giữ 7 ngày. Bảng nhỏ nhưng dedup
 // theo event_id sẽ tích luỹ nếu ScoreUp gửi vài nghìn event/ngày — cleanup để

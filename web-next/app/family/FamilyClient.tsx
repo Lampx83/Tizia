@@ -16,8 +16,13 @@ export type FamilyChild = {
   plan_expires_at?: number | null;
 };
 
+export type FamilyLinkWait = { id: number; username: string; status: 'cho' | 'tu_choi' };
+export type FamilyParent = { id: number; username: string; display_name: string; status: 'cho' | 'dong_y' | 'tu_choi' };
+
 export type FamilyMe = {
   children?: FamilyChild[];
+  pending?: FamilyLinkWait[];
+  parents?: FamilyParent[];
   can_be_parent: boolean;
   parent_plan?: string;
   message?: string;
@@ -67,6 +72,19 @@ export default function FamilyClient({ initial }: { initial: FamilyMe }) {
     [refresh],
   );
 
+  const respond = useCallback(
+    async (linkId: number, accept: boolean) => {
+      await fetch('/api/family/respond', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ linkId, accept }),
+      });
+      refresh();
+    },
+    [refresh],
+  );
+
   const onAdd = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -81,13 +99,13 @@ export default function FamilyClient({ initial }: { initial: FamilyMe }) {
           body: JSON.stringify({ childUsername: uname }),
         });
         const d: {
-          child?: { display_name: string; username: string };
+          child?: { username: string };
           message?: string;
           error?: string;
         } = await r.json();
         if (r.ok && d.child) {
           setAddMsg({
-            text: `✓ Đã link ${d.child.display_name} (@${d.child.username})`,
+            text: `Đã gửi yêu cầu tới @${d.child.username}. Khi con đồng ý, bạn mới xem được kết quả học.`,
             kind: 'ok',
           });
           setUsername('');
@@ -110,10 +128,13 @@ export default function FamilyClient({ initial }: { initial: FamilyMe }) {
     : 'Tài khoản Học sinh không thể làm phụ huynh. Đổi vai trò sang Sinh viên hoặc Giảng viên.';
 
   const children = data.children ?? [];
+  const pending = data.pending ?? [];
+  const parents = data.parents ?? [];
 
   return (
     <>
-      {/* Thẻ gói — giữ gradient thương hiệu (sky → green) của bản gốc. */}
+      {/* Thẻ gói: chỉ người có thể làm phụ huynh mới cần. */}
+      {data.can_be_parent && (
       <div
         className="rounded-xl px-6 py-5 text-white"
         style={{ background: 'linear-gradient(135deg, #0ea5e9, #22c55e)' }}
@@ -121,6 +142,33 @@ export default function FamilyClient({ initial }: { initial: FamilyMe }) {
         <div className="text-[22px] font-extrabold">{planName}</div>
         <div className="mt-1 text-sm opacity-90">{planSub}</div>
       </div>
+      )}
+
+      {/* Người muốn làm phụ huynh của tôi: tôi quyết định ai được xem. */}
+      {(parents.length > 0 || !data.can_be_parent) && (
+        <Card>
+          <CardContent className="p-5">
+            <h3 className="mb-3 text-base font-semibold">Phụ huynh của tôi</h3>
+            {parents.length === 0 && <p className="text-sm text-muted-foreground">Chưa có ai liên kết.</p>}
+            {parents.map((p) => (
+              <div key={p.id} className="flex flex-wrap items-center gap-2 border-b border-border py-3 last:border-0">
+                <div className="min-w-0 flex-1 text-sm">
+                  <b>{p.display_name}</b> @{p.username}
+                  <div className="text-muted-foreground">
+                    {p.status === 'dong_y' ? 'Đang xem được kết quả học của bạn' : p.status === 'cho' ? 'Muốn xem kết quả học của bạn' : 'Bạn đã từ chối'}
+                  </div>
+                </div>
+                {p.status !== 'dong_y' && <Button type="button" onClick={() => respond(p.id, true)}>Đồng ý</Button>}
+                {p.status !== 'tu_choi' && (
+                  <Button type="button" variant="outline" onClick={() => respond(p.id, false)}>
+                    {p.status === 'dong_y' ? 'Ngừng cho xem' : 'Từ chối'}
+                  </Button>
+                )}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Thêm con — ẩn khi không thể làm phụ huynh (như bản gốc). */}
       {data.can_be_parent && (
@@ -159,6 +207,7 @@ export default function FamilyClient({ initial }: { initial: FamilyMe }) {
       )}
 
       {/* Danh sách con đã link. */}
+      {data.can_be_parent && (
       <Card>
         <CardContent className="p-5">
           <h3 className="mb-3 text-base font-semibold">Con đã link</h3>
@@ -215,8 +264,19 @@ export default function FamilyClient({ initial }: { initial: FamilyMe }) {
               </tbody>
             </table>
           </div>
+          {pending.map((c) => (
+            <div key={c.id} className="flex items-center gap-2 border-t border-border py-3 text-sm">
+              <span className="flex-1">
+                @{c.username}: {c.status === 'cho' ? 'đang chờ con đồng ý' : 'con đã từ chối'}
+              </span>
+              {c.status === 'cho' && (
+                <Button type="button" variant="outline" size="sm" onClick={() => unlinkChild(c.id)}>Huỷ yêu cầu</Button>
+              )}
+            </div>
+          ))}
         </CardContent>
       </Card>
+      )}
     </>
   );
 }

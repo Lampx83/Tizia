@@ -5,27 +5,10 @@
 // thuốc đã kiểm định của module GPP (data.js) để không sai chuyên môn.
 // =====================================================================
 import { DRUGS } from './data.js?v=gpp0906a';
+import { NHOM, nhomCuaMan, chonThuoc } from './kho.js?v=gpp1229f';
 
-// ---- Nhóm chơi được: gom từ DRUGS, chỉ lấy nhóm có đủ thuốc ----
-// Palette 12 màu ĐẬM, phân biệt rõ khi xếp cạnh nhau (tránh các sắc gần giống
-// nhau gây nhầm khi chơi). `tag` = viết tắt hiện trên huy hiệu để người chơi
-// phân biệt được cả khi khó phân biệt màu (mù màu) — và học luôn tên viết tắt.
-const COLORS = {
-  // Bảng màu tươi kiểu casual game (theo mẫu thiết kế): đủ bão hoà để nổi trên
-  // thẻ kem, phân biệt rõ khi 5 nhóm đứng cạnh nhau.
-  'Giảm đau – hạ sốt – NSAID':  { hex:'#ef5a66', tag:'NSAID',desc:'Giảm đau, hạ sốt, chống viêm không steroid.' },
-  'Kháng sinh':                 { hex:'#5cb85f', tag:'KS',  desc:'Các thuốc có tác dụng diệt hoặc kìm hãm vi khuẩn.' },
-  'Kháng histamin H1':          { hex:'#a765d8', tag:'H1',  desc:'Chống dị ứng do ức chế thụ thể histamin H1.' },
-  'Tiêu hoá':                   { hex:'#2eb8b8', tag:'TH',  desc:'Điều trị bệnh lý dạ dày – ruột, bù nước điện giải.' },
-  'Tim mạch':                   { hex:'#f2913c', tag:'TM',  desc:'Điều trị tăng huyết áp, suy tim, loạn nhịp, lợi tiểu.' },
-  'Đái tháo đường':             { hex:'#3d9be9', tag:'ĐTĐ', desc:'Kiểm soát đường huyết: uống và insulin tiêm.' },
-  'Hormon và kháng hormon':     { hex:'#e0609b', tag:'HM',  desc:'Corticoid, hormon tuyến giáp và các kháng hormon.' },
-  'Rối loạn lipid máu':         { hex:'#d3a53a', tag:'LIPID',desc:'Nhóm statin — hạ cholesterol, triglycerid máu.' },
-  'Hô hấp':                     { hex:'#3fc09a', tag:'HH',  desc:'Giãn phế quản, long đờm, điều trị bệnh hô hấp.' },
-  'Điều trị lao':               { hex:'#a4714f', tag:'LAO', desc:'Phác đồ chống lao: isoniazid, rifampicin…' },
-  'Kháng virus':                { hex:'#6d7ee0', tag:'KV',  desc:'Ức chế sự nhân lên của virus.' },
-  'Thần kinh trung ương':       { hex:'#7f8ba3', tag:'TKTW',desc:'An thần, chống co giật — nhiều thuốc kiểm soát đặc biệt.' },
-};
+// Tên, màu, ký hiệu và mô tả của từng nhóm nằm ở kho.js, dùng chung với Pharma Sort.
+const COLORS = Object.fromEntries(NHOM.map((n) => [n.name, n]));
 
 /** Làm sáng/tối 1 màu hex (pct>0 sáng, pct<0 tối) — dựng mặt sáng/tối của khối 3D. */
 export function shade(hex, pct) {
@@ -33,154 +16,50 @@ export function shade(hex, pct) {
   const f = (v) => Math.max(0, Math.min(255, Math.round(v + (pct > 0 ? (255 - v) * pct : v * pct))));
   return '#' + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map(v => v.toString(16).padStart(2, '0')).join('');
 }
-export function groupTag(name) { return (COLORS[name] || {}).tag || '?'; }
-
+/** Kho dự phòng (không có ảnh hộp), dùng khi không tải được danh mục. */
 export function buildGroups() {
-  const by = new Map();
-  for (const d of DRUGS) {
-    if (!d.nhom || !COLORS[d.nhom]) continue;
-    if (!by.has(d.nhom)) by.set(d.nhom, []);
-    by.get(d.nhom).push(d);
-  }
-  // Nhóm ≥3 thuốc lên trước (đa dạng hơn khi ăn), rồi tới nhóm 2 thuốc.
-  return [...by.entries()]
-    .map(([name, drugs]) => ({ name, drugs, hex: COLORS[name].hex, tag: COLORS[name].tag, desc: COLORS[name].desc }))
-    .sort((a, b) => b.drugs.length - a.drugs.length);
+  return NHOM.map((n) => ({ ...n, drugs: DRUGS.filter((d) => (d.nhom === 'Thần kinh trung ương' ? 'Thần kinh' : d.nhom) === n.name)
+    .map((d) => ({ ...d, nhom: n.name, bd: '', chat: [shortName(d)], anh: '' })) })).filter((g) => g.drugs.length >= 2);
 }
 
-// ---- Cấu hình level: càng lên càng nhiều nhóm, ít thời gian, mục tiêu cao ----
-// Đường cong độ khó: 2 màn đầu rất dễ (3 nhóm, mục tiêu thấp, thời gian rộng)
-// để ai cũng chơi được, sau đó tăng dần số nhóm và mục tiêu, rút ngắn thời gian.
 /* =====================================================================
-   HỆ MÀN CHƠI CÓ CHIỀU SÂU
-   - Mục tiêu đa dạng (không chỉ "gom N thuốc nhóm X")
-   - Chướng ngại: tủ kiểm soát đặc biệt phải mở 2 lớp
-   - Cứ 7 màn có 1 "màn thử thách" mục tiêu kép
-   - Gỡ dần gợi ý (màu / ký hiệu) để chuyển từ khớp màu sang nhớ nhóm
+   MÀN CHƠI kiểu Candy Crush, làm lại 29/12/2026: càng đơn giản càng tốt, gợi ý giảm dần để vừa chơi vừa học.
+   Trên bàn chỉ có viên thuốc. Ba màn đầu mỗi nhóm một màu, một hình. Từ màn 4, từng thuốc một mất màu và hình, chỉ còn tên;
+   thuốc nhớ tốt nhất mất trước, thuốc hay nhầm được giữ màu lâu nhất. Từ màn 24 cả bàn chỉ còn tên thuốc.
    ===================================================================== */
+export const soNhom = (level) => (level <= 2 ? 3 : level <= 20 ? 4 : 5);
+/** Số thuốc mỗi nhóm: ít thì gặp lại nhiều lần trong một màn, dễ nhớ. */
+export const soThuoc = (level) => (level <= 2 ? 2 : level <= 24 ? 3 : 4);
+/** Tỉ lệ thuốc đã tắt gợi ý. Cứ năm màn có một màn dễ thở. */
+export const tatGoiY = (level) => (level <= 3 ? 0 : Math.max(0.1, Math.min(1, 0.12 + (level - 4) * 0.045) - (level % 5 === 0 ? 0.12 : 0)));
+/** Số viên mục tiêu cho mỗi lượt đi, theo số nhóm trên bàn. Đo bằng máy chơi thử: đi bừa vẫn qua được phần lớn, còn dư chừng một phần tư số lượt. */
+const MOI_LUOT = { 3: 2, 4: 1.3, 5: 0.75 };
 
-/** Các kiểu mục tiêu. `check` chạy trên số liệu tích luỹ của màn. */
-export const GOAL_TYPES = {
-  group:   { icon:'🎯', label:(g)=>`Gom ${g.need} thuốc nhóm ${g.group}` },
-  twoGroup:{ icon:'🎯', label:(g)=>`Gom ${g.need} thuốc thuộc ${g.groups.join(' hoặc ')}` },
-  rx:      { icon:'📋', label:(g)=>`Gom ${g.need} thuốc KÊ ĐƠN (Rx)` },
-  otc:     { icon:'🛒', label:(g)=>`Gom ${g.need} thuốc KHÔNG kê đơn (OTC)` },
-  special: { icon:'⭐', label:(g)=>`Tạo ${g.need} vật phẩm đặc biệt` },
-  score:   { icon:'💯', label:(g)=>`Đạt ${g.need} điểm` },
-  unlock:  { icon:'🔐', label:(g)=>`Mở ${g.need} tủ kiểm soát đặc biệt` },
-};
-
-/** Sinh mục tiêu cho màn — xoay vòng để không lặp lại nhàm chán. */
-// Tốc độ gom được đo bằng mô phỏng bot: càng nhiều nhóm trên bàn thì mỗi nước
-// càng khó trúng nhóm mục tiêu. Mục tiêu vì thế được tính theo SỐ NƯỚC ĐI và SỐ
-// NHÓM, thay vì tăng tuyến tính — nhờ vậy độ khó ổn định suốt hàng chục màn.
-const RATE = { 3: 3.2, 4: 1.9, 5: 1.15 };
-
-function goalsFor(level, pool, moves) {
-  const g = (i) => pool[i % pool.length];
-  const nG = pool.length;
-  const rate = RATE[nG] || 1.15;
-  const boss = level % 7 === 0;
-  const tight = boss ? 0.62 : 0.5;          // màn thử thách siết chặt hơn
-  const need = (mult) => Math.max(6, Math.round(moves * rate * tight * mult));
-  const bank = [
-    () => [{ type:'group',    group:g(level-1).name, need:need(1) }],
-    () => [{ type:'rx',       need:Math.max(20, Math.round(moves * 4.5 * tight)) }],
-    () => [{ type:'twoGroup', groups:[g(level-1).name, g(level).name], need:need(1.7) }],
-    () => [{ type:'special',  need:Math.min(5, 3 + Math.floor(level / 10)) }],
-    () => [{ type:'otc',      need:Math.max(10, Math.round(moves * 1.5 * tight)) }],
-    () => [{ type:'score',    need:Math.round(moves * 118) }],
-  ];
-  if (boss) {
-    return [
-      { type:'group', group:g(level-1).name, need:need(0.75) },
-      { type:'special', need:Math.min(3, 1 + Math.floor(level / 10)) },
-    ];
-  }
-  if (level >= 5 && level % 5 === 3) {
-    return [{ type:'unlock', need:Math.min(5, 2 + Math.floor(level / 8)) }];
-  }
-  return bank[(level - 1) % bank.length]();
+/** Bàn chỉ dùng thuốc một hoạt chất, mỗi hoạt chất một viên: tên ngắn, dễ nhớ. Nhóm nào không đủ thì mới lấy thêm thuốc phối hợp. */
+function thuocGon(g, n) {
+  const co = new Set(), rieng = [...g.drugs].sort(() => Math.random() - .5).filter((d) => !co.has(d.ten) && co.add(d.ten)), mot = rieng.filter((d) => (d.chat || []).length < 2);
+  return { ...g, drugs: mot.length >= n ? mot : rieng.length >= 2 ? rieng : g.drugs };
 }
 
-export function levelConfig(level, groups) {
-  // Lưới 5×5 chỉ có 25 ô: quá nhiều nhóm sẽ hiếm bộ 3 → giữ tối đa 5 nhóm.
-  const nGroups = Math.min(groups.length, 5, 3 + Math.floor((level - 1) / 3)); // 3,3,3,4,4,4,5…
-  const pool    = groups.slice(0, nGroups);
-  const boss    = level % 7 === 0;
-  // Nhịp khó–dễ: xen kẽ màn "dễ thở" để người chơi không kiệt sức.
-  const breather = !boss && level % 5 === 0;
-  const moves = Math.max(18, 28 - Math.floor((level - 1) * 0.45)) + (breather ? 5 : 0) - (boss ? 3 : 0);
-  const tier  = level >= 10 ? 3 : (level >= 5 ? 2 : 1);
-  const goals = goalsFor(level, pool, moves);
-  // Chướng ngại: tủ kiểm soát đặc biệt xuất hiện từ màn 5, tăng dần
-  const needUnlock = goals.find(g => g.type === 'unlock');
-  const locked = needUnlock ? needUnlock.need
-               : (level >= 6 ? Math.min(4, Math.floor((level - 4) / 4)) : 0);
-  return {
-    level, pool, nGroups, goals, moves, tier, boss, breather, locked,
-    goalGroup: pool[(level - 1) % nGroups],   // giữ tương thích phần hiển thị cũ
-    target: goals[0].need,
-    showTag:   tier === 1,
-    showColor: tier <= 2,
-    // req #145 (ThS Hương Lý): trước đây từ màn 10 icon nhóm bị TÔ XÁM nên trông
-    // "mờ mờ" khó chịu. Nay icon MẤT DẦN: từ màn 9 một tỉ lệ ô không còn icon,
-    // tỉ lệ tăng theo màn cho tới khi mất hẳn — ô nào còn icon thì vẫn rõ nét.
-    // Ô đã mất icon là ô "nhớ bằng đầu": ghép trúng được thưởng điểm cao hơn.
-    hideIcon: level < 9 ? 0 : Math.min(1, 0.30 + (level - 9) * 0.15),
-    tutorial: level <= 2,
-    autoHintMs: level <= 2 ? 7000 : (level <= 4 ? 12000 : 0),
-    starAt: [0.45, 0.75, 1].map(f => Math.round(f * (700 + (level - 1) * 220))),
-  };
-}
-
-/** Nhãn hiển thị của một mục tiêu. */
-export function goalLabel(goal) {
-  const t = GOAL_TYPES[goal.type];
-  return t ? t.label(goal) : '';
-}
-export function goalIcon(goal) { return (GOAL_TYPES[goal.type] || {}).icon || '🎯'; }
-
-/** Tiến độ hiện tại của 1 mục tiêu, dựa trên số liệu tích luỹ của màn. */
-export function goalProgress(goal, stat) {
-  switch (goal.type) {
-    case 'group':    return stat.byGroup[goal.group] || 0;
-    case 'twoGroup': return goal.groups.reduce((a, g) => a + (stat.byGroup[g] || 0), 0);
-    case 'rx':       return stat.rx;
-    case 'otc':      return stat.otc;
-    case 'special':  return stat.specials;
-    case 'score':    return stat.score;
-    case 'unlock':   return stat.unlocked;
-    default:         return 0;
-  }
-}
-export function goalsDone(goals, stat) {
-  return goals.every(g => goalProgress(g, stat) >= g.need);
-}
-
-/** req #145 — Ô này có bị giấu icon nhóm không?
- * Quyết định bằng hàm băm từ cell.id nên MỘT ô luôn cho cùng kết quả suốt màn
- * (vẽ lại bao nhiêu lần cũng không nhấp nháy), nhưng các ô khác nhau thì khác
- * nhau → icon "rụng" rải rác chứ không mất đồng loạt.
+/**
+ * @param {object[]} kho kho thuốc từ taoKho() hoặc buildGroups()
+ * @param {(d:object)=>number} trongSo thuốc nào nên gặp nhiều hơn (hay nhầm, chưa thuộc)
+ * @param {(d:object)=>number} doNho thuốc nhớ tốt tới đâu: cao thì tắt gợi ý trước
  */
-export function iconHidden(cfg, cell) {
-  const p = cfg?.hideIcon || 0;
-  if (p <= 0 || !cell) return false;
-  if (p >= 1) return true;
-  let h = 2166136261;
-  const s = String(cell.id);
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-  return (h % 1000) / 1000 < p;
+export function levelConfig(level, kho, trongSo, doNho = () => 0) {
+  const pool = nhomCuaMan(level, kho, Math.min(kho.length, soNhom(level))).map((g) => chonThuoc(thuocGon(g, soThuoc(level)), soThuoc(level), trongSo));
+  const thu = pool.map((g) => [...g.drugs].sort((a, b) => doNho(b) - doNho(a))), hang = [];
+  for (let i = 0; i < soThuoc(level); i++) for (const ds of thu) if (ds[i]) hang.push(ds[i].id || ds[i].ten);
+  const trang = new Set(hang.slice(0, Math.round(hang.length * tatGoiY(level))));
+  const thach = level % 7 === 0, moves = (level <= 2 ? 16 : pool.length > 4 ? 24 : 22) + (thach ? 2 : 0);
+  const can = (k) => Math.round(moves * MOI_LUOT[Math.max(3, pool.length)] * k);
+  const goals = thach ? [0, 1].map((i) => ({ group: pool[i].name, need: can(0.76) })) : [{ group: pool[0].name, need: can(1) }];
+  return { level, pool, goals, moves, trang, thach };
 }
-
-/** Mô tả ngắn chế độ hiển thị của màn (hiện trên bảng nhiệm vụ). */
-export function tierNote(cfg) {
-  const pct = Math.round((cfg.hideIcon || 0) * 100);
-  if (pct >= 100) return 'Đã mất hết icon gợi ý — ghép đúng được thưởng gấp rưỡi!';
-  if (pct > 0) return `Khoảng ${pct}% hộp đã mất icon gợi ý — ghép trúng hộp đó được thưởng thêm.`;
-  if (cfg.tier === 1) return 'Có màu và ký hiệu nhóm hỗ trợ.';
-  return 'Đã bỏ ký hiệu nhóm — nhìn màu và nhớ tên thuốc.';
-}
+export const conLai = (goal, byGroup) => Math.max(0, goal.need - (byGroup[goal.group] || 0));
+/** Sao theo số lượt còn dư. */
+export const saoCua = (con, tong) => (con >= tong * 0.3 ? 3 : con >= tong * 0.12 ? 2 : 1);
+export const goalsDone = (goals, byGroup) => goals.every((g) => !conLai(g, byGroup));
 
 // ================== LƯỚI ==================
 // Kích thước lưới thay đổi theo màn hình (điện thoại dùng lưới nhỏ hơn để mỗi
@@ -230,31 +109,6 @@ export function newBoard(pool) {
   return b;
 }
 
-/**
- * Rải "tủ kiểm soát đặc biệt" — ô khoá 2 lớp. Người chơi không kéo được ô này;
- * phải ghép bộ 3 CHỨA nó để bóc từng lớp. Đặt rải rác, tránh sát nhau để không
- * bịt đường đi.
- */
-export function placeLocks(board, count) {
-  const spots = [];
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) spots.push([r, c]);
-  for (let i = spots.length - 1; i > 0; i--) { const j = rnd(i + 1); [spots[i], spots[j]] = [spots[j], spots[i]]; }
-  let placed = 0;
-  for (const [r, c] of spots) {
-    if (placed >= count) break;
-    if (!board[r][c] || board[r][c].lock) continue;
-    // không đặt cạnh ô khoá khác
-    const near = [[0,1],[0,-1],[1,0],[-1,0]].some(([dr,dc]) => {
-      const rr = r+dr, cc = c+dc;
-      return rr>=0 && cc>=0 && rr<ROWS && cc<COLS && board[rr][cc] && board[rr][cc].lock;
-    });
-    if (near) continue;
-    board[r][c].lock = 1;
-    placed++;
-  }
-  return placed;
-}
-
 /** Tập ô nằm trong match ≥3 (theo NHÓM). Trả Set khoá "r,c". */
 export function findMatches(board) {
   const hit = new Set();
@@ -291,9 +145,7 @@ function swapCells(b, r1, c1, r2, c2) {
 
 /** Hoán đổi thử — true nếu tạo được match. Luôn trả lưới về trạng thái cũ. */
 export function wouldMatch(board, r1, c1, r2, c2) {
-  // tủ kiểm soát đặc biệt đang khoá thì không kéo đi đâu được
-  if ((board[r1][c1] && board[r1][c1].lock) || (board[r2][c2] && board[r2][c2].lock)) return false;
-  // đổi chỗ dính vật phẩm đặc biệt luôn hợp lệ (kích hoạt hiệu ứng của nó)
+  // đổi chỗ dính viên nổ luôn hợp lệ
   if ((board[r1][c1] && board[r1][c1].sp) || (board[r2][c2] && board[r2][c2].sp)) return true;
   swapCells(board, r1, c1, r2, c2);
   const ok = findMatches(board).size > 0;
@@ -319,13 +171,7 @@ export function findHint(board) {
   return null;
 }
 
-// =====================================================================
-// VẬT PHẨM ĐẶC BIỆT (theo lối Candy Crush, chuyển thể sang chủ đề nhà thuốc)
-//   'row'     — Vỉ nổ ngang : ghép 4 theo hàng  → quét sạch cả HÀNG
-//   'col'     — Vỉ nổ dọc   : ghép 4 theo cột   → quét sạch cả CỘT
-//   'bomb'    — Hộp cấp cứu : ghép hình L/T     → nổ vùng 3×3 quanh nó
-//   'rainbow' — Tủ thuốc vàng: ghép 5 thẳng      → xoá TOÀN BỘ thuốc cùng nhóm
-// =====================================================================
+// ---------- viên nổ: ghép từ bốn viên trở lên thì được một viên, nổ vùng 3×3 quanh nó ----------
 
 /** Các đoạn ≥3 ô liên tiếp cùng nhóm. Trả [{cells:[[r,c]…], dir:'h'|'v', len, group}]. */
 export function findRuns(board) {
@@ -357,29 +203,15 @@ export function findRuns(board) {
 
 const keyOf = (r, c) => r + ',' + c;
 
-/** Mở rộng danh sách ô bị xoá qua hiệu ứng của các vật phẩm đặc biệt (có đệ quy). */
+/** Thêm các ô bị viên nổ cuốn theo (nổ dây chuyền). */
 export function expandSpecials(board, seed) {
-  const out = new Set(seed);
-  const queue = [...seed];
-  const fired = new Set();
+  const out = new Set(seed), queue = [...seed], fired = new Set();
   while (queue.length) {
-    const k = queue.pop();
-    const [r, c] = k.split(',').map(Number);
-    const cell = board[r][c];
-    if (!cell || !cell.sp || fired.has(k)) continue;
+    const k = queue.pop(), [r, c] = k.split(',').map(Number);
+    if (!board[r][c] || !board[r][c].sp || fired.has(k)) continue;
     fired.add(k);
-    const add = (rr, cc) => {
-      if (rr < 0 || cc < 0 || rr >= ROWS || cc >= COLS || !board[rr][cc]) return;
-      const kk = keyOf(rr, cc);
-      if (!out.has(kk)) { out.add(kk); queue.push(kk); }
-      else if (board[rr][cc].sp && !fired.has(kk)) queue.push(kk);
-    };
-    if (cell.sp === 'row') for (let cc = 0; cc < COLS; cc++) add(r, cc);
-    else if (cell.sp === 'col') for (let rr = 0; rr < ROWS; rr++) add(rr, c);
-    else if (cell.sp === 'bomb') for (let rr = r - 1; rr <= r + 1; rr++) for (let cc = c - 1; cc <= c + 1; cc++) add(rr, cc);
-    else if (cell.sp === 'rainbow') {
-      for (let rr = 0; rr < ROWS; rr++) for (let cc = 0; cc < COLS; cc++)
-        if (board[rr][cc] && board[rr][cc].group === cell.group) add(rr, cc);
+    for (let rr = Math.max(0, r - 1); rr <= Math.min(ROWS - 1, r + 1); rr++) for (let cc = Math.max(0, c - 1); cc <= Math.min(COLS - 1, c + 1); cc++) {
+      if (board[rr][cc]) { out.add(keyOf(rr, cc)); queue.push(keyOf(rr, cc)); }
     }
   }
   return out;
@@ -415,7 +247,7 @@ export function planMatches(board, swapAt) {
     const [r, c] = k.split(',').map(Number);
     const cell = board[r][c]; if (!cell) continue;
     taken.add(k);
-    creates.push({ r, c, sp: 'bomb', group: cell.group, hex: cell.hex, tag: cell.tag, drug: cell.drug });
+    creates.push({ r, c, sp: 'no', group: cell.group, hex: cell.hex, tag: cell.tag, drug: cell.drug });
   }
   for (const run of runs) {
     const cross = run.cells.some(([r, c]) => taken.has(keyOf(r, c)) && crosses.includes(keyOf(r, c)));
@@ -425,20 +257,14 @@ export function planMatches(board, swapAt) {
     const k = keyOf(spot[0], spot[1]); if (taken.has(k)) continue;
     const cell = board[spot[0]][spot[1]]; if (!cell) continue;
     taken.add(k);
-    creates.push({ r: spot[0], c: spot[1], group: cell.group, hex: cell.hex, tag: cell.tag, drug: cell.drug,
-      sp: run.len >= 5 ? 'rainbow' : (run.dir === 'h' ? 'row' : 'col') });
+    creates.push({ r: spot[0], c: spot[1], group: cell.group, hex: cell.hex, tag: cell.tag, drug: cell.drug, sp: 'no' });
   }
   const clear = expandSpecials(board, base);
   return { clear, creates, runs };
 }
 
-/** Kích hoạt trực tiếp 1 vật phẩm đặc biệt (khi người chơi đổi chỗ nó với ô thường). */
-export function triggerSpecial(board, r, c, otherGroup) {
-  const cell = board[r][c];
-  if (!cell || !cell.sp) return null;
-  if (cell.sp === 'rainbow' && otherGroup) cell.group = otherGroup; // cầu vồng ăn theo nhóm ô kia
-  return expandSpecials(board, new Set([keyOf(r, c)]));
-}
+/** Người chơi kéo thẳng một viên nổ. */
+export function triggerSpecial(board, r, c) { return board[r][c] && board[r][c].sp ? expandSpecials(board, new Set([keyOf(r, c)])) : null; }
 
 /** Đặt các vật phẩm đặc biệt vừa tạo lên bàn (gọi SAU khi đã xoá). */
 export function placeSpecials(board, creates) {
@@ -448,36 +274,14 @@ export function placeSpecials(board, creates) {
   }
 }
 
-export const SPECIAL_INFO = {
-  row:     { icon: '↔', name: 'Vỉ nổ ngang',  desc: 'Quét sạch cả hàng' },
-  col:     { icon: '↕', name: 'Vỉ nổ dọc',    desc: 'Quét sạch cả cột' },
-  bomb:    { icon: '✚', name: 'Hộp cấp cứu',  desc: 'Nổ vùng 3×3' },
-  rainbow: { icon: '★', name: 'Tủ thuốc vàng', desc: 'Xoá toàn bộ thuốc cùng nhóm' },
-};
-
-/** Xoá các ô trúng (đặt null). Trả thống kê theo nhóm + danh sách thuốc đã ăn. */
-export function clearMatches(board, hits, pool) {
-  const byGroup = {}; const drugs = [];
-  let rx = 0, otc = 0, unlocked = 0, cracked = 0, count = 0;
+/** Lấy các ô trúng khỏi bàn. Trả số viên theo nhóm và danh sách thuốc đã lấy. */
+export function clearMatches(board, hits) {
+  const byGroup = {}, drugs = [];
   for (const key of hits) {
-    const [r, c] = key.split(',').map(Number);
-    const cell = board[r][c];
-    if (!cell) continue;
-    if (cell.lock) {
-      // bóc 1 lớp tủ khoá; đổi sang thuốc khác để không match lại vô hạn
-      cell.lock--;
-      cracked++;
-      if (cell.lock <= 0) { delete cell.lock; unlocked++; }
-      if (pool) { const nc = randCell(pool); cell.group = nc.group; cell.hex = nc.hex; cell.tag = nc.tag; cell.drug = nc.drug; }
-      continue;
-    }
-    byGroup[cell.group] = (byGroup[cell.group] || 0) + 1;
-    if ((cell.drug.keDon || '').startsWith('ETC')) rx++; else otc++;
-    drugs.push(cell.drug);
-    board[r][c] = null;
-    count++;
+    const [r, c] = key.split(',').map(Number), cell = board[r][c]; if (!cell) continue;
+    byGroup[cell.group] = (byGroup[cell.group] || 0) + 1; drugs.push(cell.drug); board[r][c] = null;
   }
-  return { byGroup, drugs, count, rx, otc, unlocked, cracked };
+  return { byGroup, drugs, count: drugs.length };
 }
 
 /** Số vòng combo tối đa cho 1 nước đi — quá dài thì mất kiểm soát, không vui. */
@@ -548,25 +352,7 @@ export function settleNoMatch(board, pool) {
 
 /** Trộn lại toàn bộ ô hiện có cho tới khi hết match sẵn & còn nước đi. */
 export function shuffleBoard(board, pool) {
-  // ô khoá đứng yên (là "tủ" gắn vào bàn), chỉ trộn các ô thường
-  const fixed = [];
-  const flat = [];
-  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    if (board[r][c] && board[r][c].lock) fixed.push([r, c, board[r][c]]);
-    else flat.push(board[r][c]);
-  }
-  if (fixed.length) {
-    for (let g = 0; g < 40; g++) {
-      for (let i = flat.length - 1; i > 0; i--) { const j = rnd(i + 1); [flat[i], flat[j]] = [flat[j], flat[i]]; }
-      let k = 0;
-      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-        const f = fixed.find(([fr, fc]) => fr === r && fc === c);
-        board[r][c] = f ? f[2] : flat[k++];
-      }
-      if (findMatches(board).size === 0 && hasValidMove(board)) return true;
-    }
-    return true;
-  }
+  const flat = board.flat();
   for (let g = 0; g < 40; g++) {
     for (let i = flat.length - 1; i > 0; i--) { const j = rnd(i + 1); [flat[i], flat[j]] = [flat[j], flat[i]]; }
     let k = 0;
@@ -579,38 +365,23 @@ export function shuffleBoard(board, pool) {
   return true;
 }
 
-/** Mẹo dược sĩ sau mỗi lần ăn: nêu các thuốc vừa ăn cùng nhóm. */
-export function tipFor(groupName, drugs) {
-  const list = drugs.filter(d => d);
-  const names = [...new Set(list.map(d => shortName(d)))].slice(0, 3);
-  let tip = names.length >= 2
-    ? `${names.join(', ')} đều thuộc nhóm ${groupName}.`
-    : `${groupName}: ${(COLORS[groupName] || {}).desc || ''}`;
-  // Đính chính chuyên môn: Paracetamol nằm chung BÀI với NSAID trong giáo trình,
-  // nhưng KHÔNG phải NSAID (không chống viêm đáng kể) — nói rõ để tránh hiểu nhầm.
-  if (list.some(d => /paracetamol/i.test(d.hoatChat || d.ten))) {
-    tip += ' Lưu ý: Paracetamol giảm đau – hạ sốt, gần như không chống viêm nên không xếp là NSAID thực thụ.';
-  }
-  return tip;
-}
-
-export function groupDesc(name) { return (COLORS[name] || {}).desc || ''; }
-
 /**
- * Phản hồi SỬA SAI khi người chơi ghép nhầm hai thuốc khác nhóm.
- * Đây là giá trị học cốt lõi: nói rõ thuốc nào thuộc nhóm nào ngay lúc sai —
- * "retrieval practice + corrective feedback" hiệu quả hơn nhiều so với chỉ báo lỗi.
+ * Người chơi tưởng thuốc vừa kéo cùng nhóm với hai hộp nào? Chỉ kết luận khi thuốc đó rơi đúng vào chỗ nối với
+ * một cặp cùng nhóm khác nhóm nó; kéo thử vu vơ thì không tính là nhầm.
+ * @returns {{thuoc:object, nhom:string, voi:string, cap:object[]}|null}
  */
-export function wrongTip(cellA, cellB) {
-  if (!cellA || !cellB) return 'Cặp đó chưa tạo được bộ 3 cùng nhóm — thử cặp khác nhé.';
-  if (cellA.group === cellB.group) {
-    return `${shortName(cellA.drug)} và ${shortName(cellB.drug)} cùng nhóm ${cellA.group}, `
-         + 'nhưng đổi chỗ này chưa xếp đủ 3 hộp thành hàng.';
-  }
-  return `${shortName(cellA.drug)} thuộc nhóm ${cellA.group}, còn `
-       + `${shortName(cellB.drug)} thuộc nhóm ${cellB.group} — khác nhóm nên không ăn được.`;
+export function nghiNham(board, a, b) {
+  const NOI = [[[0, -1], [0, -2]], [[0, 1], [0, 2]], [[0, -1], [0, 1]], [[-1, 0], [-2, 0]], [[1, 0], [2, 0]], [[-1, 0], [1, 0]]];
+  const thu = (cell, toi, tu) => {
+    const o = (dr, dc) => { const r = toi.r + dr, c = toi.c + dc; return r === tu.r && c === tu.c ? null : (board[r] || [])[c]; };
+    for (const [u, v] of NOI) {
+      const x = o(u[0], u[1]), y = o(v[0], v[1]);
+      if (cell && x && y && x.group === y.group && x.group !== cell.group) return { thuoc: cell.drug, nhom: cell.group, voi: x.group, cap: [x.drug, y.drug] };
+    }
+    return null;
+  };
+  return thu(board[a.r][a.c], b, a) || thu(board[b.r][b.c], a, b);
 }
 
-/** Lời khen tăng dần theo chuỗi combo (thuật ngữ nghề, không bịa chuyên môn). */
-export const PRAISE = ['Đúng nhóm!', 'Chuẩn phác đồ!', 'Dược sĩ giỏi!', 'Xuất sắc!'];
-export function praiseFor(chain) { return PRAISE[Math.min(chain - 1, PRAISE.length - 1)]; }
+export const PRAISE = ['Đúng nhóm!', 'Tuyệt!', 'Xuất sắc!'];
+export const praiseFor = (chain) => PRAISE[Math.min(chain, PRAISE.length) - 1];

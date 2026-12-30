@@ -1,0 +1,54 @@
+/* Màu trang theo dịp lễ. Dấu data-mua trên <html> do lib/le-hoi.mjs gắn trước lần vẽ đầu; hết dịp hoặc bấm tắt thì gỡ, trang về màu gốc.
+   Áo Giáng sinh: thanh đầu trang đỏ rượu, trời hoàng hôn đỏ mận, nền tối ngả mận. Nút vàng giữ nguyên ở nền tối;
+   nền sáng nút chính thành đỏ thắm nên màu báo lỗi chuyển sang cam nâu cho khỏi lẫn. */
+@media screen {
+  html[data-mua='noel'] body > header {
+    --background: 351 66% 19%;
+    --foreground: 24 60% 97%;
+    --card: 351 55% 23%;
+    --card-foreground: 24 60% 97%;
+    --muted-foreground: 14 50% 86%;
+    --border: 351 45% 33%;
+    --primary: 43 96% 56%;
+    --primary-foreground: 351 60% 13%;
+    --ring: 43 96% 56%;
+    color: hsl(var(--foreground));
+    background: linear-gradient(90deg, #54101d, #7a1626 55%, #5d1120) !important;
+    border-color: #8a2434 !important;
+  }
+  html[data-mua='noel'] [class*='index-module'][class*='__hero'] {
+    background: linear-gradient(180deg, #3a0f2b 0%, #6d1c3b 32%, #a93748 58%, #dd7257 82%, #f7ba86 100%) !important;
+  }
+  html[data-mua='noel'].dark {
+    --background: 345 42% 10%;
+    --card: 347 34% 15%;
+    --popover: 347 34% 15%;
+    --secondary: 347 28% 21%;
+    --muted: 347 28% 21%;
+    --muted-foreground: 12 24% 74%;
+    --border: 347 26% 27%;
+    --input: 347 26% 29%;
+    --destructive: 24 90% 40%;
+  }
+  html[data-mua='noel']:not(.dark) {
+    --primary: 352 72% 37%;
+    --accent: 352 72% 37%;
+    --ring: 352 72% 37%;
+    --destructive: 28 100% 27%;
+    --background: 20 60% 98.5%;
+  }
+  html[data-mua='noel'] .trang-cu,
+  html[data-mua='noel'] main:has(> .trang-cu) ~ div {
+    --bg: #1c0a13;
+    --card: #33141f;
+    --border: #5e2a39;
+    --text-soft: #d3b3b4;
+  }
+  html[data-mua='noel'] .trang-cu .top {
+    background: rgba(44, 13, 26, 0.88) !important;
+  }
+  html[data-mua='noel'] [class*='index-module'][class*='__nutPhu'],
+  html[data-mua='noel'] [class*='index-module'][class*='__hud'] > * {
+    background: rgba(58, 8, 28, 0.62);
+  }
+}

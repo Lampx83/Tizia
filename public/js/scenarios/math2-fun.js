@@ -2,7 +2,7 @@
 // math2-fun.js — LOGIC ONLY (data trong DB).
 // ============================================================
 // Chủ đề Toán lớp 2 lưu ở content_datasets collection 'math2-topics'
-// (seed từ _data/math2-fun.js). Trang math-fun.html gọi loadMath2Topics().
+// (seed từ _data/math2-fun.js). Trang /math-fun gọi loadMath2Topics().
 // ============================================================
 
 let _cache = null;

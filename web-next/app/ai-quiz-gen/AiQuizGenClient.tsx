@@ -18,7 +18,7 @@ type GenResponse = {
   detail?: string;
 };
 
-// Bám đúng option của trang gốc ai-quiz-gen.html
+// Bám đúng option của trang gốc /ai-quiz-gen
 const GRADES = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 const SUBJECTS = [
   { value: 'Toán', label: '📐 Toán' },
@@ -150,8 +150,8 @@ export default function AiQuizGenClient() {
         node: (
           <>
             ✓ Đăng thành công!{' '}
-            <a href="/ugc/index.html" className="text-primary underline">
-              Xem trong marketplace →
+            <a href="/ugc" className="text-primary underline">
+              Xem trong kho bài →
             </a>
           </>
         ),
@@ -182,7 +182,7 @@ export default function AiQuizGenClient() {
         });
         return;
       }
-      window.location.href = `/live-quiz/host.html?pin=${d.pin}`;
+      window.location.href = `/live-quiz/host?pin=${d.pin}`;
     } catch (e) {
       setPubMsg({ kind: 'err', node: (e as Error).message });
     }
@@ -208,19 +208,19 @@ export default function AiQuizGenClient() {
     <div className="w-full space-y-4">
       <div className="flex items-center gap-3.5">
         <a
-          href="/ugc/index.html"
+          href="/ugc"
           className="rounded-[18px] border border-border bg-white/10 px-3.5 py-1.5 text-sm font-semibold"
         >
-          ← Marketplace
+          ← Kho bài
         </a>
-        <h1 className="text-lg font-semibold">🤖 AI Quiz Generator</h1>
+        <h1 className="text-lg font-semibold">Tạo câu hỏi trắc nghiệm bằng AI</h1>
       </div>
 
       {/* Panel sinh quest */}
       <Card>
         <CardContent className="p-5">
           <h3 className="mb-2.5 text-sm uppercase tracking-wide text-muted-foreground">
-            🪄 Sinh quest tự động
+            Bộ câu hỏi mới
           </h3>
 
           <label className={labelCls}>Chủ đề (rõ ràng càng tốt)</label>
@@ -234,7 +234,7 @@ export default function AiQuizGenClient() {
           <div className="grid grid-cols-3 gap-2.5">
             <div>
               <label className={labelCls}>Lớp</label>
-              <select className={selectCls} value={grade} onChange={(e) => setGrade(e.target.value)}>
+              <select aria-label="Lớp" className={selectCls} value={grade} onChange={(e) => setGrade(e.target.value)}>
                 <option value="">— Tất cả —</option>
                 {GRADES.map((g) => (
                   <option key={g} value={g}>
@@ -246,6 +246,7 @@ export default function AiQuizGenClient() {
             <div>
               <label className={labelCls}>Môn</label>
               <select
+                aria-label="Môn"
                 className={selectCls}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
@@ -262,6 +263,8 @@ export default function AiQuizGenClient() {
               <label className={labelCls}>Số câu (3-15)</label>
               <Input
                 type="number"
+                inputMode="numeric"
+                aria-label="Số câu"
                 min={3}
                 max={15}
                 value={count}
@@ -274,6 +277,7 @@ export default function AiQuizGenClient() {
             <div>
               <label className={labelCls}>Độ khó</label>
               <select
+                aria-label="Độ khó"
                 className={selectCls}
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value)}
@@ -286,6 +290,7 @@ export default function AiQuizGenClient() {
             <div>
               <label className={labelCls}>Ngôn ngữ</label>
               <select
+                aria-label="Ngôn ngữ"
                 className={selectCls}
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
@@ -308,7 +313,7 @@ export default function AiQuizGenClient() {
                 AI đang suy nghĩ…
               </>
             ) : (
-              '🪄 Sinh quest bằng AI'
+              'Tạo câu hỏi'
             )}
           </Button>
 
@@ -321,7 +326,7 @@ export default function AiQuizGenClient() {
         <Card>
           <CardContent className="p-5">
             <h3 className="mb-2.5 text-sm uppercase tracking-wide text-muted-foreground">
-              👀 Xem trước
+              Xem trước
             </h3>
             <Input
               maxLength={100}
@@ -369,13 +374,13 @@ export default function AiQuizGenClient() {
                 className="bg-gradient-to-br from-[#34d399] to-[#10b981] font-extrabold text-[#052e16] hover:opacity-90"
                 onClick={publish}
               >
-                📢 Đăng vào Marketplace
+                Đăng lên kho bài
               </Button>
               <Button
                 className="bg-gradient-to-br from-[#fbbf24] to-[#f97316] font-extrabold text-[#1e293b] hover:opacity-90"
                 onClick={openLive}
               >
-                🎤 Mở Live Quiz
+                Mở Live Quiz
               </Button>
             </div>
 
@@ -385,7 +390,7 @@ export default function AiQuizGenClient() {
       )}
 
       <p className="text-xs text-muted-foreground">
-        Cần đăng nhập để sinh và đăng quest.{' '}
+        Cần đăng nhập để tạo và đăng câu hỏi.{' '}
         <Link href="/login" className="text-primary hover:underline">
           Đăng nhập →
         </Link>

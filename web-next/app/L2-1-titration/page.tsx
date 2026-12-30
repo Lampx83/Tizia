@@ -4,12 +4,18 @@ import { useEffect, useRef } from 'react';
 
 // Scoped styles copied verbatim from the original inline <style> block.
 const STYLE = `
+  /* Phòng 3D chiếm trọn màn hình */
+  body > header { display: none; }
+  body > main { padding: 0; }
+  body > canvas { position: fixed; inset: 0; }
   html, body { margin: 0; height: 100%; overflow: hidden;
     background: linear-gradient(180deg, #e8efe9 0%, #c9d5cc 100%);
-    font-family: system-ui, sans-serif; touch-action: none; color: #1f2937; }
+    font-family: TiziaIcon,system-ui, sans-serif; touch-action: none; color: #1f2937; }
   canvas { display: block; touch-action: none; }
   a { color: inherit; }
 
+  /* chữ trên thẻ nền sáng: không để màu chữ của giao diện tối lọt vào */
+  #topbar, #recipe, #panel, #drip-control .reset, #result-card { color: #1f2937; }
   #topbar {
     position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
     z-index: 10; display: flex; gap: 10px; align-items: center;
@@ -142,6 +148,38 @@ const STYLE = `
   #result-card button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 14px; }
   #result-card .again { background: rgba(0,0,0,0.06); }
   #result-card .home { background: linear-gradient(135deg, #6366f1, #4338ca); color: white; }
+
+  /* ===== Điện thoại: cảnh 3D ở giữa, bảng dài thu gọn (chạm để mở), nút thao tác to ở đáy ===== */
+  @media (max-width: 720px), (max-height: 500px) and (max-width: 1000px) {
+    a.back { top: 8px; left: 8px; width: 44px; height: 44px; padding: 0; font-size: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    a.back::before { content: '←'; font-size: 20px; }
+    #topbar { top: 8px; left: 58px; right: 8px; transform: none; height: 44px; box-sizing: border-box; padding: 0 12px; gap: 8px; white-space: nowrap; overflow: hidden; font-size: 14px; font-weight: 600; }
+    #topbar .lvl-pill { display: none; }
+    #result-card { max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; max-width: calc(100vw - 24px); }
+    #recipe::before, #panel h3, #ph-label { display: none; }
+    #recipe { top: auto; bottom: calc(132px + env(safe-area-inset-bottom, 0px)); left: 8px; width: min(320px, calc(100vw - 16px)); z-index: 12; font-size: 14px; }
+    #recipe:not(.mo) { width: auto; }
+    #recipe:not(.mo) #recipe-body { display: none; }
+    #recipe.mo #recipe-body { max-height: calc(100dvh - 330px); overflow-y: auto; }
+    #recipe-head { padding: 11px 14px; cursor: pointer; }
+    #recipe-body [style] { font-size: 13.5px !important; }
+    #panel { top: 60px; left: 8px; right: 8px; width: auto; padding: 8px 12px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+    #ph-display { font-size: 30px; margin: 0; line-height: 1; }
+    #ph-display::before { content: 'pH '; font-size: 14px; color: #64748b; }
+    #volume-display { margin: 0; font-size: 14px; text-align: right; grid-column: 2; grid-row: 1; }
+    #curve-canvas { grid-column: 1 / -1; height: 84px; margin: 6px 0; }
+    #endpoint-indicator { grid-column: 1 / -1; margin: 0; padding: 5px 8px; font-size: 13px; }
+    #drip-control { left: 8px; right: 8px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+    #drip-control button { min-height: 48px; padding: 6px 8px; font-size: 14px; }
+    #drip-control .drip-btn { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  }
+  @media (max-height: 500px) and (max-width: 1000px) {
+    #panel { left: auto; width: 260px; top: 60px; }
+    #recipe { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+    #recipe.mo #recipe-body { max-height: 130px; }
+    #drip-control { grid-template-columns: repeat(4, 1fr); right: 284px; }
+    #drip-control button { font-size: 12.5px; }
+  }
 `;
 
 // Body markup copied verbatim from the original <body>; every id/class kept so
@@ -239,6 +277,14 @@ export default function L2Titration() {
     // Guard against React StrictMode double-invoke duplicating the engine.
     if (mounted.current) return;
     mounted.current = true;
+
+    // OrbitControls của three.js nhập bằng tên trần "three" nên phải có importmap trước khi nạp.
+    if (!document.querySelector('script[type="importmap"]')) {
+      const im = document.createElement('script');
+      im.type = 'importmap';
+      im.textContent = JSON.stringify({ imports: { three: '/vendor/three-0.160/build/three.module.js', 'three/addons/': '/vendor/three-0.160/examples/jsm/' } });
+      document.head.appendChild(im);
+    }
 
     // The original script is an ES module (uses `import`); load it as such.
     const script = document.createElement('script');

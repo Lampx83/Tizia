@@ -18,6 +18,10 @@
 import { db } from '../../db.js';
 import { requireAuth } from '../identity/auth.js';
 import * as scoreup from '../../integrations/scoreup.js';
+import {
+  BANK_DOMAINS, PREFIX, flattenScenario, gradeAnswer, parseQuestionId, parseSubjectId,
+  pickQuestion, publicQuestion, subjectGroup, subjectId,
+} from './bank.js';
 
 // Auto-seed prerequisites khi DB còn trống. Heuristic: trong cùng (competency,
 // domain), skill ở vị trí i có prereq là skill ở vị trí i-1 (theo id order =
@@ -92,12 +96,12 @@ const _upsertQuestionIrtStmt = db.prepare(`
  *   - b_new = b + β * (p_correct - correct), β = 0.05 (câu sai nhiều → b cao hơn)
  * Với p_correct = 1 / (1 + exp(-(θ - b))) — IRT logistic 1PL.
  */
-export async function updateIrt({ user_id, question_id, subject_id = '', correct }) {
+export async function updateIrt({ user_id, question_id, subject_id = '', correct, b0 = 0 }) {
   if (!user_id || !question_id) return;
   const cur = await _getThetaStmt.get(user_id, subject_id || '');
   const theta = cur?.theta ?? 0;
   const qIrt = await _getQuestionIrtStmt.get(question_id);
-  const b = qIrt?.b ?? 0;
+  const b = qIrt?.b ?? b0;   // b0: độ khó ban đầu suy từ độ khó của bài, dùng khi câu chưa ai làm
   const p = 1 / (1 + Math.exp(-(theta - b)));
   const newTheta = Math.max(-3, Math.min(3, theta + 0.2 * ((correct ? 1 : 0) - p)));
   const newB     = Math.max(-3, Math.min(3, b     + 0.05 * (p - (correct ? 1 : 0))));
@@ -133,9 +137,9 @@ async function getNextRecommendedSkills(userId, limit = 5) {
       FROM skills s
       JOIN competencies c ON c.id = s.competency_id
      WHERE NOT EXISTS (SELECT 1 FROM user_skills us WHERE us.skill_id = s.id AND us.user_id = ?)
-       AND (? IS NULL OR s.domain IS NULL OR s.domain = ?)
-       AND (? IS NULL OR s.grade_min IS NULL OR s.grade_min <= ?)
-       AND (? IS NULL OR s.grade_max IS NULL OR s.grade_max >= ?)
+       AND (?::text IS NULL OR s.domain IS NULL OR s.domain = ?)
+       AND (?::bigint IS NULL OR s.grade_min IS NULL OR s.grade_min <= ?)
+       AND (?::bigint IS NULL OR s.grade_max IS NULL OR s.grade_max >= ?)
      ORDER BY
        CASE WHEN s.domain = ? THEN 0 ELSE 1 END,
        s.grade_min ASC, s.id ASC
@@ -149,6 +153,94 @@ async function getNextRecommendedSkills(userId, limit = 5) {
   }));
 }
 
+// ── Ngân hàng câu hỏi của Tizia (curriculum_content) ────
+const BANK_TTL_MS = 10 * 60_000;   // nội dung ít đổi; admin sửa bài thì tối đa 10 phút sau mới thấy ở đây
+const BANK_MAX = 40;               // số môn giữ trong bộ nhớ, đủ cho giờ cao điểm mà không phình RAM
+const _bank = new Map();           // subjectId → { at, pool }
+let _subjects = { at: 0, rows: null };
+
+async function subjectRows() {
+  if (_subjects.rows && Date.now() - _subjects.at < BANK_TTL_MS) return _subjects.rows;
+  const rows = await db.prepare(`
+    SELECT domain, grade, subject, COUNT(*) AS lessons
+      FROM curriculum_content
+     WHERE active = 1 AND kind = 'quiz'
+     GROUP BY domain, grade, subject
+  `).all();
+  _subjects = { at: Date.now(), rows };
+  return rows;
+}
+
+/** Môn luyện được của 1 trường (và khối lớp, nếu biết). */
+export async function listBankSubjects(domain, grade = null) {
+  if (!BANK_DOMAINS[domain]) return [];
+  const out = new Map();
+  for (const r of await subjectRows()) {
+    if (r.domain !== domain) continue;
+    const g = r.grade == null ? null : Number(r.grade);
+    if (grade && g && g !== grade) continue;
+    const [group, label] = subjectGroup(domain, r.subject);
+    const id = subjectId(domain, g, group);
+    const cur = out.get(id) || { id, name: label, grade: g, lessons: 0 };
+    cur.lessons += Number(r.lessons);
+    out.set(id, cur);
+  }
+  return [...out.values()].sort((a, b) => (a.grade || 0) - (b.grade || 0) || b.lessons - a.lessons || a.name.localeCompare(b.name, 'vi'));
+}
+
+async function loadPool(sid) {
+  const hit = _bank.get(sid);
+  if (hit && Date.now() - hit.at < BANK_TTL_MS) return hit.pool;
+  const { domain, grade, group } = parseSubjectId(sid);
+  const codes = (await subjectRows())
+    .filter((r) => r.domain === domain && subjectGroup(domain, r.subject)[0] === group).map((r) => r.subject);
+  const pool = [];
+  for (const code of new Set(codes)) {
+    const rows = await db.prepare(`
+      SELECT body FROM curriculum_content
+       WHERE active = 1 AND kind = 'quiz' AND domain = ? AND COALESCE(grade, 0) = ? AND COALESCE(subject, '') = ?
+    `).all(domain, grade || 0, code || '');
+    for (const r of rows) {
+      try { pool.push(...flattenScenario(JSON.parse(r.body))); } catch { /* 1 bài hỏng JSON không làm hỏng cả môn */ }
+    }
+  }
+  _bank.delete(sid);
+  _bank.set(sid, { at: Date.now(), pool });
+  if (_bank.size > BANK_MAX) _bank.delete(_bank.keys().next().value);
+  return pool;
+}
+
+async function nextFromBank({ userId, subjectId: sid, excludeIds }) {
+  if (!parseSubjectId(sid)) return { error: 'invalid_subject' };
+  const pool = await loadPool(sid);
+  if (!pool.length) return { error: 'no_questions' };
+  const thetaRow = await _getThetaStmt.get(userId, sid);
+  const theta = thetaRow?.theta ?? 0;
+  const irt = new Map((await db.prepare(`SELECT question_id, b FROM question_irt WHERE subject_id = ?`).all(sid)).map((r) => [r.question_id, r.b]));
+  const mastered = new Set((await db.prepare(
+    `SELECT DISTINCT question_external_id AS q FROM question_attempts WHERE user_id = ? AND subject_id = ? AND correct = 1`
+  ).all(userId, sid)).map((r) => r.q));
+  const hit = pickQuestion(pool, { theta, bOf: (id) => irt.get(id), exclude: new Set(excludeIds.map(String)), mastered });
+  return {
+    question: publicQuestion(hit.question), theta, expected_difficulty: hit.b,
+    n_attempts_total: thetaRow?.n_attempts || 0, mastered: mastered.size, pool_size: pool.length,
+  };
+}
+
+/** Chấm 1 câu thuộc ngân hàng Tizia. null = không tìm thấy, hoặc câu không thuộc môn đang học. */
+export async function gradeBankAnswer({ questionId, subjectId: sid, answer }) {
+  const parsed = parseQuestionId(questionId);
+  const subj = parseSubjectId(sid);
+  if (!parsed || !subj) return null;
+  const row = await db.prepare(
+    `SELECT body, domain, grade, subject FROM curriculum_content WHERE id = ? AND active = 1`
+  ).get(parsed.scenarioId);
+  if (!row || row.domain !== subj.domain || Number(row.grade || 0) !== (subj.grade || 0)
+    || subjectGroup(row.domain, row.subject)[0] !== subj.group) return null;
+  const g = gradeAnswer(JSON.parse(row.body), parsed, answer);
+  return g && { ...g, domain: subj.domain, scenarioId: parsed.scenarioId };
+}
+
 // ── Adaptive next-question ─────────────────────────────
 /**
  * Trả ra 1 câu hỏi tiếp theo phù hợp với θ user trong subject_id.
@@ -156,6 +248,7 @@ async function getNextRecommendedSkills(userId, limit = 5) {
  * Question chưa có IRT data → coi b = 0, sẽ được prioritized khi θ ~ 0.
  */
 async function nextAdaptiveQuestion({ userId, subjectId, excludeIds = [] }) {
+  if (String(subjectId).startsWith(PREFIX)) return nextFromBank({ userId, subjectId, excludeIds });
   if (!scoreup.isConfigured()) {
     return { error: 'scoreup_not_configured' };
   }
@@ -222,6 +315,16 @@ export function attachLearning(router) {
     });
   });
 
+  // Môn luyện được ở trường của người học. Chưa chọn trường → trả danh sách trường có câu hỏi để trang mời chọn.
+  router.get('/api/learning/subjects', requireAuth, async (req, res) => {
+    const domain = req.user.enrolled_domain || null;
+    const items = domain ? await listBankSubjects(domain, Number(req.user.grade) || null) : [];
+    res.json({
+      ok: true, domain, items,
+      choices: domain ? [] : Object.entries(BANK_DOMAINS).map(([id, name]) => ({ id, name })),
+    });
+  });
+
   // Adaptive next-question
   router.post('/api/quiz/adaptive-next', requireAuth, async (req, res) => {
     const subjectId = String(req.body?.subject_id || '');
@@ -229,7 +332,7 @@ export function attachLearning(router) {
     const result = await nextAdaptiveQuestion({
       userId: req.user.id, subjectId, excludeIds,
     });
-    if (result.error) return res.status(400).json(result);
+    if (result.error) return res.status(result.error === 'no_questions' ? 404 : 400).json(result);
     res.json({ ok: true, ...result });
   });
 

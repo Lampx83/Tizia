@@ -1,0 +1,57 @@
+.trang-cu,main:has(> .trang-cu) ~ div{
+    --teal:#2F6B5F; --teal-dk:#225C4E; --teal-lt:#3d8476; --white:#ffffff;
+    --cream:#FBF7E9; --khaki:#DAC9A6; --ink:#123; --led:#fff6d6;
+    --rx:#e05d5d; --otc:#3fae6a; --other:#c79a3a;
+  }
+  :where(.trang-cu) *{box-sizing:border-box}
+  .trang-cu{margin:0;height:100%;overflow:hidden;background:#0c1614;
+    font-family:TiziaIcon,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #stage{position:fixed;inset:0}
+  :where(.trang-cu) svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hidden{display:none!important}
+  /* HUD */
+  .hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:12px 16px;z-index:20;
+    background:linear-gradient(180deg,rgba(8,20,18,.55),rgba(8,20,18,0));pointer-events:none}
+  .hud .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;letter-spacing:.3px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .hud .brand small{font-weight:500;opacity:.8;font-size:12px;display:block;letter-spacing:.5px}
+  .hud .spacer{flex:1}
+  .hud .btn{pointer-events:auto}
+  .btn{cursor:pointer;border:none;border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;color:#fff;
+    background:var(--teal);box-shadow:0 6px 18px rgba(0,0,0,.3);transition:.15s;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .btn.light{background:#fff;color:var(--teal-dk)}
+  .btn.ghost{background:rgba(255,255,255,.14);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.25)}
+  /* Enter button (storefront) */
+  .enter-wrap{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:20;text-align:center}
+  .enter-wrap .hint{color:#eafff8;font-size:13px;margin-top:10px;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .enter-btn{cursor:pointer;border:none;border-radius:999px;padding:15px 30px;font-size:17px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,var(--teal-lt),var(--teal-dk));box-shadow:0 10px 30px rgba(0,0,0,.4);
+    letter-spacing:.4px;transition:.18s;animation:pulse 2.6s ease-in-out infinite}
+  .enter-btn:hover{transform:scale(1.05)}
+  @keyframes pulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.4)}50%{box-shadow:0 10px 40px rgba(78,180,164,.6)}}
+  /* interactive cabinet parts */
+  .shelf-hit{cursor:pointer}
+  .shelf-hit:hover .shelf-hl{opacity:.9}
+  .zone-tab{cursor:pointer}
+  /* info panel */
+  .panel{position:absolute;top:0;right:0;height:100%;width:min(380px,86vw);z-index:30;
+    background:linear-gradient(180deg,#12332c,#0e2621);color:#eafff8;box-shadow:-12px 0 40px rgba(0,0,0,.45);
+    transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+  .panel.open{transform:none}
+  .panel .ph{padding:18px 20px 14px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .panel .tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;color:#fff;margin-bottom:8px}
+  .panel h3{margin:2px 0 4px;font-size:19px}
+  .panel .zone{font-size:12.5px;opacity:.8}
+  .panel .pb{padding:14px 20px;overflow:auto;flex:1}
+  .panel .pb .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.6px;opacity:.65;margin:6px 0}
+  .panel ul{margin:6px 0 16px;padding-left:18px}
+  .panel li{margin:4px 0;font-size:14px}
+  .panel .note{font-size:13px;background:rgba(255,255,255,.06);border-left:3px solid var(--teal-lt);border-radius:8px;padding:10px 12px;margin:8px 0}
+  .panel .pf{padding:14px 20px;border-top:1px solid rgba(255,255,255,.12);display:flex;gap:8px}
+  .panel .x{position:absolute;top:12px;right:14px;cursor:pointer;color:#eafff8;background:rgba(255,255,255,.1);
+    border:none;border-radius:8px;width:32px;height:32px;font-size:18px}
+  .panel .x:hover{background:rgba(255,255,255,.2)}
+  .toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:25;background:rgba(8,20,18,.9);
+    color:#eafff8;padding:10px 18px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+  @media (max-width:640px){ .hud .brand small{display:none} .enter-btn{font-size:15px;padding:13px 24px} }

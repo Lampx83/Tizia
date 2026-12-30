@@ -7,7 +7,7 @@ export const metadata: Metadata = pageMeta({
   absoluteTitle: 'Tizia Dev — Hướng dẫn phát triển app cho Tizia',
   title: 'Tizia Dev',
   description:
-    'Tài liệu đầy đủ cho lập trình viên: đóng gói app SPA thành .zip (manifest.json + public/), cài vào Tizia, đọc danh tính người dùng, nối backend riêng qua proxy /api/apps, xử lý sự cố. Cùng một gói chạy được cả trên AI Portal.',
+    'Tài liệu cho lập trình viên: đóng gói ứng dụng web thành .zip, cài vào Tizia, đọc danh tính người dùng, nối backend riêng và xử lý sự cố.',
   path: '/dev',
   keywords: ['Tizia dev', 'portal app', 'phát triển app Tizia', 'manifest.json', 'AI Portal app'],
 });
@@ -484,7 +484,7 @@ export default function DevPage() {
         <Pre label="public/">{`<!doctype html>
 <html lang="vi">
 <head><meta charset="utf-8"><title>Hello Tizia</title></head>
-<body style="font-family:system-ui;padding:32px">
+<body style="font-family:TiziaIcon,system-ui;padding:32px">
   <h1>Xin chào 👋</h1>
   <p id="who">Đang đọc danh tính…</p>
   <script>

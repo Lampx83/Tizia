@@ -19,7 +19,7 @@ export const SITE_URL = (
 export const SITE_NAME = 'Tizia';
 export const SITE_TAGLINE = 'The Intelligent Zone for Interactive Academy';
 export const DEFAULT_DESCRIPTION =
-  'Tizia — vũ trụ giáo dục ảo do AI điều hành: trường Dược, CNTT, Kinh tế và phổ thông (GDPT 2018) với mô phỏng 2D · 3D · VR · Metaverse, gia sư AI và game hoá.';
+  'Trường học ảo 3D cho học sinh, sinh viên: vào thẳng phòng thí nghiệm, nhà thuốc, lớp học mô phỏng của trường Dược, CNTT, Kinh tế và phổ thông Lớp 1–12.';
 
 /** Ghép path tương đối thành URL tuyệt đối trên tizia.vn. */
 export function absoluteUrl(path = '/'): string {
@@ -52,7 +52,7 @@ type PageMetaInput = {
 export const DEFAULT_OG_IMAGE = '/opengraph-image';
 
 export function pageMeta({
-  title,
+  title: tenGoc,
   description,
   path,
   image = DEFAULT_OG_IMAGE,
@@ -60,6 +60,8 @@ export function pageMeta({
   absoluteTitle,
   keywords,
 }: PageMetaInput): Metadata {
+  // Biểu tượng cảm xúc ở đầu tiêu đề chiếm chỗ trên kết quả tìm kiếm, nên cắt đi.
+  const title = tenGoc.replace(/^[\p{Extended_Pictographic}\p{Regional_Indicator}\u200d\ufe0f\s]+/u, '');
   const url = absoluteUrl(path);
   const ogTitle = absoluteTitle || `${title} · ${SITE_NAME}`;
   return {

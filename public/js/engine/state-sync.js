@@ -100,8 +100,13 @@ function snapshotLocalWhitelist() {
  *
  * Sau khi merge, snapshot = state hiện tại để push delta về sau.
  */
+// tizia:space:done từng bị lưu thành mảng mã phòng ở vài trang → đưa về { mã: điểm }.
+const veDoiTuong = (v) => { try { const a = JSON.parse(v); return Array.isArray(a) ? JSON.stringify(Object.fromEntries(a.map((x) => [String(x), 1]))) : v; } catch { return v; } };
+const DONE = 'tizia:space:done';
+
 export async function hydrateFromServer() {
   if (_booted) return;
+  try { const v = localStorage.getItem(DONE); if (v?.startsWith('[')) localStorage.setItem(DONE, veDoiTuong(v)); } catch {}
   const uid = currentUid();
   if (uid == null) return;            // chưa biết user → bỏ qua, lần sau gọi lại
   _tabOwnerUid = uid;
@@ -117,7 +122,7 @@ export async function hydrateFromServer() {
 
   for (const [k, entry] of Object.entries(remote)) {
     if (!isWhitelisted(k)) continue;       // server có key không trong whitelist (cũ?) → skip
-    const remoteVal = entry?.value ?? '';
+    const remoteVal = k === DONE ? veDoiTuong(entry?.value ?? '') : entry?.value ?? '';
     const localVal = (() => {
       try { return localStorage.getItem(k); } catch { return null; }
     })();

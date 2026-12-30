@@ -24,7 +24,7 @@ export default async function FamilyPage() {
 
   return (
     <div className="w-full space-y-4 py-2">
-      <PageHeader icon="👨‍👩‍👧" title="Gia đình" description="Liên kết tài khoản của con (học sinh) với tài khoản của bạn để chia sẻ gói học." />
+      <PageHeader icon="👨‍👩‍👧" title="Gia đình" description="Liên kết phụ huynh và con. Con đồng ý thì phụ huynh mới xem được kết quả học." />
 
       <FamilyClient initial={res.data} />
     </div>

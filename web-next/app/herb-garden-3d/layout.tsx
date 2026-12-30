@@ -5,7 +5,7 @@ import { pageMeta } from '@/lib/seo';
 // Layout bọc ngoài giữ phần SEO (title, description, canonical, thẻ chia sẻ).
 export const metadata: Metadata = pageMeta({
   title: 'Vườn dược liệu 3D — Nhận diện cây thuốc Việt Nam',
-  description: 'Dạo vườn dược liệu 3D: quan sát cây thuốc Việt Nam, tra bộ phận dùng, công dụng và nhóm hoạt chất ngay trong không gian ba chiều.',
+  description: 'Vườn 28 cây thuốc trồng theo điều kiện sống, đúng tỉ lệ kích thước. Bấm vào cây để phóng to, xoay xem từ ngọn tới rễ, đọc tên khoa học, họ và bộ phận dùng.',
   path: '/herb-garden-3d',
 });
 

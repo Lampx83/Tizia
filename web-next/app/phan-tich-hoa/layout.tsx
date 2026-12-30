@@ -1,0 +1,14 @@
+import type { Metadata } from 'next';
+import { pageMeta } from '@/lib/seo';
+
+export const metadata: Metadata = pageMeta({
+  title: 'Phân tích hoa 3D — thực hành Thực vật dược',
+  description:
+    'Bàn mổ hoa 3D cho sinh viên Dược: tách từng vòng hoa, bổ dọc, cắt ngang bầu, viết hoa thức, chọn hoa đồ và định họ cho 28 loài cây.',
+  path: '/phan-tich-hoa',
+  keywords: ['phân tích hoa', 'thực vật dược', 'hoa thức', 'hoa đồ', 'thực hành thực vật', 'mô hình hoa 3D', 'định họ thực vật', 'cây thuốc'],
+});
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return children;
+}

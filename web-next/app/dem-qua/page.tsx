@@ -7,7 +7,7 @@ import DemQuaClient from './dem-qua-client';
 export const metadata: Metadata = pageMeta({
   title: '🍎 Đếm Quả Trên Cây',
   description:
-    'Bé tap đúng số quả táo cô yêu cầu. Game đếm số đơn giản cho 3-5 tuổi.',
+    'Trò chơi đếm số cho bé 3–5 tuổi: chạm đúng số quả táo trên cây theo lời cô, tập đếm và nhận biết số lượng ngay trên trình duyệt.',
   path: '/dem-qua',
 });
 

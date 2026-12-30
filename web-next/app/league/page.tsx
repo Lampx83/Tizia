@@ -54,7 +54,8 @@ export default async function League() {
   if (res.status === 401 || !res.data?.ok) {
     return (
       <div className="py-16 text-center text-muted-foreground">
-        <p>Hãy đăng nhập để xem league.</p>
+        <h1 className="mb-2 text-xl font-semibold text-foreground">League tuần</h1>
+        <p>Bảng xếp hạng theo tuần của học sinh Tizia. Đăng nhập để xem hạng của bạn.</p>
         <Link href="/login" className="mt-2 inline-block font-medium text-primary hover:underline">
           Đăng nhập →
         </Link>

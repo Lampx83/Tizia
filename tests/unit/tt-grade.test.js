@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gradeMission } from '../../server/tt-grade.js';
+import { gradeMission, repeatOrder } from '../../server/tt-grade.js';
 
 const run = (o) => ({ hintsOff: true, errors: 0, asks: 0, tier: 0, ...o });
 
@@ -18,4 +18,13 @@ test('bậc 2: 2 lượt tự chủ', () => {
 test('bậc 3: thêm 2 lượt tự chủ ở mức Khó trở lên', () => {
   assert.equal(gradeMission([run({ tier: 3 }), run({ tier: 4 })]).level, 3);
   assert.equal(gradeMission([run({ tier: 3 }), run({ tier: 1 })]).level, 2);
+});
+test('nhiệm vụ 1: gửi lại đơn cũ không phải một lượt mới', () => {
+  const chay = (...b) => b.reduce((p, [from, step, m = 1]) => repeatOrder(p, { m, from, step }), false);
+  assert.equal(chay(['supplier', 'order'], ['order', 'done']), false);                    // lượt thật
+  assert.equal(chay(['order', 'done'], ['done', 'order'], ['order', 'done']), true);      // gửi lại đơn cũ
+  assert.equal(chay(['done', 'order'], ['order', 'done'], ['done', 'dutru'], ['dutru', 'checking']), false);   // luyện lại từ đầu
+  assert.equal(chay(['done', 'order'], ['order', 'dutru']), false);                       // bỏ dở rồi làm lại từ đầu
+  assert.equal(chay(['done', 'order'], ['order', 'done'], ['dutru', 'checking'], ['supplier', 'order'], ['order', 'done']), false);   // nhật ký thiếu dòng luyện lại
+  assert.equal(chay(['done', 'order'], ['done', 'deliver', 2]), true);                    // bước của nhiệm vụ khác không ảnh hưởng
 });

@@ -1,0 +1,40 @@
+.trang-cu, main:has(> .trang-cu) ~ div {
+    --bg:#0b1020; --bg-2:#101733; --card:#151c3a;
+    --border:#2a3563; --text:#e6e9f5; --text-soft:#9aa3c7;
+    --accent:#fbbf24; --good:#34d399; --bad:#fb7185; --purple:#a78bfa;
+  }
+  :where(.trang-cu) * { box-sizing:border-box; }
+  .trang-cu { margin:0; font-family:'Inter','Be Vietnam Pro',sans-serif; color:var(--text); background:var(--bg);  }
+  :where(.trang-cu) a { color:inherit; }
+  .top { position:sticky; top:0; z-index:20; backdrop-filter:blur(12px);
+    background:rgba(11,16,32,.7); border-bottom:1px solid var(--border);
+    padding:12px 18px; display:flex; align-items:center; gap:14px; }
+  .back { text-decoration:none; padding:7px 14px; border-radius:18px;
+    background:rgba(255,255,255,.08); border:1px solid var(--border);
+    font-size:13px; font-weight:600; color:inherit; }
+  .top h1 { margin:0; font-size:18px; }
+  .top .actions { margin-left:auto; }
+  .top .actions a { text-decoration:none; padding:8px 14px; border-radius:12px;
+    background:linear-gradient(135deg, var(--accent), #f97316);
+    color:#1e293b; font-size:13px; font-weight:700; }
+
+  .wrap { max-width:780px; margin:0 auto; padding:20px 18px 80px; }
+
+  .stats {
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;
+    margin-bottom:20px;
+  }
+  .stat-card { background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:12px; text-align:center; }
+  .stat-card .v { font-size:22px; font-weight:800; color:var(--accent); }
+  .stat-card .l { font-size:11px; color:var(--text-soft); letter-spacing:.6px; text-transform:uppercase; }
+
+  .quest-list { display:flex; flex-direction:column; gap:10px; }
+  .quest-row { background:var(--card); border:1px solid var(--border); border-radius:12px;
+    padding:14px 16px; display:flex; gap:14px; align-items:center; }
+  .quest-row .info { flex:1; min-width:0; }
+  .quest-row .nm { font-weight:700; font-size:14px; margin-bottom:4px; }
+  .quest-row .meta { font-size:11.5px; color:var(--text-soft); }
+  .quest-row .stats-mini { display:flex; gap:10px; font-size:12px; }
+  .quest-row .stats-mini b { color:var(--accent); }
+  .empty { text-align:center; padding:60px 20px; color:var(--text-soft); }

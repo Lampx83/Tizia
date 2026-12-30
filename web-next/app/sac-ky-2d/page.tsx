@@ -17,6 +17,9 @@ const STYLE = `
     --err: #ef4444;
     --warn: #fbbf24;
   }
+  /* trang này có thanh riêng, thanh chung đè lên mất đường quay lại */
+  body > header { display: none; }
+  body > main { padding: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; color: white; overflow: hidden; }
   body {
@@ -127,7 +130,11 @@ const STYLE = `
     .topbar a { font-size: 11px; }
     .step-pill { font-size: 10px; padding: 3px 8px; }
     .stat { font-size: 11px; }
-    .panel { padding: 8px 12px; bottom: 12px; }
+    .panel { left: 0; right: 0; margin: 0 auto; transform: none; width: max-content; padding: 8px 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .tutorial { bottom: auto; top: 50px; width: calc(100vw - 16px); padding: 8px 12px; }
+    .tutorial .tut-body { font-size: 13px; }
+    .tutorial .tut-hint { font-size: 12px; }
+    #hint-text { display: none; }
     .panel button { padding: 11px 16px; min-height: 44px; font-size: 12px; }
     .panel .hint { font-size: 11px; }
     .modal-card { padding: 20px 22px; }
@@ -145,7 +152,7 @@ const SKELETON = `
   <span class="stat">⏱️ <b id="timer">0s</b></span>
   <span class="stat">🎯 <b id="score">0</b></span>
   <span class="spacer"></span>
-  <span class="stat" style="opacity:0.7" id="hint-text">Click vào 1 lọ mẫu để bắt đầu chấm</span>
+  <span class="stat" style="opacity:0.7" id="hint-text">Chạm vào 1 lọ mẫu để bắt đầu chấm</span>
 </div>
 
 <canvas id="canvas"></canvas>
@@ -155,7 +162,7 @@ const SKELETON = `
     <span class="tut-num" id="tut-num">2</span>
     <span class="tut-title" id="tut-title">Chấm mẫu lên đường gốc</span>
   </div>
-  <div class="tut-body" id="tut-body">Click 1 lọ mẫu (A/B/C) để hút bằng mao quản, sau đó click lên đĩa TLC để chấm.</div>
+  <div class="tut-body" id="tut-body">Chạm 1 lọ mẫu (A/B/C) để hút bằng mao quản, sau đó chạm lên đĩa TLC để chấm.</div>
   <div class="tut-hint" id="tut-hint">💡 Mỗi mẫu chỉ chấm 1 lần. Hoàn thành cả 3 mẫu để tiếp tục.</div>
 </div>
 

@@ -83,12 +83,12 @@ export function pickTarget() {
         border-radius:8px;background:rgba(124,58,237,.14);box-shadow:0 0 0 9999px rgba(15,23,42,.28);
         transition:all .06s linear}
       .ptk-tag{position:fixed;z-index:2147483002;pointer-events:none;max-width:340px;
-        background:#7c3aed;color:#fff;font:700 12px/1.35 system-ui,sans-serif;
+        background:#7c3aed;color:#fff;font:700 12px/1.35 TiziaIcon,system-ui,sans-serif;
         padding:5px 9px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
       .ptk-tag i{display:block;font-style:normal;font-weight:600;opacity:.85;font-size:11px}
       .ptk-bar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483003;
         background:#111827;color:#e5e7eb;border:1px solid #374151;border-radius:12px;
-        padding:9px 14px;font:600 13px system-ui,sans-serif;display:flex;gap:12px;align-items:center;
+        padding:9px 14px;font:600 13px TiziaIcon,system-ui,sans-serif;display:flex;gap:12px;align-items:center;
         box-shadow:0 10px 30px rgba(0,0,0,.45)}
       .ptk-bar b{color:#c4b5fd}
       .ptk-bar button{cursor:pointer;font:inherit;font-size:12px;color:#e5e7eb;background:#374151;

@@ -25,7 +25,8 @@ export default async function SrsPage() {
   if (statsRes.status === 401) {
     return (
       <div className="py-16 text-center text-muted-foreground">
-        <p>Hãy đăng nhập.</p>
+        <h1 className="mb-2 text-xl font-semibold text-foreground">Thẻ ghi nhớ</h1>
+        <p>Ôn lại đúng lúc sắp quên. Đăng nhập để mở bộ thẻ của bạn.</p>
         <Link href="/login" className="mt-2 inline-block font-medium text-primary hover:underline">
           Đăng nhập →
         </Link>

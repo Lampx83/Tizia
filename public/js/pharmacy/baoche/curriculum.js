@@ -1,6 +1,6 @@
 // ============================================================
 // Chế độ GIÁO TRÌNH cho Phòng Bào chế — chạy TRONG scene của
-// compounding-lab.html (tái dùng phòng/ánh sáng/đồ hoạ đẹp sẵn có).
+// /compounding-lab (tái dùng phòng/ánh sáng/đồ hoạ đẹp sẵn có).
 // Kích hoạt khi ?src=baoche. Tự chèn DOM (id prefix bc-), tự đặt trạm 3D
 // (buildApparatus từ stations.js) lên bàn, chạy step engine + 2 trục sư phạm.
 // Dữ liệu: /api/content/baoche-lessons (schema v2).

@@ -45,17 +45,19 @@ function calcCostMicros(provider, model, pt, ct) {
 const insertUsageStmt = db.prepare(`
   INSERT INTO ai_token_usage (
     user_id, provider, model, endpoint,
-    prompt_tokens, completion_tokens, cost_usd_micros, duration_ms, status, created_at
+    prompt_tokens, completion_tokens, cost_usd_micros, duration_ms, status, created_at,
+    prompt_version, fallback
   ) VALUES (
     @user_id, @provider, @model, @endpoint,
-    @prompt_tokens, @completion_tokens, @cost_usd_micros, @duration_ms, @status, @created_at
+    @prompt_tokens, @completion_tokens, @cost_usd_micros, @duration_ms, @status, @created_at,
+    @prompt_version, @fallback
   )
 `);
 
 export async function logAiUsage({
   user_id, provider, model, endpoint,
   prompt_tokens = 0, completion_tokens = 0,
-  duration_ms = null, status = 'ok',
+  duration_ms = null, status = 'ok', prompt_version = null, fallback = null,
 }) {
   await insertUsageStmt.run({
     user_id:   user_id ? Number(user_id) : null,
@@ -68,6 +70,8 @@ export async function logAiUsage({
     duration_ms:       duration_ms == null ? null : Math.max(0, Math.floor(duration_ms)),
     status,
     created_at: Date.now(),
+    prompt_version: prompt_version ? String(prompt_version).slice(0, 40) : null,
+    fallback: fallback == null ? null : fallback ? 1 : 0,
   });
 }
 
@@ -110,10 +114,10 @@ export async function checkAiQuota({ user_id, user_plan, user_role }) {
   if (user_id) {
     const dayCap = dailyAiQuotaForUser({ plan: user_plan, role: user_role });
     if (dayCap <= 0) {
-      return { allowed: false, reason: 'plan_no_ai', retry_after: 60, upgrade_url: '/pricing.html' };
+      return { allowed: false, reason: 'plan_no_ai', retry_after: 60, upgrade_url: '/pricing' };
     }
     if (userU.req >= dayCap) {
-      return { allowed: false, reason: `user_day_cap (${dayCap}/ngày, gói ${user_plan})`, retry_after: 3600, upgrade_url: '/pricing.html' };
+      return { allowed: false, reason: `user_day_cap (${dayCap}/ngày, gói ${user_plan})`, retry_after: 3600, upgrade_url: '/pricing' };
     }
     if (userU.tokens >= QUOTA.perUserTokensHour * 4) {  // 4× hour cap ≈ day token cap (sanity)
       return { allowed: false, reason: 'user_token_day_cap', retry_after: 3600 };
@@ -195,7 +199,7 @@ export function aiQuotaGate(endpoint) {
 
 // Gọi sau khi handler hoàn tất để log token thật. Nếu LLM không trả token count,
 // có thể truyền 0 — vẫn ghi request count để rate limit hoạt động.
-export async function recordAiCall(req, { provider = 'vllm', model = '-', prompt_tokens = 0, completion_tokens = 0, status = 'ok' } = {}) {
+export async function recordAiCall(req, { provider = 'vllm', model = '-', prompt_tokens = 0, completion_tokens = 0, status = 'ok', prompt_version = null, fallback = null } = {}) {
   const ctx = req._aiContext;
   if (!ctx) return;  // không qua aiQuotaGate → silent skip
   await logAiUsage({
@@ -203,7 +207,7 @@ export async function recordAiCall(req, { provider = 'vllm', model = '-', prompt
     provider, model, endpoint: ctx.endpoint,
     prompt_tokens, completion_tokens,
     duration_ms: Date.now() - ctx.started_at,
-    status,
+    status, prompt_version, fallback,
   });
 }
 

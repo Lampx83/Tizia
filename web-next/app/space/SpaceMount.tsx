@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { speak, stopSpeaking } from '@/lib/tts';
 
 // Client mount cho trang Next /space. Dựng đúng khung DOM (#wrap, #toast,
 // #modal) mà logic vanilla của public/space.html cần, kèm toàn bộ CSS gốc
@@ -9,8 +10,28 @@ import { useEffect } from 'react';
 // dựng banner/rooms/skills/quiz, mở modal phòng với các widget thực hành
 // (canvas/audio/SRS), grant kỹ năng — GIỮ NGUYÊN hành vi + text tiếng Việt gốc.
 export default function SpaceMount() {
+  // Góp ý SV 15/12 ("không nghe được tiếng" ở bảng Đo HA & đường huyết): bảng chữ của phòng không có âm thanh nào.
+  // Nút 🔊 đọc to nội dung bảng đang mở; đóng bảng thì dừng đọc.
+  const [reading, setReading] = useState(false);
   useEffect(() => {
-    document.getElementById('wrap')!.textContent = 'Đang tải…';
+    const m = document.getElementById('modal');
+    if (!m) return;
+    const ob = new MutationObserver(() => {
+      if (!m.classList.contains('show')) { stopSpeaking(); setReading(false); }
+    });
+    ob.observe(m, { attributes: true, attributeFilter: ['class'] });
+    return () => { ob.disconnect(); stopSpeaking(); };
+  }, []);
+  const toggleRead = () => {
+    if (reading) { stopSpeaking(); setReading(false); return; }
+    const text = (document.getElementById('m-title')?.textContent || '') + '. ' + (document.getElementById('m-body')?.innerText || '');
+    // iPhone/iPad chỉ cho Web Speech phát khi lệnh nằm trong chính cú chạm; speak() còn chờ hỏi máy chủ nên
+    // phát một câu rỗng ngay tại đây để "mở khoá" trước.
+    try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {}
+    setReading(true);
+    speak(text, { onend: () => setReading(false) });
+  };
+  useEffect(() => {
     const s = document.createElement('script');
     s.type = 'module';
     // ?ts đảm bảo re-execute khi client-navigate lại vào trang.
@@ -23,9 +44,11 @@ export default function SpaceMount() {
 
   return (
     <div className="space-root">
-      <div className="wrap" id="wrap">
-        Đang tải…
-      </div>
+      <script
+        type="importmap"
+        dangerouslySetInnerHTML={{ __html: '{"imports":{"three":"/vendor/three-0.160/build/three.module.js","three/addons/":"/vendor/three-0.160/examples/jsm/"}}' }}
+      />
+      <div className="wrap" id="wrap" />
       <div id="toast" />
       <div className="modal" id="modal">
         <div className="modal-card">
@@ -34,6 +57,9 @@ export default function SpaceMount() {
               📌
             </span>
             <h3 id="m-title">…</h3>
+            <button className="modal-x modal-say" type="button" onClick={toggleRead} aria-label={reading ? 'Dừng đọc' : 'Đọc to nội dung'} title={reading ? 'Dừng đọc' : 'Đọc to nội dung'}>
+              {reading ? '⏹' : '🔊'}
+            </button>
             <button className="modal-x" id="m-x">
               ✕
             </button>
@@ -47,7 +73,38 @@ export default function SpaceMount() {
       <style>{`
   .space-root { --bg-1:#0f172a; --bg-2:#1e293b; --bg-3:#312e81; --card:hsl(var(--foreground) / .06); --border:hsl(var(--foreground) / .12); color:hsl(var(--foreground)); }
   .space-root, .space-root * { box-sizing: border-box; }
-  .space-root .wrap { max-width:1100px; margin:0 auto; padding:18px 0 70px; }
+  .space-root .wrap { position:relative; height:calc(100dvh - 57px); margin:-1.5rem calc(50% - 50vw); width:100vw; overflow:hidden; background:hsl(var(--foreground) / .05); }
+  .space-root .r3 { position:absolute; inset:0; touch-action:pan-y; user-select:none; -webkit-user-select:none; opacity:0; transition:opacity .45s; }
+  .space-root .r3-ready, .space-root .r3-ds { opacity:1; }
+  .space-root .r3-keo { cursor:grab; }
+  .space-root .r3-cv { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .space-root .r3-lop { position:absolute; inset:0; overflow:hidden; transition:opacity .2s; }
+  .space-root .r3-an { opacity:0; pointer-events:none; }
+  .space-root .r3-nut { position:absolute; left:0; top:0; display:block; padding:0; border:0; background:none; cursor:pointer; border-radius:14px; -webkit-tap-highlight-color:transparent; }
+  .space-root .r3-nut:focus-visible { outline:3px solid #ffc93c; outline-offset:2px; }
+  .space-root .r3-nut span { position:absolute; left:50%; bottom:auto; top:100%; transform:translate(-50%,-14px); max-width:min(190px,118%); width:max-content; padding:5px 12px; border-radius:999px; background:#fff; color:#13263a; font-size:13.5px; font-weight:700; line-height:1.25; text-align:center; box-shadow:0 3px 10px rgba(10,25,45,.22); pointer-events:none; }
+  @media (hover:hover) { .space-root .r3-nut:hover span { background:var(--accent); color:#0e1b2a; } }
+  .space-root .r3-dau { position:absolute; left:14px; top:14px; display:flex; gap:8px; align-items:flex-start; z-index:4; }
+  .space-root .r3-ve, .space-root .r3-doi summary { height:44px; border-radius:22px; background:#fff; color:#13263a; box-shadow:0 3px 12px rgba(10,25,45,.2); display:flex; align-items:center; }
+  .space-root .r3-ve { width:44px; justify-content:center; text-decoration:none; font-size:19px; font-weight:700; }
+  .space-root .r3-doi summary { padding:0 16px; cursor:pointer; list-style:none; gap:8px; }
+  .space-root .r3-doi summary::-webkit-details-marker { display:none; }
+  .space-root .r3-doi summary::after { content:''; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-2px) rotate(45deg); opacity:.55; }
+  .space-root .r3-doi h1 { margin:0; font-size:16px; font-weight:750; display:flex; gap:8px; align-items:center; }
+  .space-root .r3-doi i { font-style:normal; }
+  .space-root .r3-doi nav { margin-top:8px; padding:8px; width:max-content; max-width:calc(100vw - 90px); max-height:min(70dvh,560px); overflow:auto; border-radius:18px; background:#fff; color:#13263a; box-shadow:0 12px 34px rgba(10,25,45,.28); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px; }
+  .space-root .r3-doi nav a { display:flex; gap:9px; align-items:center; min-height:42px; padding:6px 12px; border-radius:12px; color:inherit; text-decoration:none; font-size:14px; font-weight:600; }
+  .space-root .r3-doi nav a:hover, .space-root .r3-doi nav a[aria-current] { background:#e9f1f6; }
+  .space-root .r3-ds { position:relative; inset:auto; height:100%; overflow:auto; padding:74px 16px 30px; display:grid; gap:8px; align-content:start; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+  .space-root .r3-muc { display:flex; gap:10px; align-items:center; min-height:48px; padding:8px 14px; border-radius:12px; background:var(--card); border:1px solid var(--border); color:inherit; text-decoration:none; font-size:15px; font-weight:600; text-align:left; cursor:pointer; }
+  .space-root .r3-muc i { font-style:normal; font-size:20px; }
+  .space-root .so-tay { display:grid; gap:4px; }
+  .space-root .so-tay button { display:flex; gap:12px; align-items:center; min-height:46px; padding:8px 12px; border:0; border-radius:12px; background:transparent; color:inherit; font:inherit; font-size:15.5px; text-align:left; cursor:pointer; }
+  .space-root .so-tay button:hover { background:hsl(var(--foreground) / .08); }
+  .space-root .so-tay i { font-style:normal; font-size:20px; width:26px; text-align:center; }
+  .space-root .doc { margin-top:16px; }
+  .space-root .doc > summary { cursor:pointer; padding:10px 14px; border-radius:12px; border:1px solid var(--border); font-weight:650; font-size:14px; }
+  @media (max-width:640px) { .space-root .r3-nut span { font-size:12.5px; padding:4px 10px; } .space-root .r3-doi nav { grid-template-columns:1fr; } .space-root .r3-doi h1 { font-size:15px; } }
   .space-root .back { color:hsl(var(--foreground)); text-decoration:none; opacity:.85; font-size:14px; background:hsl(var(--foreground) / .08); padding:8px 13px; border-radius:10px; }
   .space-root .back:hover { opacity:1; background:hsl(var(--foreground) / .15); }
   .space-root .banner { position:relative; overflow:hidden; border-radius:20px; padding:26px 28px; margin-bottom:22px; border:1px solid var(--border); }
@@ -80,10 +137,10 @@ export default function SpaceMount() {
   .space-root .q { margin:0 0 14px; }
   .space-root .q .qt { font-weight:700; margin-bottom:8px; font-size:14.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .space-root .q .qb { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; line-height:1.5; white-space:nowrap; }
-  .space-root .q .qb.lapse { background:rgba(251,113,133,.18); color:#e11d48; border:1px solid rgba(251,113,133,.4); }
-  .space-root .q .qb.due   { background:rgba(34,197,94,.18);  color:#16a34a; border:1px solid rgba(34,197,94,.4); }
-  .space-root .q .qb.new   { background:rgba(56,189,248,.18); color:#0284c7; border:1px solid rgba(56,189,248,.4); }
-  .space-root .q .qb.review-early { background:rgba(167,139,250,.18); color:#7c3aed; border:1px solid rgba(167,139,250,.4); }
+  .space-root .q .qb.lapse { background:rgba(251,113,133,.18); color:color-mix(in srgb, #e11d48 60%, hsl(var(--foreground))); border:1px solid rgba(251,113,133,.4); }
+  .space-root .q .qb.due   { background:rgba(34,197,94,.18);  color:color-mix(in srgb, #16a34a 60%, hsl(var(--foreground))); border:1px solid rgba(34,197,94,.4); }
+  .space-root .q .qb.new   { background:rgba(56,189,248,.18); color:color-mix(in srgb, #0284c7 60%, hsl(var(--foreground))); border:1px solid rgba(56,189,248,.4); }
+  .space-root .q .qb.review-early { background:rgba(167,139,250,.18); color:color-mix(in srgb, #7c3aed 60%, hsl(var(--foreground))); border:1px solid rgba(167,139,250,.4); }
   .space-root .q .opt { display:block; width:100%; text-align:left; background:hsl(var(--foreground) / .05); border:1px solid var(--border); color:hsl(var(--foreground)); padding:9px 13px; border-radius:10px; margin:6px 0; cursor:pointer; font-family:inherit; font-size:13.5px; transition:background .12s; }
   .space-root .q .opt:hover { background:hsl(var(--foreground) / .12); }
   .space-root .q .opt.correct { background:rgba(16,185,129,.35); border-color:#10b981; }
@@ -97,7 +154,7 @@ export default function SpaceMount() {
   .space-root #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
   .space-root .modal { position:fixed; inset:0; background:rgba(8,11,22,.66); backdrop-filter:blur(3px); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
   .space-root .modal.show { display:flex; }
-  .space-root .modal-card { background:linear-gradient(180deg,#1b2438,#141c2e); border:1px solid var(--border); border-radius:18px; width:100%; max-width:640px; max-height:86vh; display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,.5); animation:space-pop .18s ease; }
+  .space-root .modal-card { background:hsl(var(--popover)); color:hsl(var(--popover-foreground)); border:1px solid var(--border); border-radius:18px; width:100%; max-width:640px; max-height:86vh; display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,.5); animation:space-pop .18s ease; }
   @keyframes space-pop { from{transform:scale(.96);opacity:0} to{transform:scale(1);opacity:1} }
   .space-root .modal-head { display:flex; align-items:center; gap:12px; padding:18px 20px 14px; border-bottom:1px solid var(--border); }
   .space-root .modal-head .mh-ic { font-size:30px; }
@@ -105,7 +162,7 @@ export default function SpaceMount() {
   .space-root .modal-x { background:hsl(var(--foreground) / .08); border:none; color:hsl(var(--foreground)); width:34px; height:34px; border-radius:9px; font-size:16px; cursor:pointer; }
   .space-root .modal-x:hover { background:hsl(var(--foreground) / .18); }
   .space-root .modal-body { padding:18px 20px 22px; overflow:auto; line-height:1.6; }
-  .space-root .modal-body h4 { margin:18px 0 8px; font-size:15px; color:var(--accent); }
+  .space-root .modal-body h4 { margin:18px 0 8px; font-size:15px; color:color-mix(in srgb, var(--accent) 55%, hsl(var(--foreground))); }
   .space-root .modal-body h4:first-child { margin-top:0; }
   .space-root .modal-body p { margin:0 0 10px; opacity:.92; font-size:14px; }
   .space-root .modal-body ul, .space-root .modal-body ol { margin:0 0 12px; padding-left:20px; }
@@ -119,7 +176,7 @@ export default function SpaceMount() {
   .space-root .mb-card .more::before { content:'👆 Bấm xem thêm'; }
   .space-root .mb-card.flipped { background: linear-gradient(135deg, rgba(99,102,241,.18), rgba(34,197,94,.12)); border-color: #22c55e; }
   .space-root .mb-card.flipped .ci { transform: scale(1.3) rotate(-8deg); }
-  .space-root .mb-card.flipped .more::before { content:'✓ Đã ghi nhớ — bấm lại để gập'; color:#86efac; }
+  .space-root .mb-card.flipped .more::before { content:'✓ Đã ghi nhớ — bấm lại để gập'; color:hsl(var(--success)); }
   .space-root .mb-card.flipped::after { content:'⭐'; position:absolute; top:6px; right:8px; font-size:14px; animation: space-cardStar .5s cubic-bezier(.2,.9,.3,1.6); }
   @keyframes space-cardStar { 0%{transform:scale(0) rotate(0)} 60%{transform:scale(1.3) rotate(20deg)} 100%{transform:scale(1) rotate(0)} }
   .space-root .timeline { list-style:none; padding:0; margin:4px 0 8px; }

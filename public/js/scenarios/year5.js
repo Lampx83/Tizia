@@ -2,7 +2,7 @@
 // year5.js — LOGIC ONLY (data trong DB).
 // ============================================================
 // Đề OSCE tốt nghiệp (L57_OSCE_EXAM) lưu ở content_datasets collection
-// 'osce-exam' (1 doc, seed từ _data/year5.js). Trang GC07-osce-championship.html
+// 'osce-exam' (1 doc, seed từ _data/year5.js). Trang /GC07-osce-championship
 // gọi loadOsceExam().
 // ============================================================
 

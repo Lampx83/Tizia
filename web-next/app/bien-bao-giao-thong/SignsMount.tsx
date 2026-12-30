@@ -59,20 +59,20 @@ export default function SignsMount() {
           --bbgt-border: rgba(255,255,255,.12);
           --bbgt-red: #dc2626; --bbgt-yellow: #fbbf24; --bbgt-green: #10b981;
           display: flex; flex-direction: column; align-items: center; gap: 18px;
-          color: var(--bbgt-text);
+          color: var(--bbgt-text); width: 100%; min-width: 0;
         }
         .bbgt * { box-sizing: border-box; }
 
         .bbgt .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
         .bbgt .toolbar button {
           font-family: inherit; background: var(--bbgt-card); color: var(--bbgt-text);
-          border: 1px solid var(--bbgt-border); padding: 8px 16px; border-radius: 9px;
+          border: 1px solid var(--bbgt-border); padding: 8px 16px; min-height: 44px; border-radius: 9px;
           font-size: 13px; cursor: pointer;
         }
         .bbgt .toolbar button.active { background: var(--bbgt-red); border-color: var(--bbgt-red); font-weight: 700; }
 
         .bbgt .signs-grid {
-          display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+          display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
           gap: 14px; max-width: 1080px; width: 100%;
         }
         .bbgt .sign-card {

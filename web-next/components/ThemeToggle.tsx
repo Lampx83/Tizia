@@ -64,7 +64,7 @@ export default function ThemeToggle() {
         onClick={() => setOpen((o) => !o)}
         title={`Giao diện: ${current.label}`}
         aria-label={`Đổi giao diện — đang: ${current.label}`}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground/5 text-base transition-colors hover:bg-foreground/10"
+        className="flex h-11 w-11 items-center md:h-9 md:w-9 justify-center rounded-full bg-foreground/5 text-base transition-colors hover:bg-foreground/10"
       >
         {/* Trước khi đọc localStorage xong thì hiển thị icon trung tính để tránh
             nhảy icon (hydration). */}
@@ -79,7 +79,7 @@ export default function ThemeToggle() {
                 key={o.mode}
                 type="button"
                 onClick={() => choose(o.mode)}
-                className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left transition-colors hover:bg-foreground/5 ${
+                className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-foreground/5 ${
                   o.mode === mode ? 'font-semibold text-primary' : ''
                 }`}
               >

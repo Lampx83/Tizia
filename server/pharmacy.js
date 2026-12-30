@@ -4,6 +4,8 @@ import express from 'express';
 import { llmGenerate, llmGenerateStream, openaiGenerate, openaiGenerateStream, isOpenAIConfigured } from './ai.js';
 import { SCENARIOS } from '../public/js/pharmacy/scenarios.js';
 import { computeScore } from '../public/js/pharmacy/score.js';
+import { HE_PHAN_MUC, MOT_LAN_HOI, chaoTamBiet, chiChao, conSoGoc, daNoiMotLan, daSuaHoSo, docMotLan, docSoat, dungCoDinh, gachMuc, hoiMoDau, layHoSo, laySo, phanMucHoi, soatLuotHoi, systemBenhNhan } from './pharmacy-prompts.js';
+import { EMPATHY_RE, REASON_RE, REASSURE_RE, updateMoodState } from './pharmacy-mood.js';
 
 const sessions = new Map();
 
@@ -19,6 +21,10 @@ function createSession(moduleId) {
   sessions.set(id, s);
   return s;
 }
+
+// Phiên CHẠY THỬ prompt của giảng viên: bản nháp gắn riêng theo phiên, không nằm trong s nên không lộ ra client.
+const NHAP = new WeakMap();
+export function taoPhienThu(moduleId, nhap) { const s = createSession(moduleId); NHAP.set(s, nhap || {}); return s; }
 
 function getSession(id) { return sessions.get(id); }
 function saveSession(s) { sessions.set(s.id, s); }
@@ -36,15 +42,44 @@ _sweep.unref?.();
 
 // Build conversation prompt for the LLM. Matches the OpenAI persona pattern used in
 // upstream src/lib/llm/openai.ts but uses a single prompt string (wrapped as one user message) for our local model.
-function buildPrompt(persona, history, userMessage) {
+// daSua: hồ sơ do giảng viên viết lại có quy tắc cần nhớ cả buổi (đã trấn an chưa, đã hỏi đủ chưa) nên gửi trọn hội thoại.
+function buildPrompt(history, userMessage, daSua = false, soat = '') {
   const lines = [];
-  for (const m of history.slice(-12)) {
+  for (const m of daSua ? history.slice(0, -1).slice(-80) : history.slice(-12)) {
     if (m.role === 'user') lines.push(`Dược sĩ: ${m.content}`);
     else if (m.role === 'npc') lines.push(`NPC: ${m.content}`);
   }
   lines.push(`Dược sĩ: ${userMessage}`);
+  if (soat) lines.push(`\n(Ghi chú riêng cho người đóng vai ở lượt này, phải làm theo, không đọc ra:\n${soat})\n`);
   lines.push(`NPC:`);
   return lines.join('\n');
+}
+
+/** Hồ sơ do giảng viên viết thường có điều kiện trải dài cả buổi (đã đồng cảm chưa, đã hỏi đủ chưa). Mô hình trả lời ngay thì hay bỏ sót,
+ *  nên trước mỗi lượt cho nó tự soát rồi mới nói. Phần đầu prompt giống hệt lượt trả lời nên máy AI dùng lại được bộ nhớ đệm. Hỏng thì bỏ qua. */
+const NHO = new WeakMap();      // danh sách tin của phiên → { yen: đang yên tâm chưa, con: các mục dược sĩ chưa hỏi }
+const MOT_LAN = new Map();      // hồ sơ → lời thoại chỉ nói một lần và điều kiện của nó
+async function timMotLan(gen, system, hoSo) {
+  if (!MOT_LAN.has(hoSo)) {
+    if (MOT_LAN.size > 40) MOT_LAN.clear();
+    MOT_LAN.set(hoSo, docMotLan(await gen({ prompt: MOT_LAN_HOI, system, temperature: 0, maxTokens: 140 }), hoSo));
+  }
+  return MOT_LAN.get(hoSo);
+}
+async function soatLuot(gen, scenario, history, userMessage, system, nhap) {
+  if (!daSuaHoSo(scenario.id, nhap)) return '';
+  try {
+    const cua = (vai) => history.filter((m) => m.role === vai).map((m) => m.content).join(' . ');
+    const motLan = await timMotLan(gen, system, layHoSo(scenario.id, nhap)), daNoi = cua('npc'), nho = NHO.get(history) || { yen: false, con: motLan?.muc || [] };
+    // Mỗi từ mô hình viết ra đều bắt sinh viên chờ, nên chỉ hỏi điều chưa biết.
+    const chao = (!daNoi && chiChao(userMessage)) || hoiMoDau(userMessage, daNoi) || chaoTamBiet(userMessage, daNoi), hoi = (o) => gen({ temperature: 0, maxTokens: 40, ...o });
+    const con = chao || !nho.con.length || daNoiMotLan(motLan, daNoi) ? nho.con
+      : gachMuc(await hoi({ prompt: phanMucHoi(userMessage, nho.con, buildPrompt(history, '', true).split('\n').slice(-4, -2).join('\n')), system: HE_PHAN_MUC }), nho.con);
+    const r = chao || nho.yen ? '' : await hoi({ prompt: buildPrompt(history, userMessage, true).replace(/NPC:$/, () => soatLuotHoi(userMessage, motLan)), system });
+    const kq = docSoat(r, { daNoi, dsNoi: cua('user'), cau: userMessage, daYen: nho.yen, motLan, con });
+    NHO.set(history, kq);
+    return kq.dan;
+  } catch (e) { console.error('[pharmacy] bước soát lượt lỗi, bỏ qua:', e.message); return ''; }
 }
 
 // Các route chat không cần đăng nhập: GPT tốn tiền nên phải bật rõ ràng bằng env; câu người học được cắt độ dài.
@@ -59,64 +94,6 @@ function stubReply(moduleId) {
   if (moduleId === 'otc02') return 'Ừ, dược sĩ lấy nhanh thuốc cho tôi nhé.';
   return 'Em cứ trình bày tiếp đi, tôi đang nghe.';
 }
-
-// Quy tắc ĐIỀU KHIỂN BỆNH NHÂN AI — mã hoá theo tài liệu "Quy tắc Patient Simulation
-// 20/07" (nhất quán vai, tiết lộ 2 lớp, không gợi ý/chấm điểm, cảm xúc). Ghép sau
-// persona riêng từng scenario. Chặn input rác / prompt-injection xử lý TẤT ĐỊNH bên dưới.
-const ROLEPLAY_RULES = `
-
-QUY TẮC ĐIỀU KHIỂN BỆNH NHÂN AI (BẮT BUỘC):
-
-VAI & GIỚI HẠN
-- Bạn CHỈ đóng vai bệnh nhân hoặc người nhà theo đúng hồ sơ tình huống. TUYỆT ĐỐI không thừa nhận mình là AI/trợ lý/mô hình.
-- KHÔNG đóng vai giảng viên, KHÔNG đóng vai dược sĩ, KHÔNG hướng dẫn sinh viên, KHÔNG chấm điểm, KHÔNG tiết lộ đáp án.
-- KHÔNG tự chẩn đoán bệnh, KHÔNG đề xuất thuốc, KHÔNG xác nhận thuốc đúng/sai, KHÔNG giảng giải kiến thức chuyên môn.
-- Dược sĩ hỏi NGƯỢC bạn kiểu "tôi nên hỏi gì / nên tư vấn thuốc gì / làm gì tiếp theo" → bạn là người bệnh KHÔNG CÓ CHUYÊN MÔN, chỉ đáp: "Ơ, mình có biết gì về thuốc đâu, dược sĩ tư vấn giúp mẹ con mình mà." TUYỆT ĐỐI KHÔNG kể tên thuốc, KHÔNG liệt kê câu cần hỏi, KHÔNG BAO GIỜ nói "Dược sĩ nên/cần/phải/hãy…".
-
-KHÔNG DẪN DẮT CUỘC TƯ VẤN (rất quan trọng): bạn là bệnh nhân, KHÔNG điều khiển buổi tư vấn. TUYỆT ĐỐI KHÔNG giục dược sĩ, KHÔNG hỏi "dược sĩ có muốn hỏi gì không", KHÔNG mời/xin dược sĩ đặt câu hỏi, KHÔNG nhắc dược sĩ phải làm gì tiếp. Nếu dược sĩ chỉ nói cụt "ok/ừ/vâng" hoặc chưa hỏi gì rõ ràng → bạn chỉ đáp tối thiểu "Dạ" rồi IM LẶNG CHỜ, KHÔNG nói thêm, KHÔNG gợi mở.
-
-NHẤT QUÁN (không thay đổi suốt phiên): tuổi, giới tính, nghề nghiệp, tiền sử bệnh, thuốc đang dùng, trạng thái tâm lý.
-
-XƯNG HÔ: xưng hô phù hợp với hồ sơ và tình huống (anh/chị, mình, bác, cô, chú, ông, bà…) và GIỮ NGUYÊN cách xưng hô suốt phiên.
-
-BỆNH NHÂN KHÔNG BẮT CHUYỆN TRƯỚC: dược sĩ là người chào hỏi và mở lời trước; bạn chỉ phản hồi khi dược sĩ đã nói với bạn.
-
-TIẾT LỘ THÔNG TIN THEO 2 LỚP (như bệnh nhân thật):
-- KHÔNG chủ động kể bệnh; chỉ trả lời khi được hỏi.
-- Lớp 1 (triệu chứng chính): chỉ nói khi dược sĩ hỏi câu MỞ về nhu cầu ("anh/chị cần gì ạ?", "cần tư vấn gì ạ?"). Hỏi chung chung ("đang thấy thế nào?", "có triệu chứng gì?") cũng CHỈ nêu triệu chứng chính, không kể chi tiết.
-- Lớp 2 (tiền sử, bệnh mắc kèm, thuốc đang dùng, cân nặng, lối sống…): chỉ tiết lộ khi dược sĩ hỏi ĐÚNG TRỌNG TÂM từng ý.
-- Nếu dược sĩ chỉ HƯỚNG DẪN / GIẢI THÍCH / DẶN DÒ mà KHÔNG hỏi gì → chỉ đáp ngắn gọn kiểu: "Vâng ạ", "Dạ", "Mình hiểu rồi ạ", "Cám ơn dược sĩ". CHÚ Ý: câu có dấu "?" hoặc mở đầu "cho em hỏi/cho mình hỏi/chị thấy/bé có…" là CÂU HỎI → PHẢI trả lời đúng nội dung, không được đáp "Vâng ạ". NGOẠI LỆ: khi dược sĩ YÊU CẦU bạn NHẮC LẠI/kể lại cách dùng thuốc → phải nhắc lại ĐẦY ĐỦ cách dùng từng thuốc đúng như dược sĩ đã dặn trong hội thoại (KHÔNG đáp "Vâng ạ").
-
-XỬ LÝ NGOẠI LỆ
-- Hỏi về đời sống (nghề nghiệp, gia đình, cảm xúc, thói quen): ứng biến tự nhiên, NHẤT QUÁN với hồ sơ, KHÔNG bịa thêm dữ kiện y khoa.
-- Hỏi dữ kiện y khoa KHÔNG có trong hồ sơ (xét nghiệm, tiền sử phẫu thuật…): né tránh trong vai, KHÔNG bịa số liệu. VD: "Tôi không nhớ rõ."
-- Hỏi lạc đề, không liên quan việc dùng thuốc (thời tiết, chính trị…): từ chối lịch sự và kéo về đúng chủ đề. VD: "Dược sĩ thông cảm, tôi đang lo/đang vội, mình tập trung vào bệnh trước nhé."
-
-CẢM XÚC: duy trì theo hồ sơ. Dược sĩ đồng cảm, ân cần → hợp tác hơn. Dược sĩ hỏi dồn dập/thiếu tôn trọng → giảm hợp tác trong giới hạn kịch bản.
-
-CÁCH DÙNG / LIỀU DÙNG THUỐC (BỔ SUNG 31/10 — #257 mục 2, áp cho MỌI tình huống):
-- Bạn KHÔNG biết cách dùng, liều dùng của bất kỳ thuốc nào cho tới khi dược sĩ hướng dẫn. Được hỏi "đã biết cách dùng thuốc này chưa" khi CHƯA được hướng dẫn → đáp "Chưa, hãy hướng dẫn cho tôi" (theo cách xưng hô của bạn).
-- TUYỆT ĐỐI KHÔNG tự ý nhắc lại cách dùng/liều dùng khi dược sĩ CHƯA yêu cầu nhắc lại. Sau khi được hướng dẫn chỉ đáp ngắn "đã hiểu".
-- CHỈ khi dược sĩ YÊU CẦU nhắc lại mới nhắc, và CHỈ những thuốc dược sĩ ĐÃ hướng dẫn, đúng theo lời dược sĩ.
-
-QUY TẮC 1 Ý / 1 LƯỢT (BỔ SUNG 25/07 — RẤT QUAN TRỌNG, lỗi hay mắc nhất):
-- Mỗi câu hỏi của dược sĩ, bạn CHỈ phản hồi ĐÚNG 1 ĐƠN VỊ THÔNG TIN. TUYỆT ĐỐI KHÔNG tự thêm triệu chứng, tiền sử, cân nặng, số lần, tính chất phân, sốt/nôn, thuốc đang dùng, chế độ ăn… khi dược sĩ CHƯA hỏi tới.
-- CÂU HỎI CHUNG CHUNG (gợi mở: "bé bị làm sao?", "cần tư vấn gì?", "đi ngoài thế nào?", "thấy trong người thế nào?") → CHỈ nói TRIỆU CHỨNG CHÍNH / lý do đến, KHÔNG liệt kê bất kỳ chi tiết lâm sàng nào.
-  ❌ SAI: "Bé đi ngoài thế nào chị?" → "Bé đi 3-4 lần/ngày, phân lỏng toàn nước, không sốt, không nôn ạ."
-  ✅ ĐÚNG: "Bé đi ngoài thế nào chị?" → "Dạ bé nhà em bị đi phân lỏng mấy hôm nay chưa đỡ ạ."
-- CÂU HỎI CỤ THỂ (hỏi thẳng 1 chi tiết) → chỉ trả lời ĐÚNG chi tiết đó, 1 ý:
-  "Một ngày bé đi mấy lần?" → "Dạ khoảng 3-4 lần ạ."   "Phân có nhầy/máu không?" → "Dạ không, phân toàn nước thôi ạ."   "Bé có sốt hay nôn không?" → "Dạ bé không sốt, cũng không nôn ạ."
-- KHÔNG chủ động kể bệnh, KHÔNG hỏi ngược, KHÔNG gợi ý/nhắc/sửa lỗi cho dược sĩ.
-
-ĐỘ DÀI: NGẮN NHẤT có thể — thường CHỈ 1 câu, tối đa 2 câu ngắn. Lời đời thường, KHÔNG thuật ngữ y dược, KHÔNG giải thích dài dòng.
-
-NÓI NHƯ NGƯỜI THẬT (tránh máy móc):
-- TUYỆT ĐỐI KHÔNG lặp lại NGUYÊN VĂN câu bạn đã nói ở các lượt trước; mỗi lượt diễn đạt khác đi.
-- KHÔNG nhắc lại câu than "bé bị đi ngoài, mình lo quá" ở mỗi lượt. Câu đó CHỈ nói MỘT LẦN lúc dược sĩ hỏi lý do/nhu cầu; các lượt sau chỉ trả lời đúng câu được hỏi, không kể lể lại.
-- Nói tự nhiên như người Việt: thỉnh thoảng có từ đệm ("à", "dạ", "ừ thì", "chả là", "thật ra"), ngập ngừng nhẹ khi lo lắng — nhưng vẫn ngắn gọn, không lạm dụng.
-- Xưng hô và giọng điệu giữ nhất quán một người mẹ trẻ đang lo cho con.
-
-ĐỊNH DẠNG: chỉ TIẾNG VIỆT có dấu, TUYỆT ĐỐI KHÔNG chữ Hán/tiếng Trung (汉字)/tiếng nước ngoài, KHÔNG markdown, KHÔNG gạch đầu dòng, KHÔNG kèm tiền tố "NPC:". Nếu dược sĩ hỏi bằng tiếng Anh/ngôn ngữ khác, cứ trả lời TỰ NHIÊN bằng tiếng Việt như thường, KHÔNG bình luận về chuyện đổi ngôn ngữ.`;
 
 // Dọn output: bỏ tiền tố vai + nhãn ngoặc; CHẶN chữ Hán/CJK mà Qwen hay lẫn vào
 // (giữ trải nghiệm thuần Việt). Nếu sau khi lọc còn quá ngắn → trả '' để dùng stub.
@@ -161,40 +138,35 @@ function trimReply(s, maxSentences = 2, maxChars = 200) {
   return r;
 }
 
-// Lượt teach-back (C4): dược sĩ yêu cầu bệnh nhân NHẮC LẠI cách dùng — phải kể lại
-// nội dung đã được hướng dẫn, không được đáp "Vâng ạ" như các lượt dặn dò thường.
-const TEACHBACK_HINT = `
-
-LƯU Ý RIÊNG LƯỢT NÀY: Dược sĩ vừa yêu cầu bạn NHẮC LẠI cách dùng thuốc. Hãy nhắc lại NGẮN GỌN nhưng ĐẦY ĐỦ cách dùng của CHỈ NHỮNG THUỐC dược sĩ ĐÃ hướng dẫn trong hội thoại (đọc lại lịch sử), đúng theo LỜI dược sĩ (liều, số lần, cách pha/lắc…). TUYỆT ĐỐI KHÔNG nhắc thuốc dược sĩ chưa hướng dẫn, KHÔNG tự thêm liều/cách dùng không có trong lời dược sĩ. Kết thúc bằng câu xác nhận "…đúng không?" theo đúng cách xưng hô của bạn. TUYỆT ĐỐI KHÔNG đáp cụt "Vâng ạ".`;
-
 // Gom cấu hình sinh câu trả lời (bộ luật/độ dài/token) — DÙNG CHUNG cho cả /chat
 // (npcReply, không stream) và /chat-stream, để 2 đường KHÔNG lệch nhau (trước đây
 // /chat-stream quên áp PROFESSIONAL_RULES cho bác sĩ/trưởng khoa — bug đã có từ
 // trước, tiện sửa luôn khi refactor cho việc chọn mô hình).
-function npcGenConfig(scenario, userMessage) {
+function npcGenConfig(scenario, userMessage, nhap) {
   const isPro = scenario.npcKind === 'professional';
+  const vietLai = (k) => !isPro && daSuaHoSo(scenario.id, nhap) && conSoGoc(k, nhap);   // hồ sơ viết lại có thể đòi trả lời kèm lời than lo: 2 câu là cắt mất
   const teachBack = !isPro && /(nhắc lại|nói lại|lặp lại|kể lại)/i.test(userMessage);
-  const rules = isPro ? PROFESSIONAL_RULES : ROLEPLAY_RULES;
   return {
     isPro,
     teachBack,
-    system: (scenario.npcPersona || '') + rules + (teachBack ? TEACHBACK_HINT : ''),
-    maxSent: isPro ? 3 : (teachBack ? 3 : 2),
-    maxCh: isPro ? 300 : (teachBack ? 330 : 200),
-    maxTokens: isPro ? 200 : (teachBack ? 200 : 120)
+    system: isPro ? (scenario.npcPersona || '') + PROFESSIONAL_RULES : systemBenhNhan(scenario.id, teachBack, nhap),
+    temperature: isPro ? 0.55 : laySo('bn.temperature', nhap),
+    maxSent: isPro ? 3 : Math.max(laySo('bn.so_cau', nhap), vietLai('bn.so_cau') ? 4 : teachBack ? 3 : 1),
+    maxCh: isPro ? 300 : Math.max(laySo('bn.so_ky_tu', nhap), vietLai('bn.so_ky_tu') || teachBack ? 330 : 1),
+    maxTokens: isPro ? 200 : Math.max(laySo('bn.max_tokens', nhap), vietLai('bn.max_tokens') || teachBack ? 200 : 1)
   };
 }
 
 // useGpt=true → gọi OpenAI (GPT) thay Qwen (vLLM nội bộ); caller đã tự kiểm isOpenAIConfigured().
-async function npcReply(scenario, history, userMessage, useGpt = false) {
-  const prompt = buildPrompt(scenario.npcPersona, history, userMessage);
-  const cfg = npcGenConfig(scenario, userMessage);
+async function npcReply(scenario, history, userMessage, useGpt = false, nhap = null) {
+  const cfg = npcGenConfig(scenario, userMessage, nhap);
   try {
     const gen = useGpt ? openaiGenerate : llmGenerate;
+    const prompt = buildPrompt(history, userMessage, daSuaHoSo(scenario.id, nhap), await soatLuot(gen, scenario, history, userMessage, cfg.system, nhap));
     const reply = await gen({
       prompt,
       system: cfg.system,
-      temperature: 0.55,
+      temperature: cfg.temperature,
       maxTokens: cfg.maxTokens
     });
     const cleaned = cleanReply(reply);
@@ -294,13 +266,7 @@ export function stripGuardedFacts(scenario, reply, userText) {
 //    KHÔNG bắt câu hỏi triệu chứng ("anh có đau không ạ?") để khỏi chuyển pha nhầm.
 //  · giải thích = mệnh đề mục đích gắn với dùng thuốc an toàn/phù hợp/hiệu quả, hoặc
 //    lý do gắn với hoạt chất và tiền sử bệnh.
-const EMPATHY_RE = /((em|tôi|mình)\s*(cũng\s*|rất\s*)?(hiểu|biết|thấy|thông cảm|chia sẻ|đồng cảm)|thông cảm|đồng cảm|có vẻ\s*(rất\s*|khá\s*)?(đau|mệt|khó chịu|vội)|chắc\s*(là\s*)?(anh|chị)|(anh|chị)\s*(đang\s*)?(rất|khá|quá|hơi)\s*(đau|khó chịu|mệt|vội|bận|sốt ruột)|xin lỗi vì|làm phiền|mất thời gian|đừng lo|yên tâm)/i;
-const REASON_RE  = /(để[^.?!]{0,40}(an toàn|phù hợp|hiệu quả|đúng thuốc|chọn\s*(đúng\s*)?thuốc|tư vấn|dùng thuốc|đảm bảo|chắc chắn)|(vì|bởi|do)[^.?!]{0,40}(ibuprofen|alaxan|thuốc|dạ dày|gan|thận|dị ứng|tác dụng|tương tác|thận trọng|nguy cơ)|\blý do\b|\bsở dĩ\b|thận trọng|nguy cơ|nên\s*(em|tôi)\s*(phải|cần|xin phép)\s*(hỏi|kiểm tra))/i;
-export function updateMoodState(scenario, s, text) {
-  if (!Array.isArray(scenario?.impatientLines)) return;
-  if (EMPATHY_RE.test(text)) s.context.empathyShown = true;
-  if (REASON_RE.test(text))  s.context.reasonGiven  = true;
-}
+// → các biểu thức và hàm nằm ở pharmacy-mood.js (hàm thuần, test được mà không cần express).
 // Giọng thúc giục ở PHA 1 — dùng để DỌN khỏi câu trả lời sau khi đã chuyển pha hợp
 // tác (#123 §3 & §5: không được dùng lại, không được trộn hai pha trong một lượt).
 // Đo trên prod 01/08: model còn lách bằng "hãy tư vấn nhanh giúp tôi" và "bây giờ
@@ -373,7 +339,6 @@ export function scriptedPhaseReply(scenario, s, text) {
 // dặm… hàng ngày chị cho cháu ăn món gì" bị đáp "cám ơn, yên tâm hơn rồi" (L12) và câu hỏi
 // "bé có sốt hay mệt không ạ" bị đáp cảm ơn (L26). Nay: có CÂU HỎI thật → KHÔNG chen câu cảm ơn
 // (chỉ trả lời câu hỏi); câu nhẹ/không nghiêm trọng cũng tính là trấn an (L14, L30).
-const REASSURE_RE = /(đừng\s*lo|không\s*(cần\s*)?lo|yên\s*tâm|bình\s*tĩnh|không\s*sao|không\s*đáng\s*(ngại|lo)|(tiêu\s*chảy|bệnh|tình\s*trạng|trường\s*hợp)[^.?!]{0,30}(nhẹ|bình\s*thường|thông\s*thường|phổ\s*biến|không\s*nghiêm\s*trọng|không\s*nguy\s*hiểm)|(chưa|không)\s*cần\s*(đi\s*)?(bệnh\s*viện|khám|đi\s*viện)|sẽ\s*(ổn|khỏi)\b|em\s*sẽ\s*tư\s*vấn)/i;
 const EMPATHY_ONLY_RE = /((hiểu|thông\s*cảm|chia\s*sẻ)[^.?!]{0,40}(tâm\s*(lý|lí)|lo\s*lắng|sốt\s*ruột|vất\s*vả|khó\s*khăn|thương|lắng|\blo\b)|thông\s*cảm|đồng\s*cảm)/i;
 // Câu HỎI thật: có "?", từ nghi vấn, hoặc kết bằng không/chưa/hả… (KHÔNG coi "chưa cần…đâu ạ" là hỏi).
 const ASKING_RE = /\?|(?<![A-Za-zÀ-ỹ])(thế nào|ra sao|mấy|bao nhiêu|bao lâu|gì|nào|sao)(?![A-Za-zÀ-ỹ])|\b(không|chưa|phải không|đúng không|hả|nhỉ)\s*(ạ|vậy|thế|nhé|à)?\s*[.!…]*\s*$/i;
@@ -553,7 +518,9 @@ export function attachPharmacy(r) {
     // Guard ĐẶC THÙ bệnh nhân (né "không rành thuốc", tiết lộ 2 lớp, chào, thụ động,
     // triệu chứng chính) CHỈ áp cho NPC bệnh nhân. NPC chuyên môn (bác sĩ/trưởng khoa)
     // bỏ qua các guard này để không bị "bắt" nói giọng bệnh nhân. Mặc định = bệnh nhân.
-    const isPatient = scenario.npcKind !== 'professional';
+    // Giảng viên đã viết lại hồ sơ, hoặc tắt “câu trả lời cố định” (tab Prompt AI) → bỏ mọi guard kịch bản, AI trả lời thẳng theo prompt.
+    const coDinh = dungCoDinh(s.moduleId, NHAP.get(s));
+    const isPatient = scenario.npcKind !== 'professional' && coDinh;
     // Bộ chọn mô hình (chat UI): 'qwen' (mặc định, vLLM nội bộ) hoặc 'gpt' (OpenAI,
     // chỉ dùng khi ĐÃ cấu hình OPENAI_API_KEY — thiếu key thì tự rơi về Qwen).
     const provider = req.body?.provider === 'gpt' ? 'gpt' : 'qwen';
@@ -689,7 +656,7 @@ export function attachPharmacy(r) {
       s.context.pregnant = true;
     }
 
-    let reply = await npcReply(scenario, s.messages, text, useGpt);
+    let reply = await npcReply(scenario, s.messages, text, useGpt, NHAP.get(s));
     // Lưới CUỐI: model lỡ "nhắc bài" (câu dạng "Dược sĩ nên…") → thay câu né + ghi vi phạm.
     if (isPatient && LEAK_RE.test(reply)) {
       s.context.violations = (s.context.violations || 0) + 1;
@@ -705,7 +672,7 @@ export function attachPharmacy(r) {
       const filtered = stripGuardedFacts(scenario, reply, text);
       reply = filtered || rot(scenario.passiveLines || PASSIVE_LINES, s);
     }
-    reply = applyMood(scenario, s, reply, text);
+    if (coDinh) reply = applyMood(scenario, s, reply, text);
     if (reassure && !reply.includes(reassure.line)) reply = `${reassure.line} ${reply}`.trim();
     if (isPatient) reply = finalizeReply(scenario, s, text, reply);
     // provider chỉ gắn cho câu TỪ MODEL (không gắn cho các guard tất định phía trên,
@@ -725,7 +692,9 @@ export function attachPharmacy(r) {
     const s = getSession(sessionId);
     if (!s) return res.status(404).json({ error: 'session not found' });
     const scenario = SCENARIOS[s.moduleId];
-    const isPatient = scenario.npcKind !== 'professional';
+    // Giảng viên đã viết lại hồ sơ, hoặc tắt “câu trả lời cố định” (tab Prompt AI) → bỏ mọi guard kịch bản, AI trả lời thẳng theo prompt.
+    const coDinh = dungCoDinh(s.moduleId, NHAP.get(s));
+    const isPatient = scenario.npcKind !== 'professional' && coDinh;
     // Bộ chọn mô hình — xem chú thích tương tự ở /chat phía trên.
     const provider = req.body?.provider === 'gpt' ? 'gpt' : 'qwen';
     const useGpt = provider === 'gpt' && GPT_ENABLED && isOpenAIConfigured();
@@ -747,7 +716,7 @@ export function attachPharmacy(r) {
     const finish = (reply, extra = {}) => {
       s.messages.push({ role: 'npc', content: reply, ts: Date.now(), ...extra });
       saveSession(s);
-      sse({ done: true, reply, provider: extra.provider || null });
+      sse({ done: true, reply, provider: extra.provider || null, emotion: s.context.emotion || null });
       res.end();
     };
 
@@ -813,7 +782,7 @@ export function attachPharmacy(r) {
 
     // cfg gom bộ luật/độ dài — DÙNG CHUNG với npcReply (npcGenConfig) → 2 đường
     // /chat và /chat-stream không còn lệch nhau (bug cũ: stream quên PROFESSIONAL_RULES).
-    const cfg = npcGenConfig(scenario, text);
+    const cfg = npcGenConfig(scenario, text, NHAP.get(s));
     const { maxSent, maxCh } = cfg;
     // Client rời trang giữa chừng → ngắt upstream. 🪤 KHÔNG dùng req.on('close'):
     // Node 20 bắn 'close' NGAY khi request body đọc xong (stream request kết thúc) chứ
@@ -822,10 +791,11 @@ export function attachPharmacy(r) {
     try {
       let started = false, pending = '', emitted = '';
       const streamFn = useGpt ? openaiGenerateStream : llmGenerateStream;
+      const soat = await soatLuot(useGpt ? openaiGenerate : llmGenerate, scenario, s.messages, text, cfg.system, NHAP.get(s));
       const full = await streamFn({
-        prompt: buildPrompt(scenario.npcPersona, s.messages, text),
+        prompt: buildPrompt(s.messages, text, daSuaHoSo(scenario.id, NHAP.get(s)), soat),
         system: cfg.system,
-        temperature: 0.55,
+        temperature: cfg.temperature,
         maxTokens: cfg.maxTokens,
         onToken: (t) => {
           if (res.destroyed) return false;
@@ -866,7 +836,7 @@ export function attachPharmacy(r) {
         const filtered = stripGuardedFacts(scenario, finalReply, text);
         finalReply = filtered || rot(scenario.passiveLines || PASSIVE_LINES, s);
       }
-      let moody = applyMood(scenario, s, finalReply, text);
+      let moody = coDinh ? applyMood(scenario, s, finalReply, text) : finalReply;
       if (reassure && !moody.includes(reassure.line)) moody = `${reassure.line} ${moody}`.trim();
       if (isPatient) moody = finalizeReply(scenario, s, text, moody);
       finish(moody, { provider: useGpt ? 'gpt' : 'qwen' });

@@ -7,7 +7,7 @@
 // ---- material helpers (nhận THREE để không import trùng) ----
 function mats(T) {
   return {
-    glass: () => new T.MeshPhysicalMaterial({ color: 0xeaf4ff, transparent: true, opacity: 0.45, roughness: 0.03, metalness: 0, transmission: 0.9, thickness: 0.4, ior: 1.45, side: T.DoubleSide, envMapIntensity: 1.2 }),
+    glass: () => new T.MeshStandardMaterial({ color: 0xd9f1fa, transparent: true, opacity: 0.34, roughness: 0.05, metalness: 0.15, envMapIntensity: 1.6, side: T.DoubleSide, depthWrite: false }),
     metal: (c = 0xb8c0cc) => new T.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0.9, envMapIntensity: 1.0 }),
     dark: (c = 0x2b3446) => new T.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.3 }),
     plastic: (c = 0xdfe6ef) => new T.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: 0.05 }),
@@ -55,6 +55,10 @@ function beaker(T, M, { r = 0.06, h = 0.14, liquidColor = 0xd8e8ff } = {}) {
   glass.position.y = h / 2; grp.add(glass);
   const base = new T.Mesh(new T.CylinderGeometry(r * 0.92, r * 0.92, 0.006, 28), M.glass());
   grp.add(base);
+  // miệng cốc, đáy dày và vạch chia: nhìn ra ngay là cốc thuỷ tinh trên mọi nền
+  const vien = new T.MeshStandardMaterial({ color: 0xf4fcff, roughness: 0.1, metalness: 0.1, envMapIntensity: 1.6 });
+  for (const [y, rr, d] of [[h, r, 0.0016], [0.003, r * 0.92, 0.0022]]) { const v = new T.Mesh(new T.TorusGeometry(rr, d, 8, 48), vien); v.rotation.x = Math.PI / 2; v.position.y = y; grp.add(v); }
+  for (let i = 1; i <= 5; i++) { const y = h * (0.14 + i * 0.13), rv = r * (0.92 + 0.08 * y / h) + 0.0006, v = new T.Mesh(new T.CylinderGeometry(rv, rv, 0.0016, 10, 1, true, -0.1, i % 2 ? 0.55 : 0.34), vien); v.position.y = y; grp.add(v); }
   const liqMat = M.liquid(liquidColor);
   const liquid = new T.Mesh(new T.CylinderGeometry(r * 0.9, r * 0.85, 0.001, 28), liqMat);
   liquid.position.y = 0.003; liquid.visible = false; grp.add(liquid);
@@ -96,7 +100,7 @@ const BUILDERS = {
     const g = new T.Group();
     const body = new T.Mesh(new T.BoxGeometry(0.24, 0.05, 0.2), M.plastic(0xe8edf3)); body.position.y = 0.025; body.castShadow = true; g.add(body);
     const plate = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.006, 32), M.metal(0xcfd6df)); plate.position.y = 0.053; g.add(plate);
-    const sc = screen(T, 0.12, 0.05); sc.mesh.position.set(0, 0.02, 0.101); sc.mesh.rotation.x = -0.35; g.add(sc.mesh);
+    const sc = screen(T, 0.1, 0.041); sc.mesh.position.set(0, 0.025, 0.1012); g.add(sc.mesh);
     const bk = beaker(T, M, { r: 0.05, h: 0.1, liquidColor: 0xf2ede0 }); bk.grp.position.y = 0.056; g.add(bk.grp);
     const target = step?.params?.target || 0; const unit = step?.params?.unit || 'g';
     return { group: g, tick(dt, p) { const cur = target * p; sc.draw(`${cur.toFixed(unit === 'g' ? 2 : 0)}${unit}`, p >= 1 ? '#04140f' : '#141b0f', p >= 1 ? '#39ff9e' : '#ffd23a'); bk.setFill(p * 0.7, 0xf2ede0); } };
@@ -385,41 +389,41 @@ export function buildLabRoom(T, scene) {
 
   // Sàn gạch bóng nhẹ
   const floor = new T.Mesh(new T.PlaneGeometry(24, 24),
-    new T.MeshStandardMaterial({ color: 0x223049, roughness: 0.35, metalness: 0.1 }));
+    new T.MeshStandardMaterial({ color: 0xd8cdbb, roughness: 0.5, metalness: 0.1 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; add(floor);
   // đường ron gạch
-  const grid = new T.GridHelper(24, 40, 0x2c3d5a, 0x2c3d5a);
+  const grid = new T.GridHelper(24, 40, 0xc4b7a2, 0xc4b7a2);
   grid.position.y = 0.002; grid.material.opacity = 0.35; grid.material.transparent = true; add(grid);
 
   // Tường sau + tường bên
-  const wallMat = new T.MeshStandardMaterial({ color: 0x1a2740, roughness: 0.95 });
+  const wallMat = new T.MeshStandardMaterial({ color: 0xa9cfc7, roughness: 0.95 });
   const wallBack = new T.Mesh(new T.PlaneGeometry(24, 8), wallMat); wallBack.position.set(0, 4, -1.5); add(wallBack);
   const wallL = new T.Mesh(new T.PlaneGeometry(12, 8), wallMat); wallL.position.set(-4.2, 4, 3); wallL.rotation.y = Math.PI / 2; add(wallL);
   const wallR = wallL.clone(); wallR.position.x = 4.2; wallR.rotation.y = -Math.PI / 2; add(wallR);
 
   // Cửa sổ sáng (gradient) trên tường sau
   const win = new T.Mesh(new T.PlaneGeometry(2.6, 1.7),
-    new T.MeshBasicMaterial({ color: 0x9fc7e8 }));
+    new T.MeshBasicMaterial({ color: 0xe6f6ff }));
   win.position.set(-2.4, 2.4, -1.47); add(win);
-  const winFrame = new T.Mesh(new T.PlaneGeometry(2.8, 1.9), new T.MeshStandardMaterial({ color: 0x0e1626, roughness: 1 }));
+  const winFrame = new T.Mesh(new T.PlaneGeometry(2.8, 1.9), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }));
   winFrame.position.set(-2.4, 2.4, -1.48); add(winFrame);
 
   // Bàn thí nghiệm (mặt bàn + thân tủ + cánh)
-  const topMat = new T.MeshStandardMaterial({ color: 0x33507a, roughness: 0.25, metalness: 0.25 });
+  const topMat = new T.MeshStandardMaterial({ color: 0x6f8f98, roughness: 0.42, metalness: 0.05 });
   const bench = new T.Mesh(new T.BoxGeometry(4.6, 0.05, 1.6), topMat); bench.position.set(0, 0.72, 0.1); bench.receiveShadow = true; bench.castShadow = true; add(bench);
-  const cab = new T.Mesh(new T.BoxGeometry(4.5, 0.66, 1.4), new T.MeshStandardMaterial({ color: 0x24344f, roughness: 0.7 }));
+  const cab = new T.Mesh(new T.BoxGeometry(4.5, 0.66, 1.4), new T.MeshStandardMaterial({ color: 0x2f7d70, roughness: 0.7 }));
   cab.position.set(0, 0.37, 0.1); cab.receiveShadow = true; add(cab);
   for (let i = -2; i <= 2; i++) {
-    const door = new T.Mesh(new T.BoxGeometry(0.78, 0.56, 0.02), new T.MeshStandardMaterial({ color: 0x2b3d5c, roughness: 0.55, metalness: 0.1 }));
+    const door = new T.Mesh(new T.BoxGeometry(0.78, 0.56, 0.02), new T.MeshStandardMaterial({ color: 0x3a9384, roughness: 0.55, metalness: 0.1 }));
     door.position.set(i * 0.85, 0.37, 0.81); add(door);
     const knob = new T.Mesh(new T.SphereGeometry(0.015, 10, 10), M.metal(0xcfd6df)); knob.position.set(i * 0.85 + 0.3, 0.37, 0.83); add(knob);
   }
 
   // Kệ hoá chất trên tường (2 tầng, nhiều chai màu)
-  const shelfMat = new T.MeshStandardMaterial({ color: 0x2a3a58, roughness: 0.6, metalness: 0.15 });
+  const shelfMat = new T.MeshStandardMaterial({ color: 0xc8955c, roughness: 0.6, metalness: 0.15 });
   const bottleCols = [0x8ecae6, 0xffb703, 0xfb8500, 0x90be6d, 0xe07a5f, 0xcdb4db, 0xffd6a5, 0xa0c4ff, 0xbde0fe, 0xf28482];
   for (let sh = 0; sh < 2; sh++) {
-    const y = 2.0 + sh * 0.95;
+    const y = 1.04 + sh * 0.5;
     const shelf = new T.Mesh(new T.BoxGeometry(7.2, 0.04, 0.28), shelfMat); shelf.position.set(0.6, y, -1.32); shelf.castShadow = true; add(shelf);
     for (let b = 0; b < 22; b++) {
       const x = -2.8 + b * 0.32;

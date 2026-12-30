@@ -225,7 +225,7 @@ function LessonNode({
   );
 }
 
-// Scoped CSS — giữ nguyên thương hiệu của subject.html gốc (gradient nền,
+// Scoped CSS — giữ nguyên thương hiệu của /subject gốc (gradient nền,
 // node pulse, màu sao hổ phách). Toàn bộ đặt trong .subj-scope.
 const styles = `
   .subj-scope { color: #fff; }

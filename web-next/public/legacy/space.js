@@ -11,7 +11,7 @@
 //    phải mình → banner đỏ + dim mọi nút submit/play + chặn fetch ghi. ──
 (async () => {
   try {
-    const { applyViewOnlyGate } = await import('/js/enrollment.js');
+    const { applyViewOnlyGate } = await import('/js/enrollment.js?v=2');
     const domGate = new URLSearchParams(location.search).get('domain') || 'pharmacy';
     applyViewOnlyGate(domGate);
   } catch (e) { /* enrollment gate không tải được → bỏ qua (guest/degrade) */ }
@@ -21,7 +21,7 @@
 const _spaceSetsItems = await fetch('/api/content/space-sets', { credentials: 'same-origin' })
   .then(r => r.ok ? r.json() : { items: [] }).then(j => j.items || []).catch(() => []);
 const SPACE_SETS = Object.fromEntries(_spaceSetsItems.map(it => [it.domain, it.spaces]));
-const DOMAIN_TITLES = { pharmacy: 'Trường Dược', secondary: 'Trường THCS', it: 'Trường Công nghệ thông tin', primary: 'Trường Tiểu học', preschool: 'Trường Mầm non', language: 'Trường Ngoại ngữ', driving: 'Trường Lái xe' };
+const DOMAIN_TITLES = { pharmacy: 'Trường Dược', secondary: 'Trường THCS', it: 'Trường Công nghệ thông tin', primary: 'Trường Tiểu học', preschool: 'Trường Mầm non', language: 'Trường Ngoại ngữ', driving: 'Trường Lái xe', medicine: 'Trường Y – Điều dưỡng', safety: 'Trường An toàn – Cứu nạn', economics: 'Trường Kinh tế', highschool: 'Trường THPT' };
 
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),4200); }
 
@@ -34,47 +34,51 @@ const S=SPACES[id]||SPACES[Object.keys(SPACES)[0]];
 document.title=`${S.emoji} ${S.name} · ${DOMAIN_TITLES[dom]||'Tizia'}`;
 
 // CSS cho block code {code} (req #106) — chèn runtime để chạy trên CẢ trang Express
-// (space.html) lẫn Next (SpaceMount) mà KHÔNG cần rebuild Next.
+// (/space) lẫn Next (SpaceMount) mà KHÔNG cần rebuild Next.
 if(!document.getElementById('mb-code-style')){
   const _st=document.createElement('style'); _st.id='mb-code-style';
-  // Kèm luôn fix nền modal phòng (req #111 Enderboy): bản Next để modal-card nền
-  // hsl(var(--card)) ~ trong suốt → chữ lẫn nền trang phía sau, khó đọc. Ép nền tối
-  // đặc bằng !important (thắng .space-root .modal-card), không cần rebuild Next.
-  _st.textContent='.mb-code{background:#0b1220;border:1px solid rgba(255,255,255,.12);border-left:3px solid #38bdf8;border-radius:8px;padding:11px 14px;margin:4px 0 14px;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#d6e4ff;white-space:pre;overflow-x:auto;tab-size:2}'
-    +'.modal-card{background:linear-gradient(180deg,#1b2438,#141c2e)!important}';
+  _st.textContent='.mb-code{background:#0b1220;border:1px solid rgba(255,255,255,.12);border-left:3px solid #38bdf8;border-radius:8px;padding:11px 14px;margin:4px 0 14px;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;color:#d6e4ff;white-space:pre;overflow-x:auto;tab-size:2}';
   document.head.appendChild(_st);
 }
 
 const wrap=document.getElementById('wrap');
-const roomCard=(r,idx)=> r.href
-  ? `<a class="room" href="${r.href}"><div class="ri">${r.ic}</div><h3>${r.name}</h3><div class="rd">${r.rd}</div><span class="tag">Vào trải nghiệm →</span></a>`
-  : `<div class="room" data-room="${idx}"><div class="ri">${r.ic}</div><h3>${r.name}</h3><div class="rd">${r.rd}</div><span class="tag${r.board?'':' soon'}">${r.board?'Vào Ban điều hành →':'Khám phá →'}</span></div>`;
-
+// Bài có phần thao tác trong bảng (không chỉ chữ) thì thành đồ vật trên sàn; bài chỉ đọc thành tranh treo tường.
+const coLam=(r)=> (r.panel||[]).some(b=>b && typeof b==='object' && Object.keys(b).some(k=>['match','order','piano','rhythm','mixer','draw'].includes(k)));
+const simName=Object.fromEntries(((_spaceSetsItems.find(it=>it.domain===dom)||{}).sims||[]).map(x=>[x.sim,x.name]));
 wrap.style.setProperty('--accent', S.accent);
-// Nút quay lại về campus trường (req #102+#103 Thì Dũng): mọi không gian /space
-// đều vào từ bản đồ trường mà trước đó không có đường về → kẹt phải bấm Back trình duyệt.
-wrap.innerHTML = `
-  <a class="spaceBack" href="/school?domain=${dom}" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:8px 14px;border-radius:10px;background:var(--card);border:1px solid var(--border);color:inherit;text-decoration:none;font-size:13.5px;font-weight:600">← Quay lại</a>
-  <div class="banner" style="background:linear-gradient(120deg, ${S.accent}33, rgba(255,255,255,.04));--accent:${S.accent}">
-    <div class="ic">${S.emoji}</div><h1>${S.name}</h1><p>${S.intro}</p>
-  </div>
-  <div class="sec-title">🚪 Không gian & hoạt động</div>
-  <div class="rooms">${S.rooms.map(roomCard).join('')}</div>
-  <div class="sec-title">🎯 Kỹ năng đạt được tại đây</div>
-  <div class="skills-meta" id="skills-meta">Đang tải tiến độ năng lực…</div>
-  <div class="skills" id="skills-list">${S.skills.map(s=>`<span class="chip pending"><span class="chip-i">⬜</span>${s}</span>`).join('')}</div>
-  <div class="sec-title">🧠 Củng cố kiến thức</div>
-  <div class="quiz" id="quiz"></div>
-`;
 document.documentElement.style.setProperty('--accent', S.accent);
-[...document.querySelectorAll('.room[data-room]')].forEach(el=>el.addEventListener('click',()=>openRoom(S.rooms[+el.dataset.room])));
+const cacPhong=Object.entries(SPACES).filter(([,sp])=>!sp.canh||sp===S).map(([k,sp])=>`<a href="/space?b=${k}&domain=${dom}"${sp===S?' aria-current="page"':''}><i>${sp.emoji}</i>${sp.name}</a>`).join('');
+wrap.innerHTML = `
+  <div class="r3" id="r3"></div>
+  <div class="r3-dau"><a class="r3-ve" href="/school?domain=${dom}" aria-label="Quay lại ${DOMAIN_TITLES[dom]||'trường'}">←</a>
+    <details class="r3-doi"><summary><h1><i>${S.emoji}</i>${S.name}</h1></summary><nav aria-label="Các phòng khác">${cacPhong}</nav></details></div>
+  <div class="modal" id="qm"><div class="modal-card"><div class="modal-head"><span class="mh-ic">📝</span><h3>Ôn tập</h3><button class="modal-x" id="qm-x" aria-label="Đóng">✕</button></div>
+    <div class="modal-body"><div class="quiz" id="quiz"></div>
+    <details class="doc"><summary>Kỹ năng đạt được</summary><div class="skills-meta" id="skills-meta"></div>
+      <div class="skills" id="skills-list">${S.skills.map(s=>`<span class="chip pending"><span class="chip-i">⬜</span>${s}</span>`).join('')}</div></details></div></div></div>`;
+let phong=null;
+const qm=document.getElementById('qm'), dongQm=()=>{ if(qm.classList.contains('show')){ qm.classList.remove('show'); phong?.back(); } };
+document.getElementById('qm-x').addEventListener('click',dongQm);
+qm.addEventListener('click',e=>{ if(e.target===qm) dongQm(); });
+document.addEventListener('click',e=>{ const d=document.querySelector('.r3-doi[open]'); if(d && !d.contains(e.target)) d.open=false; });
+const moQm=()=>qm.classList.add('show');
+const chiDoc=(r)=>!r.href&&!coLam(r);
+const soTay=S.rooms.filter(chiDoc);
+function moSoTay(){ openRoom({ ic:'📖', name:'Sổ tay', rd:'', panel:[] }); const b=document.getElementById('m-body'); b.innerHTML=''; const w=document.createElement('div'); w.className='so-tay'; soTay.forEach(r=>{ const n=document.createElement('button'); n.type='button'; n.innerHTML=`<i>${r.ic}</i>`; n.append(r.name); n.addEventListener('click',()=>openRoom(r)); w.append(n); }); b.append(w); }
+const doVat=S.rooms.filter(r=>!chiDoc(r)).map(r=>({ name:r.name, short:((r.sim && simName[r.sim]) || r.name).replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u,''), ic:r.ic, href:r.href, sim:r.sim, board:r.board, act:!r.href&&coLam(r), mon:/^\/(lop|module)/.test(r.href||''), open:()=>openRoom(r) }));
+if(soTay.length) doVat.push({ name:'Sổ tay: bài đọc ngắn', short:'Sổ tay', ic:'📖', soTay:true, open:soTay.length===1?()=>openRoom(soTay[0]):moSoTay });
+if((S.quiz||[]).length || dom==='primary') doVat.push({ name:'Ôn tập: 5 câu hỏi', short:'Ôn tập', ic:'📝', quiz:true, open:moQm });
+// Máy không dựng được 3D: vẫn có danh sách để vào từng mục.
+const danhSach=()=>{ const h=document.getElementById('r3'); h.className='r3 r3-ds'; h.innerHTML=''; doVat.forEach(it=>{ const a=document.createElement(it.href?'a':'button'); if(it.href) a.href=it.href; a.className='r3-muc'; a.innerHTML=`<i>${it.ic}</i>`; a.append(it.name); if(!it.href) a.addEventListener('click',it.open); h.append(a); }); };
+import('/js/3d/room.js?v=20').then(m=>m.mountRoom({ host:document.getElementById('r3'), dom, id, accent:S.accent, items:doVat }))
+  .then(p=>{ phong=p; if(!p) danhSach(); }).catch(e=>{ console.warn('[phòng 3D]', e); danhSach(); });
 
 // ---- room detail modal ----
 const modal=document.getElementById('modal');
-const mClose=()=>modal.classList.remove('show');
+const mClose=()=>{ if(modal.classList.contains('show')){ modal.classList.remove('show'); phong?.back(); } };
 document.getElementById('m-x').addEventListener('click',mClose);
 modal.addEventListener('click',e=>{ if(e.target===modal) mClose(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') mClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ mClose(); dongQm(); } });
 function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 let _pr=[];
 function prShell(i,icon,title,sub){ return '<div class="pr" data-pr="'+i+'"><div class="pr-h">'+icon+' '+esc(title)+' <span class="pr-badge">Thực hành</span></div>'+(sub?'<div class="pr-sub">'+esc(sub)+'</div>':'')+'<div class="pr-body"></div></div>'; }
@@ -365,7 +369,7 @@ function initPiano(body,b){
     piano.appendChild(k); });
   body.appendChild(piano);
   const row=document.createElement('div'); row.className='pr-row';
-  const tgt=document.createElement('div'); tgt.style.flex='1'; tgt.style.fontSize='13px'; tgt.innerHTML='🎼 Câu mẫu (<b>'+esc(songName)+'</b>): '+song.map(n=>'<span style="display:inline-block;margin:0 2px;padding:1px 7px;border-radius:7px;background:rgba(255,255,255,.08);font-weight:700">'+esc(n)+'</span>').join('');
+  const tgt=document.createElement('div'); tgt.style.flex='1'; tgt.style.fontSize='13px'; tgt.innerHTML='🎼 Câu mẫu (<b>'+esc(songName)+'</b>): '+song.map(n=>'<span style="display:inline-block;margin:0 2px;padding:1px 7px;border-radius:7px;background:hsl(var(--foreground) / .1);font-weight:700">'+esc(n)+'</span>').join('');
   const btnPlay=document.createElement('button'); btnPlay.className='pr-btn'; btnPlay.textContent='▶ Nghe mẫu';
   const btnTry=document.createElement('button'); btnTry.className='pr-btn ghost'; btnTry.textContent='🎯 Tập chơi';
   row.appendChild(tgt); row.appendChild(btnPlay); row.appendChild(btnTry);
@@ -552,7 +556,7 @@ function renderQuiz(){
   const newCount = _currentBatch.filter(c => c._badge==='new').length;
   const stateNote = _srsState && _srsState.source==='local'
     ? 'Đang lưu ở thiết bị này (bé chưa đăng nhập).'
-    : 'Đồng bộ theo tài khoản của bé. 📡';
+    : 'Đồng bộ theo tài khoản của bạn. 📡';
   quizEl.innerHTML = `
     <div class="quiz-meta">
       <span>🧠 Bộ câu hôm nay: <b>${dueCount}</b> ôn lại · <b>${newCount}</b> câu mới · ${stateNote}</span>
@@ -659,7 +663,7 @@ function shuffleArray(arr){
 }
 
 // ----- Pool mở rộng: nạp ngân hàng câu hỏi tuần (lop2..lop5) -----
-// S.quiz chỉ có ~3 câu seed mỗi grade — không đủ random. Trang module.html dùng
+// S.quiz chỉ có ~3 câu seed mỗi grade — không đủ random. Trang /module dùng
 // ngân hàng /js/scenarios/lopN/_index.js (~1700 câu/grade). Ở đây ta lazy-load
 // cùng nguồn đó, flatten về shape {q,o,a,id} để feed picker SRS.
 // Content lưu trong DB (curriculum_content) — load qua /api/curriculum/grade.
@@ -736,7 +740,7 @@ async function refreshSkillChips(){
   try{
     const res = await fetch(`/api/skills/space?domain=${encodeURIComponent(dom)}&space_id=${encodeURIComponent(id)}`, { credentials:'same-origin' });
     if (!res.ok) {
-      if (res.status === 401 && meta) meta.innerHTML = '<a href="/login.html" style="color:var(--accent);text-decoration:none">🔐 Đăng nhập</a> để theo dõi kỹ năng đã đạt theo khung GDPT 2018';
+      if (res.status === 401 && meta) meta.innerHTML = '<a href="/login" style="color:inherit;font-weight:700;text-decoration:underline">🔐 Đăng nhập</a> để theo dõi kỹ năng đã đạt theo khung GDPT 2018';
       return; // giữ nguyên chip pending
     }
     const data = await res.json();
@@ -746,7 +750,7 @@ async function refreshSkillChips(){
       return;
     }
     const earnedCount = skills.filter(s => s.earned).length;
-    if (meta) meta.innerHTML = `Đã đạt <b style="color:#34d399">${earnedCount}/${skills.length}</b> kỹ năng tại đây · theo khung GDPT 2018 · <a href="/nang-luc.html" style="color:var(--accent);text-decoration:none">xem cây năng lực →</a>`;
+    if (meta) meta.innerHTML = `Đã đạt <b style="color:#34d399">${earnedCount}/${skills.length}</b> kỹ năng tại đây · theo khung GDPT 2018 · <a href="/nang-luc" style="color:var(--accent);text-decoration:none">xem cây năng lực →</a>`;
     list.innerHTML = skills.map(s => {
       const icon = s.earned ? '✔️' : '⬜';
       const cls  = s.earned ? 'earned' : 'pending';

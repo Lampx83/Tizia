@@ -8,7 +8,7 @@
  *   • Server validate manifest, extract vào data/portal-apps/<owner_id>/<alias>/,
  *     ghi vào bảng portal_apps (per-owner sandbox).
  *   • Static serve dưới /portal-apps/u/<owner_id>/<alias>/...
- *   • App hiện trong apps.html qua GET /api/portal-apps (own + public).
+ *   • App hiện trong /apps qua GET /api/portal-apps (own + public).
  *
  * HỢP ĐỒNG TƯƠNG THÍCH AI PORTAL:
  *   • [Tầng 0] Khi serve index.html, CHÈN các global mà app AI Portal mong đợi:
@@ -225,7 +225,7 @@ export function attachPortalApps(r, { requireAuth, requireAdmin, basePath = '' }
   });
 
   // ── LIST: own + public + builtin ──
-  // builtin = trỏ target_url nội bộ (vd /bao-so-hoc.html); embedded = static folder.
+  // builtin = trỏ target_url nội bộ (vd /bao-so-hoc); embedded = static folder.
   // Một lần cơ hội seed nếu chưa: gọi sau khi đã có session admin.
   r.get('/api/portal-apps', requireAuth, async (req, res) => {
     await seedBuiltinAppsOnce();
@@ -425,7 +425,7 @@ export function attachPortalApps(r, { requireAuth, requireAdmin, basePath = '' }
 
   // ── LIBRARY (admin): thêm app vào THƯ VIỆN dùng chung (kind='builtin') ──
   // "DB-managed library": admin đăng ký 1 trang/URL thành app mà KHÔNG cần sửa
-  // builtin-catalog.js + restart. Trỏ target_url (nội bộ /x.html hoặc http ngoài),
+  // builtin-catalog.js + restart. Trỏ target_url (nội bộ /x hoặc http ngoài),
   // gắn domain = cấp học để trường lọc/dùng. Quy mọi tính năng thành app qua đây.
   r.post('/api/portal-apps/library', requireAuth, requireAdmin, async (req, res) => {
     const b = req.body || {};
@@ -435,7 +435,7 @@ export function attachPortalApps(r, { requireAuth, requireAdmin, basePath = '' }
     if (!ALIAS_RE.test(alias)) return res.status(400).json({ error: 'bad_alias', message: 'alias cần [a-z0-9-], 2-41 ký tự.' });
     if (!name) return res.status(400).json({ error: 'bad_name', message: 'Cần tên app.' });
     if (!(targetUrl.startsWith('/') || /^https?:\/\//i.test(targetUrl))) {
-      return res.status(400).json({ error: 'bad_target', message: 'target_url phải là /trang.html nội bộ hoặc http(s)://…' });
+      return res.status(400).json({ error: 'bad_target', message: 'target_url phải là /trang nội bộ hoặc http(s)://…' });
     }
     const sysOwner = await getSystemOwnerId();
     if (!sysOwner) return res.status(503).json({ error: 'no_system_owner', message: 'Chưa có admin để sở hữu app thư viện.' });

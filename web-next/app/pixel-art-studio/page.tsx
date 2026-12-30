@@ -712,6 +712,9 @@ const scopedCss = `
   --pas-card-soft:#f8fafc; --pas-accent:#8b5cf6; --pas-accent-2:#ec4899;
   --pas-border:rgba(15,23,42,.12);
 }
+/* hai phần này nằm thẳng trên nền tối của trang, không có thẻ sáng bên dưới */
+.pas-templates, .pas-gallery { --pas-ink:#f1f5f9; --pas-ink-soft:#cbd5e1; }
+.pas-tpl-btn, .pas-gallery-item { --pas-ink:#1f2937; --pas-ink-soft:#475569; color:#1f2937; }
 .pas-top *, .pas-layout *, .pas-templates *, .pas-gallery *, .pas-modal *, .pas-toast {
   box-sizing:border-box; font-family:'Inter','Be Vietnam Pro',system-ui,sans-serif;
 }
@@ -730,7 +733,8 @@ const scopedCss = `
 .pas-pill b { color:var(--pas-accent); }
 
 .pas-layout { display:grid; grid-template-columns:220px 1fr 240px; gap:18px; padding:18px; max-width:1300px; margin:0 auto; color:var(--pas-ink); }
-@media (max-width:1000px) { .pas-layout { grid-template-columns:1fr; } }
+@media (max-width:1000px) { .pas-layout { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:640px) { .pas-layout { padding:12px 0; } .pas-layout .pas-palette { grid-template-columns:repeat(8,1fr); } .pas-canvas-host { width:100%; } #pas-pixel-canvas { width:100% !important; height:auto !important; aspect-ratio:1; } }
 
 .pas-panel { background:rgba(255,255,255,.85); border:1px solid var(--pas-border); border-radius:16px; padding:14px; box-shadow:0 8px 24px rgba(31,41,55,.06); backdrop-filter:blur(6px); }
 .pas-panel h3 { margin:0 0 10px; font-size:13px; font-weight:800; color:var(--pas-ink); display:flex; align-items:center; gap:6px; }

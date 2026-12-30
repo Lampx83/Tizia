@@ -365,7 +365,7 @@ export default function QuizClient() {
           padding: 32px 20px;
           margin: -1.5rem calc(50% - 50vw) 0;
           min-height: 100vh;
-          font-family: system-ui, sans-serif;
+          font-family: TiziaIcon,system-ui, sans-serif;
         }
         .quiz-header {
           max-width: 800px;

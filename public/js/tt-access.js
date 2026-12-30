@@ -8,6 +8,27 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const J = (url, opt) => fetch(url, Object.assign({ credentials: 'same-origin' }, opt)).then(async (r) => { const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.error || ('HTTP ' + r.status)), { status: r.status }); return d; });
+  // Trang cũ nằm trong bộ nhớ (Messenger, Zalo…) → so phiên bản file với máy chủ, lệch thì tải lại ĐÚNG MỘT LẦN cho mỗi phiên bản.
+  // Chỉ so những tệp trang ĐÃ nạp: ba tệp cuối có thể chưa kịp nạp lúc máy chủ trả lời, và một tệp có thể có cả thẻ nạp trước.
+  const banCu = (duong, may) => {
+    const moi = new Map(String(may || '').split(',').filter(Boolean).map((x) => x.split('=')));
+    return duong.some((u) => { const t = String(u).match(/([\w.-]+\.(?:js|css))\?v=([\w.-]+)/); return !!t && moi.has(t[1]) && moi.get(t[1]) !== t[2]; });
+  };
+  const daNap = () => [...document.querySelectorAll('script[src*="?v="],link[rel="stylesheet"][href*="?v="]')].map((e) => e.getAttribute('src') || e.getAttribute('href') || '');
+  const checkVersion = (c) => {
+    try {
+      if (!c || !c.appv || !banCu(daNap(), c.appv)) return;
+      if (sessionStorage.getItem('tt:selfupd') === c.appv) return;   // đã thử với bản này rồi → không lặp
+      sessionStorage.setItem('tt:selfupd', c.appv);
+      const u = new URL(location.href); u.searchParams.set('_r', String(Date.now()));
+      location.replace(u.toString());
+    } catch {}
+  };
+  let lastVerCheck = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || Date.now() - lastVerCheck < 60000) return;
+    lastVerCheck = Date.now(); J('/api/tt/config').then(checkVersion).catch(() => {});
+  });
   const sget = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const rawSet = Storage.prototype.setItem;
   const sset = (k, v) => { try { rawSet.call(localStorage, k, JSON.stringify(v)); } catch {} };
@@ -29,7 +50,7 @@
     fetch('/api/tt/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true, credentials: 'same-origin' }).catch(() => {});
   }
   // req #236: open = nhiệm vụ (3–5) giảng viên đã mở cho lớp; null = chưa biết (đang tải).
-  window.TT = { log, get identity() { return identity; }, get open() { return open; }, missionOpen: (n) => n < 3 || (Array.isArray(open) && open.includes(n)) };
+  window.TT = { log, get identity() { return identity; }, get open() { return open; }, get sessionId() { return session; }, missionOpen: (n) => n < 3 || (Array.isArray(open) && open.includes(n)) };
   function setOpen(list) {
     const nw = Array.isArray(list) ? list.map(Number).sort() : [];
     if (open && nw.join() === open.join()) return;
@@ -49,12 +70,14 @@
   const SKIP = '#ttLogin,#doorPwMask,input[type=password]';
   const labelOf = (el) => (el.getAttribute('aria-label') || el.title || el.textContent || el.value || el.id || '').replace(/\s+/g, ' ').trim().slice(0, 70);
   function hook() {
-    // bước nhiệm vụ: trang lưu trạng thái ở localStorage (mission1/2/3) mỗi khi qua bước
+    // bước nhiệm vụ: trang lưu trạng thái ở localStorage (mission1…5) mỗi khi qua bước
     Storage.prototype.setItem = function (k, v) {
       try {
-        if (this === localStorage && /^tu-thuoc-mo-phong:(mission[123]|m[123]count|level|key)/.test(k)) {
+        if (this === localStorage && /^tu-thuoc-mo-phong:(mission[1-5]|m[1-5]count|level|key)/.test(k)) {
           const old = (() => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } })();
           let nw = null; try { nw = JSON.parse(v); } catch {}
+          // 08/12/2026: báo cho Quỹ nhà thuốc (quy.js) mỗi lần trạng thái nhiệm vụ / số lượt đổi → thưởng thao tác đúng.
+          setTimeout(() => { try { window.dispatchEvent(new CustomEvent('tt:state', { detail: { k: k.replace('tu-thuoc-mo-phong:', ''), old, nw } })); } catch (e) {} }, 0);
           const m = (k.match(/mission(\d)/) || [])[1];
           if (m && nw && (!old || old.step !== nw.step)) {
             const mn = Number(m);
@@ -132,7 +155,7 @@
   #ttLogin .tt-note{margin-top:10px;font-size:.74rem;opacity:.75;line-height:1.4} #ttLogin .tt-mgr{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
   #ttLogin .tt-mgr button,#ttLogin .tt-mgr a{flex:1;text-align:center;border:2px solid #2f7fd8;background:#fff;color:#2f7fd8;border-radius:12px;padding:8px;font:800 .8rem 'Nunito',sans-serif;cursor:pointer;text-decoration:none}
   body.tt-locked #edututor-fab,body.tt-locked #edututor-panel{display:none !important}`;
-  function showLogin(cfg) {
+  function showLogin(cfg, firstTime) {
     if (!$('ttStyle')) { const st = document.createElement('style'); st.id = 'ttStyle'; st.textContent = CSS; document.head.appendChild(st); }
     document.body.classList.add('tt-locked');
     const last = sget('tt:last') || {};
@@ -140,14 +163,14 @@
     const classField = cfg.rosterOn
       ? `<select id="ttClass"><option value="">— chọn lớp —</option>${cfg.classes.map((c) => `<option value="${esc(c)}"${last.cls === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>`
       : `<input id="ttClass" value="${esc(last.cls || '')}" placeholder="Ví dụ: Dược 12A" maxlength="60">`;
-    box.innerHTML = `<div class="tt-card"><h2>🏥 Nhà thuốc thực hành</h2><p class="tt-sub">Đăng nhập để bắt đầu luyện tập — kết quả và thao tác của bạn được ghi lại cho giảng viên.</p>
+    box.innerHTML = `<div class="tt-card"><h2>🏥 Nhà thuốc thực hành</h2><p class="tt-sub">${firstTime ? 'Nhập mã sinh viên và lớp của bạn. <b>Chỉ cần nhập một lần</b>, những lần sau vào thẳng.' : 'Đăng nhập để bắt đầu luyện tập — kết quả và thao tác của bạn được ghi lại cho giảng viên.'}</p>
       <div class="tt-tabs"><button type="button" data-m="student" class="on">Sinh viên</button><button type="button" data-m="test">Tài khoản thử</button></div>
       <div id="ttStu"><label>Mã sinh viên <i>*</i></label><input id="ttCode" autocomplete="off" value="${esc(last.code || '')}" maxlength="40">
         <label>Họ và tên <i>*</i></label><input id="ttName" autocomplete="name" value="${esc(last.name || '')}" maxlength="120">
         <label>Lớp <i>*</i></label>${classField}</div>
       <div id="ttTst" hidden><label>Tên đăng nhập</label><input id="ttUser" autocomplete="username" maxlength="40"><label>Mật khẩu</label><input id="ttPass" type="password" autocomplete="current-password" maxlength="60"></div>
       <div class="tt-err" id="ttErr"></div><button type="button" class="tt-go" id="ttGo">Vào luyện tập →</button>
-      ${cfg.isManager ? `<div class="tt-mgr"><button type="button" id="ttTeacher">👩‍🏫 Vào với tư cách giảng viên</button><a href="/tt-quan-ly.html">📋 Quản lý danh sách &amp; nhật ký</a></div>` : ''}
+      ${cfg.isManager ? `<div class="tt-mgr"><button type="button" id="ttTeacher">👩‍🏫 Vào với tư cách giảng viên</button><a href="/tt-quan-ly">📋 Quản lý danh sách &amp; nhật ký</a></div>` : ''}
       <p class="tt-note">${cfg.rosterOn ? 'Chỉ sinh viên có tên trong danh sách lớp do giảng viên tải lên mới vào được.' : 'Giảng viên chưa tải danh sách lớp nên hiện chưa giới hạn người vào.'}</p></div>`;
     document.body.appendChild(box);
     let mode = 'student';
@@ -179,47 +202,77 @@
   function start(sid, ident, openList) {
     session = sid; identity = ident; setOpen(openList);
     try { const u = $('mhUser'); if (u) { const t = () => { u.textContent = '👤 ' + (ident.name || ident.code) + ' · ' + roleLabel(ident); }; t(); setTimeout(t, 1500); } } catch {}
-    // "Đổi người dùng" trong menu cài đặt
-    try {
-      const menu = $('mhMenu');
-      if (menu && !$('ttSwitch')) {
-        const b = document.createElement('button'); b.type = 'button'; b.id = 'ttSwitch'; b.textContent = '👤 Đổi người dùng';
-        b.addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); location.href = location.pathname + '?dangnhap=1'; });
-        menu.appendChild(b);
-      }
-      // Giảng viên quản lý có lối vào trang quản lý ngay trong menu (hộp đăng nhập không còn hiện để chứa liên kết này).
-      if (menu && ident && ident.kind === 'teacher' && !$('ttManage')) {
-        const a = document.createElement('a'); a.id = 'ttManage'; a.href = '/tt-quan-ly.html'; a.textContent = '📋 Quản lý Nhà thuốc';
-        a.style.cssText = 'display:block;text-decoration:none;color:inherit;padding:8px 12px;font-weight:700';
-        menu.appendChild(a);
-      }
-    } catch {}
-    // Nút ⚙️ (chứa "Quản lý" và "Đổi người dùng") ẩn ở màn mặt tiền → giảng viên có thanh nhỏ luôn hiện, đỡ phải đi tìm.
-    // Hiện cho mọi người có quyền quản lý, kể cả khi phiên đang nhớ là "thử"/"sinh viên" (tạo từ hộp đăng nhập cũ) — hỏi máy chủ, không đoán theo loại phiên.
+    // 08/12/2026 (thầy Lâm): "Quản lý Nhà thuốc" và "Đổi người dùng" CHỈ cho tài khoản giảng viên (email trong danh sách quản lý),
+    // cả ở menu ⚙️ lẫn thanh nút. Thanh nút là 2 icon tròn (không chữ) đặt cạnh ô "Hướng dẫn" ở góc trái trên.
     const addMgrBar = () => {
       if ($('ttBar')) return;
-      {
-        const bar = document.createElement('div'); bar.id = 'ttBar';
-        bar.style.cssText = 'position:fixed;left:12px;bottom:96px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font:800 .8rem Nunito,system-ui,sans-serif';
-        const pill = 'background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:6px 12px;text-decoration:none;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)';
-        const rl = String(roleLabel(ident)); const rIco = rl.split(' ')[0];
-        // Điện thoại: CSS (#ttBar .tt-lbl) ẩn chữ, chỉ còn icon — mỗi nút có title/aria-label để biết chức năng.
-        bar.innerHTML = `<span id="ttRole" title="Đang vào với vai trò: ${rl}" aria-label="Đang vào với vai trò: ${rl}" style="background:#1f3b63;color:#fff;border-radius:999px;padding:6px 12px;box-shadow:0 2px 8px rgba(0,0,0,.18)"><span class="tt-lbl">Đang vào với vai trò: ${rl}</span><span class="tt-ico">${rIco}</span></span>${ident && ident.kind === 'student_view' ? `<a href="#" id="ttBackTeacher" title="Quay lại giảng viên" aria-label="Quay lại giảng viên" style="${pill}"><span class="tt-ico">↩</span><span class="tt-lbl"> Quay lại giảng viên</span></a>` : ''}<a href="/tt-quan-ly.html" title="Quản lý Nhà thuốc" aria-label="Quản lý Nhà thuốc" style="${pill}"><span class="tt-ico">📋</span><span class="tt-lbl"> Quản lý Nhà thuốc</span></a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" aria-label="Đổi người dùng" style="${pill}" title="Đổi người dùng — vào thử như sinh viên hoặc tài khoản thử"><span class="tt-ico">👤</span><span class="tt-lbl"> Đổi người dùng</span></a>`;
-        bar.querySelector('#ttBarSwitch').addEventListener('click', () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); });
-        const back = bar.querySelector('#ttBackTeacher');
-        if (back) back.addEventListener('click', async (ev) => {
-          ev.preventDefault();
-          try {
-            const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'teacher' }) });
-            flush(true); sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity); location.reload();
-          } catch (e) { alert(e.message || 'Không quay lại được.'); }
-        });
-        document.body.appendChild(bar);
+      const onSwitch = () => { flush(true); try { localStorage.removeItem(SKEY); localStorage.removeItem(IKEY); } catch {} setForce(); };
+      const onBack = async (ev) => {
+        ev.preventDefault();
+        try {
+          const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'teacher' }) });
+          flush(true); sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity); location.reload();
+        } catch (e) { alert(e.message || 'Không quay lại được.'); }
+      };
+      try {
+        const menu = $('mhMenu');
+        if (menu && !$('ttSwitch')) {
+          const b = document.createElement('button'); b.type = 'button'; b.id = 'ttSwitch'; b.textContent = '👤 Đổi người dùng';
+          b.addEventListener('click', () => { onSwitch(); location.href = location.pathname + '?dangnhap=1'; });
+          menu.appendChild(b);
+        }
+        if (menu && !$('ttManage')) {
+          const a = document.createElement('a'); a.id = 'ttManage'; a.href = '/tt-quan-ly'; a.textContent = '📋 Quản lý Nhà thuốc';
+          a.style.cssText = 'display:block;text-decoration:none;color:inherit;padding:8px 12px;font-weight:700';
+          menu.appendChild(a);
+        }
+      } catch {}
+      const sv = ident && ident.kind === 'student_view';
+      const bar = document.createElement('div'); bar.id = 'ttBar';
+      const BASE = 'position:fixed;z-index:60;display:flex;flex-direction:column;gap:8px;';
+      const ico = 'width:44px;height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:2px solid #2f7fd8;font-size:20px;line-height:1;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 #b9d3e6,0 4px 12px rgba(40,80,120,.25)';
+      bar.innerHTML = `${sv ? `<a href="#" id="ttBackTeacher" title="Quay lại giảng viên" aria-label="Quay lại giảng viên" style="${ico}">↩</a>` : ''}<a href="/tt-quan-ly" title="Quản lý Nhà thuốc" aria-label="Quản lý Nhà thuốc" style="${ico}">📋</a><a href="${location.pathname}?dangnhap=1" id="ttBarSwitch" title="Đổi người dùng — vào thử như sinh viên hoặc tài khoản thử" aria-label="Đổi người dùng" style="${ico}">👤</a>`;
+      // Bảng "Hướng dẫn luyện tập" bung ra thì thanh này ẩn (CSS trang); các nút hiện ngay trong bảng, dưới dòng tên.
+      const guide = $('mapGuide');
+      let gb = null;
+      // 08/12/2026 (thầy Lâm): KHÔNG chèn hai nút này vào bảng Hướng dẫn nữa (cho đỡ rối) — chỉ còn 2 icon tròn và menu ⚙️
+      if (false && guide && !$('ttGuideBar')) {
+        gb = document.createElement('div'); gb.id = 'ttGuideBar';
+        gb.innerHTML = `${sv ? '<a href="#" class="tt-back">↩ Quay lại giảng viên</a>' : ''}<a href="/tt-quan-ly">📋 Quản lý Nhà thuốc</a><a href="${location.pathname}?dangnhap=1" class="tt-sw" title="Vào thử như sinh viên hoặc tài khoản thử">👤 Đổi người dùng</a>`;
+        const top = guide.querySelector('.mg-top'); if (top) top.after(gb); else guide.appendChild(gb);
       }
+      [bar, gb].forEach((root) => {
+        if (!root) return;
+        root.querySelectorAll('#ttBarSwitch,.tt-sw').forEach((x) => x.addEventListener('click', onSwitch));
+        root.querySelectorAll('#ttBackTeacher,.tt-back').forEach((x) => x.addEventListener('click', onBack));
+      });
+      document.body.appendChild(bar);
+      // Đặt cạnh ô "Hướng dẫn" (máy tính): bên phải ô nếu khoảng trống tới sơ đồ đủ rộng, không thì ngay dưới ô.
+      // Màn mặt tiền (không có ô Hướng dẫn) và điện thoại: góc trái dưới như cũ (điện thoại do CSS trang quyết).
+      // Chỉ ghi style khi vị trí đổi — tránh đổi DOM liên tục làm iPhone/iPad bỏ cú chạm.
+      const place = () => {
+        const g = $('mapGuide'), m = $('pharmacyMap');
+        if (g && g.matches(':hover,:focus-within,.open')) return;   // bảng đang mở: thanh đang ẩn, giữ chỗ cũ
+        let pos = 'left:12px;bottom:96px';
+        if (innerWidth > 980 && g && g.offsetParent) {
+          const r = g.getBoundingClientRect(), mr = m && m.offsetParent ? m.getBoundingClientRect() : null;
+          if (r.width && r.height) {
+            const n = bar.children.length, need = n * 44 + (n - 1) * 8;
+            pos = (!mr || mr.left - r.right >= 60)
+              ? `left:${Math.round(r.right + 8)}px;top:${Math.round(r.top + Math.max(0, (r.height - need) / 2))}px`
+              : `left:${Math.round(r.left + (r.width - 44) / 2)}px;top:${Math.round(r.bottom + 8)}px`;
+          }
+        }
+        if (bar.dataset.pos !== pos) { bar.dataset.pos = pos; bar.style.cssText = BASE + pos; }
+      };
+      place();
+      window.addEventListener('resize', place);
+      window.addEventListener('scroll', place, true);
+      setInterval(place, 600);
     };
     try {
       if (ident && ident.kind === 'teacher') addMgrBar();
-      else J('/api/tt/config').then((c) => { if (c && c.isManager) addMgrBar(); }).catch(() => {});
+      else J('/api/tt/config').then((c) => { checkVersion(c); if (c && c.isManager) addMgrBar(); }).catch(() => {});
     } catch {}
     // Thanh đầu trang chung ghi vai trò TÀI KHOẢN Tizia ("Sinh viên · 40t"). Ở trang này, khi đang là giảng viên thì hiện đúng vai trò đang dùng.
     // Chỉ đổi chữ hiển thị trên trang này; vai trò thật của tài khoản không thay đổi.
@@ -237,6 +290,8 @@
       }
     } catch {}
     if (!window.__ttHooked) { window.__ttHooked = true; hook(); }
+    // 08/12/2026: Quỹ nhà thuốc (quy.js) chờ sự kiện này để nạp quỹ của đúng người học.
+    window.dispatchEvent(new CustomEvent('tt:ready', { detail: ident }));
   }
 
   async function init() {
@@ -246,17 +301,19 @@
     }
     try {
       const cfg = await J('/api/tt/config');   // 401 = chưa đăng nhập Tizia → nhánh catch bên dưới
+      checkVersion(cfg);
       // Đã đăng nhập Tizia thì vào thẳng bằng tài khoản đó, không hiện hộp mã SV/lớp.
       // Muốn đăng nhập kiểu khác (thử nghiệm, nhập mã SV) thì mở trang với ?dangnhap=1 (nút "Đổi người dùng").
+      let firstTime = false;
       if (!forceLogin()) {
         try {
           const d = await J('/api/tt/enroll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'account' }) });
           sset(SKEY, { id: d.sessionId, at: Date.now() }); sset(IKEY, d.identity);
           start(d.sessionId, d.identity, d.open);
           return;
-        } catch (e2) { /* máy chủ cũ chưa có chế độ này hoặc lỗi → hiện hộp đăng nhập như trước */ }
+        } catch (e2) { firstTime = e2.status === 409; /* chưa khai mã SV, hoặc lỗi → hiện hộp đăng nhập */ }
       }
-      showLogin(cfg);
+      showLogin(cfg, firstTime);
     }
     catch (e) {
       document.body.classList.add('tt-locked');

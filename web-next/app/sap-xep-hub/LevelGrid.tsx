@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LEVELS, type Level } from './topic-data';
 
-// Port của renderLevels() trong sap-xep-hub.html + helper localStorage của medicines.js:
+// Port của renderLevels() trong /sap-xep-hub + helper localStorage của medicines.js:
 // lưới 10 cấp độ, khoá theo tiến độ (mở khi cấp trước đạt ≥1 sao), sao 0-3/cấp,
 // đánh dấu cấp đang chọn, nút reset. Key localStorage giữ nguyên: tizia:progress, tizia:level.
 

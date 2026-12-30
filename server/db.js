@@ -156,7 +156,24 @@ const listClassesStmt = db.prepare(`
   SELECT id, code, name, teacher_name, created_at,
     (SELECT COUNT(*) FROM attempts WHERE class_code = classes.code) AS attempt_count,
     (SELECT COUNT(DISTINCT player_name) FROM attempts WHERE class_code = classes.code) AS student_count
-  FROM classes ORDER BY created_at DESC
+  FROM classes
+  WHERE CAST(@uid AS bigint) IS NULL OR id IN (SELECT class_id FROM class_teachers WHERE user_id = CAST(@uid AS bigint))
+  ORDER BY created_at DESC
+`);
+const addClassTeacherStmt = db.prepare(`
+  INSERT INTO class_teachers (class_id, user_id, vai_tro, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (class_id, user_id) DO NOTHING
+`);
+const removeCoTeacherStmt = db.prepare(`DELETE FROM class_teachers WHERE class_id = ? AND user_id = ? AND vai_tro = 'dong'`);
+const classTeachersStmt = db.prepare(`
+  SELECT t.user_id, t.vai_tro, u.username, u.display_name FROM class_teachers t JOIN users u ON u.id = t.user_id
+  WHERE t.class_id = ? ORDER BY t.vai_tro, t.created_at
+`);
+const classRoleStmt = db.prepare(`
+  SELECT t.vai_tro FROM class_teachers t JOIN classes c ON c.id = t.class_id WHERE c.code = ? AND t.user_id = ?
+`);
+const teachesPlayerStmt = db.prepare(`
+  SELECT 1 AS co FROM attempts a JOIN classes c ON c.code = a.class_code JOIN class_teachers t ON t.class_id = c.id
+  WHERE a.player_name = ? AND t.user_id = ? LIMIT 1
 `);
 const classMembersStmt = db.prepare(`
   SELECT player_name,
@@ -174,18 +191,29 @@ const classAttemptsStmt = db.prepare(`
 `);
 const playerAttemptsStmt = db.prepare(`
   SELECT id, version, player_name, score, correct, total, duration_ms, level_n, details, created_at
-  FROM attempts WHERE player_name = @player ORDER BY created_at DESC LIMIT @limit
+  FROM attempts WHERE player_name = @player
+    AND (CAST(@teacher AS bigint) IS NULL OR class_code IN (SELECT c.code FROM classes c JOIN class_teachers t ON t.class_id = c.id WHERE t.user_id = CAST(@teacher AS bigint)))
+  ORDER BY created_at DESC LIMIT @limit
 `);
 
-export async function createClass({ code, name, teacher_name }) {
+export async function createClass({ code, name, teacher_name, owner_id }) {
   const info = await createClassStmt.run({ code, name, teacher_name, created_at: Date.now() });
+  await addClassTeacherStmt.run(info.lastInsertRowid, Number(owner_id), 'chu', Date.now());
   return { id: info.lastInsertRowid, code };
 }
 export async function getClassByCode(code) { return (await getClassByCodeStmt.get(code)) || null; }
-export async function listClasses() { return await listClassesStmt.all(); }
+/** Không truyền userId (quản trị viên) → mọi lớp; có userId → chỉ lớp người đó dạy. */
+export async function listClasses(userId = null) { return await listClassesStmt.all({ uid: userId == null ? null : Number(userId) }); }
+/** 'chu' | 'dong' | null — vai trò của giáo viên trong lớp. */
+export async function getClassRole(code, userId) { return (await classRoleStmt.get(String(code), Number(userId)))?.vai_tro || null; }
+export async function teachesPlayer(userId, player) { return !!(await teachesPlayerStmt.get(String(player), Number(userId))); }
+export async function listClassTeachers(classId) { return await classTeachersStmt.all(Number(classId)); }
+export async function addCoTeacher(classId, userId) { return (await addClassTeacherStmt.run(Number(classId), Number(userId), 'dong', Date.now())).changes > 0; }
+export async function removeCoTeacher(classId, userId) { return (await removeCoTeacherStmt.run(Number(classId), Number(userId))).changes > 0; }
 export async function getClassMembers(code) { return await classMembersStmt.all(code); }
 export async function getClassAttempts(code, limit = 100) { return await classAttemptsStmt.all(code, { limit }); }
-export async function getPlayerAttempts(player, limit = 50) { return await playerAttemptsStmt.all({ player, limit }); }
+/** teacherId: chỉ trả các lượt làm trong lớp giáo viên đó dạy. */
+export async function getPlayerAttempts(player, limit = 50, teacherId = null) { return await playerAttemptsStmt.all({ player, limit, teacher: teacherId == null ? null : Number(teacherId) }); }
 
 export async function getAllAttempts() {
   return await allAttemptsStmt.all();
@@ -622,7 +650,7 @@ const getUserByUsernameStmt = db.prepare(`
 const getUserByIdStmt = db.prepare(`
   SELECT id, username, display_name, role, age, email, avatar_url, created_at, last_login,
          plan, plan_expires_at, billing_cycle,
-         grade, major, cohort, school_name, enrolled_domain
+         grade, major, cohort, school_name, enrolled_domain, parent_confirmed_at
   FROM users WHERE id = ?
 `);
 const setUserPlanStmt = db.prepare(`
@@ -659,6 +687,9 @@ export async function createUser({ username, display_name, password_hash, role, 
     school_name: school_name ? String(school_name).slice(0, 120) : null,
   });
   return { id: info.lastInsertRowid };
+}
+export async function setParentConfirmed(id) {
+  await db.prepare(`UPDATE users SET parent_confirmed_at = ? WHERE id = ? AND parent_confirmed_at IS NULL`).run(Date.now(), Number(id));
 }
 export async function getUserByUsername(username) {
   return (await getUserByUsernameStmt.get(String(username || '').trim())) || null;
@@ -774,17 +805,27 @@ const insertFamilyStmt = db.prepare(`
   VALUES (@parent_user_id, @child_user_id, @created_at)
 `);
 const deleteFamilyStmt = db.prepare(`
-  DELETE FROM family_links WHERE parent_user_id = @parent AND child_user_id = @child
+  DELETE FROM family_links WHERE parent_user_id = @parent AND child_user_id = @child AND status <> 'tu_choi'
 `);
 const listChildrenStmt = db.prepare(`
   SELECT u.id, u.username, u.display_name, u.role, u.grade, u.school_name, u.plan, u.plan_expires_at
   FROM family_links f JOIN users u ON u.id = f.child_user_id
-  WHERE f.parent_user_id = ? ORDER BY f.created_at ASC
+  WHERE f.parent_user_id = ? AND f.status = 'dong_y' ORDER BY f.created_at ASC
 `);
+// Chưa được đồng ý thì phụ huynh chỉ thấy lại đúng tên đăng nhập mình đã gõ.
+const listPendingStmt = db.prepare(`
+  SELECT f.child_user_id AS id, u.username, f.status FROM family_links f JOIN users u ON u.id = f.child_user_id
+  WHERE f.parent_user_id = ? AND f.status <> 'dong_y' ORDER BY f.created_at ASC
+`);
+const listParentsStmt = db.prepare(`
+  SELECT f.id, f.status, f.created_at, u.username, u.display_name FROM family_links f JOIN users u ON u.id = f.parent_user_id
+  WHERE f.child_user_id = ? ORDER BY f.created_at DESC
+`);
+const respondFamilyStmt = db.prepare(`UPDATE family_links SET status = ?, responded_at = ? WHERE id = ? AND child_user_id = ?`);
 const getParentPlanStmt = db.prepare(`
   SELECT u.id AS parent_id, u.plan AS parent_plan, u.plan_expires_at AS parent_plan_expires_at
   FROM family_links f JOIN users u ON u.id = f.parent_user_id
-  WHERE f.child_user_id = ?
+  WHERE f.child_user_id = ? AND f.status = 'dong_y'
   ORDER BY (CASE u.plan WHEN 'pro' THEN 3 WHEN 'plus' THEN 2 WHEN 'free' THEN 1 ELSE 0 END) DESC
   LIMIT 1
 `);
@@ -803,6 +844,12 @@ export async function unlinkChildFromParent({ parent_user_id, child_user_id }) {
 }
 export async function listChildrenOfParent(parent_user_id) {
   return await listChildrenStmt.all(Number(parent_user_id));
+}
+export async function listPendingChildren(parent_user_id) { return await listPendingStmt.all(Number(parent_user_id)); }
+export async function listParentsOfChild(child_user_id) { return await listParentsStmt.all(Number(child_user_id)); }
+/** Học sinh đồng ý, từ chối hoặc rút lại. Chỉ đổi được liên kết trỏ tới chính mình. */
+export async function respondFamilyLink({ link_id, child_user_id, accept }) {
+  return (await respondFamilyStmt.run(accept ? 'dong_y' : 'tu_choi', Date.now(), Number(link_id), Number(child_user_id))).changes > 0;
 }
 /** Trả về parent có plan cao nhất (để con kế thừa). null nếu không có/không link. */
 export async function getBestParentPlanForChild(child_user_id) {

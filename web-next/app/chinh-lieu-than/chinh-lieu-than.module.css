@@ -1,0 +1,158 @@
+/* Phần riêng của phòng "Chỉnh liều theo chức năng thận".
+   Khung chung (thanh đầu trang, panel, ô số liệu, nút, thanh trượt) lấy từ
+   components/sim/sim.module.css — ở đây chỉ thêm bảng tra liều, thanh phân giai
+   đoạn và lưới nhập hồ sơ. */
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px 22px;
+}
+
+.segRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.seg {
+  flex: 1 1 auto;
+  min-width: 86px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+.seg:hover { background: rgba(255, 255, 255, 0.11); }
+.segOn {
+  background: var(--sim-accent);
+  border-color: transparent;
+  color: #0f172a;
+}
+
+/* ── thanh phân giai đoạn bệnh thận mạn ── */
+.stageWrap { margin-top: 4px; }
+.stageSvg { display: block; width: 100%; height: auto; }
+.stageNote {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  opacity: 0.88;
+}
+
+/* ── bảng tra liều: cuộn ngang trên điện thoại ── */
+.tableScroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+.table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table th,
+.table td {
+  padding: 9px 11px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  line-height: 1.55;
+}
+.table th {
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  opacity: 0.68;
+  white-space: nowrap;
+}
+.table td:first-child { white-space: normal; min-width: 170px; font-weight: 600; }
+.rowOk { color: var(--sim-ok); }
+.rowWarn { color: var(--sim-warn); }
+.rowBad { color: var(--sim-bad); }
+.rowHit {
+  background: color-mix(in srgb, var(--sim-accent) 16%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--sim-accent) 45%, transparent);
+}
+.hitTag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: var(--sim-accent);
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+/* ── chữ giải thích ── */
+.explain {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.explain li { margin-bottom: 6px; }
+.muted { font-size: 12.5px; line-height: 1.65; opacity: 0.78; }
+.warnBox {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+/* ── phần luyện tập ── */
+.caseBox {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.answerRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-top: 12px;
+}
+.field { display: flex; flex-direction: column; gap: 5px; flex: 1 1 180px; }
+.field span { font-size: 12px; opacity: 0.8; }
+.field input,
+.field select {
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(2, 6, 23, 0.7);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 14px;
+}
+.btnRow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.fb {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.fbOk { background: rgba(6, 78, 59, 0.5); border: 1px solid rgba(52, 211, 153, 0.45); }
+.fbBad { background: rgba(127, 29, 29, 0.42); border: 1px solid rgba(248, 113, 113, 0.45); }
+
+@media (max-width: 560px) {
+  .table { min-width: 460px; font-size: 12.5px; }
+  .seg { min-width: 70px; font-size: 12px; padding: 9px 8px; }
+}

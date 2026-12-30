@@ -52,7 +52,7 @@ const MAJOR_LABEL: Record<string, string> = {
 export default async function CvPage() {
   const meRes = await tiziaFetch<{ user: Me | null }>('/api/auth/me');
 
-  // Gate đăng nhập: trang gốc redirect login.html?return=/cv khi chưa đăng nhập.
+  // Gate đăng nhập: trang gốc redirect /login?return=/cv khi chưa đăng nhập.
   if (meRes.status === 401 || !meRes.data?.user) {
     return (
       <div className="py-16 text-center text-muted-foreground">

@@ -38,10 +38,10 @@ export default function HeroTutorButton() {
   return (
     <button
       type="button"
-      className={`${styles.cta} ${styles.ctaGhost}`}
+      className={styles.nutPhu}
       onClick={openTutor}
     >
-      Hỏi AI Tutor
+      Hỏi gia sư AI
     </button>
   );
 }

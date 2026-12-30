@@ -164,7 +164,7 @@ export const ACHIEVEMENTS = [
     desc: 'Đạt sao Toán cả 4 lớp (S6TOAN→S9TOAN)',
     trigger: { moduleStars: { 'S6TOAN': 1, 'S7TOAN': 1, 'S8TOAN': 1, 'S9TOAN': 1 } } },
 
-  // ── Legacy (subject.html path system — giữ nguyên để tương thích) ──
+  // ── Legacy (/subject path system — giữ nguyên để tương thích) ──
   { id: 'sn-boss', icon: '➕', title: 'Vô địch Số nguyên',
     desc: 'Hạ Boss chương Số nguyên (Toán 6 — đường học chương)', trigger: { moduleStars: { 'S6-so-nguyen-4': 1 } } },
   { id: 'ps-boss', icon: '🍕', title: 'Bậc thầy Phân số',

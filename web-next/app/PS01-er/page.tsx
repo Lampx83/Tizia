@@ -22,13 +22,13 @@ const SCOPED_CSS = `
      KHÔNG phá layout chung của Next. */
   html, body { overflow: hidden; }
   .ps01-root {
-    position: fixed; inset: 0; z-index: 40; overflow: hidden;
-    background: linear-gradient(180deg, #eef3ee 0%, #cdd9d2 100%);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-    touch-action: none; color: #1f2937;
+    position: fixed; inset: 0; z-index: 41; overflow: hidden; /* trên khung vẽ (40), nền trong suốt */
+    font-family: TiziaIcon,system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #1f2937; pointer-events: none;
   }
   /* Canvas WebGL do engine append vào <body> — ép phủ toàn màn hình như bản gốc. */
   body > canvas { display: block; touch-action: none; position: fixed; inset: 0; z-index: 40; }
+  .ps01-root > * { pointer-events: auto; }
   .ps01-root a { color: inherit; }
 
   .ps01-root #topbar {
@@ -235,6 +235,40 @@ const SCOPED_CSS = `
     0%, 100% { box-shadow: inset 0 0 0 8px rgba(220,38,38,0.0); }
     50%      { box-shadow: inset 0 0 80px rgba(220,38,38,0.4); }
   }
+
+  /* ===== Điện thoại: cảnh 3D ở giữa, bảng dài thu gọn (chạm để mở), nút thao tác to ở đáy ===== */
+  @media (max-width: 720px), (max-height: 500px) and (max-width: 1000px) {
+    .ps01-root a.back { top: 8px; left: 8px; width: 44px; height: 44px; padding: 0; font-size: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .ps01-root a.back::before { content: '←'; font-size: 20px; }
+    .ps01-root #topbar { top: 8px; left: 58px; right: 8px; transform: none; height: 44px; box-sizing: border-box; padding: 0 12px; gap: 8px; white-space: nowrap; overflow: hidden; font-size: 14px; font-weight: 600; }
+    .ps01-root #topbar .lvl-pill { display: none; }
+    .ps01-root #result-card { max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; max-width: calc(100vw - 24px); }
+    .ps01-root #scenario::before { display: none; }
+    .ps01-root #scenario { top: 116px; left: 8px; width: min(330px, calc(100vw - 16px)); max-height: calc(100dvh - 400px); z-index: 43; font-size: 14px; }
+    .ps01-root #scenario:not(.mo) { width: auto; overflow: hidden; }
+    .ps01-root #scenario:not(.mo) #scenario-body { display: none; }
+    .ps01-root #scenario-head { padding: 11px 14px; cursor: pointer; }
+    .ps01-root #log { top: 58px; left: 8px; right: 8px; width: auto; padding: 5px 8px; max-height: none; overflow: visible; background: #0f172a; }
+    .ps01-root #log h3 { position: absolute; right: 0; top: 58px; margin: 0; padding: 12px 14px; background: #fff; color: #1f2937; border-radius: 10px; opacity: 1; font-size: 0; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+    .ps01-root #log h3::after { content: 'Đã làm'; font-size: 14px; text-transform: none; }
+    .ps01-root #log #timeline { position: absolute; right: 0; top: 106px; width: min(320px, calc(100vw - 16px)); max-height: calc(100dvh - 460px); overflow-y: auto; box-sizing: border-box; background: #fff; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+    .ps01-root #log:not(.mo) #timeline { display: none; }
+    .ps01-root #vitals-monitor { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 0; gap: 4px; }
+    .ps01-root #vitals-monitor .vrow { flex-direction: column; align-items: center; padding: 0; }
+    .ps01-root #vitals-monitor .vrow .vlabel { font-size: 11px; color: #cbd5e1; }
+    .ps01-root #actions { left: 8px; right: 8px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: none; max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 8px; }
+    .ps01-root #actions button { min-height: 46px; padding: 4px 8px; font-size: 13px; line-height: 1.2; min-width: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .ps01-root #actions .submit-btn { grid-column: 1 / -1; min-height: 42px; }
+    .ps01-root #hint { bottom: auto; top: 44%; width: max-content; max-width: calc(100vw - 32px); font-size: 14px; }
+    .ps01-root #toast { top: 40%; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; }
+  }
+  @media (max-height: 500px) and (max-width: 1000px) {
+    .ps01-root #log { right: auto; width: 300px; }
+    .ps01-root #log h3 { top: 0; right: -84px; }
+    .ps01-root #log #timeline { right: auto; left: 0; top: 108px; max-height: 130px; }
+    .ps01-root #scenario { max-height: calc(100dvh - 130px); }
+    .ps01-root #actions { left: auto; width: 300px; top: 60px; bottom: 8px; overflow-y: auto; align-content: start; }
+  }
 `;
 
 export default function PS01ErPage() {
@@ -271,7 +305,7 @@ export default function PS01ErPage() {
     <div className="ps01-root">
       <style dangerouslySetInnerHTML={{ __html: SCOPED_CSS }} />
 
-      <a className="back" href="index.html">← Trang chủ</a>
+      <a className="back" href="/">← Trang chủ</a>
 
       <div id="topbar">
         <span className="pill">PS01</span>

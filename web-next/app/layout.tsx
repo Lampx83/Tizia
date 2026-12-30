@@ -8,6 +8,8 @@ import JsonLd from '@/components/JsonLd';
 import { SITE_NAME, SITE_URL, DEFAULT_DESCRIPTION, organizationLd, websiteLd } from '@/lib/seo';
 import './globals.css';
 import './widgets.css';
+import './le-hoi.css';
+import { TRANG_LE_HOI, leHoiInit } from '@/lib/le-hoi.mjs';
 
 // Metadata mặc định cho TOÀN SITE. Trang con ghi đè bằng pageMeta() ở lib/seo.ts.
 // metadataBase là gốc để Next dựng URL tuyệt đối cho canonical + og:image —
@@ -27,7 +29,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
     shortcut: '/favicon.svg',
-    apple: '/favicon.svg',
+    apple: '/icons/apple-touch-icon.png',   // iOS không nhận SVG
   },
   robots: {
     index: true,
@@ -67,7 +69,7 @@ export const viewport: Viewport = {
 //   • Trang trong allowlist "đọc" → theo lựa chọn 'tizia-theme' (system|light|dark)
 //   • MỌI trang khác → ép nền TỐI (app vốn dark-only, tránh chữ trắng/nền trắng)
 // ⚠️ Danh sách regex dưới đây phải khớp LIGHT_THEME_ROUTES ở lib/theme-routes.ts.
-const themeInit = `(function(){try{var p=(location.pathname||'/').replace(/\\/+$/,'')||'/';var lightOK=/^\\/(index\\.html)?$/.test(p)||/^\\/(kham-pha|on-tap|pricing|league|leaderboard|login|register|complete-profile|dashboard|nang-luc|marketplace|school|space)(\\/|$)/.test(p);var t=localStorage.getItem('tizia-theme')||'system';var ud=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var d=lightOK?ud:true;document.documentElement.classList.toggle('dark',d);}catch(e){document.documentElement.classList.add('dark');}})();`;
+const themeInit = `(function(){try{var p=(location.pathname||'/').replace(/\\/+$/,'')||'/';var lightOK=/^\\/(index\\.html)?$/.test(p)||/^\\/(kham-pha|on-tap|pricing|league|leaderboard|login|register|complete-profile|dashboard|nang-luc|marketplace|school|space|mo-phong-duoc)(\\/|$)/.test(p);var t=localStorage.getItem('tizia-theme')||'system';var ud=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var d=lightOK?ud:true;document.documentElement.classList.toggle('dark',d);}catch(e){document.documentElement.classList.add('dark');}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -77,11 +79,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="vi" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        {/* Màu trang theo dịp lễ: gắn dấu data-mua trước lần vẽ đầu để không nháy màu gốc (xem lib/le-hoi.mjs) */}
+        <script dangerouslySetInnerHTML={{ __html: leHoiInit }} />
+        {/* Biểu tượng nét mảnh thay emoji trên toàn site (xem public/fonts/tizia-icons.css) */}
+        <link rel="preload" href="/fonts/tizia-icons.woff2?v=1" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="stylesheet" href="/fonts/tizia-icons.css?v=1" />
         {/* Dữ liệu có cấu trúc toàn site: Tizia là tổ chức giáo dục + có ô tìm kiếm.
             Đặt ở layout để mọi trang đều mang, Google dựng knowledge panel/sitelinks. */}
         <JsonLd data={[organizationLd(), websiteLd()]} />
       </head>
-      <body className="min-h-screen bg-background text-foreground antialiased">
+      <body suppressHydrationWarning className="min-h-screen bg-background text-foreground antialiased">
         <RouteThemeGuard />
         <SiteHeader />
         <main className="w-full px-4 py-6 sm:px-6">{children}</main>
@@ -92,6 +99,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}>
           <FeedbackSwitch />
         </Suspense>
+        {/* Trang trí ngày lễ (tệp dùng chung, chép nguyên, không sửa; tự bật và tự tắt theo ngày).
+            Chỉ hiện ở các trang giới thiệu và quản lý; cảnh 3D, phòng thí nghiệm, trò chơi, trang làm bài thì không.
+            Bộ hình riêng của Tizia (đảo nổi, khinh khí cầu) phải nạp trước. */}
+        <script src="/le-hoi-rieng.js?v=2" defer />
+        <script src="/le-hoi.js" defer data-only={TRANG_LE_HOI} />
       </body>
     </html>
   );

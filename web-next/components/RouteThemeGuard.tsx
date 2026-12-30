@@ -9,7 +9,7 @@
 // Xem [[theme-routes]]. Lần sơn đầu (chống FOUC) do inline script ở layout lo.
 
 import { usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { pathHonorsTheme } from '@/lib/theme-routes';
 
 function applyTheme(pathname: string) {
@@ -26,6 +26,11 @@ function applyTheme(pathname: string) {
 
 export default function RouteThemeGuard() {
   const pathname = usePathname();
+
+  // Màu theo dịp lễ: tính lại dấu data-mua khi đổi trang, trước khi vẽ (xem lib/le-hoi.mjs).
+  useLayoutEffect(() => {
+    (window as unknown as { __mua?: () => void }).__mua?.();
+  }, [pathname]);
 
   useEffect(() => {
     applyTheme(pathname);

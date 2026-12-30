@@ -1,0 +1,3 @@
+/* Kiểu của trang nằm ở /js/tu-thuoc/style.css; ở đây chỉ gỡ nền và chiều cao của khung chung Tizia. */
+body:is(.view-facade, .view-map, .view-pharmacy) { color: var(--ink); background: linear-gradient(180deg, #bfe6f7 0%, #8fd0ef 42%, #6fbde6 76%, #59aede 100%); }
+main:has(> .trang-cu), main > .trang-cu { height: 100%; }

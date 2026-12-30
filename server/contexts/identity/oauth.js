@@ -227,14 +227,10 @@ export function attachOAuth(r, { basePath = '', deps = {} } = {}) {
     // Xoá state cookie ngay
     appendSetCookie(res, `${STATE_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
 
-    if (!parsed || parsed.p !== p.id) {
-      return res.status(400).send(failPage('OAuth state lỗi hoặc hết hạn.'));
-    }
-    if (Date.now() - parsed.t > STATE_TTL_MS) {
-      return res.status(400).send(failPage('OAuth state hết hạn.'));
-    }
-    if (String(req.query.state || '') !== parsed.s) {
-      return res.status(400).send(failPage('OAuth state không khớp.'));
+    // Phiên đăng nhập dở không còn hợp lệ: để quá 10 phút, bấm Quay lại/tải lại sau khi đã vào, mở hai tab, hoặc bị giả mạo.
+    // Vẫn CHẶN (không đổi code, không tạo phiên), nhưng đưa về trang đăng nhập kèm lời nhắc thay vì trang trắng một dòng chữ.
+    if (!parsed || parsed.p !== p.id || Date.now() - parsed.t > STATE_TTL_MS || String(req.query.state || '') !== parsed.s) {
+      return res.redirect(`${loginUrl}?err=oauth_expired`);
     }
     // Người dùng bấm "Hủy" ở màn hình cho phép của Google (?error=access_denied) → về trang đăng nhập, không báo lỗi.
     if (req.query.error) return res.redirect(loginUrl);

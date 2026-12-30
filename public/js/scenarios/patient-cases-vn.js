@@ -2,7 +2,7 @@
 // patient-cases-vn.js — LOGIC ONLY (data trong DB).
 // ============================================================
 // Ca lâm sàng lưu ở content_datasets collection 'patient-cases'
-// (seed từ _data/patient-cases.js). Trang patient-sim.html gọi loadPatientCases().
+// (seed từ _data/patient-cases.js). Trang /patient-sim gọi loadPatientCases().
 // ============================================================
 
 let _cache = null;

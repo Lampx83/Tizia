@@ -2,7 +2,7 @@
 // history-characters-vn.js — LOGIC ONLY (data trong DB).
 // ============================================================
 // Data nhân vật lịch sử lưu ở content_datasets collection 'history-characters'
-// (seed từ _data/history-characters.js). Trang history-vn.html gọi
+// (seed từ _data/history-characters.js). Trang /history-vn gọi
 // loadHistoryCharacters() — fetch DB, build index + getById như cũ.
 //
 // Nguồn seed gốc: ./_data/history-characters.js (chỉ seed-content.mjs import).

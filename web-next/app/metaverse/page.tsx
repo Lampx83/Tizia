@@ -26,12 +26,21 @@ import { useEffect } from 'react';
 // ============================================================================
 
 const LEGACY_CSS = `
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b1f; font-family: system-ui, sans-serif; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  /* Phòng 3D chiếm trọn màn hình: ẩn menu chung (nếu không sẽ đè lên thanh công cụ của phòng), khung vẽ ghim góc trên trái */
+  body > header { display: none; }
+  body > main { padding: 0; }
+  body > canvas { position: fixed; inset: 0; }
+
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b1f; font-family: TiziaIcon,system-ui, sans-serif; touch-action: none; -webkit-tap-highlight-color: transparent; }
   canvas { display: block; touch-action: none; }
   @media (max-width: 640px) {
     #info { font-size: 11px !important; padding: 6px 9px !important; max-width: calc(100vw - 24px); }
     #players { font-size: 11px !important; padding: 8px 10px !important; min-width: auto !important; max-width: 180px; }
-    a.back { font-size: 11px !important; padding: 4px 8px !important; }
+    a.back { left: 8px !important; top: 8px !important; transform: none !important; width: 44px; height: 44px; box-sizing: border-box; padding: 0 !important; font-size: 0 !important; border-radius: 50% !important; display: flex; align-items: center; justify-content: center; }
+    a.back::before { content: '←'; font-size: 20px; }
+    #info { left: 60px !important; max-width: calc(100vw - 260px) !important; }
+    #status { bottom: auto !important; top: 84px; right: auto !important; left: 8px; }
+    .btn-bar { width: max-content; max-width: calc(100vw - 16px); }
     .btn-bar button { padding: 8px 10px !important; font-size: 11px !important; min-height: 44px; }
     #cam-preview { width: 120px !important; height: 90px !important; bottom: 70px !important; }
   }
@@ -61,7 +70,7 @@ const LEGACY_CSS = `
     background: rgba(255,255,255,0.97);
     border-radius: 12px;
     padding: 8px 14px 10px;
-    font-family: system-ui, sans-serif;
+    font-family: TiziaIcon,system-ui, sans-serif;
     font-size: 13px; color: #1f2937;
     box-shadow: 0 6px 18px rgba(0,0,0,0.32), 0 1px 0 #fff inset;
     transform: translate(-50%, calc(-100% - 14px));
@@ -130,14 +139,14 @@ export default function MetaversePage() {
   // querySelector/getElementById trúng). Canvas 3D + cam-preview vẽ do engine.
   return (
     <>
-      <div id="info">🌐 <b>Metaverse</b> · phòng dược chung — pinch hoặc kéo chuột để cầm thuốc</div>
+      <div id="info"><b>Nhà thuốc chung</b> · kéo thuốc lên đúng ngăn</div>
       <a className="back" href="./">← Trang chính</a>
       <div id="players">
         <h4>👥 Trong phòng</h4>
         <div id="player-list">đang kết nối...</div>
       </div>
       <canvas id="cam-preview" width={180} height={135} />
-      <div id="status">⌛ Đang kết nối WS...</div>
+      <div id="status">Đang kết nối...</div>
       <div id="toast" />
       <div id="hover-label">
         <div className="ht" />
@@ -146,7 +155,7 @@ export default function MetaversePage() {
       </div>
       <div className="btn-bar">
         <button id="hand-toggle" className="primary">🖐️ Bật webcam</button>
-        <button id="reset-btn">🔄 Reset phòng</button>
+        <button id="reset-btn">🔄 Làm lại</button>
         <button id="submit-btn">📝 Nộp bài</button>
       </div>
     </>

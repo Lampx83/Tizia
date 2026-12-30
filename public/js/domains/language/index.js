@@ -12,14 +12,14 @@ export const MODULES = [
     title: 'Từ vựng đa cấp độ', subjectId: 'vocabulary',
     summary: 'Luyện 2000 từ tiếng Anh thông dụng theo chủ đề. Spaced repetition + phát âm AI.',
     estimatedMinutes: 30, level: 'beginner',
-    experiences: [{ kind: 'page', url: '/tu-vung-tieng-anh.html', label: '📚 Mở app từ vựng' }],
+    experiences: [{ kind: 'page', url: '/tu-vung-tieng-anh', label: '📚 Mở app từ vựng' }],
   },
   {
     id: 'lang-pronunciation', code: 'L02',
     title: 'Luyện phát âm với AI', subjectId: 'speaking',
     summary: 'AI chấm phát âm bằng Web Speech Recognition. So sánh giọng chuẩn theo từng từ.',
     estimatedMinutes: 20, level: 'beginner',
-    experiences: [{ kind: 'page', url: '/luyen-phat-am.html', label: '🎤 Luyện phát âm' }],
+    experiences: [{ kind: 'page', url: '/luyen-phat-am', label: '🎤 Luyện phát âm' }],
   },
   {
     id: 'lang-flashcards', code: 'L03',
@@ -33,7 +33,7 @@ export const MODULES = [
     title: 'AI Tutor Ngoại ngữ', subjectId: 'all',
     summary: 'Gia sư AI giải bài, dịch câu, gợi ý câu thay thế cho EN/JP/KR/CN/FR.',
     estimatedMinutes: 30, level: 'all',
-    experiences: [{ kind: 'page', url: '/hoc-thong-minh.html?subject=language', label: '🎓 Học với AI' }],
+    experiences: [{ kind: 'page', url: '/hoc-thong-minh?subject=language', label: '🎓 Học với AI' }],
   },
 ];
 

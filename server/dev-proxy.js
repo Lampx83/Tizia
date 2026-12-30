@@ -42,7 +42,7 @@ const app = express();
 app.use('/vendor/mediapipe', express.static(MEDIAPIPE_DIR, {
   fallthrough: true, maxAge: '1y', immutable: true,
 }));
-app.use(express.static(PUBLIC_DIR, { extensions: ['html'], fallthrough: true }));
+app.use(express.static(PUBLIC_DIR, { index: false, fallthrough: true }));
 
 // ── Proxy mọi request còn lại sang prod ──
 const proxyClient = PROD_PROTO === 'https:' ? https : http;

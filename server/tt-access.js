@@ -1,5 +1,5 @@
 // =====================================================================
-// Nhà thuốc thực hành (public/tu-thuoc-mo-phong.html) — ĐĂNG NHẬP THEO DANH SÁCH LỚP + NHẬT KÝ THAO TÁC.
+// Nhà thuốc thực hành (/nhathuocthuchanh) — ĐĂNG NHẬP THEO DANH SÁCH LỚP + NHẬT KÝ THAO TÁC.
 // req #245/#247/#248 (ThS Phạm Thị Hương Lý, Khanh).
 //
 //  - Giảng viên tải lên danh sách (mã SV, họ tên, lớp). Khi ĐÃ có danh sách, chỉ SV có mã + lớp khớp
@@ -16,12 +16,26 @@
 // Xoá module = xoá file này + 1 dòng attachTtAccess trong index.js + 4 bảng tt_* trong schema.sql.
 // =====================================================================
 import express from 'express';
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { db } from './db.js';
-import { gradeMission, TIER_RULE } from './tt-grade.js';
-import { isTtManager } from './tt-manager.js';
+import { gradeMission, repeatOrder, TIER_RULE } from './tt-grade.js';
+import { isTtChief, isTtManager, cleanEmail, emailKey, MANAGER_EMAILS } from './tt-manager.js';
 
 const now = () => Date.now();
+// Phiên bản các file của trang nhà thuốc (public/js/tu-thuoc/phien-ban.json, trang Next cũng đọc file này để gắn ?v=). Trang đang mở trong Messenger / Zalo có thể nằm trong bộ nhớ nhiều giờ
+// và vẫn chạy mã cũ dù đã deploy bản sửa; trang so với số này và tự tải lại khi lệch (xem public/js/tt-access.js).
+const APPV_FILES = /^(app|m45|quy|ca|gop-y|tt-access|style)\.(js|css)$/;
+let appvCache = { at: 0, v: '' };
+function appVersion() {
+  if (now() - appvCache.at < 30000) return appvCache.v;
+  try {
+    const ban = JSON.parse(readFileSync(new URL('../public/js/tu-thuoc/phien-ban.json', import.meta.url), 'utf8'));
+    const v = Object.entries(ban).filter(([f]) => APPV_FILES.test(f)).map(([f, b]) => f + '=' + b).sort().join(',');
+    appvCache = { at: now(), v };
+  } catch { appvCache.at = now(); }
+  return appvCache.v;
+}
 const safeJson = (s) => { try { return JSON.parse(s); } catch { return null; } };
 const clean = (v, max = 120) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -32,12 +46,17 @@ const SESSION_MS = 12 * 60 * 60 * 1000;
 // Quyền quản lý: admin | tên đăng nhập trong TT_MANAGER_USERS | email Google đã xác minh trong TT_MANAGER_EMAILS (xem tt-manager.js).
 const lookupVerifiedEmails = async (uid) =>
   (await db.prepare(`SELECT email FROM oauth_identities WHERE user_id = ? AND provider = 'google' AND email IS NOT NULL`).all(uid)).map((r) => r.email);
+// Chưa có bảng (bản cài mới chưa chạy schema) thì coi như chưa có đồng giảng viên nào, quản lý chính vẫn vào được.
+const lookupCoTeacherEmails = async () =>
+  (await db.prepare(`SELECT email FROM tt_dong_giang_vien WHERE removed_at IS NULL`).all().catch(() => [])).map((r) => r.email);
 async function isManager(req) {
   if (!req.user) return false;
-  if (req._ttMgr === undefined) req._ttMgr = await isTtManager(req.user, { lookupVerifiedEmails }).catch(() => false);
+  if (req._ttMgr === undefined) req._ttMgr = await isTtManager(req.user, { lookupVerifiedEmails, lookupCoTeacherEmails }).catch(() => false);
   return req._ttMgr;
 }
 const requireManager = async (req, res, next) => (await isManager(req)) ? next() : res.status(403).json({ error: 'Cần quyền giảng viên quản lý.' });
+const isChief = async (req) => !!req.user && isTtChief(req.user, { lookupVerifiedEmails }).catch(() => false);
+const requireChief = async (req, res, next) => (await isChief(req)) ? next() : res.status(403).json({ error: 'Chỉ giảng viên quản lý chính được thêm hoặc gỡ đồng giảng viên.' });
 const userRef = (req) => req.user?.player_name || req.user?.username || null;
 
 const getSess = db.prepare(`SELECT * FROM tt_session WHERE id = ?`);
@@ -46,6 +65,20 @@ const insSess = db.prepare(`INSERT INTO tt_session (id, student_code, full_name,
 const touchSess = db.prepare(`UPDATE tt_session SET last_seen_at = ? WHERE id = ?`);
 const insAct = db.prepare(`INSERT INTO tt_activity (session_id, student_code, kind, detail, created_at) VALUES (?, ?, ?, ?, ?)`);
 const rosterCount = db.prepare(`SELECT COUNT(*) n FROM tt_roster`);
+const rosterOn = async () => Number((await rosterCount.get())?.n || 0) > 0;
+// 10/12/2026 (thầy Lâm): sinh viên khai mã SV + lớp ÍT NHẤT 1 LẦN; sau đó tài khoản Tizia đó vào thẳng bằng mã đã khai.
+const lastStudentOfUser = db.prepare(`SELECT student_code, full_name, class_name FROM tt_session WHERE user_ref = ? AND kind = 'student' ORDER BY created_at DESC LIMIT 1`);
+// Tiền Quỹ kiếm được lúc còn vào bằng tài khoản Tizia (mã TK_…) chuyển sang mã sinh viên, nếu nhiều hơn quỹ đang có.
+async function carryAccountQuy(ref, code) {
+  const old = await db.prepare(`SELECT data, earned FROM tt_quy WHERE student_code IN (SELECT student_code FROM tt_session WHERE user_ref = ? AND kind = 'account') ORDER BY earned DESC LIMIT 1`).get(ref);
+  if (!old) return;
+  const cur = await db.prepare(`SELECT earned FROM tt_quy WHERE student_code = ?`).get(code);
+  if (cur && Number(cur.earned) >= Number(old.earned)) return;
+  await db.prepare(`INSERT INTO tt_quy (student_code, data, earned, updated_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT (student_code) DO UPDATE SET data = excluded.data, earned = excluded.earned, updated_at = excluded.updated_at`).run(code, old.data, old.earned, now());
+}
+// Khoá so họ tên: bỏ tiền tố lớp ("14A28_"), không phân biệt hoa thường và thứ tự họ/tên ("Bảo Yến Nguyễn" = "Nguyễn Bảo Yến"); giữ dấu.
+const nameKey = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/^\s*\d{2}[a-z]\d{1,3}[_\-\s]*/, '').replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
 const rosterByCode = db.prepare(`SELECT * FROM tt_roster WHERE student_code = ?`);
 const GATED = [3, 4, 5];   // nhiệm vụ cần giảng viên mở khoá
 
@@ -101,7 +134,7 @@ export function attachTtAccess(r) {
     try {
       const n = Number((await rosterCount.get())?.n || 0);
       const classes = n ? (await db.prepare(`SELECT class_name c FROM tt_roster GROUP BY class_name ORDER BY class_name`).all()).map((x) => x.c) : [];
-      res.json({ rosterOn: n > 0, classes, isManager: await isManager(req) });
+      res.json({ rosterOn: n > 0, classes, isManager: await isManager(req), appv: appVersion() });
     } catch (e) { console.error('[tt] config:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
 
@@ -115,14 +148,20 @@ export function attachTtAccess(r) {
         if (!(await isManager(req))) return res.status(403).json({ error: 'Tài khoản này không phải giảng viên quản lý.' });
         who = { code: TEACHER_CODE, name: clean(req.user.display_name || req.user.username, 120), cls: 'Giảng viên', kind: 'teacher' };
       } else if (b.mode === 'account') {
-        // Đã đăng nhập Tizia thì vào thẳng, không hỏi mã SV/lớp và không đối chiếu danh sách lớp.
-        // Giảng viên quản lý vào với quyền giảng viên; người khác ghi nhật ký theo tài khoản Tizia.
+        // Giảng viên quản lý vào thẳng. Sinh viên đã khai mã SV một lần thì vào thẳng bằng mã đó;
+        // chưa khai (và giảng viên đã tải danh sách lớp) → trả needStudent để trang hiện ô nhập mã SV + lớp.
         if (!req.user) return res.status(401).json({ error: 'Cần đăng nhập Tizia.' });
         const uname = clean(req.user.username, 40);
         const dname = clean(req.user.display_name || req.user.username, 120);
-        who = (await isManager(req))
-          ? { code: TEACHER_CODE, name: dname, cls: 'Giảng viên', kind: 'teacher' }
-          : { code: ('TK_' + uname).toUpperCase().replace(/\s+/g, '').slice(0, 40), name: dname, cls: 'Tài khoản Tizia', kind: 'account' };
+        if (await isManager(req)) who = { code: TEACHER_CODE, name: dname, cls: 'Giảng viên', kind: 'teacher' };
+        else {
+          const old = userRef(req) ? await lastStudentOfUser.get(userRef(req)) : null;
+          if (old) {
+            const row = await rosterByCode.get(old.student_code);   // lấy họ tên, lớp mới nhất trong danh sách
+            who = { code: old.student_code, name: row?.full_name || old.full_name, cls: row?.class_name || old.class_name, kind: 'student' };
+          } else if (await rosterOn()) return res.status(409).json({ error: 'Nhập mã sinh viên và lớp (chỉ cần một lần).', needStudent: true });
+          else who = { code: ('TK_' + uname).toUpperCase().replace(/\s+/g, '').slice(0, 40), name: dname, cls: 'Tài khoản Tizia', kind: 'account' };
+        }
       } else if (b.mode === 'test') {
         const okUser = clean(b.username, 40).toLowerCase() === 'test';
         if (!okUser || !TEST_PASSWORDS.includes(String(b.password ?? ''))) { noteFail(ip); return res.status(401).json({ error: 'Sai tên đăng nhập hoặc mật khẩu.' }); }
@@ -131,16 +170,19 @@ export function attachTtAccess(r) {
         const code = clean(b.studentCode, 40).toUpperCase().replace(/\s+/g, ''), name = clean(b.studentName, 120), cls = clean(b.className, 60);
         if (!code || !name || !cls) return res.status(400).json({ error: 'Vui lòng nhập đủ mã sinh viên, họ tên và chọn lớp.' });
         if ([TEST_CODE, TEACHER_CODE, 'KHACH'].includes(code)) { noteFail(ip); return res.status(400).json({ error: 'Mã sinh viên này không dùng được.' }); }
-        if (Number((await rosterCount.get())?.n || 0) > 0) {
+        let fullName = name;
+        if (await rosterOn()) {
           const row = await rosterByCode.get(code);
           if (!row || norm(row.class_name) !== norm(cls)) {
             noteFail(ip);
             return res.status(403).json({ error: 'Mã sinh viên hoặc lớp không có trong danh sách của giảng viên. Kiểm tra lại, hoặc liên hệ giảng viên.' });
           }
+          fullName = row.full_name || name;
         }
-        who = { code, name, cls, kind: 'student' };
+        who = { code, name: fullName, cls, kind: 'student' };
       }
       const id = randomUUID();
+      if (who.kind === 'student' && userRef(req)) await carryAccountQuy(userRef(req), who.code);
       await insSess.run({ id, code: who.code, name: who.name, cls: who.cls, kind: who.kind, ref: userRef(req), t: now() });
       await insAct.run(id, who.code, 'login', JSON.stringify({ kind: who.kind }), now());
       res.json({ sessionId: id, identity: { code: who.code, name: who.name, className: who.cls, kind: who.kind },
@@ -153,6 +195,12 @@ export function attachTtAccess(r) {
     try {
       const s = await getSess.get(String(req.query.sessionId || ''));
       if (!s || now() - Number(s.created_at) > SESSION_MS) return res.status(401).json({ error: 'Phiên đã hết hạn.' });
+      // 08/12/2026: phiên gắn với tài khoản Tizia đã tạo ra nó. Người khác đăng nhập Tizia trên cùng máy thì không dùng lại phiên cũ
+      // (trang tự vào lại bằng tài khoản mới) — vì nút "Đổi người dùng" nay chỉ còn cho giảng viên.
+      const me = userRef(req);
+      if (s.user_ref && me && s.user_ref !== me) return res.status(401).json({ error: 'Phiên thuộc tài khoản khác.' });
+      // phiên cũ chưa khai mã SV → đăng nhập lại để khai
+      if (s.kind === 'account' && await rosterOn()) return res.status(401).json({ error: 'Cần nhập mã sinh viên.' });
       res.json({ identity: { code: s.student_code, name: s.full_name, className: s.class_name, kind: s.kind }, open: await openMissions(s) });
     } catch { res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
@@ -173,6 +221,38 @@ export function attachTtAccess(r) {
       await touchSess.run(now(), s.id);
       res.json({ ok: true, n: evs.length });
     } catch (e) { console.error('[tt] log:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
+
+  // 08/12/2026: Quỹ nhà thuốc (public/js/tu-thuoc/quy.js). Định danh lấy từ phiên máy chủ; trang là nơi tính thưởng
+  // (mô phỏng chạy ở trình duyệt), máy chủ chỉ lưu để đổi máy không mất. Giữ bản có earned lớn hơn để tab cũ không ghi đè bản mới.
+  const getQuy = db.prepare(`SELECT data, earned FROM tt_quy WHERE student_code = ?`);
+  const putQuy = db.prepare(`INSERT INTO tt_quy (student_code, data, earned, updated_at) VALUES (?, ?, ?, ?)
+    ON CONFLICT (student_code) DO UPDATE SET data = excluded.data, earned = excluded.earned, updated_at = excluded.updated_at`);
+  // Mọi giảng viên quản lý cùng mã GV_QL → quỹ tách theo tài khoản Tizia của từng người.
+  const quyKey = (s) => (s.kind === 'teacher' && s.user_ref ? `${TEACHER_CODE}:${String(s.user_ref).slice(0, 60)}` : s.student_code);
+  r.get('/api/tt/quy', async (req, res) => {
+    try {
+      const s = await getSess.get(String(req.query.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ.' });
+      const row = await getQuy.get(quyKey(s));
+      res.json({ data: row ? safeJson(row.data) : null });
+    } catch (e) { console.error('[tt] quy get:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
+  r.post('/api/tt/quy', J, async (req, res) => {
+    try {
+      const b = req.body || {};
+      const s = await getSess.get(String(b.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ.' });
+      if (s.kind === 'student_view') return res.json({ ok: true, skipped: true });   // giảng viên xem thử dưới dạng SV: không ghi
+      const d = b.data && typeof b.data === 'object' ? b.data : null;
+      const txt = d ? JSON.stringify(d) : '';
+      if (!d || txt.length > 200000) return res.status(400).json({ error: 'Dữ liệu không hợp lệ.' });
+      const earned = Math.max(0, Math.min(1e12, Math.round(Number(d.earned) || 0)));
+      const cur = await getQuy.get(quyKey(s));
+      if (cur && Number(cur.earned) > earned) return res.json({ ok: false, newer: safeJson(cur.data) });
+      await putQuy.run(quyKey(s), txt, earned, now());
+      res.json({ ok: true });
+    } catch (e) { console.error('[tt] quy put:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
 
   // ---------------- khu quản lý (giảng viên) ----------------
@@ -205,6 +285,35 @@ export function attachTtAccess(r) {
   // Giảng viên xem trang Nhà thuốc "với tư cách" một sinh viên (để hỗ trợ/kiểm tra những gì sinh viên đó thấy).
   // Phiên loại 'student_view': thấy đúng như sinh viên (tên, lớp → nhiệm vụ mở theo lớp, cửa vẫn khoá) nhưng nhật ký ghi dưới mã GV_QL của
   // giảng viên, KHÔNG ghi vào mã của sinh viên → không làm sai số liệu phân tích của sinh viên đó.
+  // 28/12/2026 (thầy Lâm): cô quản lý tự thêm, gỡ đồng giảng viên bằng email. Gỡ chỉ đánh dấu removed_at, không xoá dòng.
+  r.get('/api/tt/manage/co-teachers', requireManager, async (req, res) => {
+    try {
+      const rows = await db.prepare(`SELECT id, email, full_name, added_by, created_at t FROM tt_dong_giang_vien WHERE removed_at IS NULL ORDER BY created_at DESC`).all();
+      const daVao = rows.length ? new Set((await db.prepare(`SELECT email FROM oauth_identities WHERE provider = 'google' AND email IS NOT NULL`).all()).map((x) => emailKey(x.email))) : new Set();
+      res.set('Cache-Control', 'no-store').json({ canEdit: await isChief(req), rows: rows.map((x) => ({ id: Number(x.id), email: x.email, name: x.full_name || '', by: x.added_by || '', t: Number(x.t), joined: daVao.has(emailKey(x.email)) })) });
+    } catch (e) { console.error('[tt] co-teachers:', e.message); res.status(500).json({ error: 'Chưa tải được danh sách đồng giảng viên.' }); }
+  });
+  r.post('/api/tt/manage/co-teachers', requireChief, J, async (req, res) => {
+    try {
+      const email = cleanEmail(req.body?.email), key = emailKey(email), name = clean(req.body?.name, 80);
+      if (!email) return res.status(400).json({ error: 'Email chưa đúng. Ví dụ: ten@gmail.com' });
+      if (MANAGER_EMAILS.some((e) => emailKey(e) === key)) return res.status(409).json({ error: 'Email này đã là giảng viên quản lý chính.' });
+      const cu = await db.prepare(`SELECT removed_at FROM tt_dong_giang_vien WHERE email_key = ?`).get(key);
+      if (cu && cu.removed_at == null) return res.status(409).json({ error: 'Email này đã có trong danh sách.' });
+      if (Number((await db.prepare(`SELECT COUNT(*) n FROM tt_dong_giang_vien WHERE removed_at IS NULL`).get())?.n || 0) >= 50) return res.status(400).json({ error: 'Danh sách đã đủ 50 người. Gỡ bớt trước khi thêm.' });
+      await db.prepare(`INSERT INTO tt_dong_giang_vien (email_key, email, full_name, added_by, created_at) VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (email_key) DO UPDATE SET email = EXCLUDED.email, full_name = EXCLUDED.full_name, added_by = EXCLUDED.added_by, created_at = EXCLUDED.created_at, removed_at = NULL, removed_by = NULL`)
+        .run(key, email, name || null, userRef(req), now());
+      res.json({ ok: true, email });
+    } catch (e) { console.error('[tt] co-teacher add:', e.message); res.status(500).json({ error: 'Chưa thêm được, thử lại sau.' }); }
+  });
+  r.delete('/api/tt/manage/co-teachers/:id', requireChief, async (req, res) => {
+    try {
+      const id = Number(req.params.id); if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: 'Không tìm thấy người này.' });
+      await db.prepare(`UPDATE tt_dong_giang_vien SET removed_at = ?, removed_by = ? WHERE id = ? AND removed_at IS NULL`).run(now(), userRef(req), id);
+      res.json({ ok: true });
+    } catch (e) { console.error('[tt] co-teacher remove:', e.message); res.status(500).json({ error: 'Chưa gỡ được, thử lại sau.' }); }
+  });
   r.post('/api/tt/manage/impersonate', requireManager, J, async (req, res) => {
     try {
       const code = clean(req.body?.code, 40).toUpperCase().replace(/\s+/g, '');
@@ -229,39 +338,67 @@ export function attachTtAccess(r) {
   r.get('/api/tt/manage/summary', requireManager, async (_req, res) => {
     try {
       const acts = await db.prepare(`SELECT a.student_code code, a.kind, a.created_at t, a.session_id sid,
-          CASE WHEN a.kind IN ('mission_done','mission_result') THEN a.detail END detail
-        FROM tt_activity a ORDER BY a.student_code, a.created_at`).all();
+          CASE WHEN a.kind IN ('mission_done','mission_result','mission_step') THEN a.detail END detail
+        FROM tt_activity a ORDER BY a.student_code, a.created_at, a.id`).all();
+      // thao tác ghi dưới tài khoản Tizia (TK_…) gộp vào mã SV mà tài khoản đó đã khai
+      const links = await db.prepare(`SELECT a.student_code acc, s.student_code code, MAX(s.created_at) t FROM tt_session a
+        JOIN tt_session s ON s.user_ref = a.user_ref AND s.kind = 'student' WHERE a.kind = 'account' GROUP BY a.student_code, s.student_code ORDER BY t`).all();
+      if (links.length) {
+        const to = new Map(links.map((x) => [x.acc, x.code]));
+        for (const a of acts) a.code = to.get(a.code) || a.code;
+        acts.sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : Number(a.t) - Number(b.t)));
+      }
       const sess = await db.prepare(`SELECT student_code code, full_name name, class_name cls, kind FROM tt_session WHERE kind <> 'student_view' ORDER BY created_at DESC`).all();
       const info = new Map(); for (const s of sess) if (!info.has(s.code)) info.set(s.code, s);
       const by = new Map();
       for (const a of acts) {
         let u = by.get(a.code);
-        if (!u) { u = { code: a.code, sessions: new Set(), events: 0, activeMs: 0, first: Number(a.t), last: Number(a.t), missionsDone: 0, errors: 0, tutorQuestions: 0, posOpens: 0, done: {}, results: {} }; by.set(a.code, u); }
+        if (!u) { u = { code: a.code, sessions: new Set(), events: 0, activeMs: 0, first: Number(a.t), last: Number(a.t), missionsDone: 0, errors: 0, tutorQuestions: 0, posOpens: 0, done: {}, results: {}, repeat: false }; by.set(a.code, u); }
         const t = Number(a.t);
         if (u.events && t - u.last < 300000) u.activeMs += t - u.last;
         u.last = t; u.events++; u.sessions.add(a.sid);
-        if (a.kind === 'mission_done') {
+        if (a.kind === 'mission_step') u.repeat = repeatOrder(u.repeat, safeJson(a.detail));
+        else if (a.kind === 'mission_done') {
           u.missionsDone++;
-          const m = Number(safeJson(a.detail)?.m) || 0; if (m) u.done[m] = (u.done[m] || 0) + 1;
+          const m = Number(safeJson(a.detail)?.m) || 0; if (m && !(m === 1 && u.repeat)) u.done[m] = (u.done[m] || 0) + 1;
         } else if (a.kind === 'mission_result') {
           const d = safeJson(a.detail) || {}; const m = Number(d.m) || 0;
-          if (m) (u.results[m] = u.results[m] || []).push({ hintsOff: !!d.hintsOff, errors: Number(d.errors) || 0, asks: Number(d.asks) || 0, tier: Number(d.tier) || 0 });
+          if (m && !(m === 1 && u.repeat)) (u.results[m] = u.results[m] || []).push({ hintsOff: !!d.hintsOff, errors: Number(d.errors) || 0, asks: Number(d.asks) || 0, tier: Number(d.tier) || 0 });
         }
         else if (a.kind === 'error') u.errors++;
         else if (a.kind === 'tutor_ask') u.tutorQuestions++;
         else if (a.kind === 'pos_open') u.posOpens++;
       }
-      const students = [...by.values()].map(({ done, results, ...u }) => ({ ...u, sessions: u.sessions.size, name: info.get(u.code)?.name || '', cls: info.get(u.code)?.cls || '', kind: info.get(u.code)?.kind || '',
+      const students = [...by.values()].map(({ done, results, repeat, ...u }) => ({ ...u, sessions: u.sessions.size, name: info.get(u.code)?.name || '', cls: info.get(u.code)?.cls || '', kind: info.get(u.code)?.kind || '',
           tiers: Object.fromEntries([1, 2, 3, 4, 5].map((m) => [m, gradeMission(results[m] || [], done[m] || 0)])) }))
         .sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || String(a.code).localeCompare(String(b.code)));
-      const rosterN = Number((await rosterCount.get())?.n || 0);
-      res.json({ students, rosterN, tierRule: TIER_RULE });
+      // Quỹ nhà thuốc: tổng tiền đã kiếm, bậc, số tủ, số thẻ đã thuộc
+      const quy = new Map((await db.prepare(`SELECT student_code code, data, earned FROM tt_quy`).all()).map((q) => [q.code, q]));
+      for (const st of students) {
+        const q = quy.get(st.code); const d = q ? safeJson(q.data) || {} : null;
+        st.quy = d ? { earned: Number(q.earned) || 0, rank: clean(d.rankName, 60), cabs: (Number(d.cabs?.rx) || 0) + (Number(d.cabs?.otc) || 0), cards: Object.keys(d.cards || {}).length } : null;
+      }
+      // 10/12/2026: người đã đăng nhập Tizia vào thẳng nên không khai lớp. Tài khoản nào có họ tên trùng khớp DUY NHẤT một
+      // sinh viên trong danh sách thì xếp vào lớp đó (đánh dấu matched để giảng viên biết là ghép theo tên).
+      const roster = await db.prepare(`SELECT student_code code, full_name name, class_name cls FROM tt_roster ORDER BY class_name, student_code`).all();
+      const byName = new Map(); for (const x of roster) { const k = nameKey(x.name); if (k) byName.set(k, byName.has(k) ? null : x); }
+      const seen = new Set();
+      for (const st of students) {
+        if (st.kind === 'student') seen.add(st.code);
+        if (st.kind !== 'account') continue;
+        const m = byName.get(nameKey(st.name));
+        if (m) { st.cls = m.cls; st.matched = m.code; seen.add(m.code); }
+      }
+      const absent = roster.filter((x) => !seen.has(x.code));
+      res.json({ students, absent, rosterN: roster.length, tierRule: TIER_RULE });
     } catch (e) { console.error('[tt] summary:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
   });
   // Dòng thời gian của 1 người học
   r.get('/api/tt/manage/activity', requireManager, async (req, res) => {
     const code = clean(req.query.code, 40).toUpperCase();
-    const rows = await db.prepare(`SELECT session_id sid, kind, detail, created_at t FROM tt_activity WHERE student_code = ? ORDER BY created_at DESC LIMIT 1000`).all(code);
+    const rows = await db.prepare(`SELECT session_id sid, kind, detail, created_at t FROM tt_activity WHERE student_code = ?
+      OR student_code IN (SELECT a.student_code FROM tt_session a JOIN tt_session s ON s.user_ref = a.user_ref AND s.kind = 'student' WHERE a.kind = 'account' AND s.student_code = ?)
+      ORDER BY created_at DESC LIMIT 1000`).all(code, code);
     res.json({ rows });
   });
   // Mở / khoá nhiệm vụ 3–5 theo lớp. cls = '*' áp cho mọi lớp.
@@ -291,5 +428,100 @@ export function attachTtAccess(r) {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="nhat-ky-thao-tac.csv"');
     res.send('﻿' + out.join('\n'));
+  });
+  // ---------------- 08/12/2026 (thầy Lâm): góp ý của học viên về mô phỏng nhà thuốc ----------------
+  // Học viên gửi từ trang luyện tập (định danh lấy từ phiên máy chủ); giảng viên xem + thống kê ở /tt-quan-ly.
+  const FB_CATS = { loi: 'Báo lỗi / sai nội dung', kho: 'Khó hiểu, khó thao tác', y: 'Đề xuất cải tiến', khac: 'Khác' };
+  const FB_STATUS = { new: 'Mới', seen: 'Đã xem', fixed: 'Đã sửa', skip: 'Không xử lý' };
+  r.post('/api/tt/feedback', J, async (req, res) => {
+    try {
+      const b = req.body || {};
+      const s = await getSess.get(String(b.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ — tải lại trang rồi gửi lại.' });
+      const msg = String(b.message ?? '').replace(/\r\n/g, '\n').trim().slice(0, 2000);
+      if (msg.length < 5) return res.status(400).json({ error: 'Viết nội dung góp ý (ít nhất vài chữ).' });
+      const cat = FB_CATS[b.category] ? b.category : 'khac';
+      const m = Number(b.mission); const mission = Number.isInteger(m) && m >= 1 && m <= 5 ? m : 0;
+      const n = Number((await db.prepare(`SELECT COUNT(*) n FROM tt_feedback WHERE student_code = ? AND created_at > ?`).get(s.student_code, now() - 86400000))?.n || 0);
+      if (n >= 30) return res.status(429).json({ error: 'Hôm nay bạn đã gửi nhiều góp ý, mai gửi tiếp nhé.' });
+      let ctx = null; try { ctx = b.context && typeof b.context === 'object' ? JSON.stringify(b.context).slice(0, 2000) : null; } catch {}
+      const ins = await db.prepare(`INSERT INTO tt_feedback (session_id, student_code, full_name, class_name, kind, category, mission, message, context, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, ?) RETURNING id`).get(s.id, s.student_code, s.full_name, s.class_name, s.kind, cat, mission, msg, ctx, now(), now());
+      await insAct.run(s.id, s.student_code, 'feedback', JSON.stringify({ category: cat, mission }), now());
+      res.json({ ok: true, id: ins ? Number(ins.id) : null });
+    } catch (e) { console.error('[tt] feedback:', e.message); res.status(500).json({ error: 'Chưa gửi được, thử lại sau.' }); }
+  });
+  // 27/12/2026 (thầy Lâm): người góp ý phải nhận được trạng thái và lời trả lời. Chỉ trả góp ý của đúng mã học viên trong phiên;
+  // ghi chú riêng của giảng viên (teacher_note) KHÔNG gửi ra đây.
+  const FB_SHOW = { new: 'Đã nhận', seen: 'Đã xem', fixed: 'Đã sửa', skip: 'Chưa xử lý được' };
+  r.get('/api/tt/feedback/mine', async (req, res) => {
+    try {
+      const s = await getSess.get(String(req.query.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ.' });
+      const rows = await db.prepare(`SELECT id, message, status, reply, reply_at, seen_at, created_at t FROM tt_feedback WHERE student_code = ? ORDER BY created_at DESC LIMIT 20`).all(s.student_code);
+      res.set('Cache-Control', 'no-store').json({ rows: rows.map((x) => ({ id: Number(x.id), message: x.message, status: x.status, label: FB_SHOW[x.status] || 'Đã nhận', reply: x.reply || '', t: Number(x.t),
+        moi: Number(x.reply_at || 0) > Number(x.seen_at || 0) })) });
+    } catch (e) { console.error('[tt] feedback mine:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
+  r.post('/api/tt/feedback/seen', J, async (req, res) => {
+    try {
+      const s = await getSess.get(String(req.body?.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ.' });
+      await db.prepare(`UPDATE tt_feedback SET seen_at = ? WHERE student_code = ? AND reply_at IS NOT NULL`).run(now(), s.student_code);
+      res.json({ ok: true });
+    } catch (e) { console.error('[tt] feedback seen:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
+  // Ảnh đính kèm góp ý: client gửi từng ảnh (JPEG đã nén, data URL ≤ ~56KB) sau khi tạo góp ý; chỉ chủ góp ý được thêm, tối đa 3 ảnh.
+  const FB_IMG_MAX = 3, FB_IMG_LEN = 60000;
+  r.post('/api/tt/feedback/:id/image', J, async (req, res) => {
+    try {
+      const b = req.body || {};
+      const s = await getSess.get(String(b.sessionId || ''));
+      if (!s) return res.status(401).json({ error: 'Phiên không hợp lệ — tải lại trang rồi gửi lại.' });
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Góp ý không hợp lệ.' });
+      const fb = await db.prepare(`SELECT id, student_code, created_at FROM tt_feedback WHERE id = ?`).get(id);
+      if (!fb || fb.student_code !== s.student_code) return res.status(404).json({ error: 'Không tìm thấy góp ý của bạn.' });
+      if (now() - Number(fb.created_at) > 15 * 60000) return res.status(400).json({ error: 'Đã quá thời gian đính kèm ảnh cho góp ý này.' });
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || ''));
+      if (!m || m[1].length > FB_IMG_LEN) return res.status(400).json({ error: 'Ảnh không hợp lệ hoặc quá lớn.' });
+      const buf = Buffer.from(m[1], 'base64');
+      if (buf.length < 100 || buf[0] !== 0xff || buf[1] !== 0xd8) return res.status(400).json({ error: 'Ảnh phải là JPEG.' });
+      const n = Number((await db.prepare(`SELECT COUNT(*) n FROM tt_feedback_img WHERE feedback_id = ?`).get(id))?.n || 0);
+      if (n >= FB_IMG_MAX) return res.status(400).json({ error: `Mỗi góp ý đính kèm tối đa ${FB_IMG_MAX} ảnh.` });
+      const row = await db.prepare(`INSERT INTO tt_feedback_img (feedback_id, student_code, data, created_at) VALUES (?, ?, ?, ?) RETURNING id`).get(id, s.student_code, m[1], now());
+      res.json({ ok: true, id: row ? Number(row.id) : null });
+    } catch (e) { console.error('[tt] feedback img:', e.message); res.status(500).json({ error: 'Chưa gửi được ảnh, thử lại sau.' }); }
+  });
+  r.get('/api/tt/manage/feedback/image/:imgId', requireManager, async (req, res) => {
+    try {
+      const row = await db.prepare(`SELECT data FROM tt_feedback_img WHERE id = ?`).get(Number(req.params.imgId) || 0);
+      if (!row) return res.status(404).end();
+      res.set({ 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, max-age=86400', 'Content-Security-Policy': "default-src 'none'" });
+      res.send(Buffer.from(row.data, 'base64'));
+    } catch (e) { console.error('[tt] feedback img get:', e.message); res.status(500).end(); }
+  });
+  r.get('/api/tt/manage/feedback', requireManager, async (_req, res) => {
+    try {
+      const rows = (await db.prepare(`SELECT id, student_code code, full_name name, class_name cls, kind, category, mission, message, context, status, teacher_note note, reply, created_at t
+        FROM tt_feedback ORDER BY created_at DESC LIMIT 2000`).all()).map((x) => ({ ...x, id: Number(x.id), mission: Number(x.mission) || 0, t: Number(x.t), context: safeJson(x.context) }));
+      const imgs = {};
+      for (const i of await db.prepare(`SELECT id, feedback_id FROM tt_feedback_img ORDER BY id`).all()) (imgs[Number(i.feedback_id)] ||= []).push(Number(i.id));
+      rows.forEach((x) => { x.imgs = imgs[x.id] || []; });
+      res.json({ rows, cats: FB_CATS, statuses: FB_STATUS });
+    } catch (e) { console.error('[tt] feedback list:', e.message); res.status(500).json({ error: 'Lỗi máy chủ.' }); }
+  });
+  r.post('/api/tt/manage/feedback/:id', requireManager, J, async (req, res) => {
+    try {
+      const id = Number(req.params.id); const b = req.body || {};
+      if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'Mã góp ý không hợp lệ.' });
+      const cur = await db.prepare(`SELECT id FROM tt_feedback WHERE id = ?`).get(id);
+      if (!cur) return res.status(404).json({ error: 'Không thấy góp ý này.' });
+      // mỗi lệnh chỉ ghi đúng trường được gửi — 2 yêu cầu (trạng thái + ghi chú) đến cùng lúc không đè nhau
+      if (FB_STATUS[b.status]) await db.prepare(`UPDATE tt_feedback SET status = ?, updated_at = ?, reply_at = ? WHERE id = ?`).run(b.status, now(), now(), id);
+      if (b.reply !== undefined) await db.prepare(`UPDATE tt_feedback SET reply = ?, updated_at = ?, reply_at = ? WHERE id = ?`).run(clean(b.reply, 1000), now(), now(), id);
+      if (b.note !== undefined) await db.prepare(`UPDATE tt_feedback SET teacher_note = ?, updated_at = ? WHERE id = ?`).run(clean(b.note, 1000), now(), id);
+      res.json({ ok: true });
+    } catch (e) { console.error('[tt] feedback upd:', e.message); res.status(500).json({ error: 'Không lưu được.' }); }
   });
 }

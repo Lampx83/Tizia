@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { loginRequest } from '@/lib/auth-client';
@@ -20,6 +20,23 @@ function LoginForm() {
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const oauthExpired = params.get('err') === 'oauth_expired';
+
+  // Hay gặp nhất: đã đăng nhập Google xong rồi bấm Quay lại hoặc tải lại. Khi đó đã có phiên → vào thẳng, khỏi đăng nhập lần nữa.
+  useEffect(() => {
+    if (!oauthExpired) return;
+    let on = true;
+    fetch('/api/auth/me', { credentials: 'same-origin' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!on) return;
+        if (d?.user) window.location.replace('/');
+        else setErr('Lượt đăng nhập Google đã hết hạn. Bạn bấm nút Google để thử lại nhé.');
+      })
+      .catch(() => { if (on) setErr('Lượt đăng nhập Google đã hết hạn. Bạn bấm nút Google để thử lại nhé.'); });
+    return () => { on = false; };
+  }, [oauthExpired]);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr(''); setBusy(true);
@@ -40,24 +57,24 @@ function LoginForm() {
       <Card>
         <CardHeader className="text-center">
           <div className="text-4xl">🌌</div>
-          <CardTitle className="text-2xl">Tizia</CardTitle>
-          <CardDescription>Đăng nhập để vào vũ trụ giáo dục ảo</CardDescription>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">Đăng nhập Tizia</h1>
+          <CardDescription>Vào trường học ảo của bạn</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="username" className="text-sm font-medium">Tài khoản</label>
               <Input id="username" autoComplete="username" required minLength={3} maxLength={32}
-                     placeholder="ví dụ: lampx83" value={username} onChange={(e) => setUsername(e.target.value)} />
+                     placeholder="ví dụ: minhanh2010" value={username} onChange={(e) => setUsername(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="password" className="text-sm font-medium">Mật khẩu</label>
               <div className="relative">
                 <Input id="password" type={showPw ? 'text' : 'password'} autoComplete="current-password"
                        required minLength={6} placeholder="≥ 6 ký tự" value={password}
-                       onChange={(e) => setPassword(e.target.value)} className="pr-10" />
+                       onChange={(e) => setPassword(e.target.value)} className="pr-11" />
                 <button type="button" onClick={() => setShowPw((s) => !s)}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        className="absolute right-0 top-1/2 flex h-10 w-11 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground"
                         aria-label={showPw ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}>
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -89,7 +106,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<h1 className="py-16 text-center text-2xl font-semibold">Đăng nhập Tizia</h1>}>
       <LoginForm />
     </Suspense>
   );

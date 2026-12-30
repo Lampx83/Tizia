@@ -127,7 +127,7 @@
   .cab-tab{
     --wood:#3a2a12;--wood-dark:#20160a;
     flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-start;
-    min-width:64px;max-width:132px;padding:6px 10px 7px;border:1px solid #d8d3c2;
+    min-width:64px;max-width:148px;padding:6px 10px 7px;border:1px solid #d8d3c2;
     border-radius:12px 12px 5px 5px;background:var(--paper);color:var(--wood-dark);cursor:pointer;
     box-shadow:0 2px 5px rgba(0,0,0,.15);transition:transform .1s, background .15s, box-shadow .15s;
     position:relative;
@@ -139,7 +139,7 @@
     background:var(--wood);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
   }
   .cab-tab .ct-topic{
-    font-size:.57rem;font-weight:700;line-height:1.12;text-align:center;color:#5c3f1c;
+    font-size:.75rem;font-weight:700;line-height:1.12;text-align:center;color:#3b2c14;
     overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
   }
   .cab-tab .ct-dot{
@@ -152,8 +152,12 @@
     background:linear-gradient(160deg,var(--wood),var(--wood-dark));color:#fff;border-color:var(--wood-dark);
     box-shadow:0 5px 14px rgba(0,0,0,.35);transform:translateY(-2px);
   }
+  .cab-tab .ct-num.dai{width:auto;min-width:23px;padding:0 6px;border-radius:12px;font-size:.78rem;white-space:nowrap;}   /* danh mục 2: số "tủ.ngăn" */
+  .mg-dm{display:flex;align-items:center;gap:6px;min-height:30px;font-weight:600;cursor:pointer;}
   .cab-tab.active .ct-num{background:var(--gold);color:var(--wood-dark);}
-  .cab-tab.active .ct-topic{color:rgba(255,255,255,.92);}
+  .cab-tab.active .ct-topic{color:rgba(255,255,255,.95);}
+  .cab-tab.dang-hien{box-shadow:inset 0 -3px 0 var(--wood),0 2px 5px rgba(0,0,0,.15);}   /* tủ kề bên cũng đang hiện */
+  .anh-mp{font-size:.75rem;color:#5b6b74;font-style:italic;margin:0 0 4px;}
 
   /* ---------- Delivery cart (new-stock putaway exercise) ---------- */
   .delivery-cart{
@@ -212,7 +216,8 @@
   #m2Delivery.arrived .m2-unit{transform:translateX(0);}
   #m2Delivery.leaving .m2-unit{transform:translateX(-120vw);transition:transform 2s ease-in;}
   #m2Delivery svg{position:absolute;left:-150px;bottom:0;width:300px;height:auto;overflow:visible;filter:drop-shadow(0 6px 4px rgba(0,0,0,.3));}
-  #m2Delivery .m2-crate-g{pointer-events:auto;cursor:pointer;}
+  #m2Delivery svg,#m2Delivery .m2-get{pointer-events:auto;cursor:pointer;}
+  #m2Delivery .m2-get{margin-top:6px;border:0;border-radius:999px;background:#2e8256;color:#fff;font:800 .95rem 'Nunito',sans-serif;padding:8px 18px;box-shadow:0 3px 8px rgba(0,0,0,.3);}
   #m2Delivery.arrived .m2-crate-g{animation:m2-blink .9s ease-in-out infinite;}
   @keyframes m2-blink{0%,100%{opacity:1;filter:brightness(1);}50%{opacity:.45;filter:brightness(1.8);}}
   #m2Delivery .m2-say{position:absolute;left:-120px;bottom:210px;width:240px;text-align:center;background:#fff;border:3px solid #c98d3d;border-radius:14px;padding:6px 10px;font:800 .85rem 'Nunito',sans-serif;color:#5c3a0a;opacity:0;transition:opacity .4s 1.8s;box-shadow:0 4px 12px rgba(0,0,0,.3);pointer-events:none;}
@@ -225,10 +230,10 @@
   .pkg-tabs button{border:1px solid #caa25a;background:#fff;border-radius:999px;padding:4px 12px;font:800 .78rem 'Nunito',sans-serif;cursor:pointer;color:#5c3a0a;}
   .pkg-tabs button.on{background:#2e8256;border-color:#2e8256;color:#fff;}
   .pkg-tabs button.zoom{margin-left:auto;background:#fff8d6;}
-  .pkg-face{min-height:230px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #e3d6b0;border-radius:8px;padding:8px;overflow:hidden;}
+  .pkg-face{min-height:230px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #e3d6b0;border-radius:8px;padding:8px;overflow:hidden;flex-direction:column;gap:4px;}
   .pkg-face[hidden]{display:none;}
   .pkg-face img{max-width:100%;max-height:300px;object-fit:contain;}
-  .pkg-face img + .pkg-gen{display:none;}
+  .pkg-face img ~ .pkg-gen{display:none;}
   .pkg-gen{width:100%;font:600 .9rem/1.5 'Nunito',sans-serif;color:#1d2b22;}
   .pkg-gen .bn{display:inline-block;background:#b3261e;color:#fff;font-weight:800;padding:2px 10px;border-radius:4px;margin-bottom:6px;letter-spacing:.02em;}
   .pkg-gen .bn.rx{background:#2f6fb5;}
@@ -340,12 +345,18 @@
   .pos-panel{min-height:120px;}
   .pos-note{margin:0 0 10px;font-size:.86rem;color:#4a3a1c;line-height:1.5;}
   .pos-note b{color:var(--wood-dark,#3a2a12);}
+  .pos-task{margin:0 0 10px;padding:8px 12px;background:#fff7d6;border:1px solid #e0b84a;border-left:5px solid #d39b17;border-radius:8px;font-size:.9rem;color:#4a3a1c;line-height:1.5;}
+  .pos-task small{font-size:.8rem;color:#6a5426;}
+  /* nhiệm vụ 4, 5 (m45.js): hộp thuốc trên kệ khi kiểm kê; công văn / thông báo */
+  .m45-box{display:inline-block;width:26px;height:20px;margin:2px;border-radius:3px;background:#c98d3d;border:2px solid #7a5230;vertical-align:middle;}
+  .m45-box.bad{background:#9b8f5a;border-color:#5f5530;}
+  .m45-doc{border:1px solid #d8c9a3;border-radius:10px;background:#fffdf6;padding:10px 14px;font-size:.84rem;line-height:1.6;}
   .pos-table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:.82rem;}
   .pos-table th,.pos-table td{border:1px solid #e3d8bf;padding:6px 8px;text-align:left;}
   .pos-table th{background:#f3ecdb;color:#5c4a2c;}
   .pos-table input[type="number"]{width:80px;padding:4px 6px;border:1px solid #caa25a;border-radius:6px;font:inherit;}
   .pos-table .pos-hint{display:block;font-size:.68rem;opacity:.65;margin-top:2px;}
-  body.tt-nohint .pos-hint{display:none !important;}
+  body.tt-nohint .pos-hint,body.tt-nohint .goi-y{display:none !important;}
   .pos-btn{border:none;background:#2e8256;color:#fff;font-weight:800;font-size:.86rem;padding:9px 16px;
     border-radius:16px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2);}
   .pos-btn:hover{filter:brightness(1.06);}
@@ -365,7 +376,7 @@
   }
   .m1-checklist[hidden]{display:none;}
   .dn{font-weight:800} .dn-s{font-size:.78em;font-weight:600;opacity:.85}
-  .m1-checklist h5{margin:0 0 6px;font:800 .82rem 'Baloo 2',cursive;color:#8a5a10;}
+  .m1-checklist h5{margin:0 0 6px;font:800 .82rem 'Baloo 2','Nunito',system-ui,sans-serif;color:#8a5a10;}
   .m1-checklist .m1-item{display:flex;align-items:center;justify-content:space-between;gap:8px;
     padding:5px 0;border-top:1px dashed #e7d7bf;font-size:.78rem;color:#4a3a1c;}
   .m1-checklist .m1-item:first-of-type{border-top:none;}
@@ -383,6 +394,8 @@
   .m1-checklist .m1-fix input{width:60px;padding:3px 5px;border:1px solid #caa25a;border-radius:6px;font-size:.76rem;}
   .m1-checklist .m1-done{font-size:.76rem;color:#1f7a3d;font-weight:800;text-align:center;padding:4px 0;}
   @media (max-width:860px){ .m1-checklist{left:8px;top:8px;width:240px;padding:8px 10px;} }
+  /* 08/12/2026: không đủ chỗ cạnh tủ (app.js tự đặt khi đủ chỗ) thì ít nhất nằm DƯỚI thanh tiêu đề trang, không đè lên nó */
+  @media (min-width:861px) and (max-width:1479px){ .m1-checklist{top:calc(var(--ev-hdr,0px) + 14px);max-height:calc(100vh - var(--ev-hdr,0px) - 28px);} }
   /* req #252: màn rộng còn nhiều chỗ trống hai bên tủ — thẻ "Kiểm tủ" chuyển sang bên PHẢI tủ (dưới thanh tiêu đề trang,
      không đè lên thanh tiêu đề/cột trái), chữ và nút to hơn cho dễ đọc */
   @media (min-width:1480px){
@@ -529,162 +542,167 @@
   .med-item.fefo-alert-pulse .icon{animation:fefo-alert-flash .6s;}
   @keyframes fefo-alert-flash{0%,100%{box-shadow:0 0 0 0 rgba(224,60,60,0);}40%{box-shadow:0 0 0 10px rgba(224,60,60,.65);}}
 
-  /* ---------- Pharmacy scene ---------- */
+  /* ---------- Pharmacy scene ----------
+     29/12/2026 (thầy Lâm): tủ giống tủ quầy thuốc thật: khung trắng ngà, lưng tủ sáng, đèn LED hắt từ mặt dưới mỗi ngăn,
+     mặt kệ có bề dày, biển tên nhóm cài ở nẹp mép kệ, hộp thuốc tách nền đứng trên kệ. */
   .pharmacy-scene{
     flex:1 1 auto;width:100%;margin:0;position:relative;border-radius:14px;overflow:hidden;
-    background:
-      radial-gradient(ellipse 60px 60px at 0 0, rgba(255,255,255,.35) 0 2px, transparent 3px) 0 0/60px 60px,
-      radial-gradient(ellipse 60px 60px at 30px 30px, rgba(255,255,255,.35) 0 2px, transparent 3px) 0 0/60px 60px,
-      linear-gradient(180deg,#e4e9df 0%, #e4e9df 72%, #cdbd93 72%, #b9a878 100%);
+    background:linear-gradient(180deg,#eef2f1 0%,#dfe6e4 82%,#b9c2c0 82%,#cdd4d1 83%,#b4bdba 100%);
     box-shadow:0 12px 32px rgba(0,0,0,.18);
-    padding:16px 16px 0;
+    padding:12px 12px 0;
     min-height:0;display:flex;flex-direction:column;
   }
-  .pharmacy-scene::before{ /* ceiling spotlights */
-    content:"";position:absolute;top:0;left:0;right:0;height:60px;pointer-events:none;z-index:1;
-    background:
-      radial-gradient(ellipse 90px 40px at 12% 0%, rgba(255,255,255,.55), transparent 70%),
-      radial-gradient(ellipse 90px 40px at 38% 0%, rgba(255,255,255,.5), transparent 70%),
-      radial-gradient(ellipse 90px 40px at 64% 0%, rgba(255,255,255,.5), transparent 70%),
-      radial-gradient(ellipse 90px 40px at 90% 0%, rgba(255,255,255,.55), transparent 70%);
-  }
-  .pharmacy-scene::after{ /* wood-plank floor seams */
-    content:"";position:absolute;left:0;right:0;bottom:0;height:28%;pointer-events:none;z-index:0;
-    background:repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 84px);
+  .pharmacy-scene::before{ /* ánh đèn trần */
+    content:"";position:absolute;top:0;left:0;right:0;height:120px;pointer-events:none;z-index:0;
+    background:radial-gradient(60% 100% at 50% 0%,rgba(255,255,255,.9),rgba(255,255,255,0));
   }
 
   .cabinets-row{
-    display:flex;gap:12px;overflow:hidden;padding:0 4px 14px;
+    display:flex;gap:10px;overflow:hidden;padding:0 4px 14px;
     align-items:stretch;justify-content:center;
     position:relative; z-index:1;
     flex:1;min-height:0;
   }
-  .cabinets-row::-webkit-scrollbar{height:8px;}
-  .cabinets-row::-webkit-scrollbar-thumb{background:#00000030;border-radius:4px;}
 
   .tu-thuoc{
-    scroll-snap-align:start;flex:0 0 var(--tu-w);display:flex;flex-direction:column;
-    filter:drop-shadow(0 10px 8px rgba(0,0,0,.28));
+    --nep:17px;   /* chiều cao nẹp mép kệ (chỗ cài biển tên nhóm) */
+    flex:0 0 var(--tu-w);display:flex;flex-direction:column;min-width:0;
+    box-shadow:0 14px 18px -8px rgba(20,35,45,.45),0 2px 4px rgba(20,35,45,.25);border-radius:6px 6px 3px 3px;
   }
-  .tu-plaque{
-    align-self:center;max-width:88%;background:linear-gradient(160deg,var(--wood-dark),#081b15);color:var(--gold);font-size:.68rem;
-    letter-spacing:.03em;padding:4px 12px;border-radius:8px;font-weight:700;
-    box-shadow:0 3px 4px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
-    text-align:center;line-height:1.25;
-    overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  .tu-thuoc.hep{flex-basis:calc(var(--tu-w) * .56);}   /* kệ chỉ có một, hai mặt hàng */
+  .tu-plaque{   /* bảng hiệu hộp đèn */
+    display:flex;align-items:center;justify-content:center;gap:8px;min-height:28px;padding:4px 12px;
+    background:linear-gradient(180deg,var(--hieu),var(--hieu-dam));color:#fff;border-radius:6px 6px 0 0;
+    font-size:.82rem;font-weight:800;line-height:1.2;text-align:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 4px rgba(0,0,0,.2);
   }
-  .tu-cornice{
-    height:12px;background:repeating-linear-gradient(90deg,var(--wood-dark) 0 14px,var(--wood) 14px 28px);
-    box-shadow:0 2px 3px rgba(0,0,0,.35) inset, 0 2px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.2);
-  }
+  .tu-plaque b{flex:none;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#fff;color:var(--hieu-dam);font-size:.78rem;line-height:20px;}
+  .tu-plaque span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tu-plaque svg{flex:none;opacity:.9;}
   .tu-frame{
-    background:
-      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,.06) 2px 4px),
-      linear-gradient(165deg,var(--wood-light),var(--wood) 50%,var(--wood-dark));
-    padding:7px;box-shadow:0 2px 4px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12);
-    flex:1;min-height:0;display:flex;flex-direction:column;
+    background:linear-gradient(90deg,#d3dadb 0,#fbfcfc 5px,#eef1f1 9px,#eef1f1 calc(100% - 9px),#fbfcfc calc(100% - 5px),#c9d1d2 100%);
+    padding:8px 9px 0;flex:1;min-height:0;display:flex;flex-direction:column;
   }
   .tu-glass{
-    position:relative;
-    background:linear-gradient(160deg, rgba(214,232,227,.28), rgba(146,178,168,.16) 55%, rgba(20,32,29,.55));
-    border-radius:6px;overflow:visible;
-    padding:8px 8px 4px;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.3), inset 0 0 22px rgba(0,0,0,.35);
-    flex:1;min-height:0;display:flex;flex-direction:column;
+    position:relative;border-radius:2px;padding:0;
+    background:#cfd8d8;box-shadow:inset 0 0 0 1px #b4bfc0;
+    flex:1;min-height:0;display:flex;flex-direction:column;gap:0;
   }
-  .tu-glass::after{
-    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:6px;
-    background:linear-gradient(115deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 20%,rgba(255,255,255,0) 82%,rgba(255,255,255,.12) 100%);
+  .tu-glass::after{   /* vệt phản chiếu của cánh kính */
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+    background:linear-gradient(112deg,rgba(255,255,255,.26) 0,rgba(255,255,255,0) 14%,rgba(255,255,255,0) 60%,rgba(255,255,255,.12) 66%,rgba(255,255,255,.12) 71%,rgba(255,255,255,0) 71.5%);
   }
-  .tu-glass.flash{box-shadow:0 0 0 3px var(--gold), inset 0 0 0 1px rgba(255,255,255,.3);}
-  .shelf-row{
-    /* boxes sit grounded on the shelf (flex-end) at their own true
-       aspect-correct height (--box-h) rather than being stretched to
-       fill whatever height the row happens to have — see syncBoxSize() */
-    display:flex;gap:5px;justify-content:flex-start;align-items:flex-end;
-    flex:1;min-height:0;box-sizing:border-box;
-    padding:6px 6px 9px;margin-bottom:8px;border-radius:9px;
-    background:linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.015) 45%, rgba(255,255,255,0) 100%);
-    border-bottom:2px solid rgba(205,255,240,.55);
-    box-shadow:0 2px 3px rgba(0,0,0,.25), 0 1px 5px rgba(180,255,230,.2);
+  .tu-glass.flash{box-shadow:0 0 0 3px var(--gold), inset 0 0 0 1px #b4bfc0;}
+  .shelf-row{   /* một ngăn: lưng tủ sáng dần từ đèn LED phía trên, mặt kệ ở đáy, nẹp mép kệ ở trước */
+    position:relative;display:flex;gap:0;align-items:stretch;
+    flex:none;height:20%;box-sizing:border-box;   /* mọi tủ chia năm ngăn cao bằng nhau nên mặt kệ các tủ thẳng hàng */
+    padding:9px 7px calc(var(--nep) + 5px);
+    background:
+      linear-gradient(90deg,rgba(60,85,95,.26),rgba(60,85,95,0) 9px,rgba(60,85,95,0) calc(100% - 9px),rgba(60,85,95,.26)),
+      linear-gradient(180deg,rgba(255,250,232,.95) 0,rgba(255,250,235,.25) 34%,rgba(255,255,255,0) 60%),
+      linear-gradient(180deg,#f7f8f6 0,#e4eaea 100%);
   }
-  .shelf-row:last-child{border-bottom:none;margin-bottom:0;box-shadow:none;}
-  .tu-base{
-    height:14px;background:repeating-linear-gradient(90deg,var(--wood-dark) 0 14px,var(--wood) 14px 28px);
-    border-radius:0 0 4px 4px;box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 3px rgba(0,0,0,.35);
+  .shelf-row::before{   /* thanh đèn LED dưới mặt kệ trên */
+    content:"";position:absolute;left:8px;right:8px;top:1px;height:2px;border-radius:2px;background:#fffdf2;box-shadow:0 0 7px 2px rgba(255,244,205,.95);
   }
+  .shelf-row::after{   /* mặt kệ nhìn chếch từ trên và nẹp mép kệ */
+    content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--nep) + 10px);z-index:0;pointer-events:none;
+    background:
+      linear-gradient(180deg,#fff 0,#eef2f2 2px,#d8dfe0 calc(var(--nep) - 2px),#9fabad 100%) bottom/100% var(--nep) no-repeat,
+      linear-gradient(180deg,#c3cdce,#eef2f2) top/100% 10px no-repeat;
+    clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 10px,100% 100%,0 100%,0 10px);
+  }
+  .shelf-seg{position:relative;flex:1 1 0;min-width:0;display:flex;}
+  .shelf-seg + .shelf-seg::before{   /* vách kính ngăn hai nhóm */
+    content:"";position:absolute;left:-1px;top:-4px;bottom:-5px;width:3px;z-index:2;border-radius:2px;
+    background:linear-gradient(90deg,rgba(120,160,170,.75),rgba(255,255,255,.9),rgba(120,160,170,.55));
+  }
+  .ke-hop{position:relative;z-index:1;flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;gap:5px;}
+  .bien{   /* biển tên nhóm dược lý cài ở nẹp mép kệ */
+    position:absolute;left:3px;right:3px;bottom:calc(-1 * var(--nep) - 4px);height:calc(var(--nep) - 2px);z-index:3;
+    display:flex;align-items:center;justify-content:center;border-radius:2px;background:#fff;
+    border-left:4px solid var(--nhom);box-shadow:0 1px 2px rgba(20,40,50,.4);color:#1d2f38;
+    font-size:.72rem;font-weight:800;line-height:1;padding:0 5px;
+  }
+  .bien span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tu-ks .bien{background:#fff3f2;color:#8b1a1a;}
+  .tu-ks .shelf-seg:only-child .bien{justify-content:flex-start;} .tu-ks .shelf-seg:only-child .bien span{max-width:calc(50% - 16px);}   /* chữ nằm gọn trong nửa trái, không bị thanh giữa hai cánh che */
+  .tu-canh{   /* tủ ít ngăn: phần dưới là hai cánh tủ đóng */
+    flex:1 1 0;min-height:0;box-sizing:border-box;display:flex;gap:2px;padding:3px;background:#b9c4c5;
+  }
+  .tu-canh i{position:relative;flex:1;border-radius:2px;background:linear-gradient(180deg,#fbfcfc,#e6ebeb);box-shadow:inset 0 0 0 1px #c3ccce,inset 0 0 0 9px #f3f6f6,inset 0 0 0 10px #d3dbdc;}
+  .tu-canh i::after{content:"";position:absolute;top:50%;width:5px;height:34px;margin-top:-17px;border-radius:3px;background:linear-gradient(90deg,#8c999d,#dfe5e7,#7f8c90);box-shadow:0 1px 2px rgba(0,0,0,.35);}
+  .tu-canh i:first-child::after{right:14px;} .tu-canh i:last-child::after{left:14px;}
+  /* ---------- tủ kiểm soát đặc biệt: khung thép, hai cánh kính đóng, ổ khoá ---------- */
+  .tu-ks .tu-frame{background:linear-gradient(90deg,#6d777c 0,#aeb7bb 5px,#8d979c 9px,#8d979c calc(100% - 9px),#b3bcc0 calc(100% - 5px),#646e73 100%);}
+  .tu-ks .tu-canh{background:#7b868b;}
+  .tu-ks .tu-canh i{background:linear-gradient(180deg,#c3cbce,#a5afb3);box-shadow:inset 0 0 0 1px #8b969b,inset 0 0 0 9px #b7c0c3,inset 0 0 0 10px #97a2a7;}
+  .tu-ks .tu-base{background:linear-gradient(180deg,#5b6569,#3a4246);}
+  .cua-ks{position:absolute;left:0;right:0;top:0;z-index:6;padding:0;border:0;background:none;cursor:pointer;perspective:16000px;display:block;}
+  .cua-ks .canh{
+    position:absolute;top:0;bottom:0;width:50%;box-sizing:border-box;border:solid #8f999e;border-width:9px;
+    border-color:#a9b3b7 #8a9499 #7a848a #a0aaae;box-shadow:inset 0 0 0 1px #5e686d,0 0 0 1px #5e686d;
+    background:linear-gradient(115deg,rgba(255,255,255,.5) 0,rgba(255,255,255,.1) 17%,rgba(178,205,214,.2) 17.500%,rgba(178,205,214,.24) 58%,rgba(255,255,255,.34) 58.500%,rgba(255,255,255,.12) 71%,rgba(178,205,214,.22) 71.500%);
+    transition:transform .55s cubic-bezier(.4,.1,.3,1);backface-visibility:visible;
+  }
+  .cua-ks .trai{left:0;transform-origin:0 50%;} .cua-ks .phai{right:0;transform-origin:100% 50%;}
+  .cua-ks .o-khoa{   /* ổ khoá tròn gắn trên hai mép cánh, thanh chốt ngang giữ hai cánh */
+    position:absolute;left:50%;top:50%;width:74px;height:26px;margin:-13px 0 0 -37px;border-radius:5px;
+    background:linear-gradient(180deg,#e9edef,#98a3a8 48%,#76828a 52%,#aeb8bc);box-shadow:0 2px 5px rgba(10,20,25,.55),inset 0 0 0 1px #5e686d;transition:opacity .2s;
+  }
+  .cua-ks .mat-khoa{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;
+    background:radial-gradient(circle at 36% 30%,#fff6d8,#d8ad3f 45%,#93691a);box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 0 0 2px #7a5610;transition:transform .3s .3s;}
+  .cua-ks .mat-khoa::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-8px 0 0 -4.500px;border-radius:50%;background:#2b1e07;}
+  .cua-ks .mat-khoa::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:12px;margin:-3px 0 0 -2px;background:#2b1e07;}
+  .cua-ks .chia{position:absolute;left:50%;top:50%;width:58px;height:25px;margin:-12.500px 0 0 -4px;opacity:0;transform:translateX(46px) scaleX(-1);transition:transform .28s,opacity .15s;transform-origin:4px 50%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));}
+  .cua-ks .chia svg{display:block;width:100%;height:100%;}
+  .cua-ks .cua-nhac{position:absolute;left:50%;top:calc(50% + 28px);transform:translateX(-50%);white-space:nowrap;padding:5px 12px;border-radius:4px;background:#8b1a1a;color:#fff;font:800 .82rem 'Nunito',sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+  .cua-ks:hover .mat-khoa,.cua-ks:focus-visible .mat-khoa{box-shadow:0 0 0 4px rgba(255,214,102,.75),0 2px 5px rgba(0,0,0,.5),inset 0 0 0 2px #7a5610;}
+  .cua-ks:focus-visible{outline:3px solid #ffd666;outline-offset:-3px;}
+  .tu-ks.khoa .qty-badge{display:none;}   /* phải mở tủ mới đếm được số lượng */
+  .tu-ks.dang-mo .chia{opacity:1;transform:translateX(0) scaleX(-1);}
+  .tu-ks.dang-mo .mat-khoa{transform:rotate(90deg);}
+  .tu-ks.dang-mo .cua-nhac{opacity:0;}
+  .tu-ks.mo .cua-ks{pointer-events:none;}
+  .tu-ks.mo .trai{transform:rotateY(-96deg);} .tu-ks.mo .phai{transform:rotateY(96deg);}   /* cánh mở nép sát thành tủ: đủ thấy để bấm đóng lại, không che thuốc tủ bên cạnh */
+  .tu-ks.mo .canh{pointer-events:auto;cursor:pointer;} .tu-ks.mo .canh:hover{background:rgba(255,214,102,.55);}
+  .tu-ks.mo .o-khoa,.tu-ks.mo .cua-nhac{opacity:0;}
+  .khoa-lai{display:none;align-items:center;gap:4px;flex:none;border:0;border-radius:4px;background:#ffd666;color:#5c1010;font:800 .78rem 'Nunito',sans-serif;padding:3px 9px;cursor:pointer;}
+  .tu-ks.mo .khoa-lai{display:inline-flex;}
+  @media (prefers-reduced-motion:reduce){.cua-ks .canh,.cua-ks .chia,.cua-ks .mat-khoa{transition:none;}}
+  .tu-base{height:12px;flex:none;background:linear-gradient(180deg,#8d999c,#5e6a6e);border-radius:0 0 3px 3px;}
 
-  /* ---------- medicine boxes (real carton look, name printed on box) ---------- */
+  /* ---------- hộp thuốc trên kệ ---------- */
   .med-item{
     position:relative;background:none;border:none;padding:0;cursor:pointer;
-    display:block;height:var(--box-h);width:var(--box-w);flex:none;
+    display:block;height:var(--box-h);width:var(--box-w);flex:0 1 var(--box-w);min-width:0;
     transition:transform .12s;
   }
   .med-item:hover, .med-item:focus-visible{ transform:translateY(-3px); outline:none; z-index:3;}
-  .med-item::after{ /* contact shadow so every box reads as standing on the shelf, not floating */
-    content:"";position:absolute;left:12%;right:12%;top:100%;margin-top:-2px;height:6px;
-    background:radial-gradient(ellipse,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 72%);pointer-events:none;
+  .med-item:focus-visible .real-photo{filter:drop-shadow(0 0 2px #1d5f94) drop-shadow(0 0 3px #1d5f94);}
+  .med-item::after{ /* bóng đổ sát chân hộp */
+    content:"";position:absolute;left:4%;right:4%;top:100%;margin-top:-4px;height:8px;z-index:-1;
+    background:radial-gradient(ellipse,rgba(25,40,50,.55) 0%,rgba(25,40,50,0) 70%);pointer-events:none;
   }
-  .med-item .icon{display:block;position:relative;width:100%;height:100%;overflow:hidden;border-radius:7px;}
-  .med-item .photo-dot{
-    position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;
-    background:#5fd38d;box-shadow:0 0 0 1px rgba(0,0,0,.4);z-index:2;
-  }
-  .med-item.dim{opacity:.12;pointer-events:none;}
-  .med-item.hit .icon{box-shadow:0 0 0 2px var(--gold), 0 0 8px 1px var(--gold);border-radius:7px;}
-  .med-item.drop-target .icon{box-shadow:0 0 0 3px #2e9d5b, 0 0 10px 2px rgba(46,157,91,.75);border-radius:7px;}
+  .med-item .icon{display:block;position:relative;width:100%;height:100%;border-radius:4px;}
   .med-item .real-photo{
-    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
-    background:var(--paper);z-index:1;
+    position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;z-index:1;
   }
+  .med-item .real-photo.sau{z-index:0;transform:translate(4%,-4%);filter:brightness(.8);display:none;}   /* hộp thứ hai đứng sau */
+  .med-item[data-qty="2"] .real-photo.sau,.med-item[data-qty="3"] .real-photo.sau{display:block;}
+  .med-item.dim{opacity:.12;pointer-events:none;}
+  .med-item.hit .real-photo:not(.sau){filter:drop-shadow(0 0 2px #f2a900) drop-shadow(0 0 5px #f2a900);}
+  .med-item.drop-target .real-photo:not(.sau){filter:drop-shadow(0 0 2px #1f9d55) drop-shadow(0 0 6px #1f9d55);}
   .qty-badge{
-    position:absolute;bottom:-6px;right:-7px;z-index:3;
-    background:var(--wood-dark);color:var(--gold);font-size:12px;font-weight:700;
-    padding:2px 6px;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.55);
+    position:absolute;bottom:-3px;right:-2px;z-index:3;
+    background:#fff;color:#1d2f38;font-size:12px;font-weight:800;line-height:1.1;
+    padding:2px 5px;border-radius:3px;box-shadow:0 0 0 1px #9aa8ad,0 1px 3px rgba(0,0,0,.35);
     white-space:nowrap;
   }
-  .qty-badge.out-of-stock-badge{
-    background:#7a2020;color:#ffd9d9;font-size:10.5px;right:auto;left:50%;transform:translateX(-50%);
-  }
+  .qty-badge.out-of-stock-badge{   /* 29/12: nằm ở góc dưới như nhãn số lượng, không che tên thuốc */
+    background:#b3261e;color:#fff;border-color:#fff;font-size:.68rem;padding:2px 5px;white-space:nowrap;}
   .med-item.out-of-stock{cursor:default;}
-  .med-item.out-of-stock .icon{opacity:.45;filter:grayscale(1);}
-
-  /* single unified shape: a small pharma carton with the drug name printed on it,
-     with a bit of simulated 3D volume (gloss sheen + embossed band + grounded shadow) */
-  .shape-medbox{
-    position:absolute;inset:0;border-radius:7px;overflow:hidden;
-    background:var(--paper);
-    box-shadow: inset 0 -7px 9px -5px rgba(0,0,0,.28);
-    display:flex;flex-direction:column;
-  }
-  .shape-medbox::after{ /* glossy diagonal sheen, like light catching the carton */
-    content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-    background:linear-gradient(115deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,0) 32%, rgba(255,255,255,0) 68%, rgba(255,255,255,.1) 100%);
-  }
-  .shape-medbox .band{
-    height:32%;position:relative;flex:none;
-    display:flex;align-items:center;justify-content:center;
-    background:
-      radial-gradient(130% 190% at 32% -25%, rgba(255,255,255,.6), transparent 55%),
-      linear-gradient(160deg,var(--c),var(--c2));
-    box-shadow:inset 0 -3px 4px -2px rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.3);
-  }
-  .shape-medbox .band::before{
-    content:"";width:12px;height:12px;position:relative;z-index:1;background:
-      linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) center/100% 26% no-repeat,
-      linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) center/26% 100% no-repeat;
-    opacity:.85;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3));
-  }
-  .shape-medbox .label{
-    flex:1;display:flex;align-items:center;justify-content:center;padding:2px 4px;
-    font-size:9.5px;line-height:1.15;font-weight:700;color:var(--ink);text-align:center;
-    overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;
-    word-break:break-word;
-  }
-  .shape-medbox .barcode{
-    height:3px;flex:none;margin:0 5px 3px;
-    background:repeating-linear-gradient(90deg,#0003 0 1px,transparent 1px 2.4px);
-  }
+  .med-item.out-of-stock .icon{opacity:.62;filter:grayscale(.75);}   /* mờ vừa phải: vẫn đọc được tên */
 
   .empty-note{padding:10px;font-size:.68rem;color:rgba(255,255,255,.6);}
 
@@ -754,8 +772,9 @@
   #tooltip.show{opacity:1;transform:translateY(0);}
   #tooltip .t-photo{
     display:block;width:auto;height:auto;max-width:240px;max-height:150px;border-radius:6px;
-    margin:0 auto 6px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.45);
+    margin:0 auto 6px;background:none;box-shadow:0 4px 14px rgba(0,0,0,.45);
   }
+  #tooltip .anh-mp{color:#d5dedb;}
   #tooltip .t-name{font-weight:700;font-size:.8rem;color:var(--gold);}
   #tooltip .t-brand{color:#cfe0d8;font-style:italic;margin-top:1px;}
   #tooltip .t-row{color:#d8d8ce;margin-top:3px;font-size:.68rem;}
@@ -990,7 +1009,7 @@
     .cabinet-col{order:1;flex:1 1 auto;min-height:0;width:100% !important;}
     .cabinet-tabs{gap:4px;}
     .cab-tab{min-width:50px;padding:5px 8px 6px;}
-    .cab-tab .ct-topic{font-size:.53rem;}
+    .cab-tab .ct-topic{font-size:.72rem;}
     /* the cabinet must show all 5 rows with no scrollbar of its own, so
        leave shelf-row on its normal flex:1 (divides .tu-glass's real
        height evenly) — syncBoxSize() already picks a box size that fits
@@ -1001,11 +1020,11 @@
        padding live, so there's nothing else to keep in sync). */
     .pharmacy-scene{padding:8px 6px 0;}
     .cabinets-row{padding:0 3px 6px;}
-    .tu-plaque{padding:3px 8px;font-size:.62rem;}
-    .tu-cornice{height:8px;}
-    .tu-frame{padding:4px;}
-    .tu-glass{padding:5px 5px 3px;}
-    .shelf-row{padding:4px 4px 6px;gap:4px;margin-bottom:5px;}
+    .tu-plaque{padding:3px 8px;font-size:.78rem;min-height:24px;}
+    .tu-thuoc{--nep:16px;}
+    .tu-frame{padding:4px 4px 0;}
+    .shelf-row{padding:6px 4px calc(var(--nep) + 3px);}
+    .ke-hop{gap:4px;}
     .tu-base{height:9px;}
 
     /* delivery cart: only the carton itself ("Hàng mới về" — tap it, the
@@ -1078,23 +1097,23 @@
       radial-gradient(closest-side at 84% 8%,  rgba(255,255,255,.22), transparent 70%),
       linear-gradient(180deg,#bfe6f7 0%,#8fd0ef 42%,#6fbde6 76%,#59aede 100%);
   }
-  .map-title,.page-head h1,.pm-label,.pm-banner{font-family:'Baloo 2',cursive;letter-spacing:.3px}
+  .map-title,.page-head h1,.pm-label,.pm-banner{font-family:'Baloo 2','Nunito',system-ui,sans-serif;letter-spacing:.3px}
   .map-topbar{background:linear-gradient(180deg,#fffdf6,#fdf3dd);border-radius:22px;
     border:2px solid #fff;box-shadow:0 4px 0 #e8cfa2,0 8px 16px rgba(70,110,160,.22);
     padding:8px 16px;color:#4a5b7a}
   .map-title{color:#3f5170}
   .map-hud-status{background:rgba(255,255,255,.88);border:2px solid #fff;box-shadow:0 3px 0 rgba(200,220,240,.9);color:#4a5b7a}
-  .act-btn{font-family:'Baloo 2',cursive;border-radius:16px;border:2px solid #fff;
+  .act-btn{font-family:'Baloo 2','Nunito',system-ui,sans-serif;border-radius:16px;border:2px solid #fff;
     box-shadow:0 4px 0 #3aa653,0 8px 14px rgba(70,110,160,.25)}
   .act-btn.locked{box-shadow:0 4px 0 #b9c4d4}
 
   /* Thanh hai trò luyện tập — cùng ngôn ngữ thị giác với thẻ trong Pharma Crush */
   .mini-games{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
-  .mini-games .mg-lead{font-family:'Baloo 2',cursive;font-size:14px;color:#3f5170;
+  .mini-games .mg-lead{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:14px;color:#3f5170;
     background:rgba(255,255,255,.85);border:2px solid #fff;border-radius:14px;padding:5px 12px;
     box-shadow:0 3px 0 rgba(200,220,240,.9)}
   .mg-btn{display:flex;flex-direction:column;gap:1px;text-decoration:none;
-    font-family:'Baloo 2',cursive;font-size:14.5px;color:#fff;line-height:1.15;
+    font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:14.5px;color:#fff;line-height:1.15;
     border:2px solid #fff;border-radius:16px;padding:7px 15px;
     transition:transform .12s ease,filter .12s ease}
   .mg-btn small{font-family:'Nunito',sans-serif;font-size:10.5px;font-weight:700;opacity:.92}
@@ -1107,9 +1126,6 @@
     box-shadow:0 4px 0 #b3700f,0 8px 14px rgba(70,110,160,.25);cursor:pointer}
   .act-btn.act-pw:hover{filter:brightness(1.06)}
   /* req #153: thanh trò chơi trong sảnh — xếp dọc cho vừa cột bên trái */
-  .mini-games-in{margin:8px 0 2px;gap:8px}
-  .mini-games-in .mg-btn{flex:1;min-width:0;padding:8px 12px;font-size:13.5px}
-  .mini-games-in .mg-btn small{font-size:10px}
 
   /* req #154: màn mặt tiền chiếm trọn khung, cửa trượt hai bên khi bấm */
   #facadeScreen{position:fixed;inset:var(--ev-hdr,0px) 0 0 0;overflow:hidden;background:#bfe6f7}
@@ -1149,10 +1165,17 @@
     box-shadow:0 4px 0 #b9d3e6,0 12px 28px rgba(40,80,120,.25)}
   .pharmacy-map.iso .pm-zone{background:transparent;border:3px solid transparent;box-shadow:none;border-radius:14px;cursor:pointer;
     transition:background .15s,border-color .15s,box-shadow .15s}
-  .pharmacy-map.iso .pm-zone:hover,.pharmacy-map.iso .pm-zone.here,.pharmacy-map.iso .pm-zone.lg-hover{
+  /* :hover chỉ áp cho thiết bị có chuột (hover:hover) — trên iPhone/iPad, hiệu ứng rê làm hiện nhãn khiến Safari coi
+     lần chạm đầu là "rê chuột" và không bấm (phải chạm 2 lần). Màn cảm ứng vẫn sáng vùng nhờ lớp .here khi đứng tại đó. */
+  .pharmacy-map.iso .pm-zone.here,.pharmacy-map.iso .pm-zone.lg-hover{
     border-color:#ffc93c;background:rgba(255,214,90,.18);box-shadow:0 0 22px rgba(255,190,40,.85);outline:none}
-  .pharmacy-map.iso .pm-zone:hover::after,.pharmacy-map.iso .pm-zone.lg-hover::after{content:attr(data-short);position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+  .pharmacy-map.iso .pm-zone.lg-hover::after{content:attr(data-short);position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
     white-space:nowrap;background:#1f3b63;color:#fff;font:800 15px 'Baloo 2',sans-serif;padding:3px 12px;border-radius:10px;pointer-events:none}
+  @media (hover:hover){
+    .pharmacy-map.iso .pm-zone:hover{border-color:#ffc93c;background:rgba(255,214,90,.18);box-shadow:0 0 22px rgba(255,190,40,.85);outline:none}
+    .pharmacy-map.iso .pm-zone:hover::after{content:attr(data-short);position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+      white-space:nowrap;background:#1f3b63;color:#fff;font:800 15px 'Baloo 2',sans-serif;padding:3px 12px;border-radius:10px;pointer-events:none}
+  }
   .pharmacy-map.iso .pm-body{scale:1.8;transform-origin:bottom center}
   .map-legend{flex:none;width:250px;background:rgba(255,255,255,.93);border:2px solid #fff;border-radius:18px;
     box-shadow:0 4px 0 #b9d3e6,0 10px 22px rgba(40,80,120,.18);padding:10px 12px;max-height:100%;overflow:auto}
@@ -1289,12 +1312,12 @@
   .tu-switch:hover{background:#eafaf6}
   #doorPwBox{background:linear-gradient(180deg,#fffdf6,#fdf3dd);border:3px solid #fff;border-radius:22px;max-width:430px;width:100%;
     padding:18px 20px;box-shadow:0 6px 0 #e8cfa2,0 18px 40px rgba(0,0,0,.3);color:#3f5170;text-align:center}
-  #doorPwBox h3{font-family:'Baloo 2',cursive;margin:0 0 6px;font-size:1.3rem}
+  #doorPwBox h3{font-family:'Baloo 2','Nunito',system-ui,sans-serif;margin:0 0 6px;font-size:1.3rem}
   #doorPwBox p{margin:0 0 10px;font-size:.9rem;line-height:1.4}
   #doorPwBox input{width:100%;box-sizing:border-box;font-size:1.1rem;padding:9px 12px;border-radius:12px;border:2px solid #caa25a;text-align:center;letter-spacing:.2em}
   #doorPwErr{color:#b3261e;font-weight:800;min-height:1.3em;font-size:.85rem;margin-top:6px}
   #doorPwBox .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
-  #doorPwBox button{font-family:'Baloo 2',cursive;font-size:1rem;border:2px solid #fff;border-radius:16px;padding:8px 16px;cursor:pointer}
+  #doorPwBox button{font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:1rem;border:2px solid #fff;border-radius:16px;padding:8px 16px;cursor:pointer}
   #doorPwGo{background:linear-gradient(180deg,#ffc93c,#e08c14);color:#4a3200;box-shadow:0 4px 0 #b3700f}
   #doorPwCancel{background:#dfe6ef;color:#3f5170;box-shadow:0 4px 0 #b9c4d4}
   #doorPwBox .games{display:flex;gap:8px;justify-content:center;margin:4px 0 12px}
@@ -1322,4 +1345,489 @@
   .m1-checklist.m1-min h5{margin-bottom:0}
   .m1-checklist.m1-min h5::after{content:'▸'}
   .m1-checklist.m1-min > :not(h5){display:none !important}
+}
+
+/* ===== Điện thoại (≤980px): "Hướng dẫn luyện tập" và "Tiến độ nhiệm vụ" chỉ còn ICON dưới sơ đồ =====
+   Bấm icon → bảng mở thành tấm trượt dưới đáy (nút ✕ hoặc bấm ra ngoài để đóng). Máy tính giữ cách cũ. */
+.side-x{display:none}
+@media (max-width:980px){
+  .map-stage{display:grid !important;grid-template-columns:1fr 1fr;justify-items:center;align-items:start;gap:12px 14px !important;height:auto !important}
+  .map-stage .pharmacy-map.iso,.map-stage .map-hud{grid-column:1 / -1}
+  .map-stage .map-guide{justify-self:end;grid-column:1}.map-stage .map-legend{justify-self:start;grid-column:2}
+  .map-guide,.map-legend{order:3;width:auto !important;max-width:none !important;max-height:none;padding:0 !important;background:transparent !important;border:0 !important;box-shadow:none !important;overflow:visible}
+  .map-guide>*:not(.side-ico):not(.side-x),.map-legend>*:not(.side-ico):not(.side-x){display:none !important}
+  .map-guide .side-ico,.map-legend .side-ico{display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#fff;border:3px solid #2f7fd8;box-shadow:0 3px 0 #15508c,0 6px 14px rgba(0,0,0,.2);cursor:pointer;padding:0}
+  .map-guide .side-ico b,.map-legend .side-ico b{font-size:26px;line-height:1}
+  .map-guide .side-ico small,.map-legend .side-ico small{display:none}
+  /* mở: tấm trượt dưới đáy */
+  .map-guide.open,.map-legend.open{position:fixed;left:8px;right:8px;bottom:8px;top:auto;z-index:620;max-height:78vh;overflow:auto;padding:12px 14px 14px !important;
+    background:#f8fbff !important;border:2px solid #b9d3e6 !important;border-radius:16px;box-shadow:0 -4px 0 #b9d3e6,0 14px 34px rgba(40,80,120,.45) !important}
+  .map-guide.open>*:not(.side-ico):not(.side-x),.map-legend.open>*:not(.side-ico):not(.side-x){display:revert !important}
+  .map-guide.open>.mg-top,.map-guide.open>.mg-tip,.map-legend.open>.ml-top{display:flex !important}
+  .map-guide.open>.mg-card{display:block !important}
+  .map-guide.open>.side-ico,.map-legend.open>.side-ico{display:none}
+  .map-guide.open>.side-x,.map-legend.open>.side-x{display:flex;position:sticky;top:-12px;z-index:3;box-sizing:border-box;width:calc(100% + 28px);height:46px;margin:-12px -14px 2px;padding:0 18px;border:0;border-radius:0;background:#f8fbff;color:#0f2f5c;font-size:22px;font-weight:800;align-items:center;justify-content:flex-end;cursor:pointer}
+  body.side-open #ttBar,body.side-open #edututor-fab,body.side-open .mh-gear,body.side-open .mh-fullscreen,body.side-open #sgf-fab{display:none !important}
+}
+/* máy tính: nút ✕ của tấm trượt điện thoại không bao giờ hiện (thắng quy tắc revert của hover/open ở trên) */
+@media (min-width:981px){ body .map-stage .map-guide>.side-x, body .map-stage .map-legend>.side-x{display:none !important} }
+
+/* 08/12/2026: thanh giảng viên (vai trò · Quản lý Nhà thuốc · Đổi người dùng) không được che chữ của bảng "Hướng dẫn luyện tập".
+   Bảng mở → ẩn thanh nổi; các nút hiện ngay trong bảng (#ttGuideBar, do tt-access.js chèn). */
+#ttGuideBar{display:none;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#ttGuideBar a{background:#fff;color:#1f3b63;border:2px solid #2f7fd8;border-radius:999px;padding:4px 10px;text-decoration:none;font:800 .76rem 'Nunito',sans-serif;white-space:nowrap}
+#ttGuideBar a:hover{background:#eaf3ff}
+#mapGuide.open>#ttGuideBar{display:flex !important}
+/* nút tròn "Đề nghị" (🏛️) cũng nằm góc trái dưới → ẩn khi bảng mở; trong bảng đã có nút #mgSgfBtn thay thế */
+body:has(#mapGuide.open) #ttBar,body:has(#mapGuide.open) #sgf-fab{display:none !important}
+.mg-sgf-btn{margin-top:8px;width:100%;background:linear-gradient(180deg,#8b5cf6,#5b45e0);box-shadow:0 3px 0 #3f31a8}
+#mapGuide>.mg-sgf-btn[hidden]{display:none !important}
+@media (min-width:981px){
+  #mapGuide:hover>#ttGuideBar,#mapGuide:focus-within>#ttGuideBar{display:flex !important}
+  body:has(#mapGuide:hover) #ttBar,body:has(#mapGuide:focus-within) #ttBar,
+  body:has(#mapGuide:hover) #sgf-fab,body:has(#mapGuide:focus-within) #sgf-fab{display:none !important}
+}
+/* 08/12/2026: NV4 bước phân nhóm — bao bì mở ngay dưới tên sản phẩm trong bảng */
+.m4-pkg{max-width:560px;margin:4px 0 0}
+.m4-pkg .pkg-face{min-height:180px}
+.m4-pkg .pkg-face img{max-height:260px}
+.pos-table tr:has(.m4-pkg[open])>td{vertical-align:top}
+/* 08/12/2026: NV4 bước 3–4 — hình để sinh viên tự đọc số lô/hạn dùng và tự quan sát cảm quan */
+.m45-obs{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;cursor:zoom-in;margin-top:4px}
+.m45-obs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.m45-obs figcaption{font:700 .7rem 'Nunito',sans-serif;color:#6b5a3a}
+.m45-boxph{position:relative;border-radius:6px;overflow:hidden}
+.m45-boxph.wet img{filter:blur(1.4px) saturate(.55) brightness(.92)}
+.m45-boxph.wet::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 40%,rgba(120,90,40,.35) 0 18%,transparent 26%),radial-gradient(ellipse at 72% 70%,rgba(120,90,40,.3) 0 14%,transparent 22%),linear-gradient(170deg,transparent 55%,rgba(255,255,255,.75) 56%,rgba(240,235,220,.9) 70%,transparent 71%)}
+.m45-flap{width:150px;height:112px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 10px;border-radius:6px;background:linear-gradient(135deg,#efe3c8,#e4d4ae);border:1px solid #c9b48a;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35);font:700 .76rem/1.15 'Courier New',monospace;color:#2b2b2b;letter-spacing:.5px}
+.m45-flap.wet{filter:blur(.5px);background:radial-gradient(ellipse at 60% 30%,rgba(120,90,40,.3) 0 30%,transparent 45%),linear-gradient(135deg,#e2d6ba,#d6c49c)}
+.m45-in{width:200px;height:118px;background:#fff;border:1px solid #d8c9a3;border-radius:6px}
+#m2ZoomOverlay .m45-zoom{cursor:zoom-out;background:#fffdf6;border-radius:14px;padding:16px;gap:18px;justify-content:center;width:min(94vw,1100px)}
+#m2ZoomOverlay .m45-zoom .m45-boxph img{width:300px !important;height:225px !important}
+#m2ZoomOverlay .m45-zoom .m45-flap{width:300px;height:225px;font-size:1.35rem;gap:10px;padding:16px 18px}
+#m2ZoomOverlay .m45-zoom .m45-in{width:420px;height:248px}
+#m2ZoomOverlay .m45-zoom figcaption{font-size:.95rem}
+/* 08/12/2026: NV5 bước 1 — kiểm tra thực tế từng hộp ở tủ / khu chờ kiểm nhập */
+.m45-phgrid{display:flex;flex-wrap:wrap;gap:10px}
+.m45-phbox{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid #e3d6b0;border-radius:8px;background:#fff;width:132px}
+.m45-phbox small{font:700 .66rem 'Nunito',sans-serif;color:#5c4a2c;text-align:center;line-height:1.2}
+.m45-flap.m45-flap-s{width:120px;height:auto;padding:5px 7px;font-size:.66rem;gap:2px}
+/* 08/12/2026: NV5 bước ghi sổ — chứng từ để tra, không phải nhớ số liệu các bước trước */
+.m5-docs{margin:8px 0;border:1px solid #d8c9a3;border-radius:10px;background:#fffdf6;padding:6px 10px}
+.m5-docs summary{cursor:pointer;font-weight:800;color:#5c4a2c;padding:4px 0}
+.m5-docs-b{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+
+/* ===== Quỹ nhà thuốc (quy.js) — 08/12/2026 ===== */
+#quyPill{position:fixed;z-index:1200;top:calc(var(--ev-hdr,0px) + 10px);right:96px;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border:2px solid #f2c14e;border-radius:999px;background:linear-gradient(180deg,#fffbea,#ffeeb8);box-shadow:0 4px 14px rgba(120,80,0,.25);cursor:pointer;font-family:'Nunito',system-ui,sans-serif;color:#5a3d00;text-align:left}
+#quyPill:hover{filter:brightness(1.04)}
+#quyPill .qp-ico{font-size:1.5rem;line-height:1;display:inline-block}
+#quyPill .qp-main{display:flex;flex-direction:column;min-width:128px}
+#quyPill b{font:800 1rem 'Baloo 2','Nunito',sans-serif;line-height:1.05}
+#quyPill .qp-rank{font:700 .66rem 'Nunito',sans-serif;color:#7a5a12;white-space:nowrap}
+#quyPill .qp-bar{display:block;height:4px;border-radius:3px;background:#f3dc9a;margin-top:2px;overflow:hidden}
+#quyPill .qp-bar i{display:block;height:100%;background:linear-gradient(90deg,#3aa76d,#2e8256);transition:width .5s}
+#quyPill.bump{animation:quyBump .5s}
+#quyPill.bump .qp-ico{animation:quySpin .5s}
+@keyframes quyBump{0%{transform:scale(1)}35%{transform:scale(1.16)}70%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes quySpin{0%{transform:rotate(0)}50%{transform:rotate(-18deg) scale(1.25)}100%{transform:rotate(0)}}
+.quy-float{position:fixed;z-index:3000;transform:translate(-50%,-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:quyUp 1.3s ease-out forwards}
+.quy-float b{font:800 1.45rem 'Baloo 2','Nunito',sans-serif;color:#1f8a4c;text-shadow:0 2px 0 #fff,0 0 10px #fff,0 3px 10px rgba(0,0,0,.25);white-space:nowrap}
+.quy-float small{font:800 .72rem 'Nunito',sans-serif;color:#5a3d00;background:#fff4c9;border:1px solid #f2c14e;border-radius:999px;padding:1px 8px;margin-top:2px;white-space:nowrap}
+.quy-float.big{animation-duration:1.7s}
+.quy-float.big b{font-size:2.1rem;color:#d17a00}
+@keyframes quyUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}30%{transform:translate(-50%,-70%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-130%) scale(.95)}}
+.quy-coin{position:fixed;z-index:3001;font-size:1.6rem;line-height:1;margin:-.8rem 0 0 -.8rem;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.7,.4),opacity .7s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+@keyframes quyIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.quy-rankup{position:fixed;inset:0;z-index:3100;background:rgba(10,30,50,.45);display:flex;align-items:center;justify-content:center;animation:quyIn .3s}
+.quy-rankup .qr-card{background:linear-gradient(180deg,#fffdf3,#fff3c4);border:3px solid #f2c14e;border-radius:22px;padding:20px 30px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:quyBump .6s;font-family:'Nunito',sans-serif;color:#4a3300;max-width:92vw}
+.qr-conf{font-size:1.6rem;letter-spacing:6px}.qr-ico{font-size:3.4rem;line-height:1.1}
+.qr-t{font:800 1rem 'Nunito',sans-serif;text-transform:uppercase;letter-spacing:2px;color:#b06a00}
+.qr-n{font:800 1.7rem 'Baloo 2',sans-serif;color:#1f5f3a}.qr-s{font-size:.85rem;margin:6px 0 12px}
+.quy-rankup button{border:0;border-radius:12px;padding:8px 18px;background:#2e8256;color:#fff;font:800 .9rem 'Nunito',sans-serif;cursor:pointer}
+.quy-ov{position:fixed;inset:0;z-index:2600;background:rgba(10,30,50,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+.quy-modal{background:#fffdf6;border-radius:18px;width:min(760px,100%);max-height:calc(100vh - 24px);display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:'Nunito',sans-serif;color:#26405f}
+.qm-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #eadfbf;background:#fff4c9;border-radius:18px 18px 0 0}
+.qm-head h3{margin:0;font:800 1.1rem 'Baloo 2',sans-serif;color:#5a3d00}
+.qm-x{border:0;background:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:1rem}
+.qm-body{padding:12px 16px 16px;overflow:auto}
+.qp-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.qp-rk{font:800 1.25rem 'Baloo 2',sans-serif;color:#1f5f3a}.qp-sub{font-size:.8rem}
+.qp-bal{text-align:right}.qp-bal small{display:block;font-size:.7rem}.qp-bal b{font:800 1.4rem 'Baloo 2',sans-serif;color:#b06a00}
+.quy-modal .ql-bar,.quy-lv .ql-bar{height:8px;border-radius:5px;background:#e9e2cc;overflow:hidden;margin:6px 0}
+.quy-modal .ql-bar i,.quy-lv .ql-bar i{display:block;height:100%;background:linear-gradient(90deg,#3aa76d,#2e8256)}
+.qp-ladder{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.qp-ladder li{border:1px solid #e3d7b3;border-radius:8px;padding:4px 2px;text-align:center;background:#f4f1e8;opacity:.6}
+.qp-ladder li span{display:block;font-size:1.1rem}.qp-ladder li small{display:block;font:700 .6rem 'Nunito',sans-serif;line-height:1.15}
+.qp-ladder li.done{opacity:1;background:#e3f4e9;border-color:#9fd3b2}
+.qp-ladder li.cur{opacity:1;background:#fff1b8;border:2px solid #f2a500;box-shadow:0 0 0 2px #fff6d6}
+.qp-h{margin:10px 0 2px;font:800 .95rem 'Nunito',sans-serif}.qp-note{font-size:.78rem;margin:2px 0 8px;color:#55657c}
+.qs-cabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qs-cab{border:1px solid #d8c9a3;border-radius:12px;padding:8px 10px;background:#fff}
+.qs-cab h4{margin:0 0 4px;font-size:.88rem}.qs-cab h4 small{font-weight:600;color:#7a8799}.qs-cab p{margin:0 0 6px;font-size:.78rem}
+.qs-buy{border:0;border-radius:10px;padding:7px 12px;background:linear-gradient(180deg,#38b26a,#2c8f55);color:#fff;font:800 .84rem 'Nunito',sans-serif;cursor:pointer}
+.qs-buy:disabled{background:#c9ced6;cursor:not-allowed}
+.qs-need{display:block;color:#a05a00;font-size:.72rem;margin-top:3px}
+.qp-foot{margin-top:10px;display:flex;flex-direction:column;gap:6px}.qp-foot small{color:#6b7a90;font-size:.72rem}
+.qs-album,.qc-back,.quy-lv button{border:1px solid #caa25a;background:#fff8e6;border-radius:10px;padding:6px 10px;font:800 .8rem 'Nunito',sans-serif;color:#5a3d00;cursor:pointer}
+.quy-lv{border:1px solid #f0d58a;background:#fffbea;border-radius:12px;padding:7px 9px;font-family:'Nunito',sans-serif;color:#26405f}
+.quy-lv .ql-r{display:flex;justify-content:space-between;gap:6px;font-size:.8rem}.quy-lv .ql-r span{font-weight:800;color:#b06a00}
+.quy-lv .ql-s{font-size:.64rem;color:#6b7a90;margin-top:2px}.quy-lv .ql-btns{display:flex;gap:6px;margin-top:6px}.quy-lv .ql-btns button{flex:1;padding:5px 4px;font-size:.7rem}
+.qa-tabs{display:flex;gap:6px;margin-bottom:6px}.qa-tabs button{border:2px solid #cfe0f2;background:#f3f8ff;border-radius:10px;padding:5px 10px;font:800 .8rem 'Nunito',sans-serif;color:#2c6aa0;cursor:pointer}
+.qa-tabs button.on{background:#2f7fd8;border-color:#2f7fd8;color:#fff}
+.qa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px}
+.qa-card{display:flex;flex-direction:column;align-items:center;gap:3px;border:2px solid #e3d7b3;border-radius:12px;background:#fff;padding:6px;cursor:pointer;font-family:'Nunito',sans-serif;color:#26405f;text-align:center}
+.qa-card:hover{border-color:#f2a500}.qa-card b{font-size:.74rem;line-height:1.15}.qa-card small{font-size:.6rem;color:#7a8799;line-height:1.1}
+.qa-card .qa-st{font:800 .62rem 'Nunito',sans-serif;color:#a05a00}.qa-card.ok{border-color:#9fd3b2;background:#f2fbf5}.qa-card.ok .qa-st{color:#1f7a3d}
+.qa-card .ph{font-size:.6rem;height:69px;display:flex;align-items:center;justify-content:center;background:#f4f1e8;border-radius:6px}
+.qc-top{display:flex;gap:12px;align-items:center;margin:6px 0}.qc-n{font:800 1.15rem 'Baloo 2',sans-serif}.qc-s{font-size:.8rem;font-weight:800;color:#a05a00}
+.qc-t{border-collapse:collapse;width:100%;font-size:.8rem;margin-bottom:8px}.qc-t th{text-align:left;width:34%;background:#fbf6e6;padding:4px 6px;border:1px solid #eadfbf}.qc-t td{padding:4px 6px;border:1px solid #eadfbf}
+.qc-q{border:1px solid #e3d7b3;border-radius:10px;padding:6px 10px;margin:6px 0;background:#fff}.qc-q b{display:block;font-size:.84rem;margin-bottom:3px}.qc-q label{display:block;font-size:.8rem;margin:2px 0}
+.qc-err{color:#b03a1a;font-weight:700;font-size:.8rem;margin-top:6px}.qc-err button{margin-left:6px}
+.qc-done{color:#1f7a3d;font-weight:800;margin:8px 0}
+.qc-back{margin-bottom:4px}
+@media (max-width:860px){
+  #quyPill{top:auto;bottom:86px;right:10px;padding:4px 10px 4px 5px}
+  #quyPill .qp-main{min-width:96px}#quyPill .qp-rank{font-size:.58rem}
+  .qs-cabs{grid-template-columns:1fr}.qp-ladder{grid-template-columns:repeat(4,1fr)}
+}
+/* ví nằm dưới ô "Tiến độ" (quy.js tự đặt); ẩn khi khung Tiến độ đang mở để không che chữ */
+body:has(#mapLegend.open) #quyPill{opacity:0;pointer-events:none}
+@media (min-width:981px){ body:has(#mapLegend:hover) #quyPill,body:has(#mapLegend:focus-within) #quyPill{opacity:0;pointer-events:none} }
+.qs-done{background:#e3f4e9;border:2px solid #3aa76d;border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:.82rem;animation:quyIn .35s}
+.qs-done button{margin-left:6px;border:0;border-radius:8px;padding:4px 10px;background:#2e8256;color:#fff;font:800 .76rem 'Nunito',sans-serif;cursor:pointer}
+.qa-card .qa-hl{color:#2c6aa0;font-weight:700}
+#quyPill.in-side{position:static;margin:10px 0 0;width:100%;box-sizing:border-box}
+/* Kiểm tủ: ảnh hộp giống hệt trên tủ để người học tìm đúng hộp (08/12/2026) */
+.m1-checklist .m1-item .m1-thumb{flex:0 0 auto;width:72px;height:54px;object-fit:contain;background:#fff;border:1px solid #d8c9a3;border-radius:6px}
+@media (max-width:1479px){ .m1-checklist .m1-item .m1-thumb{flex:0 0 72px} }
+/* 08/12/2026: ví + nút dùng tiền gom một chỗ — ví ở trên, "Mua thêm tủ" (ghi giá) và "Thẻ thuốc" ngay dưới */
+#quyPill{flex-direction:column;align-items:stretch;gap:5px;padding:6px 8px 7px;border-radius:16px;cursor:default}
+#quyPill .qp-w{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer;color:inherit;text-align:left;font:inherit}
+#quyPill .qp-w:hover{filter:brightness(1.05)}
+#quyPill .qp-acts{display:flex;flex-direction:column;gap:4px}
+#quyPill .qp-acts button{flex:1;white-space:nowrap;border:1px solid #d9b25a;background:#fff;border-radius:9px;padding:4px 7px;font:800 .7rem 'Nunito',sans-serif;color:#5a3d00;cursor:pointer}
+#quyPill .qp-acts button:hover{background:#fff4d6}
+#quyPill .qp-acts button.can{background:#2e8256;border-color:#2e8256;color:#fff;animation:quyCan 1.6s ease-in-out infinite}
+@keyframes quyCan{0%,100%{box-shadow:0 0 0 0 rgba(46,130,86,.45)}50%{box-shadow:0 0 0 5px rgba(46,130,86,0)}}
+#quyPill.in-side .qp-acts{flex-direction:row}#quyPill.in-side .qp-acts button{font-size:.68rem;padding:4px 4px}
+@media (max-width:860px){ #quyPill .qp-acts button{font-size:.62rem;padding:3px 5px} }
+/* 08/12/2026: thẻ nhiệm vụ mới — cả thẻ là nút; số · tên · dòng trạng thái (số lần luyện) · mũi tên › */
+.mg-missions{gap:7px}
+.mg-mission{position:relative;align-items:center;gap:10px;padding:9px 10px 9px 9px;border-radius:12px;background:#fff;border:1px solid #dbe6f5;box-shadow:0 1px 2px rgba(20,50,90,.06);transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
+.mg-mission .mg-mission-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mg-mission .mg-mission-tx{font:800 .78rem/1.25 'Nunito',sans-serif;color:#1f3a5c}
+.mg-mission .mg-mission-st{font:700 .64rem/1.3 'Nunito',sans-serif;white-space:normal;color:#6b7a90}
+.mg-mission .mg-mission-n{width:26px;height:26px;font:800 .82rem/26px 'Baloo 2',sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.mg-mission-go{flex:none;font:900 1.35rem/1 'Nunito',sans-serif;color:#2f7fd8;transition:transform .15s}
+.mg-mission.play{cursor:pointer;border-color:#bcd8f7}
+.mg-mission.play:hover,.mg-mission.play:focus-visible{outline:none;background:#f3f9ff;border-color:#2f7fd8;box-shadow:0 4px 12px rgba(47,127,216,.18);transform:translateY(-1px)}
+.mg-mission.play:hover .mg-mission-go,.mg-mission.play:focus-visible .mg-mission-go{transform:translateX(3px)}
+.mg-mission.current{border-color:#7fb6ee;box-shadow:none}
+.mg-mission.play .mg-mission-st{color:#2f7fd8}
+.mg-mission.is-doing{background:#fffaf0;border-color:#f0c36a}.mg-mission.is-doing .mg-mission-st{color:#a86400}.mg-mission.is-doing .mg-mission-n{background:#e39a12}
+.mg-mission.is-done .mg-mission-n{background:#2e8256}.mg-mission.is-done .mg-mission-st{color:#2c7a46}.mg-mission.is-done .mg-mission-go{color:#2e8256}
+.mg-mission.soon{background:#f6f8fb;border-style:dashed;cursor:default}.mg-mission.soon .mg-mission-tx{color:#8a97ab}.mg-mission.soon .mg-mission-st{color:#94a3b8}
+
+/* 08/12/2026: Việc của ca (js/tu-thuoc/ca.js). Trang Nhà thuốc: thanh Tizia chỉ còn ô "📋 Việc của ca"
+   (tạm ẩn hạng tuần, 🔥, tim, nhiệm vụ ngày chung — chưa nối xu/hạng tuần với các trường khác). */
+html.tt-ca .tz-eng-hud>:not(.tt-ca-chip){display:none !important}
+.tt-ca-chip{display:inline-flex;align-items:center;gap:6px;font:800 13px 'Nunito',sans-serif;color:#fde68a;white-space:nowrap}
+.tt-ca-chip b{background:#16a34a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+.tt-ca-chip.all-done b{background:#64748b}
+.mg-ca-tag{align-self:flex-start;background:#fff4d6;color:#8a5a00;border:1px solid #f2c14e;border-radius:999px;padding:0 7px;font:800 .66rem/1.5 'Nunito',sans-serif}
+.mg-ca-tag.ok{background:#e3f4e9;color:#1f6b43;border-color:#3aa76d}
+.ca-list{display:flex;flex-direction:column;gap:8px}
+.ca-row{display:flex;align-items:center;gap:10px;border:2px solid #d6e2f0;border-radius:12px;padding:8px 10px;background:#fff}
+.ca-row.done{background:#f1f8f3;border-color:#bfe3cc}
+.ca-ico{font-size:1.4rem;line-height:1}
+.ca-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:.84rem;color:#1f3a5c}
+.ca-body small{color:#55657c;font-size:.74rem}
+.ca-bar{display:block;height:6px;border-radius:999px;background:#e5edf6;overflow:hidden;margin-top:2px}
+.ca-bar>i{display:block;height:100%;background:#2f7fd8;border-radius:inherit}
+.ca-go{flex:none;border:0;border-radius:10px;padding:7px 12px;background:#2f7fd8;color:#fff;font:800 .78rem 'Nunito',sans-serif;cursor:pointer}
+.ca-go:hover{background:#1f66b8}
+.ca-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:10050;background:#1f6b43;color:#fff;padding:10px 16px;border-radius:999px;font:800 .85rem 'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+
+/* 08/12/2026: Góp ý cho mô phỏng (js/tu-thuoc/gop-y.js) */
+.mg-gy-btn{margin-top:8px;width:100%;background:linear-gradient(180deg,#22a06b,#16805a);box-shadow:0 3px 0 #0f5f43}
+.gy-modal{max-width:560px}
+.gy-l{display:block;margin:10px 0 4px;font:800 .82rem 'Nunito',sans-serif;color:#1f3a5c}
+.gy-cats{display:flex;flex-wrap:wrap;gap:6px}
+.gy-cats label{display:inline-flex;align-items:center;gap:5px;border:2px solid #d6e2f0;border-radius:999px;padding:4px 10px;font-size:.8rem;cursor:pointer;background:#fff}
+.gy-cats label:has(input:checked){border-color:#2f7fd8;background:#eaf3ff}
+#gyMis,#gyMsg{width:100%;box-sizing:border-box;border:2px solid #d6e2f0;border-radius:10px;padding:8px 10px;font:600 .86rem 'Nunito',sans-serif;color:#1f3a5c;background:#fff}
+#gyMsg{resize:vertical;min-height:110px}
+#gyMis:focus,#gyMsg:focus{outline:none;border-color:#2f7fd8}
+.gy-foot{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gy-foot small{color:#8a97ab}.gy-err{flex:1;color:#b03a2e;font-weight:800;font-size:.8rem}
+
+/* nút nổi Góp ý — ngay trên nút Trợ lý AI (vị trí do gop-y.js đặt) */
+.gy-fab{position:fixed;right:12px;bottom:136px;z-index:99990;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 10px;border:0;border-radius:22px;
+  background:linear-gradient(135deg,#34d399,#059669);color:#fff;font:800 14px/1 'Nunito',sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(5,150,105,.35);transition:transform .15s}
+.gy-fab:hover{transform:translateY(-2px)} .gy-fab:focus-visible{outline:3px solid #a7f3d0;outline-offset:2px}
+.gy-fab-i{font-size:20px;line-height:1}
+@media (max-width:560px){ .gy-fab{height:40px;padding:0 10px} .gy-fab-l{display:none} }
+body.tt-locked .gy-fab{display:none !important}   /* chưa đăng nhập trang luyện tập thì chưa gửi góp ý được */
+
+/* ===== Điện thoại — góp ý 15–17/12/2026 (Nguyễn Phương Uyên: "con cú cứ chắn ở màn hình, thao tác ấn trên điện thoại không ấn được";
+   ThS Lý: ví che ô cần điền, đầu sơ đồ bị thanh tiêu đề che) ===== */
+/* Thanh đầu trang chung (.ev-header, sticky) nằm TRONG luồng, nhưng màn chính cao 100% thân trang ⇒ trang dài hơn khung nhìn đúng bằng
+   chiều cao thanh. iOS Safari không chặn cuộn gốc bằng overflow:hidden của body nên nội dung trượt xuống dưới thanh dính và đầu sơ đồ bị che.
+   Cho màn chính cao đúng phần còn lại dưới thanh (dvh = vùng nhìn thấy thật trên iPhone, 100vh thì tính cả thanh công cụ của Safari). */
+html{overflow:hidden;overscroll-behavior:none}
+body{overflow:clip}   /* hidden vẫn cho trang bị đẩy bằng lệnh hay bàn phím; clip thì không */
+#mapScreen,#pharmacyScreen{height:calc(100vh - var(--ev-hdr,0px));height:calc(100dvh - var(--ev-hdr,0px))}
+@media (max-width:860px){
+  /* Ví gọn một dòng ở góc TRÁI dưới (cột phải dành cho Góp ý + Trợ lý AI + nút tròn). Mua thêm tủ / Thẻ thuốc vẫn mở được từ bảng khi chạm vào ví. */
+  body #quyPill{top:auto;left:8px;right:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:80;
+    flex-direction:row;align-items:center;gap:6px;padding:3px 10px 3px 6px;border-radius:999px}
+  body #quyPill .qp-acts,body #quyPill .qp-bar{display:none}
+  body #quyPill .qp-main{min-width:0}
+  /* Đang mở cửa sổ (phần mềm bán hàng, phiếu nhập…) thì ví và nút Góp ý nhường chỗ để không che ô phải điền */
+  body.tt-modal-open #quyPill,body.tt-modal-open .gy-fab{display:none}
+  /* Trợ lý AI (con cú) + Góp ý: thu thành nút nhỏ DÍNH MÉP PHẢI (chỉ lộ ~26px), chạm vào mở như cũ. Trước đây hai nút tròn 52–60px nằm
+     giữa màn hình nên phủ lên kệ tủ / ô phải điền và chặn cú chạm. */
+  body #edututor-fab,body #edututor-fab.has-label{width:44px !important;height:44px !important;line-height:44px;padding:0 !important;font-size:22px;border-radius:50% !important;
+    right:-18px !important;bottom:calc(70px + env(safe-area-inset-bottom,0px)) !important}
+  body #edututor-fab .lbl{display:none}
+  body #edututor-fab.has-label span:first-child{font-size:22px !important}
+  body .gy-fab{right:-14px !important;bottom:calc(122px + env(safe-area-inset-bottom,0px)) !important;width:40px;height:40px;padding:0 0 0 6px;justify-content:flex-start}
+  /* Màn tủ: ví chỉ còn biểu tượng 💰 dính mép TRÁI, không đè hàng nút Pharma Crush / Pharma Sort bên dưới */
+  body.view-pharmacy #quyPill{left:-6px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}
+  body.view-pharmacy #quyPill .qp-main{display:none}
+  /* Khung nhìn thấy được (dvh) chứ không phải 100vh, chừa chỗ cho con cú ở góc phải dưới */
+  #posOverlay .modal.pos-modal{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
+}
+
+/* Mặt tiền: giải thích vì sao chưa có xe giao hàng (Nhiệm vụ 2) + nút gọi xe */
+#m2Offer{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:40;width:min(440px,calc(100% - 24px));box-sizing:border-box;text-align:center;
+  background:#fff8d6;border:2px solid #e6b800;color:#3a2a00;font:700 .9rem/1.35 'Nunito',sans-serif;padding:9px 14px;border-radius:16px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#m2Offer .m2-call{margin-top:6px;border:0;border-radius:999px;background:#2e8256;color:#fff;font:800 .95rem 'Nunito',sans-serif;padding:8px 18px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+#m2Offer b{font-weight:900}
+/* góp ý: ảnh minh hoạ đính kèm */
+.gy-imgs{display:flex;flex-wrap:wrap;gap:8px}
+.gy-th{position:relative;display:inline-block}
+.gy-th img{display:block;width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid #d6e2f0;background:#fff}
+.gy-th button{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;border:0;background:#b03a2e;color:#fff;font-weight:800;cursor:pointer;line-height:1}
+.gy-add{display:inline-flex;align-items:center;gap:6px;margin-top:6px;border:2px dashed #9db8d8;border-radius:10px;padding:7px 12px;font:800 .82rem 'Nunito',sans-serif;color:#1f5fa8;cursor:pointer;background:#f5f9ff}
+.gy-add:hover{background:#eaf3ff}
+/* giảng viên test: nhảy tới bất kỳ bước nào của nhiệm vụ */
+.mc-steps li .mc-jump{flex:none;width:22px;height:22px;border-radius:8px;border:1.5px solid #9db8d8;background:#f5f9ff;color:#1f5fa8;font-size:.7rem;cursor:pointer;line-height:1;padding:0}
+.mc-steps li .mc-jump:hover{background:#2f7fd8;color:#fff;border-color:#2f7fd8}
+.mc-testnote{margin:4px 0 6px;font:700 .72rem/1.35 'Nunito',sans-serif;color:#8a5a00;background:#fff4d6;border-radius:8px;padding:4px 8px}
+/* 2 trò chơi (Pharma Crush / Pharma Sort) nằm dưới icon "Hướng dẫn" */
+.side-games{display:flex;flex-direction:column;align-items:center;gap:8px}
+.side-games .sg-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:54px;height:54px;border-radius:50%;background:#fff;border:3px solid #2f7fd8;box-shadow:0 3px 0 #15508c,0 6px 14px rgba(0,0,0,.2);text-decoration:none;color:#1f3b63}
+.side-games .sg-btn b{font-size:20px;line-height:1} .side-games .sg-btn small{font:800 .56rem 'Nunito',sans-serif;line-height:1}
+.side-games .sg-btn:hover,.side-games .sg-btn:focus-visible{background:#eaf3ff;transform:translateY(-1px)}
+@media (min-width:981px){
+  .map-stage .side-games{position:absolute;left:0;top:var(--sg-top,86px);z-index:25;width:54px}
+}
+@media (max-width:980px){
+  .map-stage .side-games{order:5;grid-column:1 / -1;flex-direction:row;gap:14px}
+}
+.mg-games .mg-play{display:block;margin-top:6px;padding:7px 10px;border-radius:10px;background:#eaf3ff;border:1.5px solid #9db8d8;color:#1f3b63;font:800 .82rem 'Nunito',sans-serif;text-decoration:none}
+.mg-games .mg-play:hover{background:#d8e9ff}
+/* 21/12: bắt đầu nhiệm vụ ngay trong bảng Tiến độ; mặt tiền mời sang NV3 khi vừa xong NV2 */
+.mc-start{display:block;width:100%;min-height:44px;margin:6px 0 10px;border:0;border-radius:12px;background:#2e8256;color:#fff;font:800 .9rem 'Nunito',sans-serif;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.mc-start:hover{background:#256b46}
+.mc-dung{display:block;width:100%;min-height:40px;margin:6px 0 10px;border:1.5px solid #d9b36a;border-radius:10px;background:#fff;color:#8a5a00;font:800 .8rem 'Nunito',sans-serif;cursor:pointer}
+.overlay.tt-hoi{z-index:3200}
+.tt-hoi .modal-body p{margin:0 0 14px;font:600 .92rem/1.5 'Nunito',sans-serif}
+.tt-hoi-n{display:flex;flex-direction:column;gap:8px}
+.tt-hoi-n button{min-height:46px;border:2px solid #2e8256;border-radius:12px;background:#2e8256;color:#fff;font:800 .92rem 'Nunito',sans-serif;cursor:pointer;padding:8px 12px}
+.tt-hoi-n button.phu{background:#fff;color:#256b46}
+.mc-busy{margin:6px 0 10px;font:700 .76rem/1.4 'Nunito',sans-serif;color:#8a5a00;background:#fff4d6;border-radius:8px;padding:8px 10px}
+#m2Offer .m2-again{margin-top:8px;min-height:36px;border:0;background:none;color:#1f5fa8;font:800 .82rem 'Nunito',sans-serif;text-decoration:underline;cursor:pointer}
+
+/* 22/12/2026: sơ đồ 3D (map3d.js). Chỉ có hiệu lực khi cảnh 3D đã vẽ được; máy không có WebGL vẫn thấy ảnh sơ đồ cũ. */
+.map-stage.m3d{overflow:visible}
+/* 28/12: trong lúc chờ cảnh 3D thì để nền cỏ trơn, không hiện ảnh sơ đồ cũ và hình mặt tiền cũ rồi mới giật sang 3D */
+body.cho-3d.view-map{background:#a9cf86}
+body.cho-3d .pharmacy-map.iso{background:none;border-color:transparent;box-shadow:none}
+body.cho-3d .pharmacy-map.iso>*{visibility:hidden}
+body.cho-mt #facadeSvg,body.cho-mt #m2Offer,body.cho-mt #m2Banner,body.cho-mt #m2Delivery,body.cho-mt #fKeyGuide{visibility:hidden}
+.map-stage.m3d .pharmacy-map.iso{background:none;border-color:transparent;box-shadow:none;z-index:1}
+.map-stage.m3d .pm-char{visibility:hidden}
+.map-stage.m3d .pharmacy-map.iso .pm-zone,.map-stage.m3d .pharmacy-map.iso .pm-zone.here,.map-stage.m3d .pharmacy-map.iso .pm-zone:hover{border-color:transparent !important;background:transparent;box-shadow:none;outline:none}
+.map-stage.m3d .pharmacy-map .pm-zone.m1-next{animation:none}
+.map-stage.m3d .pharmacy-map.iso .pm-zone:focus-visible{border-color:#ffc93c !important}
+
+/* Cửa sổ hẹp nhưng nằm ngang (trình duyệt phóng to, điện thoại xoay ngang): nút nằm hai bên và nổi trên sơ đồ như máy tính, không phải cuộn */
+@media (max-width:980px) and (orientation:landscape){
+  .map-stage.m3d .map-hud{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:auto;gap:4px}
+  .map-stage.m3d .map-guide:not(.open),.map-stage.m3d .map-legend:not(.open){position:absolute;top:0;z-index:30}
+  .map-stage.m3d .map-guide:not(.open){left:0} .map-stage.m3d .map-legend:not(.open){right:0;left:auto}
+  .map-stage.m3d .side-games{position:absolute;left:0;top:64px;z-index:25;flex-direction:column;gap:8px}
+}
+
+/* ===== Mặt tiền 3D (mat-tien.js, 22/12/2026): cảnh 3D thay hình vẽ; mọi thẻ nằm dưới lòng đường để không che biển hiệu ===== */
+#mat3d{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .35s;touch-action:manipulation;outline:none}
+.mt3d #mat3d{opacity:1}
+.mt3d #facadeSvg{display:none}
+.mt3d #m2Banner{display:none}
+.mt3d #m2Delivery svg{opacity:0;width:340px;left:-170px}
+.mt3d #m2Delivery .m2-unit{transition-duration:1.6s}
+.mt3d #m2Delivery .m2-say{bottom:-18px;border-color:#e0a83d;font-size:0;padding:0;border:0;background:none;box-shadow:none}
+.mt3d #m2Delivery .m2-say::after,.mt3d #m2Delivery .m2-say::before{display:none}
+.mt3d #m2Delivery .m2-get{font-size:1.02rem;padding:11px 24px;margin:0}
+.mt3d #m2Offer{top:auto;bottom:18px;border:0;background:rgba(255,255,255,.95);box-shadow:0 8px 26px rgba(10,30,50,.28)}
+.mt3d #fKeyGuide{top:auto;bottom:18px}
+#fKeyGuide{width:auto;max-width:calc(100% - 24px);box-sizing:border-box;border:0;padding:12px 16px;text-align:center;box-shadow:0 8px 26px rgba(10,30,50,.28)}
+#fKeyGuide h4{font:900 1.02rem/1.35 'Nunito',sans-serif;color:#23395a;margin:0 0 8px}
+#fKeyGuide .kg-btns{justify-content:center}
+#fKeyGuide .kg-btns a,#fKeyGuide .kg-btns button{min-height:40px;display:inline-flex;align-items:center;gap:8px;font-size:.9rem;box-sizing:border-box}
+#fKeyGuide .kg-btns a small{font-weight:900;background:rgba(255,255,255,.25);border-radius:999px;padding:1px 8px}
+#fKeyGuide .kg-btns a.c{background:#ffc93c;color:#4a3200}#fKeyGuide .kg-btns button{background:#23395a}
+@media (max-width:640px){.mt3d #m2Offer{bottom:76px}.mt3d #fKeyGuide{bottom:76px;width:calc(100% - 24px)}}
+/* Góp ý của bạn: trạng thái và lời trả lời (27/12/2026) */
+.gy-mine{border:1px solid #cfe3dc;border-radius:12px;background:#f5fbf8;padding:10px 12px;margin-bottom:12px;color:#1f3b36}
+.gy-mine summary{cursor:pointer;font-weight:800;min-height:28px}
+.gy-mine summary b{background:#d92d20;color:#fff;border-radius:99px;padding:2px 9px;font-size:13px;margin-left:6px}
+.gy-row{border-top:1px solid #dcebe5;padding:9px 0}.gy-row p{margin:5px 0 0;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.gy-row.moi{background:#fff8e6;margin:0 -12px;padding:9px 12px}
+.gy-rep{border-left:3px solid #0f8a6d;padding-left:9px;font-weight:700}
+.gy-st{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;background:#e4e9ee;color:#33424f}
+.gy-st.st-fixed{background:#d3f3e3;color:#0b5d43}.gy-st.st-seen{background:#dcebff;color:#174a86}
+.gy-fab.co-tin::after{content:'';position:absolute;top:-3px;left:-3px;width:14px;height:14px;border-radius:50%;background:#e02424;border:2px solid #fff}
+.gy-tin{position:fixed;right:130px;bottom:136px;z-index:99990;background:#fff;color:#0b5c41;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.28);display:flex;flex-direction:row-reverse;align-items:center}
+.gy-tin button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.gy-tin-m.gy-tin-m{height:44px;padding:0 0 0 14px;font:800 14px/1 'Nunito',sans-serif;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.gy-tin-x{width:40px;height:44px;font-size:14px;flex:none}
+.gy-tin button:focus-visible{outline:3px solid #0b7a55;outline-offset:-3px;border-radius:12px}
+body.tt-locked .gy-tin,body.tt-modal-open .gy-tin{display:none}
+/* 28/12/2026: giảng viên xem thử theo bậc (bảng Tiến độ) */
+.mc-xem{margin:0 0 10px;padding:8px;border-radius:10px;background:#eef5ff;border:1px solid #c9dcf3;font:700 .74rem/1.35 'Nunito',sans-serif;color:#1f3b63}
+.mc-xb{display:flex;gap:6px;margin-top:6px} .mc-xb button{flex:1;min-width:0;min-height:44px;border:1.5px solid #9db8d8;border-radius:10px;background:#fff;color:#1f3b63;font:700 .7rem/1.2 'Nunito',sans-serif;cursor:pointer;padding:3px 2px}
+.mc-xb button b{display:block;font-size:.95rem} .mc-xb button.on{background:#1f5fa8;border-color:#1f5fa8;color:#fff}
+.mc-xem label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px} .mc-xem select{flex:none;width:62%;min-height:32px;border:1px solid #9db8d8;border-radius:8px;background:#fff;color:#1f3b63;font:700 .74rem 'Nunito',sans-serif}
+.mc-xem .mc-xn{margin:8px 0 0}
+.mc-xem .mc-xt{display:block;width:100%;min-height:36px;margin-top:8px;border:1.5px solid #9db8d8;border-radius:10px;background:#fff;color:#1f5fa8;font:800 .76rem 'Nunito',sans-serif;cursor:pointer}
+
+/* 29/12/2026: đang xem tủ thuốc thì nút Góp ý và Trợ lý AI thu lại còn biểu tượng, chừa một dải bên phải nên không đè lên tủ */
+@media (min-width:861px){
+  body.view-pharmacy .gy-fab{padding:0;width:44px;justify-content:center}
+  body.view-pharmacy .gy-fab-l{display:none}
+  body.view-pharmacy #edututor-fab.has-label{width:48px !important;height:48px !important;min-width:0 !important;padding:0 !important;justify-content:center;border-radius:50% !important}
+  body.view-pharmacy #edututor-fab.has-label .lbl{display:none}
+  body.view-pharmacy .cabinets-row{padding-right:58px;padding-left:58px}
+  /* đang có hàng cần xếp: thùng và hộp nằm cạnh nhau, bớt phần chưa cần để hộp phải kéo luôn hiện trọn (máy 1280×660) */
+  .side-panel:has(#deliveryCart:not([style*="none"])) .stats,
+  .side-panel:has(#deliveryCart:not([style*="none"])) #quyPill .qp-acts{display:none}
+  .delivery-cart{padding:8px 12px;gap:6px}
+  .carton-stage{flex-direction:row;gap:12px;padding:0}
+  .hand-btn{position:static;padding:7px 10px;box-shadow:none}
+}
+@media (min-width:861px) and (max-height:800px){
+  .delivery-cart .cart-sub{display:none}
+}
+
+/* 29/12/2026 (thầy Lâm): điện thoại, màn hình tủ thuốc — KHÔNG gì được nổi đè lên tủ.
+   Phiếu "Kiểm tủ" có chỗ riêng ngay dưới tủ; mọi nút tròn xếp một hàng ở dải đáy: Sơ đồ, Quỹ, nút giảng viên … Góp ý, Trợ lý AI. */
+@media (max-width:860px){
+  :root{--day-nut:calc(6px + env(safe-area-inset-bottom,0px))}
+  body.view-pharmacy #pharmacyScreen{padding-bottom:calc(54px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+  body.view-pharmacy #pharmacyScreen > .m1-checklist{position:static;order:3;flex:none;width:auto !important;margin:0 6px;max-height:min(34vh,230px) !important;max-height:min(34dvh,230px) !important;box-shadow:none;padding:6px 10px !important}
+  .m1-checklist .m1-item{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:6px 0}
+  .m1-checklist .m1-item .m1-thumb{width:64px;height:48px;grid-row:1 / span 2}
+  .m1-checklist .m1-item > *{grid-column:1 / -1}
+  .m1-checklist .m1-item > .m1-thumb{grid-column:1}
+  .m1-checklist .m1-item > .m1-thumb ~ span{grid-column:2}
+  body.view-pharmacy .m1-checklist > .goi-y{display:none}
+  body.view-pharmacy #pharmacyScreen > .m1-checklist{max-height:142px !important}
+  .cabinet-tabs{scrollbar-width:none} .cabinet-tabs::-webkit-scrollbar{display:none}
+  .cab-tab{flex-direction:row;gap:6px;padding:4px 8px;min-height:44px;align-items:center;text-align:left}
+  .cab-tab .ct-num{width:24px;height:24px;font-size:.8rem;margin:0;flex:none}
+  .cab-tab .ct-num.dai{width:auto;min-width:24px}
+  .mg-dm{min-height:44px}
+  .shelf-row{flex:1 1 20%;height:auto}   /* cánh tủ bên dưới thu lại, nhường chiều cao cho các ngăn có thuốc */
+  .tu-canh{flex:0 1 46px !important;min-height:0}
+  .shelf-row{max-height:32%}   /* tủ chỉ một, hai ngăn: ngăn cao vừa phải, phần còn lại là cánh tủ, không để hở một khoảng trống lớn */
+  .tu-thuoc:not(.tu-ks) .tu-canh{flex:1 1 46px !important}
+  .tu-ks .shelf-row{max-height:none}   /* tủ khoá: cánh kính tính theo chân tủ cố định 46px */
+  .tu-canh ~ .cua-ks{height:auto !important;bottom:46px}   /* chân tủ thấp lại thì cánh kính phải phủ hết các ngăn thuốc */
+  .mobile-map-btn{position:fixed;top:auto;right:auto;left:8px;bottom:var(--day-nut);z-index:80;width:44px;height:44px;background:#1f3b33;font-size:20px}
+  body:not(.view-pharmacy) .mobile-map-btn{display:none}
+  body.view-pharmacy #quyPill{left:60px;bottom:var(--day-nut)}
+  body.view-pharmacy #ttBar{left:112px !important;bottom:calc(var(--day-nut) + 2px) !important;flex-direction:row !important;gap:6px !important}
+  body.view-pharmacy #edututor-fab,body.view-pharmacy #edututor-fab.has-label{right:8px !important;bottom:var(--day-nut) !important}
+  body.view-pharmacy .gy-fab{right:60px !important;bottom:var(--day-nut) !important;width:44px;height:44px;padding:0;justify-content:center}
+  body.view-pharmacy .gy-tin{display:none}   /* nút Góp ý đã có chấm đỏ báo có trả lời */
+  body.view-pharmacy:has(.gy-fab) #sgf-fab{display:none !important}
+}
+@media (max-width:860px){ .gy-tin{top:calc(var(--ev-hdr,0px) + 10px);bottom:auto !important;right:10px !important} }   /* điện thoại: báo tin ở phía trên, không đè nút bấm phía dưới */
+
+/* 29/12/2026: Bảng thông tin thuốc (nhiệm vụ 5, bước 2) — người học tự viết lên bảng trắng */
+.tt-bang{background:linear-gradient(160deg,#fff 0 55%,#f3f8f9);border:9px solid #1f8f86;border-radius:12px;box-shadow:inset 0 0 0 1px #d5e4e4,0 6px 18px rgba(20,60,60,.22);overflow:hidden}
+.tt-bang-dau{background:#1f8f86;color:#fff;text-align:center;font:800 1.05rem 'Baloo 2','Nunito',sans-serif;letter-spacing:.3px;padding:0 8px 7px}
+.tt-bang-chu{display:block;width:100%;min-height:250px;border:0;outline:0;resize:none;background:transparent;padding:12px 16px;font:400 1.4rem/1.45 'Patrick Hand','Nunito',sans-serif;color:#1b3f8f;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea.tt-bang-chu::placeholder{color:#b4c2c8}
+.tt-bang-hai{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+@media (max-width:760px){.tt-bang-hai{grid-template-columns:1fr}.tt-bang-chu{min-height:200px;font-size:1.25rem}}
+.map-stage:not(.m3d) .pharmacy-map.iso .pm-zone.z-board{background:#fff;border:5px solid #1f8f86;border-radius:6px}
+
+/* màn tủ thuốc kiểm soát đặc biệt và kệ sản phẩm không phải là thuốc: chỉ xem, không có trò xếp hàng */
+body.tu-chi-xem .game-panel{display:none}
+/* đang mở một cửa sổ thì bảng quỹ và phiếu việc trong tủ lánh đi, không đè lên nội dung phải đọc */
+body.tt-modal-open #quyPill,body.tt-modal-open .m1-checklist{visibility:hidden}
+/* tên dài hơn vùng bấm của bảng treo tường: cho chữ tràn ra ngoài, không cắt cụt */
+.pharmacy-map.iso .pm-zone.z-board{overflow:visible}
+.pharmacy-map.iso .pm-zone.z-board:hover::after,.pharmacy-map.iso .pm-zone.z-board.lg-hover::after{left:0;transform:none;z-index:7}
+.mc-xem select{max-width:100%;min-width:0;text-overflow:ellipsis}
+
+/* ===== 29/12/2026 (thầy Lâm): ĐIỆN THOẠI CẦM DỌC — sơ đồ cao hết màn, vuốt ngang để xem; mọi nút nằm một hàng dưới đáy.
+   app.js gắn body.may-doc (hàm xetMayDoc) khi phát hiện máy cầm dọc, xoay ngang thì gỡ. ===== */
+body.may-doc.view-map #mapScreen{padding:0;gap:0;overflow:hidden;display:block}
+body.may-doc .map-stage{display:block !important;position:relative;width:100%;height:var(--map-h,80vh) !important;overflow-x:auto !important;overflow-y:hidden !important;
+  touch-action:pan-x;overscroll-behavior:none;scrollbar-width:none;-webkit-user-select:none;user-select:none}
+body.may-doc .map-stage::-webkit-scrollbar{display:none}
+/* justify-*: Chrome mới canh giữa cả phần tử khối, kéo lớp vùng bấm lệch gần một tủ so với hình 3D (chạm tủ không kê đơn lại vào kệ bên cạnh) */
+body.may-doc .map-stage{justify-items:normal !important;justify-content:normal !important}
+body.may-doc .map-stage .pharmacy-map.iso{margin-left:0;justify-self:start}
+body.may-doc .map-stage .map-hud{position:fixed;top:calc(var(--ev-hdr,0px) + 8px + env(safe-area-inset-top,0px));left:8px;right:8px;bottom:auto;transform:none;width:auto;max-width:none;z-index:30;pointer-events:none}
+body.may-doc .map-hud-status{font-size:.84rem;line-height:1.3;text-align:center}
+body.may-doc .map-action{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:31;pointer-events:auto}
+body.may-doc .act-btn{min-height:46px;font-size:.95rem;white-space:nowrap}
+/* hàng nút đáy: Hướng dẫn · Tiến độ · Crush · Sort · Quỹ · Cài đặt */
+body.may-doc.view-map{--nut:50px;--khe:calc((100vw - 6 * var(--nut)) / 7);--day:calc(9px + env(safe-area-inset-bottom,0px))}
+body.may-doc .map-stage .map-guide:not(.open),body.may-doc .map-stage .map-legend:not(.open){position:fixed;top:auto;right:auto;bottom:var(--day);z-index:40}
+body.may-doc .map-stage .map-guide:not(.open){left:var(--khe)}
+body.may-doc .map-stage .map-legend:not(.open){left:calc(2 * var(--khe) + var(--nut))}
+body.may-doc .map-stage .side-games{position:fixed;left:calc(3 * var(--khe) + 2 * var(--nut));top:auto;bottom:var(--day);flex-direction:row;gap:var(--khe);z-index:40}
+body.may-doc .map-stage .side-ico,body.may-doc .side-games .sg-btn{width:var(--nut);height:var(--nut);box-sizing:border-box}
+body.may-doc.view-map .mh-gear{left:calc(6 * var(--khe) + 5 * var(--nut));right:auto;bottom:var(--day);width:var(--nut);height:var(--nut);box-sizing:border-box}
+body.may-doc .mh-fullscreen{display:none}
+body.may-doc.view-map #quyPill{left:calc(5 * var(--khe) + 4 * var(--nut));bottom:var(--day);width:var(--nut);height:var(--nut);box-sizing:border-box;padding:0;justify-content:center;border-radius:50%}
+body.may-doc.view-map #quyPill .qp-main{display:none}
+body.may-doc.view-map #sgf-fab{display:none !important}
+body.may-doc.view-facade #quyPill{left:76px}      /* nhường góc trái cho nút về các phòng */
+
+/* ===== Cửa sổ làm nhiệm vụ trên điện thoại (29/12/2026): phần mềm bán hàng chiếm trọn màn, bỏ vỏ màn hình máy tính;
+   các mục thành một hàng vuốt ngang; nút đủ to để chạm. Áp cho cả cầm dọc và xoay ngang. ===== */
+@media (max-width:860px) and (orientation:portrait),(max-height:500px) and (max-width:1000px){
+  .overlay:has(> .pos-modal),#posOverlay.overlay{padding:0;align-items:stretch}
+  #posOverlay .modal.pos-modal,.overlay > .modal.pos-modal{width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0}
+  #posOverlay .modal.pos-modal::before,#posOverlay .modal.pos-modal::after,#posOverlay .pos-dots,.pos-statusbar{display:none}
+  .pos-modal .modal-head{border-radius:0;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;align-items:center}
+  .modal-head button{width:44px;height:44px}
+  .pos-modal .pos-body{padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .pos-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px 2px}
+  .pos-tabs::-webkit-scrollbar{display:none}
+  .pos-tab{flex:none;min-height:42px;font-size:.84rem;white-space:nowrap}
+  .pkg-tabs button{min-height:40px}
+  .mc-tabs button{min-height:42px;font-size:.84rem}
+  .pos-modal select,.pos-modal input:not([type=checkbox]):not([type=radio]),.pos-table select,.pos-table input[type="number"]{min-height:42px;font-size:16px}
+  .pos-modal button:not(.pos-tab):not(.modal-head button){min-height:40px}
+  .pos-modal input[type=checkbox],.pos-modal input[type=radio]{width:22px;height:22px;flex:none}
+  .pos-table{font-size:.86rem}
+  .pos-table .pos-hint{font-size:.76rem}
+  .pos-table th:first-child:not(:only-child),.pos-table td:first-child{min-width:104px}
+  .pos-table select{width:100%;min-width:132px;max-width:46vw}
+  .pos-panel{overflow-x:auto}
+  body.tt-modal-open #sgf-fab,body.tt-modal-open #edututor-fab{display:none !important}
+  body.ref-open #posOverlay .modal.pos-modal{max-width:none;height:45%;max-height:none}
+}
+@media (max-height:500px) and (max-width:1000px){
+  .pos-modal .modal-head .sub{display:none}
+  .pos-modal .modal-head{padding-top:4px;padding-bottom:4px}
 }

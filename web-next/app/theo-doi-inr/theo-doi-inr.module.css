@@ -1,0 +1,127 @@
+/* Phần riêng của phòng khám chống đông (/theo-doi-inr).
+   Khung chung lấy từ components/sim/sim.module.css. */
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0f172a;
+  touch-action: pan-y;
+}
+
+.segRow { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg {
+  flex: 1 1 auto;
+  min-width: 100px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+.seg:hover { background: rgba(255, 255, 255, 0.11); }
+.segOn { background: var(--sim-accent); border-color: transparent; color: #0f172a; }
+.segSm { min-width: 72px; font-size: 12.5px; }
+
+.patientBox {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 13.3px;
+  line-height: 1.7;
+}
+.clue {
+  margin-top: 12px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  border-left: 3px solid var(--sim-accent);
+  background: rgba(2, 6, 23, 0.72);
+  font-size: 13.5px;
+  line-height: 1.75;
+  font-style: italic;
+}
+.clue b { font-style: normal; }
+
+.field { display: flex; flex-direction: column; gap: 5px; flex: 1 1 220px; }
+.field span { font-size: 12px; opacity: 0.8; }
+.field select {
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(2, 6, 23, 0.7);
+  color: #f1f5f9;
+  font: inherit;
+  font-size: 14px;
+}
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.btnRow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+.fb {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.fbOk { background: rgba(6, 78, 59, 0.5); border: 1px solid rgba(52, 211, 153, 0.45); }
+.fbWarn { background: rgba(120, 53, 15, 0.45); border: 1px solid rgba(251, 191, 36, 0.4); }
+.fbBad { background: rgba(127, 29, 29, 0.42); border: 1px solid rgba(248, 113, 113, 0.45); }
+
+.tableScroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+.table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 12.8px; }
+.table th, .table td {
+  padding: 9px 11px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  line-height: 1.6;
+}
+.table th {
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  opacity: 0.68;
+  white-space: nowrap;
+}
+.table td:first-child { font-weight: 600; min-width: 170px; }
+.up { color: var(--sim-bad); }
+.down { color: #7dd3fc; }
+.bleed { color: var(--sim-warn); }
+
+.adviceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.advice {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12.8px;
+  line-height: 1.65;
+}
+.adviceTitle { font-weight: 700; margin-bottom: 4px; color: #fff; font-size: 13.2px; }
+
+.muted { font-size: 12.5px; line-height: 1.65; opacity: 0.78; }
+.srcLine { font-size: 11px; line-height: 1.6; opacity: 0.55; margin-top: 6px; }
+
+@media (max-width: 560px) {
+  .table { min-width: 460px; font-size: 12px; }
+  .seg { min-width: 84px; font-size: 12px; padding: 9px 8px; }
+}

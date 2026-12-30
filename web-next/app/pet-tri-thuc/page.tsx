@@ -10,5 +10,5 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function PetTriThucPage() {
-  return <PetClient />;
+  return <><h1 className="sr-only">Pet tri thức: nuôi thú ảo bằng kiến thức</h1><PetClient /></>;
 }

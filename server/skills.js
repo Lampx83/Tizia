@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { db } from './db.js';
+import { db, getClassRole } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MAPPING_PATH = path.resolve(__dirname, 'skills-mapping.json');
@@ -369,7 +369,7 @@ export function attachSkills(router, { requireAuth, requireEnrolled }) {
     const child_id = Number(req.params.child_id);
     if (!Number.isFinite(child_id)) return res.status(400).json({ error: 'invalid child_id' });
     const link = await db.prepare(`
-      SELECT 1 FROM family_links WHERE parent_user_id = ? AND child_user_id = ? LIMIT 1
+      SELECT 1 FROM family_links WHERE parent_user_id = ? AND child_user_id = ? AND status = 'dong_y' LIMIT 1
     `).get(req.user.id, child_id);
     if (!link && req.user.role !== 'admin') {
       return res.status(403).json({ error: 'not_parent_of_child' });
@@ -396,9 +396,8 @@ export function attachSkills(router, { requireAuth, requireEnrolled }) {
     const cls = await db.prepare(`SELECT id, code, name, teacher_name, created_at FROM classes WHERE code = ?`).get(class_code);
     if (!cls) return res.status(404).json({ error: 'class_not_found' });
 
-    // Đếm rough quyền: GV chỉ xem được class do mình tạo (teacher_name khớp
-    // display_name). Admin xem tất cả. Không khớp → 403.
-    if (req.user.role === 'teacher' && cls.teacher_name !== req.user.display_name) {
+    // Giáo viên chỉ xem được lớp mình dạy (chủ lớp hoặc đồng giảng viên). Quản trị viên xem tất cả.
+    if (req.user.role === 'teacher' && !(await getClassRole(class_code, req.user.id))) {
       return res.status(403).json({ error: 'not_class_teacher' });
     }
 

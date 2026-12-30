@@ -266,13 +266,33 @@ const ICONS = {
     <circle cx="23" cy="16.4" r="1.5" fill="#fff" opacity=".7"/>`,
 
   // Bộ não
-  'Thần kinh trung ương': (c, id, g) => `
+  'Thần kinh': (c, id, g) => `
     <path d="M18.6 6.2a6.6 6.6 0 0 0-6.6 6 5.4 5.4 0 0 0-1.2 9.9c-.2 4.4 3 7.6 7.4 7.6h.4z" fill="url(#g${id})" ${W}/>
     <path d="M21.4 6.2a6.6 6.6 0 0 1 6.6 6 5.4 5.4 0 0 1 1.2 9.9c.2 4.4-3 7.6-7.4 7.6h-.4z" fill="url(#g${id})" ${W}/>
     <path d="M20 6v24" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M14.6 13.4c2 .6 3 2 3 3.8M25.4 13.4c-2 .6-3 2-3 3.8M14.6 23.4c2-.6 3.4-1.4 3.4-3.4M25.4 23.4c-2-.6-3.4-1.4-3.4-3.4"
       fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" opacity=".9"/>
     <circle cx="20" cy="32.6" r="3" fill="#ffd44d" stroke="#fff" stroke-width="1.8"/>`,
+
+  // Quả cam bổ đôi
+  'Vitamin và khoáng chất': (c, id, g) => `
+    <circle cx="20" cy="21" r="14.4" fill="url(#g${id})" ${W}/>
+    <circle cx="20" cy="21" r="10.6" fill="#fff"/><circle cx="20" cy="21" r="9.2" fill="#ffd44d"/>
+    <path d="M20 21V11.8M20 21v9.2M20 21l8-4.6M20 21l-8 4.6M20 21l8 4.6M20 21l-8-4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M21 6.6c1.6-3.4 5-4.2 8-3.2-.8 3-3.8 5-8 3.2z" fill="${g.D}" stroke="#fff" stroke-width="1.4"/>`,
+
+  // Chai dịch truyền và dây nhỏ giọt
+  'Dịch truyền': (c, id, g) => `
+    <path d="M20 26v4.4" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M20 26v4.4" stroke="${g.D}" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="10.6" y="5.4" width="18.8" height="21" rx="5" fill="url(#g${id})" ${W}/>
+    <path d="M12.6 14.6h14.8v6.4a3.4 3.4 0 0 1-3.4 3.4h-8a3.4 3.4 0 0 1-3.4-3.4z" fill="#fff" opacity=".92"/>
+    <path d="M20 31.4c1.9 2.3 2.8 3.2 2.8 4.6a2.8 2.8 0 0 1-5.6 0c0-1.4.9-2.3 2.8-4.6z" fill="#ffd44d" stroke="#fff" stroke-width="1.3"/>`,
+
+  // Cây nấm
+  'Chống nấm': (c, id, g) => `
+    <path d="M15.4 20h9.2l1.4 11.2a3.4 3.4 0 0 1-3.4 3.4h-5.2a3.4 3.4 0 0 1-3.4-3.4z" fill="#fff3dc" stroke="#fff" stroke-width="2.4"/>
+    <path d="M4.8 20.6C4.8 12 11.6 5.8 20 5.8S35.2 12 35.2 20.6c0 1.4-1 2.2-2.4 2.2H7.2c-1.4 0-2.4-.8-2.4-2.2z" fill="url(#g${id})" ${W}/>
+    <circle cx="13.6" cy="15.4" r="2.6" fill="#fff" opacity=".92"/><circle cx="22.4" cy="11.6" r="2.1" fill="#fff" opacity=".92"/><circle cx="27.6" cy="17.4" r="2.4" fill="#ffd44d"/>`,
 };
 
 /** SVG icon của một nhóm dược lý (kích thước px). */

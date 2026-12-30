@@ -434,11 +434,11 @@ function injectDragMatchStyles() {
 
 /** @param {ScenarioEngine} engine */
 function renderCompoundLab(engine, host) {
-  // Bridge sang compounding-lab.html hiện có — dùng recipe đính kèm
+  // Bridge sang /compounding-lab hiện có — dùng recipe đính kèm
   const sc = /** @type {import('./types.js').CompoundLabScenario} */ (engine.scenario);
   host.insertAdjacentHTML('beforeend',
     `<div class="compound-lab-bridge">
-      <a class="open-lab" href="compounding-lab.html?recipe=${sc.recipe.id}">🧪 Mở Bào chế Lab</a>
+      <a class="open-lab" href="/compounding-lab?recipe=${sc.recipe.id}">🧪 Mở Bào chế Lab</a>
     </div>`);
 }
 

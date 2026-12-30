@@ -8,10 +8,10 @@
 /** @type {import('../../engine/types.js').CourseModule[]} */
 export const MODULES = [
   // ───────── Môn Toán ─────────
-  // S6 = "cổng" vào lộ trình bài học (5 chương · nhiều bài) → subject.html
+  // S6 = "cổng" vào lộ trình bài học (5 chương · nhiều bài) → /subject
   { category: 'curriculum', id: 'S6', title: 'Toán lớp 6', yearLevel: 1, subject: 'toan',
     scenarioIds: [], minStarsToUnlock: 0,
-    pathHref: 'subject.html?domain=secondary&subject=toan&grade=6',
+    pathHref: '/subject?domain=secondary&subject=toan&grade=6',
     description: 'Lộ trình 5 chương: Số nguyên · Phân số · Tỉ số–tỉ lệ · ƯCLN–BCNN · Hình học cơ bản.' },
   { category: 'curriculum', id: 'S7', title: 'Toán lớp 7', yearLevel: 2, subject: 'toan',
     scenarioIds: ['S7TOAN-w01-quiz'], knowledgeQuiz: 'S7TOAN-w01-quiz', minStarsToUnlock: 3, prerequisites: ['S6'],

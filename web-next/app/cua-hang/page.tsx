@@ -173,15 +173,15 @@ export default function CuaHang() {
 
   return (
     <div className="w-full">
-      <div className="mb-5 flex items-center gap-3.5">
+      <div className="mb-5 flex flex-wrap items-center gap-x-3.5 gap-y-2">
         <Link
           href="/"
-          className="rounded-[18px] border bg-white/[.08] px-3.5 py-1.5 text-sm font-semibold"
+          className="whitespace-nowrap rounded-[18px] border bg-white/[.08] px-3.5 py-2.5 text-sm font-semibold"
         >
           ← Trang chủ
         </Link>
         <h1 className="text-lg font-semibold tracking-tight">🛒 Cửa hàng skin &amp; avatar</h1>
-        <div className="ml-auto rounded-[14px] bg-primary/15 px-3.5 py-1.5 text-sm font-extrabold text-primary">
+        <div className="ml-auto whitespace-nowrap rounded-[14px] bg-primary/15 px-3.5 py-1.5 text-sm font-extrabold text-primary">
           {coins} 🪙
         </div>
       </div>

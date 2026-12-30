@@ -20,14 +20,14 @@ const KIND_ICO = {
 };
 
 // Đích điều hướng khi học sinh bấm "Đi học" trên 1 nhiệm vụ chưa xong.
-// Trả về URL phù hợp theo kind — fallback về Không gian học (/space.html).
+// Trả về URL phù hợp theo kind — fallback về Không gian học (/space).
 function questGoHref(kind) {
   switch (kind) {
-    case 'lesson':   return '/space.html';
-    case 'quiz':     return '/space.html';
-    case 'minigame': return '/space.html#mini-games';
-    case 'code':     return '/lap-trinh-game.html';
-    default:         return '/space.html';
+    case 'lesson':   return '/space';
+    case 'quiz':     return '/space';
+    case 'minigame': return '/space#mini-games';
+    case 'code':     return '/lap-trinh-game';
+    default:         return '/space';
   }
 }
 const KIND_GO_LABEL = {
@@ -239,7 +239,7 @@ class EngagementHUD {
     // HUD MVP — chỉ Streak hiện trước. League/Quest auto-hide nếu feature
     // chưa unlock (data-feature + data-feature-hide-if-locked).
     hud.innerHTML = `
-      <a class="tz-eng-league" href="/league.html" title="League tuần" data-league data-feature="league" data-feature-hide-if-locked>
+      <a class="tz-eng-league" href="/league" title="League tuần" data-league data-feature="league" data-feature-hide-if-locked>
         <span class="ico">🏆</span><span class="tier">…</span>
       </a>
       <span class="tz-eng-sep" data-feature="league" data-feature-hide-if-locked></span>

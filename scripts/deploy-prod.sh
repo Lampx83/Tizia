@@ -155,7 +155,7 @@ if grep -E '^server/(db|pg)\.js|migrations|schema' <<<"$CHANGED" >/dev/null; the
 fi
 # Hot-patch `docker cp` chưa ghi vào tizia-dev sẽ biến mất khi rebuild — báo trước.
 if [[ " $SERVICES " == *" tizia "* ]]; then
-  MINES="$(ssh "$PROD_HOST" "cd '$PROD_DIR' && for f in server/*.js server/contexts/*/*.js public/*.html; do \
+  MINES="$(ssh "$PROD_HOST" "cd '$PROD_DIR' && for f in server/*.js server/contexts/*/*.js ; do \
     [ -f \"\$f\" ] || continue; a=\$(docker exec tizia md5sum \"/app/\$f\" 2>/dev/null | cut -d' ' -f1); \
     b=\$(md5sum \"\$f\" | cut -d' ' -f1); [ -n \"\$a\" ] && [ \"\$a\" != \"\$b\" ] && echo \"\$f\"; done" || true)"
   if [ -n "$MINES" ]; then

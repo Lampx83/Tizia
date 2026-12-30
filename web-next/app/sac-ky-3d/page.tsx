@@ -16,6 +16,11 @@ import { useEffect } from 'react';
 // CSS gốc (public/sac-ky-3d.html <style>) — nguyên văn. Engine append <canvas> thẳng
 // vào document.body nên để ở phạm vi document, không scope container.
 const LEGACY_CSS = `
+  /* Phòng 3D chiếm trọn màn hình: ẩn menu chung (nếu không sẽ đè lên thanh công cụ của phòng), khung vẽ ghim góc trên trái */
+  body > header { display: none; }
+  body > main { padding: 0; }
+  body > canvas { position: fixed; inset: 0; }
+
   html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1f2e; font-family: 'Inter', system-ui, sans-serif; color: white; touch-action: none; }
   canvas { display: block; touch-action: none; }
   .topbar {
@@ -33,33 +38,31 @@ const LEGACY_CSS = `
   .stat { display: inline-flex; gap: 6px; align-items: center; }
   .stat b { color: #a78bfa; font-weight: 700; }
   .step-pill {
-    background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+    background: #1f7a8c;
     color: white; padding: 5px 12px;
     border-radius: 14px; font-weight: 700; font-size: 12px;
-    box-shadow: 0 2px 8px rgba(167,139,250,0.4);
+    
   }
   /* Tutorial overlay panel — Unity-curved-UI style */
   .tutorial {
-    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
-    background: linear-gradient(135deg, rgba(31,17,71,0.95), rgba(46,16,101,0.95));
-    border: 1px solid rgba(167,139,250,0.4);
-    border-radius: 18px; padding: 16px 22px;
-    max-width: 520px; width: calc(100vw - 40px);
-    z-index: 9; backdrop-filter: blur(14px);
-    box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(167,139,250,0.15);
+    position: fixed; top: 68px; left: 16px;
+    background: rgba(255,255,255,0.94); color: #13263a;
+    border-radius: 16px; padding: 12px 16px;
+    width: min(320px, calc(100vw - 32px));
+    z-index: 9; box-shadow: 0 6px 22px rgba(20,48,60,0.16);
   }
   .tutorial .tut-head {
     display: flex; align-items: center; gap: 10px; margin-bottom: 6px;
   }
   .tutorial .tut-num {
     width: 32px; height: 32px; border-radius: 50%;
-    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    background: #1f7a8c;
     display: inline-flex; align-items: center; justify-content: center;
     font-weight: 800; font-size: 16px; color: white;
-    flex-shrink: 0; box-shadow: 0 0 14px rgba(236,72,153,0.4);
+    flex-shrink: 0;
   }
   .tutorial .tut-title {
-    font-size: 16px; font-weight: 700; color: #fff;
+    font-size: 16px; font-weight: 700; color: #13263a;
   }
   .tutorial .tut-body {
     font-size: 13.5px; line-height: 1.55; opacity: 0.92; margin-top: 4px;
@@ -78,7 +81,7 @@ const LEGACY_CSS = `
     z-index: 10; max-width: 92vw; flex-wrap: wrap; justify-content: center;
   }
   .panel button {
-    background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+    background: #1f7a8c;
     color: white; border: none;
     padding: 9px 18px; border-radius: 10px;
     font-family: inherit; font-weight: 700; font-size: 13px;
@@ -162,16 +165,18 @@ const LEGACY_CSS = `
     .step-pill { font-size: 10px; padding: 4px 8px; }
     .stat { font-size: 11px; }
     .tutorial {
-      bottom: 88px; padding: 12px 16px;
-      max-width: calc(100vw - 24px);
+      top: 52px; bottom: auto; left: 8px; right: 8px; width: auto; padding: 8px 12px;
     }
     .tutorial .tut-title { font-size: 14px; }
-    .tutorial .tut-body { font-size: 12px; }
-    .tutorial .tut-hint { font-size: 10px; }
+    .tutorial .tut-body { font-size: 13px; line-height: 1.4; }
+    .tutorial .tut-hint { font-size: 12px; }
+    .tutorial .tut-head { margin-bottom: 0; }
     .tutorial .tut-num { width: 26px; height: 26px; font-size: 14px; }
-    .panel { padding: 8px 12px; bottom: 12px; }
+    .panel { left: 0; right: 0; margin: 0 auto; transform: none; width: max-content; padding: 8px 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
     .panel button { padding: 11px 16px; min-height: 44px; font-size: 13px; }
-    .sfx-toggle { width: 36px; height: 36px; top: 50px; right: 12px; font-size: 14px; }
+    .sfx-toggle { width: 42px; height: 42px; top: auto !important; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); right: 10px; font-size: 15px; }
+    #uv-toggle { bottom: calc(142px + env(safe-area-inset-bottom, 0px)); }
+    #mode-toggle { right: auto; left: 10px; height: 42px !important; border-radius: 21px; }
     .modal-card { padding: 20px 22px; }
     .modal h2 { font-size: 20px; }
     .modal .score-big { font-size: 48px; }
@@ -227,7 +232,7 @@ const SKELETON = `
     <span class="tut-title" id="tut-title">Chấm mẫu lên đường gốc</span>
   </div>
   <div class="tut-body" id="tut-body">
-    Click vào 1 trong 3 lọ mẫu (A, B, C) để hút bằng mao quản, sau đó click lên đĩa TLC để chấm vào đường gốc.
+    Chạm vào 1 trong 3 lọ mẫu (A, B, C) để hút bằng mao quản, sau đó chạm lên đĩa TLC để chấm vào đường gốc.
   </div>
   <div class="tut-hint" id="tut-hint">💡 Mỗi mẫu chỉ chấm 1 lần. Hoàn thành cả 3 mẫu để tiếp tục.</div>
 </div>

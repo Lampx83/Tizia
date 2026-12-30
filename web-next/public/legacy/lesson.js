@@ -31,7 +31,7 @@ async function init() {
       (lesson.author ? 'GV: ' + lesson.author + ' · ' : '') +
       lesson.views + ' lượt xem · ' + lesson.likes + ' thích';
     $('likes-count').textContent = lesson.likes;
-    $('edit-link').href = './lesson-builder.html?slug=' + lesson.slug;
+    $('edit-link').href = '/lesson-builder?slug=' + lesson.slug;
     $('edit-link').style.display = 'inline-block';
     renderBlocks(lesson.blocks || []);
     $('end').style.display = 'block';
@@ -113,21 +113,21 @@ function renderBlock(b, i) {
       el.innerHTML = `<div class="ico">👤</div>
         <div><h3>Gặp danh nhân</h3><p>Bấm để chat với nhân vật ${escape(b.characterId)} (AI đóng vai)</p></div>
         <div class="arrow">→</div>`;
-      el.addEventListener('click', () => window.open('./history-vn.html#char=' + b.characterId, '_blank'));
+      el.addEventListener('click', () => window.open('/history-vn#char=' + b.characterId, '_blank'));
       break;
     case 'patient-sim':
       el.className = 'b cta';
       el.innerHTML = `<div class="ico">🩺</div>
         <div><h3>Mô phỏng bệnh nhân</h3><p>Bấm để thực hành ca lâm sàng ${escape(b.caseId)}</p></div>
         <div class="arrow">→</div>`;
-      el.addEventListener('click', () => window.open('./patient-sim.html#case=' + b.caseId, '_blank'));
+      el.addEventListener('click', () => window.open('/patient-sim#case=' + b.caseId, '_blank'));
       break;
     case 'negotiation':
       el.className = 'b cta';
       el.innerHTML = `<div class="ico">🤝</div>
         <div><h3>Mô phỏng đàm phán</h3><p>Bấm để chơi kịch bản ${escape(b.scenarioId)}</p></div>
         <div class="arrow">→</div>`;
-      el.addEventListener('click', () => window.open('./negotiation.html#scenario=' + b.scenarioId, '_blank'));
+      el.addEventListener('click', () => window.open('/negotiation#scenario=' + b.scenarioId, '_blank'));
       break;
     case 'link':
       el.innerHTML = `<a class="b-link" href="${escape(b.url)}" target="_blank">🔗 ${escape(b.label || b.url)}</a>`;

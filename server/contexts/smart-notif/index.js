@@ -139,7 +139,7 @@ export function attachSmartNotif(router) {
     const r = await sendPushToUser(req.user.id, {
       title: '🔔 Tizia',
       body: 'Thông báo nhắc học đã bật thành công!',
-      url: '/index.html',
+      url: '/',
     });
     res.json(r);
   });
@@ -170,7 +170,7 @@ async function runNudgeSweep() {
     await sendPushToUser(user_id, {
       title: '📚 Đến giờ học rồi!',
       body: 'Đây là khung giờ bạn học tốt nhất — vào giữ streak 10 phút thôi!',
-      url: '/index.html',
+      url: '/',
     });
   }
 }

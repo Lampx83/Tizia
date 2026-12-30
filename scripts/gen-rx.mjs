@@ -1,5 +1,6 @@
 // Generator Phase ① — 165 thuốc kê đơn thật → pharmacy-drugs.js + drug-placement.js
 // Giữ nguyên OTC/side/dùng-ngoài cũ, chỉ thay toàn bộ thuốc trong rx_1 & rx_2.
+import { quyCach, heSoHop } from '../public/js/pharmacy/quy-cach.js';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { fileURLToPath } from 'node:url';
@@ -85,7 +86,10 @@ for (const [grp, list] of byGroup) {
     slice.forEach((r) => {
       const id = `rxk-${slugDigits(r.stt)}`;
       const [generic, strength] = parseHoatChat(r.hoatChat);
-      const unitsPerBox = parseUnits(r.quyCach);
+      // Đếm đơn vị bán (viên, gói, ống, lọ), KHÔNG nhân với số ml, gam hay số liều.
+      const hs = heSoHop({ pack: r.quyCach, form: r.dangBaoChe, retailUnit: `1 ${r.dvTinh || ''}` });
+      const q = quyCach({ pack: r.quyCach, form: r.dangBaoChe });
+      const unitsPerBox = q.loai === 'vi' ? q.soTam * q.moiTam : q.loai === 'lo' ? hs : q.soTam;
       const label = GROUP_LABEL[grp];
       const color = PALETTE[gi % PALETTE.length]; gi++;
       newDrugs.push({
@@ -99,7 +103,7 @@ for (const [grp, list] of byGroup) {
         isRx: true, isAntibiotic: grp === 'Kháng sinh Rx', isHazardPregnancy: false,
         groupId: seg.cab, groupLabel: label,
         groupAccent: color, bodyColor: '#fef9e7', textDark: true, boxesPerRow: 3,
-        unitPrice: Math.round((r.giaBan || 0) * unitsPerBox),   // giá/HỘP cho POS hiện tại
+        unitPrice: Math.round((r.giaBan || 0) * hs),   // giá/HỘP cho POS hiện tại
         // ── trường dữ liệu thật phục vụ nhãn (Phase ③) + tồn kho/POS lẻ ──
         activeIngredient: r.hoatChat, packaging: r.quyCach,
         stock: r.tonKho, stockUnit: r.dvKho,

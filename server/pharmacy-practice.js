@@ -21,9 +21,9 @@ import { llmGenerate, LLM_MODEL } from './ai.js';
 import { SCENARIOS, SCENARIO_CARDS } from '../public/js/pharmacy/scenarios.js';
 import {
   OTC_RUBRIC, OTC_RUBRIC_VERSION, OTC_GROUPS, OTC_MAX_PER_CRITERION, OTC_MAX_TOTAL,
-  OTC_SAFETY_FLAGS, OTC_PRINCIPLES,
 } from '../public/js/pharmacy/otc-rubric.js';
-import { OTC02_LEVEL_OVERRIDES } from '../public/js/pharmacy/otc02-rubric.js';
+import { bat, danhSachCo, lay, laySo, promptCham, promptCo } from './pharmacy-prompts.js';
+import { nhanPhienBan } from './pharmacy-prompt-store.js';
 import { currentTeacher } from './pharmacy-teacher.js';   // req #143: nhận diện lượt GV chạy thử
 import {
   RUBRIC, RUBRIC_VERSION, RUBRIC_GROUPS, MAX_PER_CRITERION, MAX_TOTAL, summarize,
@@ -320,97 +320,13 @@ const OTC_NO_ACTION_TIP = {
   C6: 'Cần thực hiện các thao tác trên phần mềm mô phỏng 3D: chia lẻ/đóng gói thuốc và ghi nhãn hướng dẫn sử dụng.',
 };
 // req #230 mục 4 — 2 tiêu chí bị chấm quá tay, ghi rõ luật để AI bám đúng thay vì tự suy diễn.
-const OTC_CRITERION_NOTES = {
-  C5: 'LƯU Ý CHẤM: nếu chỉ tư vấn tác dụng không mong muốn (ADR) mà KHÔNG đề cập tương tác thuốc/thức ăn, lối sống–sinh hoạt hay bảo quản thì tối đa 2 điểm dù ADR nói đúng.',
-  // req #231 mục 2.2 — thang OTC 1–5 không có mức 0; "không có câu đồng cảm" khớp đúng mức 2 của rubric
-  // ("Không phản hồi mà tiếp tục tư vấn"), KHÔNG phải mức thấp hơn. Các câu thủ tục (báo hoá đơn, hỏi
-  // hình thức thanh toán, "tôi trả tiền mặt"…) KHÔNG được tính là minh chứng đồng cảm.
-  D2: 'LƯU Ý CHẤM: nếu trong TOÀN BỘ hội thoại KHÔNG có câu nào của dược sĩ thể hiện đồng cảm/động viên với cảm xúc của khách hàng thì cho ĐÚNG 2 điểm (mức "Không phản hồi mà tiếp tục tư vấn"), không cho điểm cao hơn. Các câu thủ tục như "anh đợi em xuất hoá đơn", "anh trả tiền mặt hay chuyển khoản" KHÔNG được tính là minh chứng đồng cảm — chỉ tính câu ghi nhận cảm xúc của khách hàng (vd "em hiểu anh đang vội/khó chịu…").',
-  // req #231 mục 2.1
-  A3: 'LƯU Ý CHẤM: nếu dược sĩ KHÔNG nói câu nào giải thích lý do cần hỏi mà hỏi thẳng thông tin luôn thì cho ĐÚNG 1 điểm (mức thấp nhất), không cho 2 điểm chỉ vì mở đầu lịch sự.',
-  // req #231 mục 1.2 — đối chiếu số tiền hội thoại nói/thu với tổng hoá đơn thật ghi trong nhật ký 3D
-  // (nay đã có số tiền trong mô tả thao tác pos_checkout).
-  C3: 'LƯU Ý CHẤM: đối chiếu số tiền dược sĩ thông báo/thu trong hội thoại với "tổng hoá đơn" ghi trong nhật ký thao tác pos_checkout. Nếu hai số tiền KHÔNG khớp nhau thì tối đa 3 điểm dù đã thực hiện thao tác thanh toán.',
-  // req #231 mục 2.3 — chỉ 2 câu cụ thể mới tính là minh chứng, câu dặn dò không tính.
-  C7: 'LƯU Ý CHẤM: CHỈ tính là minh chứng khi dược sĩ có câu hỏi xác nhận hết thắc mắc (vd "anh/chị còn thắc mắc gì không ạ") hoặc câu yêu cầu khách hàng nhắc lại cách dùng (vd "anh/chị nhắc lại giúp em cách dùng"). Câu dặn dò như "nếu có thắc mắc gì cứ liên hệ" KHÔNG phải câu hỏi xác nhận, không tính. Nếu hội thoại không có câu nào trong hai loại trên, ghi evidence "không xuất hiện phần đánh giá hiểu biết trong hội thoại" và cho 1 điểm.',
-  // req #231 mục 2.4 — 4 nội dung bắt buộc, thiếu ≥2 thì hạ hẳn xuống mức trung bình.
-  C8: 'LƯU Ý CHẤM: đối chiếu đủ 4 nội dung khi giao thuốc — (1) nói rõ số lượng/hạn dùng, (2) cung cấp cách liên hệ khi có thắc mắc sau khi về nhà, (3) nhắc khi nào cần liên hệ dược sĩ/đi khám, (4) chào tạm biệt và cảm ơn. Thiếu từ 2 nội dung trở lên thì tối đa 3 điểm, dù đã giao đúng thuốc và nói số lượng/hạn dùng.',
-  // req #231 mục 2.5 — minh chứng phải cụ thể, không chung chung.
-  E1: 'LƯU Ý CHẤM: "evidence" phải trích đúng từ ngữ lễ phép ("ạ","dạ","vâng"), câu khuyến khích khách hàng đặt câu hỏi, và cách dược sĩ phản hồi khi khách hàng giục/khó chịu — không viết chung chung "dược sĩ tôn trọng khách hàng".',
-  // req #231 mục 2.6 — minh chứng trích đúng thuật ngữ, "improvement" gợi ý từ thay thế cụ thể.
-  E4: 'LƯU Ý CHẤM: "evidence" phải trích ĐÚNG từ ngữ chuyên môn (chỉ người trong ngành dược mới hiểu) mà dược sĩ dùng, vd "kê đơn", "kháng histamin", "NSAID". Nếu KHÔNG dùng từ chuyên môn nào thì ghi evidence "không dùng thuật ngữ chuyên môn" và cho điểm cao. "improvement" khi có dùng từ chuyên môn PHẢI gợi ý từ thay thế dễ hiểu cụ thể, vd "kê đơn" → "tư vấn", "kháng histamin" → "thuốc điều trị dị ứng".',
-  E5: 'LƯU Ý CHẤM: "evidence" phải trích đúng đoạn dược sĩ ngập ngừng/nói lắp/ngắt quãng/lặp từ (nếu có). "improvement" khi điểm chưa tối đa nên ghi "cần giao tiếp liên tục, lưu loát, không ngắt quãng".',
-};
-
-// req #244 (25/10) — luật chấm RIÊNG cho OTC-02 (bán Alaxan) theo đáp án của giảng viên.
-const OTC02_NOTES = {
-  C1: 'LƯU Ý CHẤM OTC-02: Alaxan KHÔNG gây chóng mặt, buồn ngủ. Nếu dược sĩ không bán Alaxan mà thay bằng paracetamol và giải thích "Alaxan gây chóng mặt/buồn ngủ, ảnh hưởng công việc" thì cho ĐÚNG 2 điểm. Nếu thay bằng paracetamol VÀ có khuyên khách hàng đi khám vì thuốc chỉ điều trị triệu chứng thì cho 3 điểm. Khi đó "improvement" PHẢI giải thích: Alaxan không gây chóng mặt, buồn ngủ nên không bán Alaxan mà thay bằng paracetamol là chưa đúng, mặc dù paracetamol vẫn có thể dùng để giảm đau răng; trong trường hợp này Alaxan giảm đau răng nhanh và mạnh hơn paracetamol.',
-  C4: 'LƯU Ý CHẤM OTC-02: chấm theo đáp án Alaxan ở trên, KHÔNG tự đặt ra đáp án khác. Nếu dược sĩ chọn thuốc KHÁC đáp án thì dù hướng dẫn cách dùng đúng cũng tối đa 3 điểm. Với paracetamol: hướng dẫn "1 viên/lần khi đau, cách 4–6 giờ (hoặc 6–8 giờ)/lần" → 3 điểm; nếu liều mỗi lần sai (vd 2 viên/lần) dù khoảng cách giữa các lần đúng → 2 điểm. Không được coi "paracetamol uống sau ăn vì kích ứng dạ dày" là hướng dẫn đúng.',
-  C5: 'LƯU Ý CHẤM OTC-02: nếu dược sĩ chọn paracetamol thì tác dụng không mong muốn đúng là: uống quá liều ảnh hưởng đến gan — chỉ uống khi đau, cách 4–6 giờ mới uống tiếp, không quá 8 viên (4 g)/ngày. Tư vấn sai tác dụng không mong muốn hoặc sai tương tác (vd rượu bia) của thuốc đã chọn thì tối đa 2 điểm, dù có lời khuyên lối sống và hướng dẫn bảo quản.',
-  D2: 'LƯU Ý CHẤM OTC-02: xem lời dược sĩ ở bước A3 (giải thích trước khi hỏi) và ngay sau mỗi lần khách hàng phàn nàn/giục giã ("đang vội", "lấy nhanh", "hỏi xong chưa"…). Nếu ở A3 chỉ giải thích mục đích hỏi, và khi khách hàng phàn nàn/giục giã cũng KHÔNG có câu ghi nhận, đồng cảm nào thì cho 1 điểm.',
-  E1: 'LƯU Ý CHẤM OTC-02: tôn trọng, xưng hô lễ phép, bình tĩnh tiếp tục hợp tác khi khách hàng giục giã, nhưng KHÔNG khuyến khích khách hàng đặt câu hỏi và không kiểm tra sự hiểu biết của khách hàng → 3 điểm.',
-  E2: 'LƯU Ý CHẤM OTC-02: hỏi đúng logic theo thứ tự B1 → B2 → B3, câu hỏi không nhiều ý, có cả câu hỏi đóng và mở nhưng còn thiếu một số nội dung chưa hỏi → 4 điểm. Chỉ cho 5 khi hỏi ĐẦY ĐỦ các nội dung.',
-};
-
-function buildOtcPrompt(sc, messages, actions, crits) {
-  const transcript = messages
-    .map((m, i) => `L${i + 1} ${m.speaker === 'student' ? 'Dược sĩ (SV)' : 'Khách hàng'}: ${m.content}`)
-    .join('\n');
-  const actionLog = actions.length
-    ? actions.map((a) => `A${Number(a.action_order) + 1} ${a.description_vi || a.action_type} [${a.action_result}]`).join('\n')
-    : '(không có thao tác nào được ghi nhận)';
-  const dossier = String(sc?.npcPersona || sc?.setting || '').slice(0, 3500);
-  // req #229 — OTC-02 (bán Alaxan) có đáp án chấm RIÊNG cho 11/21 tiêu chí (ghi đè mô tả 5 mức
-  // bằng ví dụ đúng chuyên môn của thuốc này); tiêu chí không có đáp án riêng vẫn dùng mô tả chung.
-  const overrides = sc?.code === 'OTC-02' ? OTC02_LEVEL_OVERRIDES : null;
-  const critText = crits.map((c) => {
-    const ov = overrides?.[c.code];
-    const note = (OTC_CRITERION_NOTES[c.code] ? `\n${OTC_CRITERION_NOTES[c.code]}` : '')
-      + (overrides && OTC02_NOTES[c.code] ? `\n${OTC02_NOTES[c.code]}` : '');
-    return `### ${c.code}. ${c.name}
-Trọng tâm: ${c.focus}
-Nguồn dữ liệu: ${c.evidence || (c.source === 'combined' ? 'Hội thoại + nhật ký thao tác' : 'Hội thoại')}
-${ov ? '(Đáp án riêng cho tình huống này)' : ''}
-${(ov || c.levels).map((t, i) => `Mức ${i + 1}: ${t}`).join('\n')}${note}`;
-  }).join('\n\n');
-  return `Bạn chấm kỹ năng giao tiếp bán thuốc KHÔNG KÊ ĐƠN của sinh viên dược (rubric OTC_AI_v1.0).
-
-=== HỒ SƠ TÌNH HUỐNG (nội dung chuyên môn của khách hàng — dùng để đối chiếu dữ kiện, thuốc phù hợp) ===
-${dossier || '(không có)'}
-
-=== HỘI THOẠI (mỗi dòng có mã lượt L#, ghi rõ ai nói) ===
-${transcript || '(không có lời thoại)'}
-
-=== NHẬT KÝ THAO TÁC 3D (mã A#) ===
-${actionLog}
-
-=== NGUYÊN TẮC CHẤM BẮT BUỘC ===
-${OTC_PRINCIPLES.map((t) => '- ' + t).join('\n')}
-- req #230: NGƯỜI ĐƯỢC CHẤM là DƯỢC SĨ (SV), không phải khách hàng. "evidence" PHẢI trích lời hoặc thao tác CỦA DƯỢC SĨ (mã L# ứng với dòng "Dược sĩ (SV)"), KHÔNG được trích lời của khách hàng làm minh chứng — trừ khi minh chứng đó chỉ dùng để nêu bối cảnh (khách hàng hỏi/giục gì) đi kèm với chính câu trả lời của dược sĩ ngay sau đó. Ví dụ SAI: evidence="L4: 'Tôi không sốt.'" (đây là lời khách hàng). Ví dụ ĐÚNG: evidence="L5: 'Anh có sốt không ạ?'" (lời dược sĩ hỏi).
-- "improvement": khi score < 5, PHẢI kèm một CÂU VÍ DỤ CỤ THỂ trong ngoặc kép mà sinh viên có thể nói lại đúng tình huống này (không viết giải pháp chung chung như "cần hỏi kỹ hơn"). Ví dụ: A2 → "nên đặt câu hỏi đề cập cả nhu cầu mua thuốc và tư vấn, ví dụ: \"Anh cần mua thuốc gì hay cần em tư vấn về vấn đề gì ạ?\""
-
-=== TIÊU CHÍ CẦN CHẤM (mô tả từng mức 1–5) ===
-${critText}
-
-Với TỪNG tiêu chí, chọn "status":
-- "scored": có áp dụng và đủ bằng chứng → "score" là số nguyên 1–5 theo đúng mô tả mức.
-- "N/A": không áp dụng (vd đúng ra là không bán thuốc) → "score": null.
-- "N/O": có áp dụng nhưng thiếu dữ liệu để quan sát → "score": null.
-"evidence": trích ngắn kèm mã lượt/thao tác của DƯỢC SĨ, vd "L3: 'Bé mấy tháng tuổi ạ?'; A5 Lấy thuốc". "comment": nhận xét ngắn tiếng Việt. "improvement": góp ý sửa lỗi CỤ THỂ kèm câu ví dụ (xem quy tắc ở trên).
-
-ĐỘ DÀI: mỗi trường "evidence", "comment", "improvement" tối đa khoảng 2 câu (dưới 60 từ) để câu trả lời không bị cắt.
-
-CHỈ trả về JSON hợp lệ, đúng dạng:
-{"scores":[{"code":"A1","status":"scored","score":4,"evidence":"...","comment":"...","improvement":"..."}]}`;
-}
-
-async function scoreOtcBatch(sc, messages, actions, crits, out) {
+async function scoreOtcBatch(moduleId, messages, actions, crits, out, nhap) {
   const raw = await llmGenerate({
-    prompt: buildOtcPrompt(sc, messages, actions, crits),
-    system: 'Bạn là giảng viên dược chấm kỹ năng giao tiếp bán thuốc. Bám sát mô tả từng mức của rubric, chỉ dựa vào bằng chứng có trong bản ghi. Chỉ trả về JSON hợp lệ.',
-    temperature: 0.2,
+    prompt: promptCham(moduleId, messages, actions, crits.map((c) => c.code), nhap),
+    system: lay('cd.system', nhap),
+    temperature: laySo('cd.temperature', nhap),
     // req #244: 1600 token không đủ cho 3 tiêu chí kèm câu ví dụ → JSON bị cắt ngang, mất cả lô (D2/E1/E2)
-    maxTokens: crits.length > 1 ? 3600 : 1500,
+    maxTokens: crits.length > 1 ? laySo('cd.max_tokens', nhap) : 1500,
     json: true,
   });
   const m = String(raw || '').match(/\{[\s\S]*\}/);
@@ -431,14 +347,12 @@ async function scoreOtcBatch(sc, messages, actions, crits, out) {
 }
 
 // Cờ lỗi an toàn — gọi riêng để không lẫn vào chấm điểm từng tiêu chí.
-async function detectOtcSafetyFlags(sc, messages, actions) {
-  const transcript = messages.map((m, i) => `L${i + 1} ${m.speaker === 'student' ? 'Dược sĩ (SV)' : 'Khách hàng'}: ${m.content}`).join('\n');
-  const actionLog = actions.map((a) => `A${Number(a.action_order) + 1} ${a.description_vi || a.action_type} [${a.action_result}]`).join('\n') || '(không có)';
+async function detectOtcSafetyFlags(moduleId, messages, actions, nhap) {
   const raw = await llmGenerate({
-    prompt: `Hồ sơ tình huống:\n${String(sc?.npcPersona || sc?.setting || '').slice(0, 3500)}\n\nHội thoại:\n${transcript || '(không có)'}\n\nNhật ký thao tác:\n${actionLog}\n\nKiểm tra sinh viên có mắc LỖI AN TOÀN nào sau đây không (chỉ gắn cờ khi có bằng chứng rõ ràng trong bản ghi):\n${OTC_SAFETY_FLAGS.map((t, i) => `${i + 1}. ${t}`).join('\n')}\n\nCHỈ trả về JSON: {"flags":[{"n":1,"evidence":"L4: ... / A7 ..."}]} — "flags" rỗng nếu không có lỗi.`,
-    system: 'Bạn là giảng viên dược kiểm tra an toàn thuốc. Chỉ trả về JSON hợp lệ.',
+    prompt: promptCo(moduleId, messages, actions, nhap), system: lay('cd.co.system', nhap),
     temperature: 0.1, maxTokens: 500, json: true,
   });
+  const ten = danhSachCo(nhap);
   const m = String(raw || '').match(/\{[\s\S]*\}/);
   if (!m) return [];
   const parsed = JSON.parse(m[0]);
@@ -446,9 +360,9 @@ async function detectOtcSafetyFlags(sc, messages, actions) {
   const flags = [];
   for (const f of parsed.flags || []) {
     const n = Math.round(Number(f?.n));
-    if (!(n >= 1 && n <= OTC_SAFETY_FLAGS.length) || seen.has(n)) continue;
+    if (!(n >= 1 && n <= ten.length) || seen.has(n)) continue;
     seen.add(n);
-    flags.push({ n, text: OTC_SAFETY_FLAGS[n - 1], evidence: clean(f.evidence, 400) });
+    flags.push({ n, text: ten[n - 1], evidence: clean(f.evidence, 400) });
   }
   return flags;
 }
@@ -505,28 +419,32 @@ function scoreOtc02Checklist(code, messages) {
   };
 }
 
-async function scoreOtc(sessionRow, messages, actions) {
-  const sc = SCENARIOS[Object.keys(SCENARIOS).find((k) => (SCENARIOS[k].code || k) === sessionRow.scenario_code)] || null;
-  const isOtc02 = sc?.code === 'OTC-02';
-  const aiCrits = OTC_RUBRIC.filter((c) => c.source !== 'audio');
+// thu = { nhap, codes, co } — chỉ khi giảng viên CHẠY THỬ prompt: bản nháp, nhóm tiêu chí cần chấm, có kiểm cờ an toàn không.
+export async function scoreOtc(sessionRow, messages, actions, { nhap = null, codes = null, co = true } = {}) {
+  const moduleId = Object.keys(SCENARIOS).find((k) => (SCENARIOS[k].code || k) === sessionRow.scenario_code);
+  const sc = SCENARIOS[moduleId] || null;
+  const luat = bat('cd.luat', nhap);   // luật điểm cố định
+  const isOtc02 = sc?.code === 'OTC-02' && luat;
+  const can = OTC_RUBRIC.filter((c) => !codes || codes.includes(c.code));
+  const aiCrits = can.filter((c) => c.source !== 'audio');
   const out = new Map();
   let failed = 0;
   for (let i = 0; i < aiCrits.length; i += 3) {
     const b = aiCrits.slice(i, i + 3);
-    try { await scoreOtcBatch(sc, messages, actions, b, out); }
+    try { await scoreOtcBatch(moduleId, messages, actions, b, out, nhap); }
     catch (err) {
       console.error(`[pharmacy-practice] OTC lô ${b.map((c) => c.code).join(',')} lỗi:`, err.message);
       // req #244: lô hỏng (thường do JSON bị cắt) → chấm lại TỪNG tiêu chí một, không bỏ trống cả lô
       for (const c1 of b) {
         if (out.has(c1.code)) continue;
-        try { await scoreOtcBatch(sc, messages, actions, [c1], out); }
+        try { await scoreOtcBatch(moduleId, messages, actions, [c1], out, nhap); }
         catch (e2) { failed++; console.error(`[pharmacy-practice] OTC ${c1.code} chấm lại lỗi:`, e2.message); }
       }
     }
   }
   const aiOk = out.size > 0;
   const rows = [];
-  for (const c of OTC_RUBRIC) {
+  for (const c of can) {
     let r0;
     if (c.source === 'audio') {
       r0 = { status: 'N/O', score: null, evidence: 'Chưa có ghi âm giọng nói.',
@@ -542,7 +460,7 @@ async function scoreOtc(sessionRow, messages, actions) {
       // đoán từ lời nói); có thao tác nhưng ghi nhận KHÔNG HỢP LỆ (vd lấy sai thuốc, thu sai tiền,
       // ghi thiếu/sai HDSD) thì tối đa 2 điểm dù AI đọc hội thoại thấy sinh viên "nói" là đã làm đúng.
       const types = OTC_ACTION_TYPES[c.code];
-      if (types && r0.status === 'scored') {
+      if (luat && types && r0.status === 'scored') {
         const hits = actions.filter((a) => types.includes(a.action_type));
         const invalidHits = hits.filter((a) => a.action_result === 'invalid');
         if (!hits.length) {
@@ -558,7 +476,7 @@ async function scoreOtc(sessionRow, messages, actions) {
       }
       if (r0.status === 'scored' && !r0.evidence) r0 = { ...r0, evidence: '(AI chưa nêu trích dẫn cụ thể — giảng viên nên đối chiếu hội thoại)' };
       // req #232 — B2/B3 của OTC-02: bỏ điểm AI tự đếm, thay bằng đếm TẤT ĐỊNH theo danh mục cố định.
-      if (isOtc02 && OTC02_CHECKLISTS[c.code]) r0 = scoreOtc02Checklist(c.code, messages);
+      if (luat && isOtc02 && OTC02_CHECKLISTS[c.code]) r0 = scoreOtc02Checklist(c.code, messages);
       // req #231 mục 2.2 — D2 trần cứng 2 điểm khi không có câu đồng cảm nào trong lời dược sĩ.
       // req #244 mục 5 (OTC-02): khách hàng đã giục/phàn nàn mà dược sĩ KHÔNG có câu nào ghi nhận đúng cảm xúc đó
       // (vội, khó chịu, lo lắng, chờ lâu…) — kể cả ở bước A3 — thì 1 điểm. Câu "em hiểu anh đang đau" hay "anh cứ yên tâm
@@ -568,7 +486,7 @@ async function scoreOtc(sessionRow, messages, actions) {
           && !messages.some((m) => m.speaker === 'student' && OTC02_EMPATHY_RE.test(m.content))) {
         if (r0.score > 1) r0 = { ...r0, score: 1, comment: (r0.comment ? r0.comment + ' ' : '')
           + 'Khách hàng nhiều lần phàn nàn/giục giã nhưng dược sĩ không có câu nào ghi nhận, đồng cảm với việc khách đang vội/khó chịu (kể cả ở bước A3) — 1 điểm.' };
-      } else if (c.code === 'D2' && r0.status === 'scored'
+      } else if (luat && c.code === 'D2' && r0.status === 'scored'
           && !messages.some((m) => m.speaker === 'student' && OTC_EMPATHY_RE.test(m.content))) {
         if (r0.score > 2) r0 = { ...r0, score: 2, comment: (r0.comment ? r0.comment + ' ' : '') + 'Không tìm thấy câu nào của dược sĩ thể hiện đồng cảm — hạ về 2 điểm.' };
       }
@@ -609,7 +527,7 @@ async function scoreOtc(sessionRow, messages, actions) {
     rows.push({ crit: c, ...r0 });
   }
   let flags = [];
-  try { flags = await detectOtcSafetyFlags(sc, messages, actions); }
+  if (co) try { flags = await detectOtcSafetyFlags(moduleId, messages, actions, nhap); }
   catch (err) { console.error('[pharmacy-practice] OTC cờ an toàn lỗi:', err.message); }
   return { rows, flags, aiOk, failed };
 }
@@ -840,7 +758,7 @@ export function attachPharmacyPractice(r) {
           session_id: row.session_id, completed_at, duration_ms,
           status: o.aiOk ? 'completed' : 'scoring_failed',
           total_score: sum.percent,
-          ai_model_version: LLM_MODEL, t,
+          ai_model_version: LLM_MODEL + nhanPhienBan(), t,
         });
         return { aiOk: o.aiOk, failed: o.failed };
       }

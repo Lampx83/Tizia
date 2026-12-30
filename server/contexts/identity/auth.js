@@ -3,7 +3,7 @@
 
 import { scryptSync, randomBytes, timingSafeEqual } from 'node:crypto';
 import {
-  createUser, getUserByUsername, getUserById, touchLogin, updateDisplayName, updateUserEditable, setOnboardingRole,
+  createUser, getUserByUsername, getUserById, touchLogin, updateDisplayName, updateUserEditable, setOnboardingRole, setParentConfirmed,
   createSession, getSession, deleteSession,
   getBestParentPlanForChild,
   getEnrolledDomain, setEnrolledDomain,
@@ -11,7 +11,7 @@ import {
 } from '../../db.js';
 import { effectivePlan, effectivePlanWithFamily, meetsPlan, USER_PLANS } from '../billing/user-plans.js';
 import { loginGuard, LOGIN_LOCKED_MESSAGE } from '../security/login-guard.js';
-import { VALID_STUDENT_MAJORS, isProfileComplete, defaultRouteForUser } from './profile.js';
+import { VALID_STUDENT_MAJORS, isProfileComplete, defaultRouteForUser, canChaMeXacNhan, TUOI_CAN_CHA_ME, LOI_CHA_ME } from './profile.js';
 export { isProfileComplete, defaultRouteForUser };
 
 const COOKIE_NAME = 'tizia_sid';
@@ -214,14 +214,14 @@ export function requirePlan(minPlan) {
       return res.status(402).json({
         error: 'plan_required', current_plan: eff.id, required_plan: minPlan,
         message: `Tính năng này cần gói "${USER_PLANS[minPlan]?.name || minPlan}". Gói hiện tại: ${eff.name}.`,
-        upgrade_url: '/pricing.html',
+        upgrade_url: '/pricing',
       });
     }
     next();
   };
 }
 
-// ── Gate trang HTML: chưa đăng nhập → redirect /login.html ──
+// ── Gate trang HTML: chưa đăng nhập → redirect /login ──
 // Whitelist các path không cần login (login/register, asset chung, health, /api/auth, PWA).
 const PUBLIC_PATH_PREFIXES = [
   '/api/auth/', '/api/health',
@@ -250,7 +250,7 @@ const PUBLIC_PATH_PREFIXES = [
   '/api/ai-board/',
   // Bundle JS/scenarios không phải bí mật — guest cần để render trang chủ + trường Mầm non.
   '/js/',
-  // Bản đồ khuôn viên (iframe nhúng vào school.html) — không có bí mật, là HTML/JS thuần.
+  // Bản đồ khuôn viên (iframe nhúng vào /school) — không có bí mật, là HTML/JS thuần.
   '/campus-proto/',
   // Layout override của bản đồ — guest cũng cần fetch để render đúng map đã chỉnh.
   // POST (super-admin sửa) ở /api/admin/campus-layout — đã có requireAdmin riêng.
@@ -292,121 +292,19 @@ const PUBLIC_PATH_PREFIXES = [
   '/downloads/apps/',
 ];
 const PUBLIC_PATH_EXACT = new Set([
-  '/login.html', '/register.html', '/login', '/register',
+  '/login', '/register',
   // Giao diện hỏi "Feedback Hub có bật không?" trước khi quyết định hiện nút góp ý nào. Chỉ trả
   // {enabled, hub, project} — không có khoá; token (/api/feedback-token) vẫn đòi đăng nhập.
   '/api/feedback-config',
   // SEO: trang công khai crawlable cho Googlebot (xem contexts/seo).
   '/welcome', '/robots.txt', '/sitemap.xml',
-  // CHẾ ĐỘ KHÁCH (không đăng nhập): được xem trang chủ + chợ app + trang trường
-  // và các trang nội dung lớp học. Frontend tự khoá các trường ngoài danh sách
-  // GUEST_DOMAINS cho khách (xem public/js/engine/domain.js). Mọi /api/* ghi dữ liệu
-  // (attempts, classes, lessons…) vẫn yêu cầu đăng nhập, nên không có lỗ hổng.
-  '/', '/index.html',
-  '/apps.html',
-  '/school.html',
-  // Không gian (phòng học) trong từng trường — guest xem được như school.html.
-  // FE tự khoá nếu domain ngoài GUEST_DOMAINS (xem public/js/engine/domain.js).
-  '/space.html',
-  '/subject.html', '/module.html', '/lesson.html', '/weekly-lesson.html',
-  '/quiz.html',
-  // Mini-game lớp 2 (primary domain — nằm trong GUEST_DOMAINS). Standalone,
-  // guest chơi được; mọi /api/* ghi tiến độ vẫn yêu cầu login.
-  '/lop2-ghep-van.html', '/lop2-am-nhac.html', '/lop2-anh-memory.html',
-  '/lop2-dao-duc.html', '/lop2-phan-loai-rac.html', '/lop2-the-thao.html',
-  // Cây Tri Thức — visualize tuần học đã hoàn thành. Trang đọc-only, guest cũng xem
-  // được (render empty state nếu chưa có dữ liệu trong wallet/scenario-runs).
-  '/cay-tri-thuc.html',
-  // Bão Số Học — arcade luyện tính nhẩm. Standalone game, guest chơi được không cần login.
-  '/bao-so-hoc.html',
-  // Bản đồ Việt Nam Tri thức — game khám phá 34 tỉnh/thành. Standalone, guest chơi được.
-  '/ban-do-vn.html',
-  // Lab Hoá Học Ảo — kéo thả 2 hoá chất xem phản ứng. Standalone, guest chơi được.
-  '/lab-hoa-ao.html',
-  // Đố Chữ Ghép Vần — ghép âm tiết Tiếng Việt cho lớp 1-3. Standalone, guest chơi được.
-  '/do-chu-ghep-van.html',
-  // Pet Tri Thức — virtual pet "Tiziamon" tiến hoá theo XP. State trong localStorage,
-  // sync XP với /api/wallet khi đã login (best-effort). Guest chơi được offline.
-  '/pet-tri-thuc.html',
-  // Bảng Phong Thần — leaderboard tổng hợp. Đọc /api/leaderboard, guest cũng xem được.
-  '/bang-phong-than.html',
-  // Trang Năng lực — guest cũng vào được, sẽ thấy CTA login nếu chưa đăng nhập.
-  '/nang-luc.html',
-  // Pixel Art Studio — canvas vẽ pixel 16/32. Lưu vào localStorage, guest dùng được.
-  '/pixel-art-studio.html',
-  // Code Quest — block-based programming puzzle. State trong localStorage, guest chơi được.
-  '/code-quest.html',
-  // Trang bảng giá — khách phải xem được trước khi đăng ký/mua.
-  '/pricing.html', '/pricing',
-  // Engagement / showcase pages — mới (Sprint W1+ → W3, Hour 1-6, Bonus). Guest
-  // xem được, các action /api/* sẽ trả 401 và FE degrade graceful.
-  '/kham-pha.html', '/tinh-nang.html',
-  '/league.html', '/battle-pass.html', '/cua-hang.html',
-  '/tran-dau.html', '/lap-trinh-game.html', '/hoc-thong-minh.html',
-  '/campus-mp.html', '/srs.html', '/ai-quiz-gen.html',
-  // Nhà thuốc 3D GPP — mô phỏng GPP cho SV Dược. Guest xem 3D + click hộp
-  // thuốc + xoay camera được; /api/pharmacy/* (session/chat/score) vẫn
-  // yêu cầu login, FE degrade graceful nếu chưa đăng nhập.
-  '/nha-thuoc-3d.html',
-  // Trang kết quả một lượt thực hành Pharmacomm (#142). Mở như trang mô phỏng ở
-  // trên: người học vào thẳng bằng định danh tự khai, không có tài khoản Tizia
-  // để mà gate. Chỉ xem được khi biết UUID phiên, và là trang CHỈ ĐỌC.
-  '/pharmacomm-ket-qua.html',
-  // Khu giảng viên Pharmacomm (#143): giảng viên KHÔNG có tài khoản Tizia nên cổng
-  // đăng nhập Tizia không được chặn trang này. Bản thân trang chỉ là form đăng
-  // nhập rỗng — mọi dữ liệu bên trong đi qua /api/pharmacy/teacher/* có
-  // requireTeacher, chưa đăng nhập thì 403, nên mở HTML không lộ gì.
-  '/pharmacomm-giang-vien.html',
-  // GPP 2D — thực hành nghiệp vụ nhà thuốc GPP (đề tài ThS Phạm Thị Hương Lý).
-  '/gpp.html',
-  // Nhà thuốc 2D An Tâm Pharma — cảnh mặt tiền + nội thất trực quan (khách xem).
-  '/nha-thuoc-2d.html',
-  // Pharma Crush — game ghép 3 học nhóm thuốc / cơ chế tác dụng.
-  '/pharma-crush.html',
-  '/pharma-sort.html',
-  // Tủ thuốc mô phỏng — luyện nhận diện & sắp xếp thuốc theo tủ (đề tài ThS
-  // Phạm Thị Hương Lý, cùng tác giả GPP 2D). Standalone, guest dùng được.
-  '/tu-thuoc-mo-phong.html',
-]);
-
-// Từ khi Next làm cửa trước, mọi trang đã migrate dùng URL SẠCH (/kham-pha thay
-// cho /kham-pha.html). Danh sách trên viết theo .html nên trang nào rơi xuống
-// Express bằng URL sạch sẽ bị gate chặn — khách và Googlebot nhận 302 về login
-// (đã xảy ra với /luat-giao-thong-600, /bien-bao-giao-thong). Sinh thêm biến thể
-// không đuôi .html để hai dạng URL luôn cùng quyền truy cập.
-const PUBLIC_PATH_CLEAN = new Set(
-  [...PUBLIC_PATH_EXACT]
-    .filter((p) => p.endsWith('.html'))
-    .map((p) => p.slice(0, -'.html'.length))
-    .filter((p) => p !== ''), // '/index.html' → '/index' (vẫn hợp lệ, khác chuỗi rỗng)
-);
-
-// Danh sách trang khách xem được nhưng CHƯA có trong allowlist .html ở trên —
-// thêm trực tiếp ở dạng URL sạch. Bổ sung khi mở thêm trang cho khách/SEO.
-const PUBLIC_PATH_EXTRA = new Set([
-  // Ngân hàng 600 câu lý thuyết lái xe + biển báo — nội dung công khai, là từ
-  // khoá tìm kiếm mạnh nhất của Tizia. Ghi/điểm vẫn cần đăng nhập ở /api/*.
-  '/luat-giao-thong-600', '/luat-giao-thong-600.html',
-  '/bien-bao-giao-thong', '/bien-bao-giao-thong.html',
-  '/tra-cuu-bien-bao-gplx', '/tra-cuu-bien-bao-gplx.html',
-  '/tu-vung-tieng-anh', '/tu-vung-tieng-anh.html',
-  '/luyen-de', '/luyen-de.html',
-  '/apps', '/school', '/space', '/subject', '/module', '/lesson', '/quiz',
-  '/kham-pha', '/tinh-nang', '/marketplace', '/league', '/leaderboard',
-  '/bao-che-hub', '/bao-che-hub.html',
-  '/dev', '/welcome',
-  // Chính sách riêng tư — công khai (Google yêu cầu bot đọc được khi duyệt màn hình đồng ý OAuth).
-  '/chinh-sach-bao-mat',
-  // Thư viện ôn tập công khai (/on-tap/...) — trang nội dung chính cho SEO.
-  '/on-tap',
-  // SEO endpoint do Next phục vụ, nhưng nếu gọi thẳng Express vẫn phải mở.
-  '/sitemap.xml', '/robots.txt',
+  // Toàn bộ TRANG do Next phục vụ và tự chặn đăng nhập (web-next/components/trang-cu/can-dang-nhap.ts);
+  // Express chỉ còn /api/* và file tĩnh nên không cần danh sách trang cho khách ở đây nữa.
+  '/',
 ]);
 
 function isPublicPath(p) {
   if (PUBLIC_PATH_EXACT.has(p)) return true;
-  if (PUBLIC_PATH_CLEAN.has(p)) return true;
-  if (PUBLIC_PATH_EXTRA.has(p)) return true;
   for (const pref of PUBLIC_PATH_PREFIXES) if (p.startsWith(pref)) return true;
   // Cho phép các file css/png/svg/woff lẻ — chúng vô hại và sẽ được duyệt qua.
   return /\.(css|png|jpg|jpeg|gif|svg|webp|ico|woff2?|ttf|map)$/i.test(p);
@@ -426,7 +324,7 @@ export function makeAuthGate({ basePath = '' } = {}) {
       return res.status(401).send('Cần đăng nhập');
     }
     const ret = encodeURIComponent((basePath || '') + req.originalUrl);
-    return res.redirect(`${basePath || ''}/login.html?return=${ret}`);
+    return res.redirect(`${basePath || ''}/login?return=${ret}`);
   };
 }
 
@@ -490,6 +388,8 @@ export function attachAuth(r) {
     if (age == null || age < 3 || age > 100) {
       return res.status(400).json({ error: 'tuổi phải từ 3 đến 100' });
     }
+    const chaMe = b.parentConfirm === true;
+    if (canChaMeXacNhan({ tuoiMoi: age, daXacNhan: chaMe })) return res.status(400).json({ error: LOI_CHA_ME, code: 'parent_confirm_required' });
     if (await getUserByUsername(username)) {
       return res.status(409).json({ error: 'username đã tồn tại' });
     }
@@ -509,13 +409,14 @@ export function attachAuth(r) {
       role, age,
       grade, major, cohort, school_name,
     });
+    if (chaMe && age < TUOI_CAN_CHA_ME) await setParentConfirmed(id);
     const token = randomBytes(32).toString('hex');
     const { expires_at } = await createSession({ token, user_id: id, ttlMs: SESSION_TTL_MS });
     await touchLogin(id);
     setSessionCookie(res, token, expires_at);
     // Gợi ý FE redirect: nếu profile đủ → vào trường phù hợp; thiếu → /complete-profile.
     const userObj = { id, username, display_name, role, age, grade, major, cohort, school_name };
-    const redirectTo = isProfileComplete(userObj) ? defaultRouteForUser(userObj) : '/complete-profile.html';
+    const redirectTo = isProfileComplete(userObj) ? defaultRouteForUser(userObj) : '/complete-profile';
     res.json({ ok: true, user: userObj, redirectTo });
   });
 
@@ -544,7 +445,7 @@ export function attachAuth(r) {
       role: user.role, age: user.age,
       grade: user.grade, major: user.major, cohort: user.cohort, school_name: user.school_name,
     };
-    const redirectTo = isProfileComplete(userObj) ? defaultRouteForUser(userObj) : '/complete-profile.html';
+    const redirectTo = isProfileComplete(userObj) ? defaultRouteForUser(userObj) : '/complete-profile';
     res.json({ ok: true, user: userObj, redirectTo });
   });
 
@@ -642,6 +543,8 @@ export function attachAuth(r) {
     // Trục 1: cho phép sửa thêm grade/major/cohort/school_name. Giữ giá trị cũ nếu
     // body không gửi (undefined) — chỉ ghi đè khi key có trong b.
     const cur = await getUserById(req.user.id) || {};
+    const chaMe = b.parentConfirm === true;
+    if (canChaMeXacNhan({ tuoiMoi: age, tuoiCu: cur.age, daXacNhan: chaMe || !!cur.parent_confirmed_at })) return res.status(400).json({ error: LOI_CHA_ME, code: 'parent_confirm_required' });
     const grade = b.grade === undefined ? cur.grade
       : (Number.isFinite(Number(b.grade)) ? Math.floor(Number(b.grade)) : null);
     const major = b.major === undefined ? cur.major
@@ -659,6 +562,7 @@ export function attachAuth(r) {
     }
 
     await updateUserEditable(req.user.id, { display_name: name, age, email, grade, major, cohort, school_name });
+    if (chaMe && age < TUOI_CAN_CHA_ME) await setParentConfirmed(req.user.id);
     const full = await getUserById(req.user.id);
     res.json({
       ok: true,
@@ -699,6 +603,7 @@ export function attachAuth(r) {
       if (age == null || age < 3 || age > 100) {
         return res.status(400).json({ error: 'Vui lòng nhập tuổi (từ 3 đến 100)' });
       }
+      if (canChaMeXacNhan({ tuoiMoi: age, daXacNhan: b.parentConfirm === true })) return res.status(400).json({ error: LOI_CHA_ME, code: 'parent_confirm_required' });
       const roleRaw = String(b.role || cur.role).toLowerCase();
       role = ['pupil', 'student'].includes(roleRaw) ? roleRaw : cur.role;
     }
@@ -714,6 +619,7 @@ export function attachAuth(r) {
     }
     // teacher: cho qua, không bắt buộc.
 
+    if (onboarding && age < TUOI_CAN_CHA_ME) await setParentConfirmed(cur.id);
     if (onboarding && role !== cur.role) await setOnboardingRole(cur.id, role);
     await updateUserEditable(cur.id, {
       display_name: cur.display_name, age, email: cur.email,
@@ -777,7 +683,7 @@ export function attachAuth(r) {
 // chính nó, asset tĩnh, /logout. Không động tới guest (req.user == null) — guest đã
 // được makeAuthGate xử lý.
 const PROFILE_GATE_EXEMPT = new Set([
-  '/complete-profile.html', '/complete-profile',
+  '/complete-profile', '/complete-profile',
   '/logout', '/api/auth/logout', '/api/auth/me', '/api/auth/complete-profile',
   '/api/analytics/bootstrap',
 ]);
@@ -796,8 +702,8 @@ export function makeProfileGate({ basePath = '' } = {}) {
     const full = await getUserById(req.user.id);
     if (!full || isProfileComplete(full)) return next();
     if (req.path.startsWith('/api/')) {
-      return res.status(409).json({ error: 'profile_incomplete', complete_profile_url: '/complete-profile.html' });
+      return res.status(409).json({ error: 'profile_incomplete', complete_profile_url: '/complete-profile' });
     }
-    return res.redirect(`${basePath || ''}/complete-profile.html`);
+    return res.redirect(`${basePath || ''}/complete-profile`);
   };
 }

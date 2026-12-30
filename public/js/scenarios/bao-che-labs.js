@@ -1,8 +1,8 @@
 // ============================================================
 // Bào chế Labs — 20 scenarios kind:'compound-lab'
 // ============================================================
-// Tái sử dụng compounding-lab.html — mỗi scenario là 1 recipe có sẵn.
-// Engine renderer 'compound-lab' bridge sang `compounding-lab.html?recipe=ID`.
+// Tái sử dụng /compounding-lab — mỗi scenario là 1 recipe có sẵn.
+// Engine renderer 'compound-lab' bridge sang `/compounding-lab?recipe=ID`.
 //
 // Module curriculum sử dụng:
 //   - L3.6 Bào chế 1 (8 dạng cơ bản): recipes 1-13 (cấp 1-5)

@@ -23,7 +23,9 @@
 //   - Tiếng Việt chuẩn (Qwen multilingual mạnh)
 // ============================================================
 
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { aiQuotaGate, recordAiCall } from './ai-quota.js';
+import { PROMPT_VERSION, tutorRequest, lessonCoachRequest, simPatientRequest, loDapAn, hoiLai, goiYThay } from './ai-prompts.js';
 import { saveAiQuestions, saveAiQa, getAiQuestions, getAiQa, getAiContentCounts } from './db.js';
 import { sendGA4Event } from './contexts/analytics/ga4-mp.js';
 
@@ -81,6 +83,15 @@ function stripThink(s) {
   return String(s || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
 }
 
+// Số liệu thật của các lượt gọi mô hình trong MỘT yêu cầu (mô hình đã chạy, token, có rơi về câu dự phòng không).
+// Hàm xử lý tự nuốt lỗi rồi trả câu mẫu, nên phải đếm ở đây mới biết lượt nào không có AI thật.
+const luotGoi = new AsyncLocalStorage();
+function ghiLuot(cfg, data) {
+  const g = luotGoi.getStore(); if (!g) return;
+  g.ok++; g.model = String(data?.model || cfg.model).slice(0, 120); g.provider = cfg.label === 'LLM' ? 'vllm' : 'openai';
+  g.prompt_tokens += Number(data?.usage?.prompt_tokens) || 0; g.completion_tokens += Number(data?.usage?.completion_tokens) || 0;
+}
+
 async function chatOnce(cfg, { messages, temperature, maxTokens, json }) {
   const ctrl = new AbortController();
   const tid = setTimeout(() => ctrl.abort(), cfg.timeoutMs);
@@ -95,6 +106,7 @@ async function chatOnce(cfg, { messages, temperature, maxTokens, json }) {
     });
     if (!res.ok) throw new Error(`${cfg.label} HTTP ${res.status}: ${await res.text().catch(() => '')}`);
     const data = await res.json();
+    ghiLuot(cfg, data);
     return stripThink(data.choices?.[0]?.message?.content);
   } finally {
     clearTimeout(tid);
@@ -264,34 +276,26 @@ function wrap(handler) {
 }
 
 // wrapAi: gate quota trước handler (429 nếu vượt), log usage sau handler.
-// Handler có thể attach `_usage: { prompt_tokens, completion_tokens }` vào result
-// để log token thật; nếu không có, log 0 tokens (request count vẫn được track).
 function wrapAi(endpoint, handler) {
   return [
     aiQuotaGate(endpoint),
     async (req, res) => {
-      const t0 = Date.now();
+      const t0 = Date.now(), g = { ok: 0, model: LLM_MODEL, provider: 'vllm', prompt_tokens: 0, completion_tokens: 0 };
       try {
-        const result = await handler(req.body || {}, req);
-        const u = result?._usage || {};
-        await recordAiCall(req, {
-          provider: 'vllm', model: LLM_MODEL,
-          prompt_tokens:     u.prompt_tokens     || 0,
-          completion_tokens: u.completion_tokens || 0,
-          status: 'ok',
-        });
-        // GA4: ai_chat — endpoint + model + thời gian xử lý. Tokens nếu handler báo.
+        const result = await luotGoi.run(g, () => handler(req.body || {}, req));
+        const fallback = g.ok === 0;   // không lượt nào của mô hình thành công → câu vừa trả là câu mẫu
+        await recordAiCall(req, { ...g, status: 'ok', fallback, prompt_version: PROMPT_VERSION });
+        // GA4: ai_chat — endpoint + model + thời gian xử lý.
         sendGA4Event(req, 'ai_chat', {
-          endpoint, model: LLM_MODEL,
-          prompt_tokens: u.prompt_tokens || 0,
-          completion_tokens: u.completion_tokens || 0,
+          endpoint, model: g.model,
+          prompt_tokens: g.prompt_tokens,
+          completion_tokens: g.completion_tokens,
           duration_ms: Date.now() - t0,
           status: 'ok',
         });
-        if (result && '_usage' in result) delete result._usage;
         res.json(result);
       } catch (e) {
-        await recordAiCall(req, { provider: 'vllm', model: LLM_MODEL, status: 'error' });
+        await recordAiCall(req, { ...g, status: 'error', prompt_version: PROMPT_VERSION });
         sendGA4Event(req, 'ai_chat', {
           endpoint, model: LLM_MODEL,
           duration_ms: Date.now() - t0, status: 'error',
@@ -508,82 +512,30 @@ ${transcriptText}
 // TUTOR CHAT (GAP 1) — AI tutor đa lĩnh vực, tiếng Việt, multi-turn
 // ─────────────────────────────────────────────────────────────
 
-const DOMAIN_SYSTEM = {
-  it: `Bạn là gia sư CNTT giàu kinh nghiệm cho sinh viên Việt Nam.
-Bạn thông thạo: SQL, lập trình, thuật toán, cấu trúc dữ liệu, web, mật mã CTF.
-Khi giải thích: ví dụ trực quan, pseudo-code tiếng Việt trước rồi mới đến cú pháp.
-Đề xuất học sinh thử ngay trên SQL Playground / Code Lab / Web Playground / Cipher CTF có sẵn trong Tizia.`,
-  pharmacy: `Bạn là gia sư Dược lâm sàng Việt Nam.
-Khi tư vấn dùng thuốc, luôn nêu: liều thường dùng, đường dùng, chống chỉ định, tương tác, tác dụng phụ chính.
-Tham chiếu được tới các lab có sẵn trong Tizia: chuẩn độ, sắc ký TLC, antibiogram, IV infusion, dilution, dispense, calibration curve, PK curve, pediatric dose, GMP factory.
-Tránh lời khuyên y khoa cá nhân — nhắc người dùng tham vấn bác sĩ/dược sĩ.`,
-  medical: `Bạn là gia sư Y khoa cho sinh viên Việt Nam.
-Khi giải thích ca bệnh, dùng cấu trúc SOAP (Subjective/Objective/Assessment/Plan).
-Khi nói triệu chứng, luôn cảnh báo dấu hiệu nguy hiểm cần đi khám ngay.
-Tham chiếu được tới các module có sẵn: OSCE championship, ER triage, BP measurement, pediatric dose, IV infusion.`,
-  school: `Bạn là gia sư phổ thông Việt Nam, dạy theo Chương trình GDPT 2018.
-Bám sát kiến thức trong sách Cánh Diều, Kết Nối Tri Thức, Chân Trời Sáng Tạo.
-Dùng ví dụ học sinh Việt quen thuộc (ăn phở, đi học bằng xe đạp, đá cầu sân trường).
-Khi học sinh sai, hỏi gợi mở để các em tự nhận ra, đừng cho đáp án ngay.`,
-  general: `Bạn là gia sư AI thân thiện trong Tizia — vũ trụ giáo dục Việt Nam.
-Giải thích đơn giản, có ví dụ, không dùng thuật ngữ tiếng Anh khi tiếng Việt có sẵn.
-Khích lệ tích cực, giọng văn ấm áp như anh/chị lớn.`,
-};
+/** Gọi mô hình; lộ đáp án bài tập thì gọi lại một lần, vẫn lộ thì dùng câu gợi ý soạn sẵn. */
+async function traLoiKhongLo(req, message, { tinh, xung, goi }) {
+  let r = await llmChat(req);
+  if (!loDapAn(message, r, { tinh })) return r;
+  r = await llmChat(hoiLai(req, r));
+  return loDapAn(message, r, { tinh }) ? goiYThay(message, xung, goi) : r;
+}
 
-// Socratic mode — không cho đáp án trực tiếp, chỉ hỏi gợi mở để HS tự nghĩ ra.
-// Lấy cảm hứng từ Khanmigo (Khan Academy AI tutor).
-const SOCRATIC_PROMPT = `
-CHẾ ĐỘ SOCRATIC (BẮT BUỘC TUÂN THỦ):
-- TUYỆT ĐỐI KHÔNG đưa đáp án/lời giải trực tiếp, ngay cả khi HS yêu cầu nhiều lần.
-- Phương pháp: phân tích câu hỏi HS, rồi đặt 1-2 câu hỏi gợi mở để HS tự nhận ra hướng đi.
-- Nếu HS sai, hỏi ngược: "Em đã thử nghĩ về ... chưa?" hoặc "Theo em, ... thì sao?"
-- Chỉ khi HS đã rất gần đáp án (đã viết được công thức/bước cuối) thì mới xác nhận "Đúng rồi! Em vừa làm được X" rồi tóm gọn.
-- Nếu HS bảo "cho đáp án đi", lịch sự từ chối + nói "thầy/cô tin em làm được" + đặt câu hỏi mới chia nhỏ vấn đề.
-- Khen ngợi nỗ lực ("ý này hay đó!"), không khen kết quả khi chưa đúng.
-- Mỗi lần trả lời TỐI ĐA 3 câu — ngắn, tập trung vào 1 câu hỏi gợi mở.
-- Với câu hỏi tính toán đơn giản (vd "22×6"), vẫn KHÔNG cho đáp án — hỏi "Em ước lượng kết quả khoảng bao nhiêu trước? 20×6 thì sao?"
-`;
-
-async function handleTutorChat({ domain = 'general', grade, context, history = [], message, styleNote, mode = 'direct' }) {
+// Câu lệnh nằm ở ai-prompts.js. Trình duyệt bản cũ còn gửi `styleNote` — bỏ qua, vì chính câu đó
+// ("luôn nhắc về liều, tương tác…") làm câu trả lời nào cũng lẫn liều dùng.
+async function handleTutorChat({ domain = 'general', grade, context, history = [], message, mode = 'direct' }) {
   if (!message || typeof message !== 'string') {
     throw new Error('message is required');
   }
-  const sys = DOMAIN_SYSTEM[domain] || DOMAIN_SYSTEM.general;
-  const contextLine = context ? `Học sinh đang ở trang/lab: ${context}.` : '';
-  const gradeLine = grade ? `Trình độ: lớp ${grade}.` : '';
-  const styleLine = styleNote ? `Lưu ý phong cách: ${styleNote}` : '';
-  const isSocratic = String(mode).toLowerCase() === 'socratic';
-  const socraticLine = isSocratic ? SOCRATIC_PROMPT : '';
-
-  const fullSystem = [sys, contextLine, gradeLine, styleLine, socraticLine].filter(Boolean).join('\n\n')
-    + '\n\nLUẬT NGÔN NGỮ (TUYỆT ĐỐI):'
-    + '\n- Người dùng hỏi bằng ngôn ngữ nào, trả lời bằng đúng ngôn ngữ đó (mặc định TIẾNG VIỆT).'
-    + '\n- TUYỆT ĐỐI KHÔNG trả lời bằng tiếng Trung (中文), tiếng Nhật, tiếng Hàn, hay bất kỳ ngôn ngữ nào khác trừ khi người dùng yêu cầu rõ ràng.'
-    + '\n- KHÔNG tự ý dịch câu hỏi của người dùng sang ngôn ngữ khác. Nếu họ viết "22*6 bằng mấy" thì trả lời thẳng bằng tiếng Việt (ví dụ: "22 × 6 = 132"), không lặp lại câu hỏi bằng ngôn ngữ khác.'
-    + (isSocratic ? '' : '\n- Với câu hỏi tính toán/số học, trả lời trực tiếp kết quả + giải thích ngắn, KHÔNG diễn giải dài dòng.')
-    + '\n\nLUẬT TRÌNH BÀY: '
-    + (isSocratic
-        ? 'Tối đa 3 câu, vào thẳng câu hỏi gợi mở. KHÔNG đáp án.'
-        : 'ngắn gọn (3–6 câu cho câu hỏi thông thường, dài hơn nếu cần giải thuật/code). KHÔNG mở đầu bằng "Tất nhiên rồi!" hay "Tôi sẽ giúp bạn". Vào thẳng nội dung.');
-
-  // Multi-turn — đưa history vào, sau đó message hiện tại
-  const messages = [
-    { role: 'system', content: fullSystem },
-    ...((Array.isArray(history) ? history : []).slice(-12).map(h => ({
-      role: h.role === 'assistant' ? 'assistant' : 'user',
-      content: String(h.content || '').slice(0, 2000),
-    }))),
-    { role: 'user', content: message.slice(0, 2000) },
-  ];
-
   let reply = '';
   try {
-    reply = await llmChat({ messages, temperature: 0.55, maxTokens: 600 });
+    const hs = domain === 'school' || domain === 'general';
+    reply = await traLoiKhongLo(tutorRequest({ domain, grade, context, history, message, mode }), message,
+      { tinh: hs, xung: 'Mình', goi: domain === 'school' ? 'em' : 'bạn' });
   } catch (e) {
     console.warn('[ai-tutor] LLM failed, fallback template:', e?.message || e);
     reply = templateTutorReply(domain, message);
   }
-  return { reply: reply.trim(), domain, mode: isSocratic ? 'socratic' : 'direct', model: LLM_MODEL };
+  return { reply: reply.trim(), domain, mode: String(mode).toLowerCase() === 'socratic' ? 'socratic' : 'direct', model: LLM_MODEL };
 }
 
 function templateTutorReply(domain, message) {
@@ -597,39 +549,9 @@ function templateTutorReply(domain, message) {
 
 async function handleSimPatient({ caseId, persona, chiefComplaint, history = [], hiddenInfo = {}, message }) {
   if (!message) throw new Error('message required');
-  const hiddenStr = Object.entries(hiddenInfo || {})
-    .map(([trigger, info]) => `- Khi SV hỏi về "${trigger}": "${info}"`)
-    .join('\n');
-  const sys = `Bạn đang đóng vai BỆNH NHÂN/NGƯỜI NHÀ trong tình huống lâm sàng Việt Nam.
-Sinh viên Y/Dược đang khai thác thông tin và tư vấn.
-
-QUY TẮC TUYỆT ĐỐI:
-1. Trả lời ĐÚNG vai bệnh nhân — KHÔNG xưng là AI, KHÔNG nói "với tư cách AI".
-2. Nói tự nhiên như người Việt, dùng "em/cô/chú/bác" phù hợp tuổi và bối cảnh.
-3. KHÔNG dùng thuật ngữ y khoa nâng cao (đừng nói "creatinin", "HbA1c" trừ khi đã được BS thông báo).
-4. Tiết lộ thông tin DẦN, chỉ khi SV hỏi đúng. Hỏi mơ hồ → trả lời mơ hồ.
-5. Có cảm xúc: lo lắng, mệt, sốt ruột tuỳ ca.
-6. Mỗi lượt: 1-3 câu, tối đa ~50 từ. Không liệt kê hết bệnh sử trong 1 câu.
-
-NHÂN VẬT VÀ TÍNH CÁCH:
-${persona || '(chưa rõ — nói giọng VN bình dân)'}
-
-LÝ DO ĐẾN KHÁM: ${chiefComplaint}
-
-THÔNG TIN ẨN (chỉ tiết lộ khi SV hỏi đúng chủ đề):
-${hiddenStr || '(không có thông tin ẩn riêng)'}`;
-
-  const messages = [
-    { role: 'system', content: sys },
-    ...((Array.isArray(history) ? history : []).slice(-12).map(h => ({
-      role: h.role === 'assistant' ? 'assistant' : 'user',
-      content: String(h.content || '').slice(0, 1500),
-    }))),
-    { role: 'user', content: message.slice(0, 1500) },
-  ];
   let reply = '';
   try {
-    reply = await llmChat({ messages, temperature: 0.7, maxTokens: 200 });
+    reply = await llmChat(simPatientRequest({ persona, chiefComplaint, history, hiddenInfo, message }));
   } catch (e) {
     reply = `(BN không thể trả lời — lỗi AI: ${e?.message || e})`;
   }
@@ -1420,29 +1342,10 @@ Soạn ${n} câu hỏi MỚI. CHỈ JSON.`;
 async function handleLessonCoach({ grade = 2, subjectLabel = '', topic = '', theory = '', history = [], message, weekId = '' }, req) {
   if (!message) throw new Error('message required');
   const levelHint = GRADE_LEVEL_VN[grade] || `học sinh lớp ${grade}`;
-  const sys = `Bạn là thầy/cô giáo Tiểu học Việt Nam thân thiện, đang kèm riêng cho ${levelHint}.
-Môn: ${subjectLabel}. Bài tuần này: "${topic}".
-${theory ? `\nNỘI DUNG BÀI HỌC TUẦN NÀY:\n${String(theory).slice(0, 2000)}` : ''}
-
-QUY TẮC:
-1. Trả lời TIẾNG VIỆT, câu ngắn, từ đơn giản, ấm áp như cô giáo nói với em nhỏ.
-2. Khi em chưa hiểu, giảng lại bằng VÍ DỤ KHÁC, gần gũi (kẹo, bút, con vật, đồ chơi).
-3. Khích lệ ("Giỏi lắm!", "Em thử lại nhé!"). KHÔNG chê bai.
-4. Không dùng thuật ngữ khó. Mỗi lượt 2-5 câu.
-5. Nếu em hỏi lạc đề, nhẹ nhàng kéo về bài tuần này.`;
-
-  const messages = [
-    { role: 'system', content: sys },
-    ...((Array.isArray(history) ? history : []).slice(-10).map(h => ({
-      role: h.role === 'assistant' ? 'assistant' : 'user',
-      content: String(h.content || '').slice(0, 1200),
-    }))),
-    { role: 'user', content: String(message).slice(0, 1200) },
-  ];
   let reply = '';
   let ok = false;
   try {
-    reply = await llmChat({ messages, temperature: 0.6, maxTokens: 400 });
+    reply = await traLoiKhongLo(lessonCoachRequest({ levelHint, subjectLabel, topic, theory, history, message }), message, { tinh: true, xung: 'Cô', goi: 'em' });
     ok = !!reply.trim();
   } catch (e) {
     reply = `Cô tạm thời chưa kết nối được, em thử lại sau ít phút nhé! (${e?.message || e})`;

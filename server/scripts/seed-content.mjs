@@ -55,6 +55,24 @@ const REGISTRY = [
   { collection: 'lop2-anh-memory',   file: 'lop2-anh-memory.js',   export: 'POOL' },
   { collection: 'lop2-ghep-van',     file: 'lop2-ghep-van.js',     export: 'ROUNDS' },
   { collection: 'space-sets',        file: 'space-sets.js',        export: 'SPACE_SETS_ITEMS' },
+  // Phòng mô phỏng trường Dược (22/12/2026): nội dung học của từng phòng + danh mục hub.
+  { collection: 'dissolution-products', file: 'pharm-dissolution.js', export: 'DISSOLUTION_PRODUCTS' },
+  { collection: 'pharm-tuong-ky-tiem', file: 'pharm-tuong-ky-tiem.js', export: 'IV_CONTENT' },
+  { collection: 'pharm-soi-don', file: 'pharm-soi-don.js', export: 'DRP_PRESCRIPTIONS' },
+  { collection: 'pharm-day-chuyen-lanh', file: 'pharm-day-chuyen-lanh.js', export: 'COLD_CHAIN_CONTENT' },
+  { collection: 'pharm-chinh-lieu-than', file: 'pharm-chinh-lieu-than.js', export: 'RENAL_DOSING' },
+  { collection: 'pharm-khang-sinh-pkpd', file: 'pharm-khang-sinh-pkpd.js', export: 'ANTIBIOTIC_PKPD' },
+  { collection: 'pharm-theo-doi-inr', file: 'pharm-theo-doi-inr.js', export: 'INR_CLINIC' },
+  { collection: 'pharm-sim-index', file: 'pharm-sim-index.js', export: 'PHARM_SIM_INDEX' },
+  { collection: 'pharm-can-phan-tich', file: 'pharm-can-phan-tich.js', export: 'PHARM_CAN_PHAN_TICH' },
+  { collection: 'pharm-qc-vien-nen', file: 'pharm-qc-vien-nen.js', export: 'PHARM_QC_VIEN_NEN' },
+  { collection: 'pharm-do-on-dinh', file: 'pharm-do-on-dinh.js', export: 'PHARM_DO_ON_DINH' },
+  { collection: 'pharm-kinh-hien-vi', file: 'pharm-kinh-hien-vi.js', export: 'MICROSCOPE_SLIDES' },
+  { collection: 'pharm-phan-tich-hoa', file: 'pharm-phan-tich-hoa.js', export: 'PHARM_PHAN_TICH_HOA' },
+  { collection: 'pharm-vuon-duoc-lieu', file: 'pharm-vuon-duoc-lieu.js', export: 'PHARM_VUON_DUOC_LIEU' },
+  { collection: 'thi-nghiem', file: 'thi-nghiem.js', export: 'THI_NGHIEM_ITEMS' },
+  { collection: 'pharm-doc-pho', file: 'pharm-doc-pho.js', export: 'SPECTRA' },
+  { collection: 'driving-sat-hach', file: 'driving-sat-hach.js', export: 'SAT_HACH' },
   { collection: 'driving-600',        file: 'driving-bank.js',        export: 'ITEMS' },
   { collection: 'exam-sets',          file: 'exam-sets.js',          export: 'EXAM_SETS' },
   // 2026-08-15: danh mục tra cứu biển báo GPLX (235 biển: cấm/hiệu lệnh/chỉ dẫn/phụ,
@@ -68,12 +86,13 @@ const REGISTRY = [
   // 2026-07-16: từ vựng trường Ngoại ngữ — trước kẹt trong inline script của
   // trang HTML cũ, trang Next scrape lại nên vỡ khi .html bị 308 → nay vào DB.
   { collection: 'vocab-en',           file: 'vocab-en.js',            export: 'VOCAB_EN_TOPICS', key: 'topic' },
-  // Chương trình đào tạo Cử nhân CNTT 4 năm (req #107) — trang /it-curriculum.html.
+  // Chương trình đào tạo Cử nhân CNTT 4 năm (req #107) — trang /it-curriculum.
   { collection: 'it-program',         file: 'it-program.js',          export: 'IT_PROGRAM',     key: 'key' },
-  // Đọc hiểu tiếng Anh chuyên ngành (req #82 SV Duc anh) — trang doc-hieu-tieng-anh.html.
+  // Đọc hiểu tiếng Anh chuyên ngành (req #82 SV Duc anh) — trang /doc-hieu-tieng-anh.
   { collection: 'reading-en',         file: 'reading-en.js',          export: 'READING_EN', key: 'id' },
   // Danh mục thuốc của Nhà thuốc thực hành (trang nạp qua /api/content/tu-thuoc-catalog/script.js).
   { collection: 'tu-thuoc-catalog',   file: 'tu-thuoc-catalog.js',    export: 'TU_THUOC_CATALOG', key: 'id' },
+  { collection: 'tu-thuoc-catalog-2', file: 'tu-thuoc-catalog-2.js',  export: 'TU_THUOC_CATALOG_2', key: 'id' },
 ];
 
 const { seedCollection, collectionCount, upsertItem } = DRY ? {} : await import('../contexts/content/index.js');
@@ -121,6 +140,12 @@ for (const r of REGISTRY) {
     : await seedCollection(r.collection, arr, keyFn);
   console.log(`[seed-content] ✓ ${r.collection}: ${n} item${FORCE ? ' (--force: ĐÈ cả bản admin)' : ''} (DB có ${await collectionCount(r.collection)})`);
   grand += n;
+  // Item từng sửa ở trang quản trị thì bản trong mã KHÔNG được ghi vào: phải báo ra, nếu không sẽ tưởng đã cập nhật.
+  if (!FORCE) {
+    const { db } = await import('../db.js');
+    const giu = await db.prepare(`SELECT item_key FROM content_datasets WHERE collection = ? AND source = 'admin'`).all(r.collection);
+    if (giu.length) console.log(`[seed-content] ⚠️ ${r.collection}: GIỮ bản sửa ở trang quản trị của ${giu.length} item (${giu.map((x) => x.item_key).join(', ')}); so nội dung rồi dùng --force nếu muốn thay.`);
+  }
 }
 console.log(`[seed-content] tổng ${grand} item.`);
 process.exit(0);

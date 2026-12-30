@@ -6,7 +6,7 @@
 //
 // Bảo mật: requireAdmin gate role='admin'. Admin KHÔNG tự đăng ký được (register chỉ
 // cho pupil/student/teacher) — phải promote qua env ADMIN_PROMOTE_USERNAME hoặc SQL.
-// Đây là foundation; UI ở public/admin.html.
+// Đây là foundation; UI ở web-next/app/admin.
 // ============================================================
 
 import { scryptSync, randomBytes } from 'node:crypto';
@@ -403,7 +403,7 @@ export function attachAdmin(r) {
       kind: 'reply',
       title: titleByStatus[status],
       body: `「${reqRow.title}」 — ${message}`,
-      url: `/space.html?domain=${encodeURIComponent(reqRow.domain || '')}#requests`,
+      url: `/space?domain=${encodeURIComponent(reqRow.domain || '')}#requests`,
     });
     res.json({ ok: true, status, notified: !!notif, notification_id: notif?.id || null });
   });

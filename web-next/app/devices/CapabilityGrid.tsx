@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 type CapItem = { key: string; ok: boolean; label: string; desc: string; warn?: boolean };
 
-// Cùng logic dò capability như trang gốc devices.html (client-side, đọc API trình duyệt).
+// Cùng logic dò capability như trang gốc /devices (client-side, đọc API trình duyệt).
 async function detect(): Promise<CapItem[]> {
   const caps: Record<string, boolean> = {};
   caps.touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;

@@ -1,4 +1,5 @@
 import { submitAttempt, getPlayerName } from '/js/api.js';
+import { hoiSo } from '/js/3d/hoi-so.js?v=1';
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
@@ -45,7 +46,19 @@ function newGame() {
 function layout() {
   const cx = W / 2;
   const cy = H / 2;
-  const isPortrait = H > W * 1.1;
+
+  // Màn cầm dọc: bản mỏng và bình ở hàng trên, lọ mẫu và dung môi ở hàng dưới, không chồng nhau
+  if (H > W * 1.1) {
+    const le = Math.max(16, (W - 350) / 2), tren = 172, day = H - 200;
+    const cao = Math.min(240, day - tren - 44);
+    return {
+      bottles: SAMPLES.map((s, i) => ({ ...s, x: le + 4 + i * 66, y: day, w: 50, h: 100 })),
+      plate: { x: le, y: tren, w: 132, h: Math.min(200, cao), isOver: state.plateInChamber },
+      capillary: { x: le + 148, y: tren, w: 12, h: 80 },
+      chamber: { x: W - le - 146, y: tren, w: 146, h: cao },
+      solvent: { x: W - le - 60, y: day, w: 50, h: 100 },
+    };
+  }
 
   // Three sample bottles on left
   const bottles = SAMPLES.map((s, i) => ({
@@ -146,7 +159,7 @@ function drawPlate(p) {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = '#ef4444';
-    ctx.font = '10px Inter';
+    ctx.font = '10px Inter, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('front', p.x + p.w + 4, frontY + 3);
   }
@@ -172,7 +185,7 @@ function drawPlate(p) {
   }
   // Label on origin line
   ctx.fillStyle = '#6b7280';
-  ctx.font = '10px Inter';
+  ctx.font = '10px Inter, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('origin', p.x + p.w + 4, lineY + 3);
 }
@@ -243,7 +256,7 @@ function drawChamber(c) {
   }
   // Label
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '11px Inter';
+  ctx.font = '11px Inter, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Bình triển khai', c.x + c.w / 2, c.y + c.h + 16);
 }
@@ -257,7 +270,7 @@ function drawCapillary(cap) {
     ctx.fillRect(cap.x + 2, cap.y + cap.h - 25, cap.w - 4, 22);
   }
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '10px Inter';
+  ctx.font = '10px Inter, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('mao quản', cap.x + cap.w / 2, cap.y + cap.h + 14);
 }
@@ -280,9 +293,9 @@ function draw() {
   // Origin instruction label
   if (state.step <= 2) {
     ctx.fillStyle = 'rgba(251,191,36,0.7)';
-    ctx.font = '13px Inter';
+    ctx.font = '13px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('↓ chấm mẫu lên đường gốc ↓', L.plate.x + L.plate.w / 2, L.plate.y + L.plate.h * 0.85 - 18);
+    ctx.fillText(L.plate.w < 140 ? '↓ chấm ở đây ↓' : '↓ chấm mẫu lên đường gốc ↓', L.plate.x + L.plate.w / 2, L.plate.y + L.plate.h * 0.85 - 18);
   }
 }
 
@@ -323,7 +336,7 @@ function onCanvasClick(e) {
         if (hitBox(x, y, b)) {
           state.capillary = b.id;
           toast(`🧪 Mao quản đã hút ${b.name}`);
-          setHint(`Click lên đường gốc của đĩa TLC để chấm mẫu ${b.id}`);
+          setHint(`Chạm lên đường gốc của đĩa TLC để chấm mẫu ${b.id}`);
           state.step = 2;
           break;
         }
@@ -332,7 +345,7 @@ function onCanvasClick(e) {
       // Click on plate origin line area
       const p = L.plate;
       const lineY = p.y + p.h * 0.85;
-      if (x >= p.x && x <= p.x + p.w && Math.abs(y - lineY) < 18) {
+      if (x >= p.x && x <= p.x + p.w && Math.abs(y - lineY) < 28) {
         const position = (x - (p.x + 20)) / (p.w - 40);
         if (position < 0 || position > 1) return;
         // Already has this sample?
@@ -346,13 +359,13 @@ function onCanvasClick(e) {
         state.capillary = null;
         if (state.plateSpots.length >= 3) {
           state.step = 3;
-          setHint('Click vào lọ dung môi 💧 để pha vào bình triển khai');
+          setHint('Chạm vào lọ dung môi 💧 để pha vào bình triển khai');
         } else {
           state.step = 1;
-          setHint('Click vào lọ tiếp theo (A/B/C) để hút mẫu');
+          setHint('Chạm vào lọ tiếp theo (A/B/C) để hút mẫu');
         }
       } else {
-        toast('⚠️ Click vào đường gốc trên đĩa TLC', 'err');
+        toast('⚠️ Chạm vào đường gốc trên đĩa TLC', 'err');
         state.stepErrors++;
       }
     }
@@ -362,7 +375,7 @@ function onCanvasClick(e) {
       state.score += 20;
       state.step = 4;
       toast('✓ Đã đổ dung môi vào bình', 'ok');
-      setHint('Click vào đĩa TLC để đặt vào bình triển khai');
+      setHint('Chạm vào đĩa TLC để đặt vào bình triển khai');
     }
   } else if (state.step === 4) {
     if (x >= L.plate.x && x <= L.plate.x + L.plate.w && y >= L.plate.y && y <= L.plate.y + L.plate.h) {
@@ -391,7 +404,7 @@ function tick() {
       state.step = 5; // ready to remove
       btnAction.disabled = false;
       btnAction.textContent = '⬆️ Lấy đĩa ra';
-      setHint('Click "Lấy đĩa ra" để chuyển sang đo Rf');
+      setHint('Chạm "Lấy đĩa ra" để chuyển sang đo Rf');
     }
   }
   // Update timer
@@ -414,7 +427,8 @@ btnAction.addEventListener('click', () => {
     state.step = 6;
     state.score += 20;
     btnAction.textContent = 'Hoàn thành đo Rf';
-    setHint('Click lên từng vệt (A/B/C) trên đĩa để đo Rf');
+    updateUI();
+    setHint('Chạm lên từng vệt (A/B/C) trên đĩa để đo Rf');
   } else if (state.step === 6) {
     finishGame();
   }
@@ -423,12 +437,12 @@ btnAction.addEventListener('click', () => {
 btnRestart.addEventListener('click', () => newGame());
 
 const TUTORIALS_2D = {
-  1: { n: 2, title: 'Chấm mẫu lên đường gốc', body: 'Click 1 lọ mẫu (A/B/C) để hút bằng mao quản. Mao quản sẽ đổi màu theo mẫu.', hint: '💡 Cần chấm đủ 3 mẫu để sang bước tiếp.' },
-  2: { n: 2, title: 'Chấm vào đĩa TLC', body: 'Mao quản đã có mẫu. Giờ click trực tiếp lên <b>đường gốc</b> (đường chấm chấm dưới đĩa) để chấm.', hint: '💡 Vệt chấm nên nhỏ ≤3mm.' },
-  3: { n: 3, title: 'Pha pha động', body: 'Click vào lọ dung môi (chai lớn 💧 bên phải) để pha vào bình triển khai.', hint: '💡 Bình kín giúp hơi dung môi bão hoà, Rf ổn định.' },
-  4: { n: 4, title: 'Triển khai sắc ký', body: 'Click vào đĩa TLC để đặt vào bình. Đường gốc phải CAO HƠN mặt dung môi.', hint: '💡 Dung môi kéo mẫu lên theo Rf khác nhau.' },
-  5: { n: 4, title: 'Đang triển khai...', body: 'Quan sát dung môi di chuyển + mẫu tách thành các vệt. Chờ ~5 giây.', hint: '⏳ Khi xong, click "Lấy đĩa ra".' },
-  6: { n: 6, title: 'Đo hệ số R<sub>f</sub>', body: 'Click trực tiếp lên từng vệt mẫu trên đĩa. Nhập R<sub>f</sub> = vị trí vệt / vị trí front.', hint: '💡 Đúng ±0.05 = +30. Sai ±0.10 = +15.' },
+  1: { n: 2, title: 'Chấm mẫu lên đường gốc', body: 'Chạm 1 lọ mẫu (A/B/C) để hút bằng mao quản. Mao quản sẽ đổi màu theo mẫu.', hint: '💡 Cần chấm đủ 3 mẫu để sang bước tiếp.' },
+  2: { n: 2, title: 'Chấm vào đĩa TLC', body: 'Mao quản đã có mẫu. Giờ chạm trực tiếp lên <b>đường gốc</b> (đường chấm chấm dưới đĩa) để chấm.', hint: '💡 Vệt chấm nên nhỏ ≤3mm.' },
+  3: { n: 3, title: 'Pha pha động', body: 'Chạm vào lọ dung môi (chai lớn 💧 bên phải) để pha vào bình triển khai.', hint: '💡 Bình kín giúp hơi dung môi bão hoà, Rf ổn định.' },
+  4: { n: 4, title: 'Triển khai sắc ký', body: 'Chạm vào đĩa TLC để đặt vào bình. Đường gốc phải CAO HƠN mặt dung môi.', hint: '💡 Dung môi kéo mẫu lên theo Rf khác nhau.' },
+  5: { n: 4, title: 'Đang triển khai...', body: 'Quan sát dung môi di chuyển + mẫu tách thành các vệt. Chờ ~5 giây.', hint: '⏳ Khi xong, bấm "Lấy đĩa ra".' },
+  6: { n: 6, title: 'Đo hệ số R<sub>f</sub>', body: 'Chạm trực tiếp lên từng vệt mẫu trên đĩa. Nhập R<sub>f</sub> = vị trí vệt / vị trí front.', hint: '💡 Đúng ±0.05 = +30. Sai ±0.10 = +15.' },
 };
 
 function setHint(text) {
@@ -461,10 +475,10 @@ function toast(text, kind = '') {
   setTimeout(() => el.remove(), 2000);
 }
 
-function promptRf(sample) {
-  const guess = prompt(`Đo Rf của mẫu ${sample.id} (vị trí vệt / vị trí front, từ 0 đến 1):`, '0.50');
+async function promptRf(sample) {
+  const guess = await hoiSo(`Rf của mẫu ${sample.id}`, { ghiChu: 'Quãng đường vệt chia cho quãng đường dung môi' });
   if (guess === null) return;
-  const v = parseFloat(guess);
+  const v = guess;
   if (isNaN(v) || v < 0 || v > 1) { toast('⚠️ Rf phải từ 0 đến 1', 'err'); return; }
   state.measurements[sample.id] = v;
   const err = Math.abs(v - sample.trueRf);
@@ -477,7 +491,7 @@ function promptRf(sample) {
   updateUI();
   // All measured?
   if (Object.keys(state.measurements).length >= 3) {
-    setHint('Đã đo cả 3 vệt — click nút "Hoàn thành đo Rf"');
+    setHint('Đã đo cả 3 vệt, bấm nút "Hoàn thành đo Rf"');
   }
 }
 

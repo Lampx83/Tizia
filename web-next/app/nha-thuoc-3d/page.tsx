@@ -883,18 +883,6 @@ const LEGACY_CSS = `
   .ins-return { background: var(--border-h); color: var(--text); }
   .ins-retail { background: linear-gradient(180deg, #f59e0b, #d97706); color: #fff; }
   .ins-confirm { background: linear-gradient(180deg, #10b981, #047857); color: #ecfdf5; }
-  /* Yêu cầu thầy #12: chọn số lượng đơn vị ra lẻ / cắt viên trong vỉ. */
-  .ins-qty { flex: 0 0 auto; padding: 10px 28px 0; display: flex; flex-direction: column; gap: 8px; }
-  .insq-modes { display: flex; gap: 8px; }
-  .insq-mode { flex: 1; padding: 7px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px;
-    border: 1px solid var(--border-h); background: rgba(255,255,255,0.04); color: var(--text); }
-  .insq-mode.insq-on { background: linear-gradient(180deg,#0ea5e9,#0284c7); color: #fff; border-color: #0284c7; }
-  .insq-row { display: flex; align-items: center; gap: 10px; }
-  .insq-lbl { font-size: 13px; font-weight: 600; color: var(--muted); }
-  .insq-minus, .insq-plus { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-h);
-    background: rgba(255,255,255,0.06); color: var(--text); font-size: 20px; font-weight: 700; cursor: pointer; }
-  .insq-val { min-width: 34px; text-align: center; font-size: 18px; font-weight: 800; color: #fde68a; }
-  .insq-unit { font-size: 12px; color: var(--muted); }
 
   /* ── P③: Nhãn thuốc mô phỏng theo TT 01/VBHN-BYT ────────────────────── */
   .tt-section { width: 100%; }
@@ -1211,7 +1199,7 @@ export default function NhaThuoc3DPage() {
     };
   }, []);
 
-  // Khung DOM tĩnh gốc (markup <body> của nha-thuoc-3d.html) — GIỮ NGUYÊN mọi
+  // Khung DOM tĩnh gốc (markup <body> của /nha-thuoc-3d) — GIỮ NGUYÊN mọi
   // id/class/hidden để simulation.js querySelector trúng. Mọi modal (POS, nhãn,
   // đơn thuốc, inspector 3D, phone, chat BS…) do engine tạo động rồi append vào
   // document.body — giữ NGUYÊN hành vi gốc.
@@ -1233,7 +1221,7 @@ export default function NhaThuoc3DPage() {
         <div id="drug-tooltip" className="drug-tooltip" hidden></div>
         {/* Search box */}
         <div id="drug-search" className="drug-search">
-          <input id="drug-search-input" type="search" placeholder="🔎 Tìm thuốc theo tên hoặc SKU…" autoComplete="off" />
+          <input id="drug-search-input" aria-label="Tìm thuốc" type="search" placeholder="🔎 Tìm thuốc theo tên hoặc SKU…" autoComplete="off" />
           <div id="drug-search-results" className="drug-search-results"></div>
         </div>
         <div id="pending-label" className="pending-label" hidden>🏷️ <span id="pending-label-text"></span><button id="pending-label-cancel" type="button" title="Huỷ nhãn đang chờ dán">✕ Huỷ dán</button></div>
@@ -1244,7 +1232,7 @@ export default function NhaThuoc3DPage() {
         </div>
         <div className="light-bar" id="light-bar">
           <span className="light-bar-label">💡</span>
-          <input id="exposure-slider" type="range" min="0.2" max="1.5" step="0.05" />
+          <input id="exposure-slider" aria-label="Độ sáng" type="range" min="0.2" max="1.5" step="0.05" />
           <span id="exposure-value" className="light-bar-label">—</span>
         </div>
       </div>
@@ -1268,7 +1256,7 @@ export default function NhaThuoc3DPage() {
         </div>
         <div className="chat" id="chat"></div>
         <div className="chat-input">
-          <textarea id="ta" placeholder="Nhập câu trả lời… (Enter để gửi)" rows={2}></textarea>
+          <textarea id="ta" aria-label="Câu trả lời" placeholder="Nhập câu trả lời… (Enter để gửi)" rows={2}></textarea>
           <button className="btn primary" id="send">Gửi</button>
         </div>
 

@@ -109,12 +109,12 @@ test('đăng nhập lại: không tạo trùng, người đã đủ hồ sơ và
   attachOAuth(r, { deps: { ...db, fetch: googleFetch({ sub: 'g-7', email: 'lan@gmail.com', email_verified: true, name: 'Lan' }) } });
   const { url, cookie } = await startFlow(r);
   const res = await callback(r, { cookie, state: url.searchParams.get('state') });
-  assert.equal(res.location, '/school.html?domain=primary');
+  assert.equal(res.location, '/school?domain=primary');
   assert.equal(db.users.size, 1); assert.equal(db.links.length, 1);
 });
 
 test('?return= nội bộ được giữ; return ra ngoài bị bỏ (chống open-redirect)', async () => {
-  for (const [ret, want] of [['/on-tap/lop-5', '/on-tap/lop-5'], ['https://evil.example/x', '/school.html?domain=primary'], ['//evil.example', '/school.html?domain=primary']]) {
+  for (const [ret, want] of [['/on-tap/lop-5', '/on-tap/lop-5'], ['https://evil.example/x', '/school?domain=primary'], ['//evil.example', '/school?domain=primary']]) {
     const db = makeDb(); db.users.set(7, { id: 7, username: 'lan', display_name: 'Lan', role: 'pupil', age: 9, grade: 4 });
     db.links.push({ user_id: 7, provider: 'google', subject: 'g-7' });
     const r = makeRouter();
@@ -129,8 +129,8 @@ test('CSRF: state sai / thiếu cookie / provider hết hạn đều bị chặn
   const db = makeDb(); const r = makeRouter();
   attachOAuth(r, { deps: { ...db, fetch: googleFetch({ sub: 'g-9', email_verified: true, name: 'X' }) } });
   const { cookie } = await startFlow(r);
-  assert.equal((await callback(r, { cookie, state: 'sai-state' })).code, 400);
-  assert.equal((await callback(r, { cookie: '', state: 'x' })).code, 400);
+  assert.equal((await callback(r, { cookie, state: 'sai-state' })).location, '/login?err=oauth_expired');
+  assert.equal((await callback(r, { cookie: '', state: 'x' })).location, '/login?err=oauth_expired');
   assert.equal(db.users.size, 0); assert.equal(db.sessions.length, 0);
 });
 

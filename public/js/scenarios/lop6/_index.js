@@ -33,7 +33,7 @@ export const SECONDARY_LOP6_SCENARIOS = {
   ...S6GDDP_SCENARIOS,
 };
 
-// Gắn lý thuyết tuần vào từng scenario (module.html hiện màn weekly-lesson).
+// Gắn lý thuyết tuần vào từng scenario (/module hiện màn weekly-lesson).
 for (const [id, sc] of Object.entries(SECONDARY_LOP6_SCENARIOS)) {
   if (LOP6_LESSONS[id]) sc.lesson = LOP6_LESSONS[id];
 }

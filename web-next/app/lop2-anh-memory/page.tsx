@@ -8,7 +8,7 @@ import Lop2AnhMemoryClient from './lop2-anh-memory-client';
 export const metadata: Metadata = pageMeta({
   title: '🎴 Memory Match — Tiếng Anh Lớp 2',
   description:
-    'Trò chơi lật thẻ ghép cặp tiếng Anh ↔ tiếng Việt cho học sinh lớp 2.',
+    'Trò chơi lật thẻ ghép cặp từ tiếng Anh với nghĩa tiếng Việt cho học sinh lớp 2: luyện trí nhớ và ôn từ vựng theo chủ đề quen thuộc.',
   path: '/lop2-anh-memory',
 });
 

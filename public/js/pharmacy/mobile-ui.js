@@ -1,4 +1,8 @@
-// Vỏ giao diện MOBILE cho nhà thuốc 3D — chỉ bật ở ≤820px.
+// Vỏ giao diện MOBILE cho nhà thuốc 3D — chỉ bật ở ≤820px và khi điện thoại xoay ngang.
+//
+// 29/12/2026 (thầy Lâm): bản riêng cho điện thoại. Trò chuyện là thao tác chính nên tin nhắn, ô nhập và hàng công cụ nằm
+// CỐ ĐỊNH ngay trên cảnh: cầm dọc thì ở nửa dưới (khách vẫn thấy ở nửa trên), xoay ngang thì ở cột phải.
+// Trước đó phải mở tấm trượt "Hội thoại", tấm này che kín khách và ô nhập nằm dưới, phải cuộn mới thấy.
 //
 // VÌ SAO CẦN: đo thực tế trên màn 375px (canvas còn 349×453) → mỗi hộp thuốc chỉ
 // rộng ~6.6px (nhỏ nhất 2px), trong khi vùng chạm tối thiểu là 44px. Chọn góc nhìn
@@ -8,14 +12,13 @@
 // người dùng chạm hộp nhỏ:
 //   • Ngăn kéo "Chọn thuốc" — tìm/duyệt danh sách (dòng 48px) → chạm 1 dòng là
 //     camera bay tới (focusDrug đưa hộp 6.6px → ~37px) + mở thẳng cửa sổ thuốc.
-//   • Panel hội thoại thu về bottom sheet mở bằng tab → canvas 3D chiếm gần hết màn.
 //
 // ĐỂ Ở JS (tự chèn <style>) chứ không nhét CSS vào trang, vì trang này được phục vụ
 // ở HAI nơi: Express public/nha-thuoc-3d.html và Next web-next/app/nha-thuoc-3d/
 // page.tsx (bản người dùng thật). Để ở đây thì sửa 1 lần chạy cả hai, khỏi lệch.
 
-const MQ = '(max-width: 820px)';
-const TABS_H = 56;
+const MQ = '(max-width: 820px), (max-height: 500px) and (max-width: 1000px)';
+const DOC = `@media (max-width: 820px) and (orientation: portrait)`, NGANG = '@media (max-height: 500px) and (max-width: 1000px) and (orientation: landscape)';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Bỏ dấu để gõ "amoxi" vẫn ra "Amoxicillin", "khang sinh" ra "kháng sinh".
@@ -27,38 +30,80 @@ function injectStyle() {
   st.id = 'mb-ui-style';
   st.textContent = `
   @media ${MQ} {
-    /* Canvas 3D chiếm gần hết màn: .side rời khỏi luồng grid (thành sheet) nên
-       grid chỉ còn 1 hàng = khung cảnh. Chiều cao .app do JS set (fitApp) vì
-       chiều cao header khác nhau giữa bản Express và bản Next. */
-    .app { grid-template-rows: 1fr !important; overflow: hidden !important; padding-bottom: 0 !important; }
+    /* Cảnh 3D chiếm trọn phần dưới thanh đầu trang; chiều cao .app do JS đặt (fitApp). */
+    .app { display: block !important; padding: 0 !important; overflow: hidden !important; }
+    .scene-wrap { height: 100%; border: 0 !important; border-radius: 0 !important; }
 
-    /* ── Thanh tab dưới ── */
-    .mb-tabs {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
-      height: ${TABS_H}px; display: flex; align-items: stretch;
-      background: rgba(15,23,42,0.97); border-top: 1px solid #334155;
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      backdrop-filter: blur(8px);
+    /* ── Khung trò chuyện + công cụ, luôn hiện (phần tử .side có sẵn, bày lại) ── */
+    .side.mb-dock {
+      position: fixed; z-index: 60; margin: 0; border: 0; border-radius: 0; gap: 7px;
+      display: flex; flex-direction: column; overflow: visible;
     }
-    .mb-tab {
-      flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 7px;
-      background: none; border: 0; color: #cbd5e1; font: inherit; font-size: 13px; font-weight: 600;
-      cursor: pointer; position: relative; min-height: 44px;
-    }
-    .mb-tab .mb-tab-ico { font-size: 17px; }
-    .mb-tab.is-on { color: #38bdf8; }
-    .mb-tab + .mb-tab { border-left: 1px solid #1e293b; }
-    /* Chấm báo khách hàng vừa nhắn khi đang đóng panel */
-    .mb-dot {
-      position: absolute; top: 8px; left: 50%; margin-left: 26px;
-      width: 9px; height: 9px; border-radius: 50%; background: #f43f5e;
-      box-shadow: 0 0 0 2px rgba(15,23,42,0.97);
-    }
+    .mb-dock > .side-toggle, .mb-dock > h3 { display: none !important; }
+    .mb-dock > .scenario-box, .mb-dock > .model-select-row { display: none; }
+    body.mb-them .mb-dock > .scenario-box { display: block; background: rgba(15,23,42,.94); }
+    body.mb-them .mb-dock > .model-select-row { display: flex; background: rgba(15,23,42,.94); padding: 8px 10px; border-radius: 10px; margin: 0; font-size: 13px; }
+    .mb-dock .model-select-row select { font-size: 16px; min-height: 40px; }
+    .mb-dock > .chat { order: 3; min-height: 0; background: none; border: 0; padding: 2px 0; overscroll-behavior: contain; }
+    .mb-dock .bubble { font-size: 15px; line-height: 1.42; box-shadow: 0 2px 8px rgba(0,0,0,.28); }
+    .mb-dock .bubble.npc { background: #fff; color: #0f172a; }
+    .mb-dock .bubble-model-tag { display: none; }
+    .mb-dock > .chat-input { order: 4; align-items: flex-end; gap: 8px; }
+    .mb-dock .chat-input textarea { font-size: 16px; min-height: 46px; max-height: 96px; height: 46px; padding: 11px 13px; border-radius: 14px; background: #fff; color: #0f172a; border: 0; }
+    .mb-dock .chat-input .btn { min-height: 46px; min-width: 62px; border-radius: 14px; font-size: 15px; }
+    .mb-dock > .quick-tools.tools-onerow { order: 5; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 7px; margin: 0; }
+    .mb-dock > .quick-tools::-webkit-scrollbar { display: none; }
+    .mb-dock .quick-tools.tools-onerow .btn { flex: none; min-height: 44px; padding: 0 12px; font-size: 13.5px; border-radius: 12px; background: rgba(30,41,59,.96); white-space: nowrap; }
+    .mb-dock .quick-tools .mb-chon { background: #0d9488 !important; border-color: #0d9488; color: #fff; }
+    .mb-dock .quick-tools .rx-line { flex: none; min-height: 44px; padding: 0 12px; border-radius: 12px; background: rgba(30,41,59,.96); font-size: 13.5px !important; white-space: nowrap; }
+    .mb-dock .rx-line input { width: 20px; height: 20px; }
+    .mb-thu { order: 2; align-self: center; min-width: 64px; height: 32px; border: 0; border-radius: 999px; background: rgba(15,23,42,.72); color: #e2e8f0; font: 700 13px/1 inherit; font-family: inherit; padding: 0 14px; cursor: pointer; }
+    .mb-thu[hidden] { display: none; }
+    body.mb-gon .mb-dock > .chat { display: none; }
+    .mb-dock > #score-panel { order: 1; max-height: 60vh; overflow: auto; background: rgba(15,23,42,.97); border-radius: 12px; padding: 12px; }
+    #finish { position: fixed; right: 8px; top: calc(var(--mb-top, 0px) + 8px); z-index: 61; min-height: 44px; border-radius: 12px; padding: 0 12px; font-size: 13.5px; box-shadow: 0 3px 12px rgba(0,0,0,.3); }
 
+    /* thanh nổi trên cảnh: góc nhìn ở góc trái trên; độ sáng và đổi khách nằm trong nút ⋯ */
+    .cam-bar { left: 8px !important; right: auto !important; top: 8px !important; bottom: auto !important; padding: 0 !important; background: none !important; border: 0 !important; backdrop-filter: none !important; flex-direction: column; align-items: flex-start !important; }
+    .cam-bar .cam-bar-label { display: none; }
+    .cam-bar .cam-select { width: 128px; max-width: 128px; min-height: 44px; font-size: 16px; border-radius: 12px; background: rgba(15,23,42,.86); }
+    .cam-bar .avatar-btn, .light-bar { display: none !important; }
+    body.mb-them .cam-bar .avatar-btn { display: block !important; min-height: 44px; }
+    body.mb-them .light-bar { display: flex !important; top: 60px !important; right: 8px; min-height: 44px; }
+    body.mb-them .light-bar input[type=range] { width: 110px; height: 32px; }
+    .pending-label { top: 60px !important; }
+  }
+  ${DOC} {
+    .side.mb-dock { left: 0; right: 0; top: auto; bottom: var(--mb-kb, 0px); padding: 34px 10px calc(9px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(10,16,30,0), rgba(10,16,30,.62) 38%, rgba(10,16,30,.9)); pointer-events: none; }
+    .side.mb-dock > * { pointer-events: auto; }
+    .mb-dock > .chat { flex: none; max-height: 27vh; max-height: 27dvh; }
+    /* đang gõ: bàn phím chiếm nửa màn, nhường chỗ cho khách */
+    body.mb-go .mb-dock > .chat { max-height: 17vh; max-height: 17dvh; }
+    body.mb-go .mb-dock > .quick-tools, body.mb-go .mb-thu, body.mb-go #finish, body.mb-go .cam-bar { display: none !important; }
+    body.mb-go .side.mb-dock { padding-bottom: 8px; }
+  }
+  ${NGANG} {
+    /* xoay ngang: cảnh bên trái, trò chuyện là cột bên phải; ẩn thanh đầu trang cho đủ chỗ */
+    body:has(.mb-dock) header { display: none !important; }
+    .scene-wrap { width: 57vw; }
+    .side.mb-dock { right: 0; top: 0; bottom: 0; width: 43vw; padding: 8px calc(10px + env(safe-area-inset-right, 0px)) 8px 10px; background: #111827; }
+    .mb-dock > .chat { flex: 1 1 auto; max-height: none; }
+    .mb-dock .bubble { font-size: 14px; }
+    .mb-thu { display: none; }
+    #finish { right: calc(43vw + 8px); }
+    .inspector-modal { width: 96vw; height: 94vh; grid-template-columns: 1fr 1.15fr; grid-template-rows: 1fr; }
+    .ins-scroll { padding: 10px 14px 6px; gap: 6px; }
+    .ins-actions { padding: 8px 10px; gap: 6px; }
+    .mb-sheet { width: 57vw; right: auto !important; height: 92vh !important; max-height: 92vh !important; }
+  }
+  @media ${MQ} {
+    .mb-nen { position: fixed; inset: 0; z-index: 185; background: rgba(2,6,23,.42); }
+    .mb-nen[hidden] { display: none; }
     /* ── Bottom sheet dùng chung (ngăn kéo thuốc + panel hội thoại) ── */
     .mb-sheet {
       position: fixed !important; left: 0 !important; right: 0 !important;
-      bottom: ${TABS_H}px !important; top: auto !important;
+      bottom: 0 !important; top: auto !important; padding-bottom: env(safe-area-inset-bottom, 0px);
       height: 74vh !important; max-height: 74vh; z-index: 190;
       margin: 0 !important; border-radius: 16px 16px 0 0 !important;
       border: 1px solid #334155 !important; border-bottom: 0 !important;
@@ -67,8 +112,6 @@ function injectStyle() {
       overflow: hidden !important; display: flex !important; flex-direction: column !important;
     }
     .mb-sheet.is-open { transform: translateY(0); }
-    /* Panel hội thoại gốc (.side) vốn tự cuộn — giữ, chỉ chừa chỗ cho tay nắm */
-    .mb-sheet-side { padding-top: 20px !important; overflow-y: auto !important; }
     /* Tay nắm kéo */
     .mb-sheet::before {
       content: ''; position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
@@ -76,7 +119,8 @@ function injectStyle() {
     }
 
     /* ── Ngăn kéo chọn thuốc ── */
-    .mb-drug-head { flex: 0 0 auto; padding: 18px 14px 10px; border-bottom: 1px solid #1e293b; }
+    .mb-drug-head { flex: 0 0 auto; padding: 18px 14px 10px; border-bottom: 1px solid #1e293b; display: grid; grid-template-columns: 1fr 46px; gap: 0 8px; }
+    .mb-drug-head .mb-near-close { height: 46px; width: 46px; }
     .mb-drug-search {
       width: 100%; padding: 11px 12px; font-size: 16px; /* ≥16px: iOS không auto-zoom */
       background: rgba(255,255,255,0.06); color: #f1f5f9;
@@ -120,7 +164,7 @@ function injectStyle() {
     }
     .mb-near-head small { font-weight: 400; color: #94a3b8; font-size: 11.5px; }
     .mb-near-close {
-      margin-left: auto; flex: 0 0 auto; width: 34px; height: 34px; border-radius: 8px;
+      margin-left: auto; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 8px;
       background: rgba(255,255,255,0.06); border: 1px solid #334155; color: #cbd5e1;
       font-size: 14px; cursor: pointer; font-family: inherit;
     }
@@ -128,7 +172,7 @@ function injectStyle() {
 
     /* ── Chế độ NHÌN QUANH (magic window) ── */
     .mb-vr-btn {
-      position: fixed; top: 10px; left: 10px; z-index: 160;
+      position: fixed; top: calc(var(--mb-top, 0px) + 60px); left: 8px; z-index: 59;
       display: flex; align-items: center; gap: 6px;
       padding: 9px 13px; min-height: 40px; border-radius: 999px;
       background: rgba(139,92,246,0.92); color: #faf5ff; border: 1px solid #8b5cf6;
@@ -136,7 +180,7 @@ function injectStyle() {
       box-shadow: 0 4px 14px rgba(0,0,0,0.35);
     }
     .mb-vr {
-      position: fixed; left: 0; right: 0; top: 0; bottom: ${TABS_H}px; z-index: 170;
+      position: fixed; inset: 0; z-index: 170;
       /* trong suốt để thấy cảnh 3D; chỉ bắt chạm để chọn thuốc đang ngắm */
     }
     .mb-vr-reticle {
@@ -163,24 +207,24 @@ function injectStyle() {
     }
     .mb-vr-hint.is-warn { color: #fbbf24; }
 
-    /* Thanh điều khiển nổi phải nhường chỗ cho tab bar */
-    .cam-bar { bottom: ${TABS_H + 8}px !important; }
     /* Ô tìm nổi trên canvas thành thừa (đã có ngăn kéo tìm tốt hơn) */
     .drug-search { display: none !important; }
-    .light-bar { top: 8px !important; }
   }`;
   document.head.appendChild(st);
 }
 
-// Chiều cao .app = phần màn còn lại dưới header, trừ tab bar. Tính bằng JS vì
-// header bản Express (78px) và bản Next (--pharm-header-h) khác nhau.
+// Chiều cao cảnh = phần màn còn thấy được dưới thanh đầu trang (trừ bàn phím đang mở, để khách không bị che).
+// Trang đặt sẵn height:… !important nên ở đây cũng phải ghi !important.
 function fitApp() {
   const app = document.querySelector('.app');
   if (!app || !window.matchMedia(MQ).matches) return;
-  const top = app.getBoundingClientRect().top;
-  const h = Math.max(280, window.innerHeight - top - TABS_H - 4);
-  app.style.height = h + 'px';
-  window.dispatchEvent(new Event('resize'));   // renderer three.js đọc lại kích thước
+  const vv = window.visualViewport, root = document.documentElement;
+  const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+  const top = Math.max(0, Math.round(app.getBoundingClientRect().top + window.scrollY));
+  const h = Math.max(220, window.innerHeight - top - (kb > 120 ? kb : 0));
+  const dat = (el, k, v, q) => { if (el.style.getPropertyValue(k) !== v) { el.style.setProperty(k, v, q); return true; } return false; };
+  dat(root, '--mb-top', top + 'px'); dat(root, '--mb-kb', (kb > 120 ? kb : 0) + 'px');
+  if (dat(app, 'height', h + 'px', 'important')) window.dispatchEvent(new Event('resize'));   // renderer three.js đọc lại kích thước
 }
 
 // Dòng thuốc dùng chung cho ngăn kéo "Chọn thuốc" và bảng "quanh chỗ chạm".
@@ -204,6 +248,7 @@ function buildDrugSheet(sim, onPick) {
   sheet.innerHTML = `
     <div class="mb-drug-head">
       <input class="mb-drug-search" type="search" placeholder="🔎 Tìm tên thuốc, hoạt chất, SKU…" autocomplete="off"/>
+      <button class="mb-near-close" type="button" aria-label="Đóng">✕</button>
       <div class="mb-drug-count"></div>
     </div>
     <div class="mb-drug-list"></div>`;
@@ -249,22 +294,12 @@ export function initMobileUI({ sim, openDrug }) {
   if (!app) return null;
 
   injectStyle();
-  // .side đang HIỆN (transform:none) → gắn .mb-sheet mà để transition chạy thì nó
-  // "kẹt" giữa chừng ở translateY(0). Tắt transition 1 nhịp để áp thẳng trạng thái
-  // ẩn (translateY 112%), rồi bật lại cho các lần mở/đóng sau mượt.
-  if (side) {
-    side.style.transition = 'none';
-    side.classList.add('mb-sheet', 'mb-sheet-side');
-    side.getBoundingClientRect();                 // ép reflow
-    requestAnimationFrame(() => { side.style.transition = ''; });
-  }
-
-  const tabs = document.createElement('nav');
-  tabs.className = 'mb-tabs';
-  tabs.innerHTML = `
-    <button class="mb-tab" data-sheet="drug" type="button"><span class="mb-tab-ico">📋</span>Chọn thuốc</button>
-    <button class="mb-tab" data-sheet="side" type="button"><span class="mb-tab-ico">💬</span>Hội thoại<i class="mb-dot" hidden></i></button>`;
-  document.body.appendChild(tabs);
+  const nen = document.createElement('div');
+  nen.className = 'mb-nen'; nen.hidden = true;
+  document.body.appendChild(nen);
+  nen.addEventListener('click', () => close());
+  const chat = document.getElementById('chat');
+  if (side) dungDock(side, chat);
 
   // Chạm 1 dòng ở bất kỳ bảng nào → đóng bảng, bay camera tới, mở cửa sổ thuốc.
   const pick = (id) => {
@@ -277,6 +312,7 @@ export function initMobileUI({ sim, openDrug }) {
 
   const drugSheet = buildDrugSheet(sim, pick);
   document.body.appendChild(drugSheet);
+  drugSheet.querySelector('.mb-near-close').addEventListener('click', () => close());
 
   // Bảng "thuốc quanh chỗ bạn chạm" — chạm đại lên kệ, không phải chạm trúng hộp 6px.
   const nearSheet = document.createElement('div');
@@ -294,38 +330,46 @@ export function initMobileUI({ sim, openDrug }) {
     if (row) pick(row.dataset.id);
   });
 
-  const sheets = { drug: drugSheet, side, near: nearSheet };
+  const sheets = { drug: drugSheet, near: nearSheet };
   let open = null;
   function close() {
     if (!open) return;
-    sheets[open]?.classList.remove('is-open');
-    tabs.querySelectorAll('.mb-tab').forEach(b => b.classList.remove('is-on'));
-    open = null;
+    sheets[open].classList.remove('is-open');
+    if (drugSheet.contains(document.activeElement)) document.activeElement.blur();
+    nen.hidden = true; open = null;
   }
   function show(key) {
     if (open === key) { close(); return; }
     close();
-    const el = sheets[key];
-    if (!el) return;
-    el.classList.add('is-open');
-    tabs.querySelector(`.mb-tab[data-sheet="${key}"]`)?.classList.add('is-on');
-    open = key;
-    if (key === 'side') dot.hidden = true;             // đã xem → tắt báo
+    if (!sheets[key]) return;
+    sheets[key].classList.add('is-open');
+    nen.hidden = false; open = key;
   }
-  tabs.addEventListener('click', (e) => {
-    const b = e.target.closest('.mb-tab');
-    if (b) show(b.dataset.sheet);
-  });
 
-  // Chấm báo: khách hàng nhắn khi panel đang đóng thì phải biết (panel không còn
-  // nhìn thấy thường trực nữa).
-  const dot = tabs.querySelector('.mb-dot');
-  const chat = document.getElementById('chat');
-  if (chat) {
-    new MutationObserver((muts) => {
-      const added = muts.some(m => [...m.addedNodes].some(n => n.classList?.contains('npc')));
-      if (added && open !== 'side') dot.hidden = false;
-    }).observe(chat, { childList: true });
+  // Khung trò chuyện luôn hiện: thêm nút "Chọn thuốc", nút ⋯ (tình huống, mô hình, độ sáng, đổi khách) và nút thu gọn tin nhắn.
+  function dungDock(dock, chatEl) {
+    dock.classList.add('mb-dock');
+    const b = document.body, ta = dock.querySelector('#ta'), hang = dock.querySelector('.quick-tools');
+    const nut = (cls, chu, bam) => { const x = document.createElement('button'); x.type = 'button'; x.className = cls; x.textContent = chu; x.addEventListener('click', bam); return x; };
+    if (hang) {
+      hang.prepend(nut('btn mb-chon', '💊 Chọn thuốc', () => show('drug')));
+      const them = nut('btn', '⋯ Thêm', () => { them.setAttribute('aria-expanded', b.classList.toggle('mb-them')); });
+      them.setAttribute('aria-expanded', 'false'); hang.append(them);
+    }
+    const fin = document.getElementById('finish'); if (fin && /Kết thúc/.test(fin.textContent)) fin.setAttribute('aria-label', 'Kết thúc và chấm điểm');
+    if (!chatEl) return;
+    const thu = nut('mb-thu', '▾ Ẩn tin nhắn', () => dat(!b.classList.contains('mb-gon')));
+    const dat = (gon) => { b.classList.toggle('mb-gon', gon); thu.textContent = gon ? '▴ Hiện tin nhắn' : '▾ Ẩn tin nhắn'; if (!gon) chatEl.scrollTop = chatEl.scrollHeight; };
+    thu.hidden = true; dock.insertBefore(thu, chatEl);
+    if (ta) { ta.rows = 1; ta.placeholder = 'Chào hỏi khách để bắt đầu…'; }
+    new MutationObserver((ds) => {
+      if (thu.hidden && chatEl.childElementCount) { thu.hidden = false; if (ta) ta.placeholder = 'Nhập câu trả lời…'; }
+      if (b.classList.contains('mb-gon') && ds.some((m) => [...m.addedNodes].some((n) => n.classList?.contains('npc')))) dat(false);   // khách vừa nói thì hiện lại
+    }).observe(chatEl, { childList: true });
+    if (ta) {
+      const go = (dang) => { b.classList.toggle('mb-go', dang); setTimeout(fitApp, 60); setTimeout(() => { fitApp(); chatEl.scrollTop = chatEl.scrollHeight; }, 350); };
+      if (window.matchMedia('(pointer: coarse)').matches) { ta.addEventListener('focus', () => go(true)); ta.addEventListener('blur', () => go(false)); }
+    }
   }
 
   // scene.js gọi khi ngón tay chạm vào vùng kệ: đưa danh sách ứng viên quanh đó
@@ -404,5 +448,7 @@ export function initMobileUI({ sim, openDrug }) {
   fitApp();
   window.addEventListener('resize', fitApp);
   window.addEventListener('orientationchange', () => setTimeout(fitApp, 250));
+  // Safari đẩy cả trang lên khi bàn phím mở: kéo trang về đầu, khung trò chuyện tự nằm trên bàn phím (--mb-kb).
+  window.visualViewport?.addEventListener('resize', () => { fitApp(); if (window.scrollY) window.scrollTo(0, 0); });
   return { show, close, showNear };
 }

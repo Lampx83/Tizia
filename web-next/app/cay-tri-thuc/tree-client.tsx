@@ -60,7 +60,7 @@ type SvgNode =
 type TipState = { x: number; y: number; subject: string; fid: string; stars: number; score: number; runs: number } | null;
 
 function moduleHref(fid: string): string {
-  // module.html đọc param tên `module=` (không phải `id=`); thêm domain= để load
+  // /module đọc param tên `module=` (không phải `id=`); thêm domain= để load
   // đúng catalog (N* = preschool, P* = primary, S* = secondary, H* = highschool).
   const dom = fid.startsWith('N') ? 'preschool'
     : fid.startsWith('P') ? 'primary'

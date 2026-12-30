@@ -26,11 +26,11 @@ function viewEnroll() {
     h('p', { class: 'muted' }, 'Nhập thông tin để bắt đầu. Mã sinh viên dùng để lưu tiến trình và phục vụ nghiên cứu.'),
   );
   const f = h('div', { class: 'form' });
-  const code = h('input', { placeholder: 'Mã sinh viên *', autocomplete: 'off' });
-  const name = h('input', { placeholder: 'Họ và tên', autocomplete: 'off' });
-  const klass = h('input', { placeholder: 'Lớp (VD: 14A, 15A)', autocomplete: 'off' });
-  const year = h('select', {}, h('option', { value: '' }, '— Năm học —'), h('option', { value: '2' }, 'Năm 2 (Dược lý)'), h('option', { value: '3' }, 'Năm 3 (KNTH tại CSBL thuốc)'));
-  const grp = h('select', {}, h('option', { value: '' }, '— Nhóm nghiên cứu (nếu có) —'), h('option', { value: 'exp' }, 'Nhóm thực nghiệm'), h('option', { value: 'ctrl' }, 'Nhóm đối chứng'));
+  const code = h('input', { 'aria-label': 'Mã sinh viên', placeholder: 'Mã sinh viên *', autocomplete: 'off' });
+  const name = h('input', { 'aria-label': 'Họ và tên', placeholder: 'Họ và tên', autocomplete: 'off' });
+  const klass = h('input', { 'aria-label': 'Lớp', placeholder: 'Lớp (VD: 14A, 15A)', autocomplete: 'off' });
+  const year = h('select', { 'aria-label': 'Năm học' }, h('option', { value: '' }, '— Năm học —'), h('option', { value: '2' }, 'Năm 2 (Dược lý)'), h('option', { value: '3' }, 'Năm 3 (KNTH tại CSBL thuốc)'));
+  const grp = h('select', { 'aria-label': 'Nhóm nghiên cứu' }, h('option', { value: '' }, '— Nhóm nghiên cứu (nếu có) —'), h('option', { value: 'exp' }, 'Nhóm thực nghiệm'), h('option', { value: 'ctrl' }, 'Nhóm đối chứng'));
   const err = h('div', { class: 'err' });
   const btn = h('button', { class: 'btn primary', onclick: async () => {
     if (!code.value.trim()) { err.textContent = 'Vui lòng nhập mã sinh viên.'; return; }
@@ -63,7 +63,7 @@ function viewHub() {
 
   // Tham quan nhà thuốc 2D
   wrap.append(h('div', { class: 'section-title' }, '🏥 Nhà thuốc thực hành An Tâm Pharma'));
-  wrap.append(tile('🏥', 'Tham quan nhà thuốc 2D', 'Mặt tiền + nội thất trực quan — bấm vào các tủ (Rx / OTC / sản phẩm khác) để xem danh mục thuốc.', () => location.href = '/nha-thuoc-2d.html'));
+  wrap.append(tile('🏥', 'Tham quan nhà thuốc 2D', 'Mặt tiền + nội thất trực quan — bấm vào các tủ (Rx / OTC / sản phẩm khác) để xem danh mục thuốc.', () => location.href = '/nha-thuoc-2d'));
 
   // Đo trước / sau
   wrap.append(h('div', { class: 'section-title' }, '📝 Bài kiểm tra kiến thức'));
@@ -97,8 +97,8 @@ function viewHub() {
   // Trò chơi + thang đo
   wrap.append(h('div', { class: 'section-title' }, '🎮 Học kiến thức qua trò chơi'));
   wrap.append(h('div', { class: 'grid two' },
-    tile('💊', 'Pharma Crush', 'Game ghép 3 theo nhóm dược lý — có cấp độ, combo, mẹo dược sĩ.', () => location.href = '/pharma-crush.html'),
-    tile('🗂️', 'Pharma Sort', 'Kéo từng thuốc vào đúng cột nhóm dược lý — luyện phân loại.', () => location.href = '/pharma-sort.html'),
+    tile('💊', 'Pharma Crush', 'Game ghép 3 theo nhóm dược lý — có cấp độ, combo, mẹo dược sĩ.', () => location.href = '/pharma-crush'),
+    tile('🗂️', 'Pharma Sort', 'Kéo từng thuốc vào đúng cột nhóm dược lý — luyện phân loại.', () => location.href = '/pharma-sort'),
     tile('🃏', 'Ghép thuốc – nhóm dược lý', 'Ôn phân loại thuốc theo tác dụng.', viewGame),
     tile('📊', 'Phiếu cuối buổi', 'Động lực, tải nhận thức, tính khả dụng.', viewSurveyMenu),
   ));

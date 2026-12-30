@@ -54,18 +54,18 @@ export const MODULES = [
   { category: 'curriculum', id: 'I4.5', title: 'Khoá luận CNTT',                yearLevel: 4, subject: 'khoa-luan-it',    scenarioIds: ['I4.5-thesis-quiz'], knowledgeQuiz: 'I4.5-thesis-quiz', minStarsToUnlock: 24, prerequisites: ['I3.1', 'I3.4'], hasCertificate: true },
 
   // ──────────── PRACTICE / SKILL ────────────
-  { category: 'practice', id: 'IP01', title: 'Startup Lab — Khởi nghiệp số',    subject: 'startup-lab',  scenarioIds: [], directHref: '/it-code-lab.html?contest=325049',  minStarsToUnlock: 18, icon: '🚀' },
-  { category: 'practice', id: 'IP02', title: 'Hackathon 48h',                   subject: 'hackathon',    scenarioIds: [], directHref: '/it-code-lab.html?contest=511768',  minStarsToUnlock: 12, icon: '⚡' },
-  { category: 'practice', id: 'IP03', title: 'CTF Lab — Capture The Flag',     subject: 'ctf-lab',       scenarioIds: [], directHref: '/it-ctf-web.html',                  minStarsToUnlock: 18, icon: '🚩' },
-  { category: 'practice', id: 'IP04', title: 'Open Source Contribution Lab',  subject: 'open-source',   scenarioIds: [], directHref: '/it-code-lab.html?contest=325049',  minStarsToUnlock: 12, icon: '🐙' },
+  { category: 'practice', id: 'IP01', title: 'Startup Lab — Khởi nghiệp số',    subject: 'startup-lab',  scenarioIds: [], directHref: '/it-code-lab?contest=325049',  minStarsToUnlock: 18, icon: '🚀' },
+  { category: 'practice', id: 'IP02', title: 'Hackathon 48h',                   subject: 'hackathon',    scenarioIds: [], directHref: '/it-code-lab?contest=511768',  minStarsToUnlock: 12, icon: '⚡' },
+  { category: 'practice', id: 'IP03', title: 'CTF Lab — Capture The Flag',     subject: 'ctf-lab',       scenarioIds: [], directHref: '/it-ctf-web',                  minStarsToUnlock: 18, icon: '🚩' },
+  { category: 'practice', id: 'IP04', title: 'Open Source Contribution Lab',  subject: 'open-source',   scenarioIds: [], directHref: '/it-code-lab?contest=325049',  minStarsToUnlock: 12, icon: '🐙' },
 
   // ──────────── CAREER ────────────
-  { category: 'career', id: 'IC01', title: 'Software Engineer',    subject: 'career', scenarioIds: ['IC01-career-quiz'], knowledgeQuiz: 'IC01-career-quiz', directHref: '/it-code-lab.html?contest=255760', minStarsToUnlock: 18, icon: '👨‍💻' },
-  { category: 'career', id: 'IC02', title: 'Data Scientist',       subject: 'career', scenarioIds: ['IC02-career-quiz'], knowledgeQuiz: 'IC02-career-quiz', directHref: '/it-sql-playground.html',          minStarsToUnlock: 18, icon: '📊' },
-  { category: 'career', id: 'IC03', title: 'DevOps Engineer',      subject: 'career', scenarioIds: ['IC03-career-quiz'], knowledgeQuiz: 'IC03-career-quiz', directHref: '/it-code-lab.html?contest=325049', minStarsToUnlock: 18, icon: '☁️' },
-  { category: 'career', id: 'IC04', title: 'Security Engineer',    subject: 'career', scenarioIds: ['IC04-career-quiz'], knowledgeQuiz: 'IC04-career-quiz', directHref: '/it-cipher-ctf.html',       minStarsToUnlock: 24, icon: '🔒' },
-  { category: 'career', id: 'IC05', title: 'Mobile Developer',     subject: 'career', scenarioIds: ['IC05-career-quiz'], knowledgeQuiz: 'IC05-career-quiz', directHref: '/it-web-playground.html',   minStarsToUnlock: 18, icon: '📱' },
-  { category: 'career', id: 'IC06', title: 'AI / ML Engineer',     subject: 'career', scenarioIds: ['IC06-career-quiz'], knowledgeQuiz: 'IC06-career-quiz', directHref: '/it-algo-viz.html',         minStarsToUnlock: 24, icon: '🤖' },
+  { category: 'career', id: 'IC01', title: 'Software Engineer',    subject: 'career', scenarioIds: ['IC01-career-quiz'], knowledgeQuiz: 'IC01-career-quiz', directHref: '/it-code-lab?contest=255760', minStarsToUnlock: 18, icon: '👨‍💻' },
+  { category: 'career', id: 'IC02', title: 'Data Scientist',       subject: 'career', scenarioIds: ['IC02-career-quiz'], knowledgeQuiz: 'IC02-career-quiz', directHref: '/it-sql-playground',          minStarsToUnlock: 18, icon: '📊' },
+  { category: 'career', id: 'IC03', title: 'DevOps Engineer',      subject: 'career', scenarioIds: ['IC03-career-quiz'], knowledgeQuiz: 'IC03-career-quiz', directHref: '/it-code-lab?contest=325049', minStarsToUnlock: 18, icon: '☁️' },
+  { category: 'career', id: 'IC04', title: 'Security Engineer',    subject: 'career', scenarioIds: ['IC04-career-quiz'], knowledgeQuiz: 'IC04-career-quiz', directHref: '/it-cipher-ctf',       minStarsToUnlock: 24, icon: '🔒' },
+  { category: 'career', id: 'IC05', title: 'Mobile Developer',     subject: 'career', scenarioIds: ['IC05-career-quiz'], knowledgeQuiz: 'IC05-career-quiz', directHref: '/it-web-playground',   minStarsToUnlock: 18, icon: '📱' },
+  { category: 'career', id: 'IC06', title: 'AI / ML Engineer',     subject: 'career', scenarioIds: ['IC06-career-quiz'], knowledgeQuiz: 'IC06-career-quiz', directHref: '/it-algo-viz',         minStarsToUnlock: 24, icon: '🤖' },
 
   // ──────────── GAMES ────────────
   { category: 'game', id: 'IG01', title: 'Code Race — Giải thuật 5 phút',  subject: 'game', scenarioIds: ['IG01-code-race-quiz'],      knowledgeQuiz: 'IG01-code-race-quiz',      minStarsToUnlock: 6,  icon: '⚡' },

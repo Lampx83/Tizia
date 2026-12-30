@@ -288,8 +288,8 @@ class Onboarding {
         <optgroup label="🎓 Đại học / Cao đẳng">
           <option value="dh:pharmacy"  ${g === 'dh:pharmacy'  ? 'selected' : ''}>💊 Sinh viên Dược</option>
           <option value="dh:it"        ${g === 'dh:it'        ? 'selected' : ''}>💻 Sinh viên CNTT</option>
-          <option value="dh:economics" ${g === 'dh:economics' ? 'selected' : ''}>📉 Sinh viên Kinh tế (sắp mở)</option>
-          <option value="dh:medicine"  ${g === 'dh:medicine'  ? 'selected' : ''}>⚕️ Sinh viên Y (sắp mở)</option>
+          <option value="dh:economics" ${g === 'dh:economics' ? 'selected' : ''}>📉 Sinh viên Kinh tế</option>
+          <option value="dh:medicine"  ${g === 'dh:medicine'  ? 'selected' : ''}>⚕️ Sinh viên Y</option>
           <option value="dh:law"       ${g === 'dh:law'       ? 'selected' : ''}>⚖️ Sinh viên Luật (sắp mở)</option>
           <option value="dh:other"     ${g === 'dh:other'     ? 'selected' : ''}>🎓 Sinh viên ngành khác</option>
         </optgroup>
@@ -402,6 +402,8 @@ function cleanLingeringModal() {
 
 async function maybeShow() {
   // 1) Đã hoàn thành/skip ở thiết bị này → bỏ qua ngay.
+  // Nhà thuốc thực hành: vào thẳng cảnh 3D, không che bằng hộp chào (hộp vẫn hiện ở trang khác).
+  if (location.pathname.startsWith('/nhathuocthuchanh')) return;
   if (localStorage.getItem(STORAGE_KEY)) { cleanLingeringModal(); return; }
   // 2) Phải đăng nhập (HUD đã ẩn cho guest)
   let me = null;

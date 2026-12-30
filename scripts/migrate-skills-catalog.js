@@ -19,9 +19,9 @@ import { fileURLToPath } from 'node:url';
 import { db } from '../server/db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SPACE_HTML = path.resolve(__dirname, '..', 'public', 'space.html');
+const SPACE_HTML = path.resolve(__dirname, '..', 'public', '/space');
 // Highschool space defs nằm tách ra public/js/spaces-highschool.js (window-attached
-// để không phình space.html). Migrator nối nội dung 2 file rồi parse chung — cùng
+// để không phình /space). Migrator nối nội dung 2 file rồi parse chung — cùng
 // định dạng `const SPACES_X = {...};` nên parser không cần đổi.
 const SPACES_HS  = path.resolve(__dirname, '..', 'public', 'js', 'spaces-highschool.js');
 const MAPPING_OUT = path.resolve(__dirname, '..', 'server', 'skills-mapping.json');

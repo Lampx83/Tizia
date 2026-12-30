@@ -126,7 +126,7 @@ function showBadgePopup(badges) {
   badges.forEach((b, i) => {
     setTimeout(() => {
       const card = document.createElement('div');
-      card.style.cssText = 'background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3e2723;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.3);font-family:system-ui,sans-serif;font-size:14px;font-weight:600;min-width:240px;animation:slideIn 0.3s ease-out;display:flex;align-items:center;gap:10px';
+      card.style.cssText = 'background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3e2723;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.3);font-family:TiziaIcon,system-ui,sans-serif;font-size:14px;font-weight:600;min-width:240px;animation:slideIn 0.3s ease-out;display:flex;align-items:center;gap:10px';
       card.innerHTML = `<span style="font-size:28px">${b.icon}</span><div><div style="font-size:11px;opacity:0.7;text-transform:uppercase;letter-spacing:0.5px">🎁 Huy hiệu mới</div><div style="font-size:15px">${b.label}</div><div style="font-size:11px;opacity:0.75;font-weight:400">${b.desc}</div></div>`;
       host.appendChild(card);
       setTimeout(() => { card.style.transition = 'opacity 0.5s, transform 0.5s'; card.style.opacity = '0'; card.style.transform = 'translateX(40px)'; }, 4000);

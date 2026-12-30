@@ -5,7 +5,7 @@
 // Self-contained: tự chèn <style> (dùng biến theme --card/--text… có sẵn ở cả trang
 // Express lẫn Next, kèm màu dự phòng) nên KHÔNG phải sửa CSS ở 2 nơi. Dùng chung cho
 // public/nha-thuoc-3d.html (Express) và web-next (Next) — 1 nguồn duy nhất.
-import { SCENARIO_CARDS, SCENARIOS } from './scenarios.js?v=ph0924';
+import { SCENARIO_CARDS, SCENARIOS } from './scenarios.js?v=ph1226';
 import { getStudent, setStudent, clearStudent, setGuest, isGuest } from './practice-client.js?v=ph0924';
 
 // req #143: đã BỎ dải 4 ô "mục tiêu học tập" và phần mô tả dài dưới mỗi thẻ khỏi
@@ -152,7 +152,7 @@ export function showRolePicker(onDone) {
   overlay.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-role]');
     if (!btn) return;
-    if (btn.dataset.role === 'teacher') { location.href = '/pharmacomm-giang-vien.html'; return; }
+    if (btn.dataset.role === 'teacher') { location.href = '/pharmacomm-giang-vien'; return; }
     overlay.remove();
     showStudentForm(onDone);
   });
@@ -293,8 +293,8 @@ export function showIntro({ moduleId, onPick }) {
   `;
 
   overlay.addEventListener('click', (e) => {
-    // Nút gửi yêu cầu: bấm hộ vào FAB gốc (#sgf-fab) — nút đó bị CSS trang này ẩn
-    // nhưng vẫn nằm trong DOM và click bằng script vẫn mở đúng modal Ban điều hành AI.
+    // Nút gửi yêu cầu: mở hộp góp ý chung (Feedback Hub, hoặc nút 🏛️ cũ khi hub tắt — xem js/feedback-hub.js).
+    // Nút nổi gốc bị CSS trang này ẩn nhưng vẫn mở được bằng script.
     // KHÔNG đóng màn giới thiệu để người dùng gửi xong còn chọn tình huống tiếp.
     if (e.target.closest('[data-switch]')) {
       clearStudent();
@@ -303,9 +303,8 @@ export function showIntro({ moduleId, onPick }) {
       return;
     }
     if (e.target.closest('[data-ask]')) {
-      const fab = document.getElementById('sgf-fab');
-      if (fab) fab.click();
-      else alert('Chưa mở được ô gửi yêu cầu. Bạn thử tải lại trang giúp nhé.');
+      const ok = window.tiziaFeedbackOpen ? window.tiziaFeedbackOpen() : (document.getElementById('sgf-fab')?.click(), !!document.getElementById('sgf-fab'));
+      if (!ok) alert('Chưa mở được ô gửi yêu cầu. Bạn thử tải lại trang giúp nhé.');
       return;
     }
     const btn = e.target.closest('.pc-card');
@@ -332,7 +331,7 @@ async function loadHistory(overlay) {
     const items = d.items || [];
     if (!items.length) { box.textContent = 'Chưa có lượt thực hành nào.'; return; }
     box.innerHTML = `<table class="pc-ht"><thead><tr><th>Mã lượt</th><th>Tình huống</th><th>Bắt đầu</th><th>Kết thúc</th><th>Điểm</th></tr></thead><tbody>${items.map((s) => `<tr>
-      <td>${s.session_id ? `<a href="/pharmacomm-ket-qua.html?session=${encodeURIComponent(s.session_id)}">${esc(String(s.session_id).slice(0, 8))}</a>` : '—'}</td>
+      <td>${s.session_id ? `<a href="/pharmacomm-ket-qua?session=${encodeURIComponent(s.session_id)}">${esc(String(s.session_id).slice(0, 8))}</a>` : '—'}</td>
       <td>${esc(s.scenario_code)}</td><td>${vn(s.started_at)}</td><td>${vn(s.completed_at)}</td>
       <td>${s.status === 'completed' ? esc(s.total_score) : (s.status === 'in_progress' ? 'Chưa chấm' : esc(s.status))}</td></tr>`).join('')}</tbody></table>`;
   } catch { box.textContent = 'Không tải được lịch sử.'; }

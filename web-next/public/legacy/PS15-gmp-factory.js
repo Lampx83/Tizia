@@ -1,3 +1,4 @@
+import { gocDoc, nheMay } from '/js/3d/may-doc.js?v=2';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -10,10 +11,12 @@ scene.background = new THREE.Color(0xeef2ee);
 scene.fog = new THREE.Fog(0xeef2ee, 30, 90);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 200);
+gocDoc(camera, 45, { rong: 1.1, nang: 0.14 });
 camera.position.set(0, 22, 22);
 
+const MAT_DO = nheMay(THREE);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(devicePixelRatio);
+renderer.setPixelRatio(MAT_DO);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -179,9 +182,9 @@ function createRoom(key) {
   sctx.strokeRect(8, 8, 496, 240);
   sctx.fillStyle = '#fff';
   sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
-  sctx.font = 'bold 90px system-ui';
+  sctx.font = 'bold 90px TiziaIcon,system-ui';
   sctx.fillText(r.iso, 256, 90);
-  sctx.font = 'bold 50px system-ui';
+  sctx.font = 'bold 50px TiziaIcon,system-ui';
   sctx.fillText(r.class, 256, 180);
   const signTex = new THREE.CanvasTexture(signCanvas);
   signTex.colorSpace = THREE.SRGBColorSpace;
@@ -972,7 +975,7 @@ document.getElementById('r-again').addEventListener('click', () => {
   setRoom('D');
   updateProgress();
 });
-document.getElementById('r-home').addEventListener('click', () => location.href = '/index.html');
+document.getElementById('r-home').addEventListener('click', () => location.href = '/');
 
 // ============================================================
 // RAYCAST — click hotspots in 3D
@@ -1047,7 +1050,7 @@ function render(t) {
 // ============================================================
 window.addEventListener('resize', () => {
   camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
+  gocDoc(camera, 45, { rong: 1.1, nang: 0.14 });
   renderer.setSize(innerWidth, innerHeight);
 });
 

@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/ui/page-header';
 export const metadata: Metadata = pageMeta({
   title: 'Thư viện ôn tập — Câu hỏi và lời giải từ Lớp 1 đến Lớp 12',
   description:
-    'Kho câu hỏi ôn tập theo Chương trình GDPT 2018 cho Mầm non và Lớp 1–12: đầy đủ các môn, từng bài có câu hỏi trắc nghiệm kèm lời giải thích. Xem miễn phí, không cần đăng ký.',
+    'Kho câu hỏi ôn tập theo chương trình 2018 cho Mầm non và Lớp 1–12, đủ các môn, mỗi bài có trắc nghiệm kèm lời giải. Miễn phí, không cần đăng ký.',
   path: '/on-tap',
   keywords: ['ôn tập', 'trắc nghiệm', 'GDPT 2018', 'lời giải', 'lớp 1 đến lớp 12'],
 });
