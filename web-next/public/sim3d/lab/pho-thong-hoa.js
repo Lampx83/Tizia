@@ -56,3 +56,20 @@ export const phaRuou = (V, d) => ({ e: V * d / 100 / VE, n: V * (1 - d / 100) / 
 export const theTichRuou = (s) => s.e * VE + s.n * VN, doRuou = (s) => { const v = theTichRuou(s); return v > 1e-9 ? s.e * VE / v * 100 : 0; };
 /** Cất ra dV mL hơi ngưng: chuyển từ bình b sang bình hứng h. */
 export function catRuou(b, h, dV) { const { y } = hoiRuou(b.e / (b.e + b.n || 1)), m = dV / (y * VE + (1 - y) * VN), e = Math.min(b.e, m * y), n = Math.min(b.n, m * (1 - y)); b.e -= e; b.n -= n; h.e += e; h.n += n; }
+
+// ── điện phân dung dịch, điện cực trơ hoặc cực dương bằng đồng ──
+export const F = 96485;                                    // C/mol
+/** Bốn bình điện phân: n0 số mol ion ban đầu trong 100 mL. am, duong: [nửa phản ứng khi còn ion, nửa phản ứng khi hết ion]. */
+export const DIEN_PHAN = {
+  cucl2: { ten: 'CuCl₂ 0,1 M', cat: ['Cu', 0.01], an: ['Cl', 0.02] },
+  cuso4: { ten: 'CuSO₄ 0,1 M', cat: ['Cu', 0.01], an: null },
+  tinh: { ten: 'CuSO₄, cực dương bằng đồng', cat: ['Cu', 0.01], an: ['CuAnot', Infinity] },
+  nacl: { ten: 'NaCl 0,2 M, có màng ngăn', cat: null, an: ['Cl', 0.02] },
+};
+/** Sản phẩm sau khi cho ne mol electron đi qua: khối lượng đồng bám (g), khí ở hai cực (mol), số mol H⁺ hoặc OH⁻ sinh ra. */
+export function dienPhan(binh, ne) {
+  const b = DIEN_PHAN[binh], r = { cu: 0, h2: 0, cl2: 0, o2: 0, mon: 0, h: 0, oh: 0, conCu: b.cat ? b.cat[1] : 0, conCl: b.an?.[0] === 'Cl' ? b.an[1] : 0 };
+  if (binh === 'tinh') { r.cu = r.mon = ne / 2 * 63.55; return r; }                                    // đồng tan ở cực dương bao nhiêu thì bám ở cực âm bấy nhiêu
+  const eCu = Math.min(ne, 2 * r.conCu), eNuoc = ne - eCu; r.cu = eCu / 2 * 63.55; r.conCu -= eCu / 2; r.h2 = eNuoc / 2; r.oh = eNuoc;
+  const eCl = Math.min(ne, r.conCl), eO = ne - eCl; r.cl2 = eCl / 2; r.conCl -= eCl; r.o2 = eO / 4; r.h = eO; return r;
+}

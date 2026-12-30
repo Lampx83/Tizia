@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-30-v24-khoa-hoc-tu-nhien-4';
+export const CATALOG_VERSION = '2026-12-30-v25-khoa-hoc-tu-nhien-5';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -372,6 +372,18 @@ export const BUILTIN_APPS = [
   { alias: 'tn-quan-the', name: 'Quần thể trùng đế giày', icon: '🦠',
     description: 'Nuôi trùng đế giày, xem hai loài cạnh tranh và thú săn đuổi con mồi.',
     target_url: '/thi-nghiem/quan-the', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-dien-phan', name: 'Điện phân dung dịch', icon: '🔌',
+    description: 'Cho dòng điện qua dung dịch, xem đồng bám và khí thoát ra, đo theo định luật Faraday.',
+    target_url: '/thi-nghiem/dien-phan', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-mat', name: 'Mắt và các tật của mắt', icon: '👁️',
+    description: 'Xem mắt điều tiết, tìm kính cho mắt cận, viễn, lão.',
+    target_url: '/thi-nghiem/mat', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-tong-hop-protein', name: 'Tổng hợp protein và đột biến gene', icon: '🧬',
+    description: 'Phiên mã, dịch mã và thử các kiểu đột biến gene.',
+    target_url: '/thi-nghiem/tong-hop-protein', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-phong-xa', name: 'Phóng xạ', icon: '☢️',
+    description: 'Tìm chu kì bán rã, chặn tia alpha, beta, gamma.',
+    target_url: '/thi-nghiem/phong-xa', category: 'lab', domain: 'highschool' },
   { alias: 'tn-sac-khong-day', name: 'Sạc không dây', icon: '🔋',
     description: 'Đặt điện thoại lên đế sạc, nhìn từ trường xuyên qua hai cuộn dây và bóc từng lớp linh kiện.',
     target_url: '/thi-nghiem/sac-khong-day', category: 'lab', domain: 'it' },

@@ -47,3 +47,20 @@ export function buocQT(s, { an = 1, lay = 0, nap = 0 }, dt) {
   s.a = a + dt * (a > 0 ? A.r * a * (1 - (a + CANH_TRANH.ac * c) / (A.K * an)) - lay * a : 0); s.c = c + dt * (c > 0 ? C.r * c * (1 - (c + CANH_TRANH.ca * a) / (C.K * an)) - bat - lay * c : 0); s.d = d + dt * (d > 0 ? 0.34 * bat - 5.5 * (1 - no) * d : 0);
   if (s.a < 0.5) s.a = 0; if (s.c < (d > 0 ? 0.9 : 0.5)) s.c = 0; if (s.d < 0.9) s.d = 0;
 }
+
+// ── phiên mã, dịch mã. Mười mã đầu của gene mã hoá chuỗi beta hemoglobin người; mã kết thúc đặt sớm cho gọn ──
+export const GENE = 'ATGGTGCATCTGACTCCTGAGGAGAAGTCTTAA';     // mạch mã hoá, chiều 5’ → 3’
+const B4 = 'UCAG', BANG = 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+export const maHoa = (c) => BANG[B4.indexOf(c[0]) * 16 + B4.indexOf(c[1]) * 4 + B4.indexOf(c[2])];
+export const AA = { M: 'Met', V: 'Val', H: 'His', L: 'Leu', T: 'Thr', P: 'Pro', E: 'Glu', K: 'Lys', S: 'Ser', F: 'Phe', I: 'Ile', Y: 'Tyr', Q: 'Gln', N: 'Asn', D: 'Asp', C: 'Cys', W: 'Trp', R: 'Arg', G: 'Gly', A: 'Ala', '*': 'KT' };
+export const buCap = { A: 'T', T: 'A', G: 'C', C: 'G' }, buRNA = { A: 'U', U: 'A', G: 'C', C: 'G' };
+/** Đột biến điểm: [tên, sửa chuỗi, vị trí nucleotide (đếm từ 0)] */
+export const DOT_BIEN = {
+  khong: ['Không đột biến', (g) => g, -1], liem: ['Thay A–T bằng T–A ở mã 7', (g) => g.slice(0, 19) + 'T' + g.slice(20), 19], dongNghia: ['Thay G–C bằng A–T ở mã 7', (g) => g.slice(0, 20) + 'A' + g.slice(21), 20],
+  ketThuc: ['Thay G–C bằng T–A ở mã 7', (g) => g.slice(0, 18) + 'T' + g.slice(19), 18], mat: ['Mất một cặp ở mã 5', (g) => g.slice(0, 12) + g.slice(13), 12], them: ['Thêm một cặp ở mã 5', (g) => g.slice(0, 12) + 'T' + g.slice(12), 12],
+};
+export const phienMa = (g) => g.replaceAll('T', 'U');
+/** Dịch từ mã mở đầu tới mã kết thúc (hoặc hết mạch): chuỗi chữ viết tắt một kí tự. */
+export function dichMa(m) { const a = m.indexOf('AUG'); let s = ''; if (a < 0) return s; for (let i = a; i + 3 <= m.length; i += 3) { const x = maHoa(m.slice(i, i + 3)); if (x === '*') return s; s += x; } return s; }
+/** Tên loại đột biến theo hậu quả trên chuỗi polypeptide. */
+export function hauQua(g0, g) { const a = dichMa(phienMa(g0)), b = dichMa(phienMa(g)); return g === g0 ? 'Bình thường' : a === b ? 'Đồng nghĩa: chuỗi không đổi' : g.length !== g0.length ? 'Dịch khung đọc' : b.length < a.length ? 'Vô nghĩa: chuỗi ngắn lại' : 'Sai nghĩa: đổi một amino acid'; }

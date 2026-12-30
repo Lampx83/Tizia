@@ -64,3 +64,30 @@ export const VAT_ROI = { bi: { m: 0.064, A: Math.PI * 0.0125 ** 2, C: 0.47 }, bo
 /** Một bước rơi có sức cản không khí. s = { y, v } (m, m/s, chiều dương hướng xuống). */
 export function buocRoi(s, k, g, rho, dt) { const q = VAT_ROI[k], a = g - 0.5 * rho * q.C * q.A * s.v * Math.abs(s.v) / q.m, v1 = s.v + a * dt; s.y += (s.v + v1) / 2 * dt; s.v = v1; }
 export const lucHuongTam = (m, w, r) => m * w * w * r;
+
+// ── mắt thu gọn: một mặt khúc xạ 60 điôp, nhãn cầu chứa đầy môi trường chiết suất 1,336 ──
+export const NMAT = 1.336, DMAT = 60, GKINH = 0.012;       // kính đeo cách giác mạc 12 mm
+/** Bốn kiểu mắt: tat (điôp, âm là cận), dt: độ điều tiết tối đa (điôp). */
+export const MAT = { thuong: ['Mắt bình thường', 0, 10], can: ['Mắt cận', -3, 10], vien: ['Mắt viễn', 3, 10], lao: ['Mắt lão', 0, 1] };
+export const dauMat = (k) => NMAT / (DMAT + MAT[k][1]);     // từ giác mạc tới võng mạc (m)
+/** Vật cách mắt d (m), kính K điôp. Trả độ điều tiết, chỗ ảnh hội tụ (m sau giác mạc) và độ lệch tiêu còn lại (điôp; dương: ảnh rơi sau võng mạc). */
+export function nhinVat(k, d, K = 0) {
+  const u = -1 / Math.max(d - GKINH, 0.005) + K, V = K ? u / (1 - GKINH * u) : -1 / d, can = DMAT + MAT[k][1] - DMAT - V, A = Math.min(MAT[k][2], Math.max(0, can));
+  return { A, anh: NMAT / (DMAT + A + V), lech: can - A };
+}
+/** Khoảng nhìn rõ [gần, xa] (m) khi đeo kính K. */
+export function khoangRo(k, K = 0) { const f = (A) => { const V = MAT[k][1] - A, u = K ? V / (1 + GKINH * V) - K : V; return u >= -1e-9 ? Infinity : -1 / u + (K ? GKINH : 0); }; return [f(MAT[k][2]), f(0)]; }
+/** Đường kính con ngươi (mm) theo độ sáng 0…1. */
+export const conNguoi = (s) => 7.5 - 5 * Math.min(1, Math.max(0, s));
+
+// ── phóng xạ ──
+/** [kí hiệu, chu kì bán rã (số, đơn vị), loại tia, hạt nhân con] */
+export const DONG_VI = { i131: ['¹³¹I', 8.02, 'ngày', 'β⁻', '¹³¹Xe'], rn222: ['²²²Rn', 3.82, 'ngày', 'α', '²¹⁸Po'], co60: ['⁶⁰Co', 5.27, 'năm', 'β⁻', '⁶⁰Ni'], c14: ['¹⁴C', 5730, 'năm', 'β⁻', '¹⁴N'] };
+export const conLai = (N0, t, T) => N0 * 2 ** (-t / T);
+/** Hệ số suy giảm (1/cm): tia β của ⁹⁰Sr/⁹⁰Y và tia γ 0,662 MeV của ¹³⁷Cs. */
+export const SUY_GIAM = { beta: { nhom: 17.9, chi: 75, giay: 5.3 }, gamma: { nhom: 0.202, chi: 1.25, giay: 0.06 } };
+/** Phần tia tới được ống đếm: vật liệu dày x (cm), ống cách nguồn r (cm). Tia α dừng sau 3,8 cm không khí hoặc một tờ giấy. */
+export function xuyenQua(tia, vl, x, r) {
+  const hh = Math.min(1, (2 / r) ** 2); if (tia === 'alpha') return r > 3.8 || (vl !== 'khong' && x > 0) ? 0 : hh;
+  if (vl === 'khong') return hh; if (tia === 'beta' && ((vl === 'nhom' && x > 0.41) || (vl === 'chi' && x > 0.1))) return 0; return hh * Math.exp(-SUY_GIAM[tia][vl] * x);
+}
