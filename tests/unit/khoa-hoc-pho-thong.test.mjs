@@ -1,8 +1,8 @@
 // Kiểm số liệu các phòng Kim loại, Thấu kính, Màng tế bào, Nơron của chương trình phổ thông.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { KL, DD, phanUng, dem, tinh, vietPT, buocDaVoi, kH2O2, kpNO2, kcNO2, canBangNO2, arrhenius } from '../../web-next/public/sim3d/lab/pho-thong-hoa.js';
-import { viTriAnh, doPhongDai, vetNhoe, tuTruong, matCuc, tuTichOng, bGiuaOng } from '../../web-next/public/sim3d/lab/pho-thong.js';
-import { osmNaCl, theTichTB, VO_HC, loaiDD, dinhXung, hh, tocDoXung, giaoTu, lai, tiLeKH, khiBinhPhuong, KBP5, hoiBaoHoa, moKhi, thoatHoi, mlGio } from '../../web-next/public/sim3d/lab/pho-thong-sinh.js';
+import { KL, DD, phanUng, dem, tinh, vietPT, buocDaVoi, kH2O2, kpNO2, kcNO2, canBangNO2, arrhenius, hoiRuou, phaRuou, theTichRuou, doRuou, catRuou } from '../../web-next/public/sim3d/lab/pho-thong-hoa.js';
+import { viTriAnh, doPhongDai, vetNhoe, tuTruong, matCuc, tuTichOng, bGiuaOng, vAm, buocRoi, lucHuongTam, HT } from '../../web-next/public/sim3d/lab/pho-thong.js';
+import { osmNaCl, theTichTB, VO_HC, loaiDD, dinhXung, hh, tocDoXung, giaoTu, lai, tiLeKH, khiBinhPhuong, KBP5, hoiBaoHoa, moKhi, thoatHoi, mlGio, GAUSE, tangTruong, buocQT } from '../../web-next/public/sim3d/lab/pho-thong-sinh.js';
 const gan = (a, b, s, m) => assert.ok(Math.abs(a - b) <= s, `${m || ''} ${a} khác ${b}`);
 test('mọi phương trình của kim loại đều cân bằng', () => {
   let n = 0; for (const dd in DD) for (const k in KL) { const p = phanUng(k, dd); if (!p) continue; n++; const [a, b] = p.pt.split('→'); assert.deepEqual(dem(a), dem(b), p.pt); assert.ok(!/undefined|NaN/.test(vietPT(p.pt))); } assert.ok(n > 20);
@@ -42,4 +42,18 @@ test('cân bằng NO₂ – N₂O₄', () => {
 });
 test('cây thoát hơi nước', () => {
   gan(hoiBaoHoa(25), 3.17, 0.01); gan(hoiBaoHoa(100), 101.3, 6); assert.ok(moKhi(0) < 0.1 && moKhi(1) > 0.9 && moKhi(1) <= 1.01); const m = { as: 0.8, t: 25, am: 60, gio: 0 }, E = (o) => thoatHoi({ ...m, ...o }); assert.equal(E({ am: 100 }), 0); assert.ok(E({ gio: 2 }) > E({}) && E({ t: 35 }) > E({}) && E({ as: 0 }) < E({}) / 4); const v = mlGio(E({}), 300); assert.ok(v > 1 && v < 10, v);
+});
+test('chưng cất rượu: hơi giàu rượu hơn lỏng, điểm đẳng phí, bảo toàn chất', () => {
+  for (const x of [0.02, 0.1, 0.4, 0.8]) assert.ok(hoiRuou(x).y > x); gan(hoiRuou(0.8943).y, 0.8943, 1e-9); gan(hoiRuou(0).T, 100, 1e-9); let T = 101; for (let x = 0; x < 0.89; x += 0.01) { const t = hoiRuou(x).T; assert.ok(t < T); T = t; }
+  const b = phaRuou(100, 20), h = { e: 0, n: 0 }, e0 = b.e; gan(doRuou(b), 20, 1e-9); for (let i = 0; i < 150; i++) catRuou(b, h, 0.1); gan(theTichRuou(h), 15, 1e-6); gan(theTichRuou(h) + theTichRuou(b), 100, 1e-6); gan(b.e + h.e, e0, 1e-12); assert.ok(doRuou(h) > 60 && doRuou(b) < 13);
+});
+test('tốc độ âm, rơi tự do, lực hướng tâm', () => {
+  gan(vAm('kk', 20), 343.2, 0.1); gan(vAm('nuoc', 20), 1482, 3); assert.ok(vAm('thep') > vAm('nuoc') && vAm('nuoc') > vAm('kk'));
+  const roi = (k, noi, rho) => { const s = { y: 0, v: 0 }; let t = 0; while (s.y < 1.5) { buocRoi(s, k, HT[noi][1], rho, 0.0005); t += 0.0005; } return t; }; for (const k of ['bi', 'bong', 'long']) for (const n of ['dat', 'trang', 'hoa']) gan(roi(k, n, 0), Math.sqrt(3 / HT[n][1]), 0.001); assert.ok(roi('long', 'dat', 1.2) > 2 * roi('bi', 'dat', 1.2) && roi('bong', 'dat', 1.2) > roi('bi', 'dat', 1.2)); gan(lucHuongTam(0.1, 4, 0.3), 0.48, 1e-12);
+});
+test('quần thể theo Gause: sức chứa, cạnh tranh loại trừ, ba kết cục thú săn – con mồi', () => {
+  const chay = (s, o, n, them) => { const K = []; for (let i = 0; i < n * 200; i++) { if (them && i && i % 600 === 0) { s.c++; s.d++; } buocQT(s, o, 0.005); if (i % 200 === 199) K.push({ ...s }); } return K; };
+  gan(chay({ a: 2, c: 0, d: 0 }, {}, 20).at(-1).a, GAUSE.a.K, 0.5); gan(chay({ a: 0, c: 2, d: 0 }, {}, 25).at(-1).c, GAUSE.c.K, 0.5); gan(chay({ a: 0, c: 64, d: 0 }, { lay: 0.4 }, 60).at(-1).c, 64 * (1 - 0.4 / GAUSE.c.r), 0.5); assert.ok(tangTruong(32, 0.8, 64) > tangTruong(16, 0.8, 64) && tangTruong(64, 0.8, 64) === 0);
+  const h = chay({ a: 2, c: 2, d: 0 }, {}, 40).at(-1); assert.ok(h.c === 0 && h.a > 100); const s = chay({ a: 0, c: 20, d: 3 }, {}, 14).at(-1); assert.ok(s.c === 0 && s.d === 0); const n = chay({ a: 0, c: 20, d: 3 }, { nap: 6 }, 28).at(-1); assert.ok(n.d === 0 && n.c > 60);
+  const t = chay({ a: 0, c: 20, d: 3 }, {}, 40, true).map((q) => q.c), dinh = t.filter((x, i) => i && x > 25 && x > t[i - 1] && x >= t[i + 1]); assert.ok(dinh.length >= 3, 'thả thêm thì dao động');
 });

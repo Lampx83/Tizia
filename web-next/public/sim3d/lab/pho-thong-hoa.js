@@ -46,3 +46,13 @@ export const kpNO2 = (T) => Math.exp(-57200 / (RK * T) + 175.8 / RK);
 export const kcNO2 = (T) => kpNO2(T) / (0.08314 * T);
 /** Cân bằng khi có nt mol nguyên tử N trong V lít: { no2, n2o4 } mol/L. */
 export function canBangNO2(nt, V, T) { const K = kcNO2(T), c = nt / V, x = (-K + Math.sqrt(K * K + 8 * K * c)) / 4; return { no2: x, n2o4: (c - x) / 2 }; }
+
+// ── chưng cất rượu – nước ── cân bằng lỏng – hơi ethanol – nước ở 1 atm (phần mol), nội suy bảng số liệu quen dùng
+const VLE = [[0, 0, 100], [0.019, 0.17, 95.5], [0.0721, 0.3891, 89], [0.0966, 0.4375, 86.7], [0.1238, 0.4704, 85.3], [0.1661, 0.5089, 84.1], [0.2337, 0.5445, 82.7], [0.3273, 0.5826, 81.5], [0.3965, 0.6122, 80.7], [0.5079, 0.6564, 79.8], [0.6763, 0.7385, 78.74], [0.8943, 0.8943, 78.15]];
+export function hoiRuou(x) { const q = Math.min(0.8943, Math.max(0, x)); let i = 1; while (VLE[i][0] < q) i++; const [a, b] = [VLE[i - 1], VLE[i]], u = (q - a[0]) / (b[0] - a[0]); return { y: a[1] + (b[1] - a[1]) * u, T: a[2] + (b[2] - a[2]) * u }; }
+const VE = 58.4, VN = 18.07;                                 // thể tích mol (mL/mol) của ethanol và nước lỏng; bỏ qua sự co thể tích khi trộn
+/** Hỗn hợp V mL có độ rượu d (%): số mol ethanol e và nước n. */
+export const phaRuou = (V, d) => ({ e: V * d / 100 / VE, n: V * (1 - d / 100) / VN });
+export const theTichRuou = (s) => s.e * VE + s.n * VN, doRuou = (s) => { const v = theTichRuou(s); return v > 1e-9 ? s.e * VE / v * 100 : 0; };
+/** Cất ra dV mL hơi ngưng: chuyển từ bình b sang bình hứng h. */
+export function catRuou(b, h, dV) { const { y } = hoiRuou(b.e / (b.e + b.n || 1)), m = dV / (y * VE + (1 - y) * VN), e = Math.min(b.e, m * y), n = Math.min(b.n, m * (1 - y)); b.e -= e; b.n -= n; h.e += e; h.n += n; }

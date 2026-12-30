@@ -37,3 +37,13 @@ export const moKhi = (as, nuoc = 1) => (0.06 + 0.94 * as / (as + 0.22) * 1.22) *
 export function thoatHoi({ as, t, am, gio, nuoc = 1 }) { const gs = 0.3 * moKhi(as, nuoc), gb = 0.18 + 0.75 * Math.sqrt(gio), g = gs * gb / (gs + gb); return g * hoiBaoHoa(t) * (1 - am / 100) / 101.3 * 1000; }
 /** Đổi sang mL nước mỗi giờ với diện tích lá S (cm²). */
 export const mlGio = (E, S) => E * 1e-3 * 18 * S * 1e-4 * 3600;
+
+// ── quần thể trùng đế giày ── r (mỗi ngày) và K theo G. F. Gause, The Struggle for Existence (1934), bảng XI; đơn vị: thể tích một P. caudatum.
+export const GAUSE = { a: { r: 1.1244, K: 105 }, c: { r: 0.7944, K: 64 } }, CANH_TRANH = { ac: 1.2, ca: 0.9 };       // ac: một đơn vị caudatum chiếm chỗ bao nhiêu đơn vị aurelia (số minh hoạ)
+export const tangTruong = (N, r, K) => r * N * (1 - N / K);
+/** Một bước dt ngày. s = { a, c, d } gồm aurelia, caudatum, Didinium. nap: số con mồi ẩn được; lay: phần lấy bớt mỗi ngày; an: hệ số thức ăn. */
+export function buocQT(s, { an = 1, lay = 0, nap = 0 }, dt) {
+  const A = GAUSE.a, C = GAUSE.c, { a, c, d } = s, lo = Math.max(0, c - nap), no = lo / (lo + 1.55), bat = d > 0 ? 2.35 * no * d : 0;                          // no: mức no của thú săn; các hệ số bắt mồi chỉnh cho khớp ba kết quả của Gause
+  s.a = a + dt * (a > 0 ? A.r * a * (1 - (a + CANH_TRANH.ac * c) / (A.K * an)) - lay * a : 0); s.c = c + dt * (c > 0 ? C.r * c * (1 - (c + CANH_TRANH.ca * a) / (C.K * an)) - bat - lay * c : 0); s.d = d + dt * (d > 0 ? 0.34 * bat - 5.5 * (1 - no) * d : 0);
+  if (s.a < 0.5) s.a = 0; if (s.c < (d > 0 ? 0.9 : 0.5)) s.c = 0; if (s.d < 0.9) s.d = 0;
+}

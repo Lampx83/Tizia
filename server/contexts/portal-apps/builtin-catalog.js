@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-30-v23-khoa-hoc-tu-nhien';
+export const CATALOG_VERSION = '2026-12-30-v24-khoa-hoc-tu-nhien-4';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -360,6 +360,18 @@ export const BUILTIN_APPS = [
   { alias: 'tn-cay-nuoc', name: 'Cây hút nước và thoát hơi nước', icon: '🌿',
     description: 'Đo lượng nước cành cây hút, phóng to khí khổng và mạch gỗ.',
     target_url: '/thi-nghiem/cay-nuoc', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-tach-chat', name: 'Tách chất ra khỏi hỗn hợp', icon: '⚗️',
+    description: 'Chọn cách tách cho bốn hỗn hợp, cất rượu và theo dõi độ rượu.',
+    target_url: '/thi-nghiem/tach-chat', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-am-thanh', name: 'Âm thanh và sóng âm', icon: '🔊',
+    description: 'Đo tốc độ âm bằng hai micro, nghe chuông trong bình hút chân không.',
+    target_url: '/thi-nghiem/am-thanh', category: 'lab', domain: 'secondary' },
+  { alias: 'tn-roi-tu-do', name: 'Rơi tự do và chuyển động tròn', icon: '🪶',
+    description: 'Đo gia tốc rơi tự do và lực hướng tâm, thử ở Trái Đất, Mặt Trăng, Sao Hoả.',
+    target_url: '/thi-nghiem/roi-tu-do', category: 'lab', domain: 'highschool' },
+  { alias: 'tn-quan-the', name: 'Quần thể trùng đế giày', icon: '🦠',
+    description: 'Nuôi trùng đế giày, xem hai loài cạnh tranh và thú săn đuổi con mồi.',
+    target_url: '/thi-nghiem/quan-the', category: 'lab', domain: 'highschool' },
   { alias: 'tn-sac-khong-day', name: 'Sạc không dây', icon: '🔋',
     description: 'Đặt điện thoại lên đế sạc, nhìn từ trường xuyên qua hai cuộn dây và bóc từng lớp linh kiện.',
     target_url: '/thi-nghiem/sac-khong-day', category: 'lab', domain: 'it' },

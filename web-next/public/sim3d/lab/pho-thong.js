@@ -53,3 +53,14 @@ export function matCuc(x, y, z, ry, rz, q, tron = false, n = 5) { const P = []; 
 export const bGiuaOng = (N, I, l, r) => MU0 * N * I / Math.sqrt((l / 100) ** 2 + 4 * (r / 100) ** 2) * 1000;
 /** Từ tích mỗi mặt đầu của ống dây: µ₀·(N/l)·I·S/4π, theo mT·cm². */
 export const tuTichOng = (N, I, l, r) => MU0 * N * I / (l / 100) * 1000 * Math.PI * r * r / (4 * Math.PI);
+
+// ── âm thanh ──
+export const vAm = (mt, t = 20) => (mt === 'nuoc' ? 1402.4 + 5.01 * t - 0.055 * t * t : mt === 'thep' ? 5100 : 331.3 * Math.sqrt(1 + t / 273.15));   // m/s; thép: thanh dài
+/** Mức cường độ âm (dB) ở cách nguồn r mét, biết mức ở 1 m. */
+export const mucAm = (L1, r) => L1 - 20 * Math.log10(r);
+// ── rơi và quay ──
+export const HT = { dat: ['Trái Đất', 9.81, 1.2], trang: ['Mặt Trăng', 1.62, 0], hoa: ['Sao Hoả', 3.71, 0.02] };   // g (m/s²), khối lượng riêng khí quyển (kg/m³)
+export const VAT_ROI = { bi: { m: 0.064, A: Math.PI * 0.0125 ** 2, C: 0.47 }, bong: { m: 0.0027, A: Math.PI * 0.02 ** 2, C: 0.47 }, long: { m: 0.0001, A: 0.0008, C: 1.3 } };
+/** Một bước rơi có sức cản không khí. s = { y, v } (m, m/s, chiều dương hướng xuống). */
+export function buocRoi(s, k, g, rho, dt) { const q = VAT_ROI[k], a = g - 0.5 * rho * q.C * q.A * s.v * Math.abs(s.v) / q.m, v1 = s.v + a * dt; s.y += (s.v + v1) / 2 * dt; s.v = v1; }
+export const lucHuongTam = (m, w, r) => m * w * w * r;
