@@ -5,6 +5,7 @@
 //   p.userData.{body, head, arms: [[cánh, cẳng, bàn] ×2], legs: [[đùi, cẳng] ×2]}: các khớp ảo, xoay như person() trong kit.js
 //   songNguoi(p, T, { noi, vui, kho }): thở, chớp mắt, mấp máy môi; gọi mỗi khung hình
 // Tư thế số 0 của khớp ảo là đứng thẳng, tay buông xuôi; tay chân [0] nằm bên +x, mặt về +z.
+//   userData.ngon = [trái, phải]: độ nắm của năm ngón (0 duỗi … 1 nắm); banTay(p, i, ngón, lòng): hướng bàn tay; userData.xoanTay: phần xoắn cổ tay chia cho cẳng tay
 //   userData.bamDat = true: co chân bao nhiêu thì hông hạ bấy nhiêu; haChan = false: để nguyên (người nằm, bơi)
 // ─────────────────────────────────────────────────────────────────────────
 import * as THREE from 'three';
@@ -15,7 +16,7 @@ const NOI = '/sim3d/nguoi/', BAN = '2', V = (x, y, z) => new THREE.Vector3(x, y,
 const NU = { vai: [0.172, 1.38, -0.061], khuyu: [0.359, 1.21, -0.063], tay: [0.524, 1.063, 0.031], hang: [0.088, 0.923, 0], goi: [0.104, 0.499, -0.032], co: [0.118, 0.1, -0.063], dau: [0, 1.522, -0.056], cao: 1.736 };
 const NAM = { vai: [0.21, 1.428, -0.025], khuyu: [0.416, 1.23, -0.019], tay: [0.588, 1.046, 0.081], hang: [0.088, 0.895, 0], goi: [0.109, 0.497, 0.016], co: [0.117, 0.102, -0.015], dau: [0, 1.587, 0.008], cao: 1.826 };
 const BE = { vai: [0.166, 1.128, -0.02], khuyu: [0.329, 0.972, -0.015], tay: [0.464, 0.826, 0.064], hang: [0.07, 0.707, 0], goi: [0.086, 0.393, 0.013], co: [0.092, 0.08, -0.011], dau: [0.0, 1.254, 0.006], cao: 1.434 };
-const BO = { 'tiep-vien': NU, 'le-tan': NU, 'ban-hang': NU, 'bac-si': NU, 'sinh-vien': NU, 'me-bau': NU, 'phuc-vu': NAM, 'du-khach': NAM, 'phong-van': NAM, 'cap-cuu': NAM, 'thanh-nien': NAM, 'benh-nhan': NAM, 'coi-ao': NAM, tho: NAM, 'duoc-si': NAM, 'phong-sach': NAM, 'be-trai': BE };
+const BO = { 'tiep-vien': NU, 'le-tan': NU, 'ban-hang': NU, 'bac-si': NU, 'sinh-vien': NU, 'me-bau': NU, 'phuc-vu': NAM, 'du-khach': NAM, 'phong-van': NAM, 'cap-cuu': NAM, 'thanh-nien': NAM, 'benh-nhan': NAM, 'coi-ao': NAM, tho: NAM, 'duoc-si': NAM, 'xuong-nam': NAM, 'vo-trung': NAM, 'xuong-nu': NU, 'be-trai': BE };
 const kho = new Map(), nap = (ten) => { if (!kho.has(ten)) kho.set(ten, fetch(`${NOI}${ten}.glb?v=${BAN}`).then((r) => { if (!r.ok) throw new Error(`thiếu mẫu người ${ten}`); return r.arrayBuffer(); }).catch((e) => { kho.delete(ten); throw e; })); return kho.get(ten); };
 const xa = (a, b) => V(...a).distanceTo(V(...b)), XUOI = V(0, -1, 0), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e0 = new THREE.Euler();
 
@@ -38,6 +39,10 @@ export function nguoi(ten, { k = 1, mau } = {}) {
     const ve = (a, b) => new THREE.Quaternion().setFromUnitVectors(X[b].w.clone().sub(X[a].w).normalize(), XUOI);
     u.noi = [['L', 0], ['R', 1]].flatMap(([s, i]) => { const [a, f, h] = arms[i], [d, c, b] = legs[i], c1 = ve(`${s}_UpperArm`, `${s}_Forearm`), c2 = ve(`${s}_Forearm`, `${s}_Hand`);
       return [[`${s}_UpperArm`, [a], c1], [`${s}_Forearm`, [a, f], c2], [`${s}_Hand`, [a, f, h], c2], [`${s}_Thigh`, [d]], [`${s}_Calf`, [d, c]], [`${s}_Foot`, [d, c, b]]].map(([n, ds, c0]) => ({ b: X[n], ds, t: c0 ? c0.clone().multiply(X[n].t) : X[n].t.clone() })); });
+    // ngón tay: trục gập vuông góc với ngón và lòng bàn tay (lòng bàn hướng vào thân, xuống dưới)
+    u.tayGoc = ['L', 'R'].map((s, i) => { const W = (n) => X[`${s}_${n}`].w, F = W('Finger2').clone().sub(W('Hand')).normalize(), N = W('Finger1').clone().sub(W('Hand')).cross(W('Finger4').clone().sub(W('Hand'))).normalize(); if (N.y > 0) N.negate(); const c = u.noi.find((x) => x.b === X[`${s}_Hand`]).t.clone().multiply(X[`${s}_Hand`].t.clone().invert());
+      const ngon = []; for (let f = 0; f < 5; f++) for (const [j, d] of [['', 0], ['1', 1], ['2', 2]]) { const b = X[`${s}_Finger${f}${j}`], sau = X[`${s}_Finger${f}${['1', '2'][d] ?? ''}`]; if (!b) continue; const h = (d < 2 && sau ? sau.w.clone().sub(b.w) : b.w.clone().sub(X[`${s}_Finger${f}1`].w)).normalize(), tr = f ? h.clone().cross(N) : F.clone().multiplyScalar(-1).addScaledVector(N, -0.2).multiplyScalar(i ? -1 : 1); ngon.push([b, tr.normalize().applyQuaternion(b.t.clone().invert()), f ? [1.15, 1.35, 0.85][d] : [0.35, 0.5, 0.5][d]]); }
+      return { F: F.applyQuaternion(c), N: N.applyQuaternion(c), ngon }; });
     datTuThe(g); g.dispatchEvent?.({ type: 'xong' }); return g;
   }).catch((e) => { console.warn('[người 3D]', e.message); return g; });
 
@@ -62,8 +67,12 @@ function datTuThe(g) {
   for (const c of ['L_Clavicle', 'R_Clavicle']) X[c].position.copy(X[c].p0).addScaledVector(q0Y(X[c]), u.tho * 0.004);
   // đầu và cổ chia nhau góc xoay
   q1.copy(u.head.quaternion); q2.identity().slerp(q1, 0.45); dat(X.Neck, q2, X.Neck.t); dat(X.Head, q1, X.Head.t);
-  for (const { b, ds, t: nghi } of u.noi) { q1.identity(); for (const o of ds) q1.multiply(o.quaternion); dat(b, q1, nghi); }
+  for (const { b, ds, t: nghi } of u.noi) { q1.identity(); for (const o of ds) q1.multiply(o.quaternion); if (u.xoanTay && ds.length === 2 && ds[0] !== legs[0][0] && ds[0] !== legs[1][0]) { const h = ds[1].children.find((c) => c.isGroup).quaternion; let x = 2 * Math.atan2(h.y, h.w); if (x > PI) x -= 2 * PI; if (x < -PI) x += 2 * PI; q1.multiply(q2.setFromAxisAngle(truc.set(0, 1, 0), x * u.xoanTay)); } dat(b, q1, nghi); }
+  if (u.ngon) u.tayGoc.forEach(({ ngon }, i) => { const w = u.ngon[i]; if (w !== undefined) for (const [b, tr, m] of ngon) b.quaternion.copy(b.r).multiply(q1.setFromAxisAngle(tr, m * w)); });
 }
+const mA = new THREE.Matrix4(), mB = new THREE.Matrix4(), v4 = V(), v5 = V(), v6 = V(), khung = (F, N, m) => { v6.crossVectors(F, N).normalize(); v5.crossVectors(v6, F); return m.makeBasis(v4.copy(F).normalize(), v5, v6); };
+/** Xoay bàn tay i: ngón chỉ theo hướng F, lòng bàn quay về hướng N (toạ độ thế giới). Gọi sau voi(). */
+export function banTay(p, i, F, N) { const u = p.userData, G = u.tayGoc?.[i]; if (!G) return; const [a, f, h] = u.arms[i]; khung(F, N, mA); khung(G.F, G.N, mB); mA.multiply(mB.transpose()); q1.setFromRotationMatrix(mA); p.getWorldQuaternion(q0).multiply(u.body.quaternion).multiply(a.quaternion).multiply(f.quaternion).invert(); h.quaternion.copy(q0).multiply(q1); }
 const truc = V(); const q0Y = (b) => { huong(b.parent, q2).invert(); return truc.set(0, 1, 0).applyQuaternion(q2); };
 /** Xoay thêm quanh trục ngang của thân so với tư thế nghỉ. */
 function xoayThem(b, x) { huong(b.parent, q2); q1.setFromEuler(e0.set(x, 0, 0)); b.quaternion.copy(q2).invert().multiply(q1).multiply(q2).multiply(b.r); }

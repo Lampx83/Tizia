@@ -1,12 +1,12 @@
 // Nhà máy GMP làm viên nén bao phim: đi trong nhà máy, vận hành từng khu. Mở bằng moNhaMay(root, { xong }).
-import { THREE, M, Xay, V3, PI, TAU, sin, cos, min, max, abs, floor, kep, muot, ng, moiTruong, tam, anh, CHU } from './vat.js?v=1';
-import { MB, CUA, tamPhong, vo, bongSan, cua } from './nha.js?v=1';
-import * as M1 from './may-1.js?v=1';
-import * as M2 from './may-2.js?v=1';
-import { nguoi, songNguoi, voi } from '../nguoi/nguoi.js?v=2';
+import { THREE, M, Xay, V3, PI, TAU, sin, cos, min, max, abs, floor, kep, muot, ng, moiTruong, tam, anh, CHU } from './vat.js?v=2';
+import { MB, CUA, tamPhong, vo, bongSan, cua } from './nha.js?v=2';
+import * as M1 from './may-1.js?v=2';
+import * as M2 from './may-2.js?v=2';
+import { nguoi, songNguoi, voi, banTay } from '../nguoi/nguoi.js?v=3';
 import { tuHaDoNet } from '../lab/do-net.js?v=1';
 import { CAM_UNG, nheMay } from '/js/3d/may-doc.js?v=2';
-import { TRAM } from './tram.js?v=1';
+import { TRAM } from './tram.js?v=2';
 const DUNG = { ...M1, ...M2 }, NAM = (id) => MB[id][2] >= 1, IT = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const h = (the, lop, con, thuoc = {}) => { const e = document.createElement(the); if (lop) e.className = lop; for (const [k, v] of Object.entries(thuoc)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); for (const c of [con].flat()) if (c !== undefined && c !== null) e.append(c); return e; };
 
@@ -29,18 +29,18 @@ export async function moNhaMay(root, { xong: xongHet = () => {} } = {}) {
   const st = { i: 0, soDo: false, di: null, loi: {}, xong: {}, t0: performance.now(), may: { tron: 0.9, dap: null }, gui: false };
   // ── người: nạp khi bước vào phòng
   function them(p, o) {
-    const n = nguoi('phong-sach', { k: o.k || 0.94 }); n.position.set(o.x, o.y || 0, o.z); n.rotation.y = o.ry || 0; p.r.add(n); p.nguoi.push(n); n.o = o; n.lop = {};
-    n.userData.xong.then(() => { n.traverse((e) => { if (e.isMesh || e.isSkinnedMesh) { const t = e.name.replace('m_', ''); n.lop[t] = e; e.material.envMapIntensity = 0.6; } }); if (!o.thay && n.lop.than) n.lop.than.visible = false; if (o.trang) for (const t of ['ao', 'mu']) if (n.lop[t]) { n.lop[t].material = n.lop[t].material.clone(); n.lop[t].material.map = null; n.lop[t].material.color.set(o.trang === 2 ? '#f4f5f3' : t === 'mu' ? '#8fbbe0' : '#f1f2ee'); } o.xong?.(n); bongMoi(); }); return n;
+    const n = nguoi(o.trang === 2 ? 'vo-trung' : o.nu ? 'xuong-nu' : 'xuong-nam', { k: o.k || 0.94 }); n.userData.xoanTay = 0.6; n.userData.ngon = [0.3, 0.3]; n.position.set(o.x, o.y || 0, o.z); n.rotation.y = o.ry || 0; p.r.add(n); p.nguoi.push(n); n.o = o; n.lop = {};
+    n.userData.xong.then(() => { n.traverse((e) => { if (e.isMesh || e.isSkinnedMesh) { const t = e.name.replace('m_', ''); n.lop[t] = e; e.material.envMapIntensity = 0.6; } }); if (!o.thay) for (const t of ['than', 'tay']) if (n.lop[t]) n.lop[t].visible = false; if (o.trang) for (const t of ['ao', 'mu']) if (n.lop[t]) { n.lop[t].material = n.lop[t].material.clone(); n.lop[t].material.color.set(o.trang === 1 && t === 'mu' ? '#8fbbe0' : '#ffffff'); } o.xong?.(n); bongMoi(); }); return n;
   }
   const v1 = V3(), v2 = V3(); let bongT = 0; const bongMoi = () => { R.shadowMap.needsUpdate = true; };
-  function song(p, t) { for (const n of p.nguoi) { songNguoi(n, t, { vui: 0 }); const o = n.o; if (o.dau) n.userData.head.rotation.set(o.dau[0] + 0.03 * sin(t * 0.6 + o.x), o.dau[1] + 0.1 * sin(t * 0.37 + o.x), 0); if (n.dich && !n.buoc) { v1.set(...n.dich); const s = min(0.05, v1.distanceTo(n.position)); v2.subVectors(v1, n.position); if (v2.length() > 0.03) { n.position.addScaledVector(v2.normalize(), s * 0.6); n.rotation.y = Math.atan2(v2.x, v2.z); const a = sin(t * 7) * 0.45; n.userData.legs.forEach(([d, c], i) => { d.rotation.x = i ? a : -a; c.rotation.x = max(0, i ? -a : a) * 0.9; }); n.userData.arms.forEach(([d], i) => { d.rotation.x = i ? -a * 0.6 : a * 0.6; }); } else { n.dich = null; n.userData.legs.forEach(([d, c]) => { d.rotation.x = c.rotation.x = 0; }); n.userData.arms.forEach(([d]) => { d.rotation.x = 0; }); if (n.ve !== undefined) n.rotation.y = n.ve; n.den?.(); n.den = null; } } else if (o.tay && !n.nghi) o.tay.forEach((q, i) => { if (q) { v1.set(q[0] / n.scale.x, (q[1] + 0.016 * sin(t * 1.7 + i * 2 + o.x)) / n.scale.y, q[2] / n.scale.z); n.localToWorld(v1); voi(n, i, v1, { xoay: q[3] ?? 0.3 }); n.userData.arms[i][2].rotation.y = i ? 1.4 : -1.4; } }); } }
+  function song(p, t) { for (const n of p.nguoi) { n.tT = n.tN; n.tN = t; songNguoi(n, t, { vui: 0 }); const o = n.o; if (o.dau) n.userData.head.rotation.set(o.dau[0] + 0.03 * sin(t * 0.6 + o.x), o.dau[1] + 0.1 * sin(t * 0.37 + o.x), 0); if (n.dich && !n.buoc) { v1.set(...n.dich); const s = min(1.9 * min(0.05, max(0, t - (n.tT ?? t))), v1.distanceTo(n.position)); v2.subVectors(v1, n.position); if (v2.length() > 0.03) { n.position.addScaledVector(v2.normalize(), s * 0.6); n.rotation.y = Math.atan2(v2.x, v2.z); const a = sin(t * 7) * 0.45; n.userData.legs.forEach(([d, c], i) => { d.rotation.x = i ? a : -a; c.rotation.x = max(0, i ? -a : a) * 0.9; }); n.userData.arms.forEach(([d], i) => { d.rotation.x = i ? -a * 0.6 : a * 0.6; }); } else { n.dich = null; n.userData.legs.forEach(([d, c]) => { d.rotation.x = c.rotation.x = 0; }); n.userData.arms.forEach(([d]) => { d.rotation.x = 0; }); if (n.ve !== undefined) n.rotation.y = n.ve; n.den?.(); n.den = null; } } else if (o.tay && !n.nghi) o.tay.forEach((q, i) => { if (q) { v1.set(q[0] / n.scale.x, (q[1] + 0.016 * sin(t * 1.7 + i * 2 + o.x)) / n.scale.y, q[2] / n.scale.z); n.localToWorld(v1); voi(n, i, v1, { xoay: q[3] ?? 0.3 }); const s = i ? 1 : -1, cham = q[1] > 1.17; banTay(n, i, v1.set(s * (cham ? 0.12 : 0.22), cham ? 0.3 : -0.12, 1).transformDirection(n.matrixWorld), v2.set(s * 0.2, cham ? -0.35 : -1, cham ? 0.9 : 0.1).transformDirection(n.matrixWorld)); n.userData.ngon[i] = cham ? 0.18 : 0.4; } }); } }
   // ── máy quay: xoay quanh điểm nhìn, luôn nằm trong phòng
   const q = { T: V3(), r: 4, a: 0, b: 1.4, a0: 0, hop: null, rMin: 0.35, rMax: 9 }, bay = { on: false };
   const W = (p, a) => p.r.localToWorld(V3(...a)), tuCam = (C, T) => { v1.subVectors(C, T); q.T.copy(T); q.r = v1.length(); q.b = Math.acos(kep(v1.y / q.r, -1, 1)); q.a = Math.atan2(v1.x, v1.z); };
   function hop(id) { const [a, b, c, d, y] = MB[id]; q.hop = [a + 0.3, b - 0.3, c + 0.25, d - 0.25, 0.35, min(y - 0.25, 3.4)]; }
   function datCam() { q.b = kep(q.b, 0.75, 1.9); cam.position.set(q.T.x + q.r * sin(q.b) * sin(q.a), q.T.y + q.r * cos(q.b), q.T.z + q.r * sin(q.b) * cos(q.a)); const H = q.hop; if (H) { cam.position.x = kep(cam.position.x, H[0], H[1]); cam.position.y = kep(cam.position.y, H[4], H[5]); cam.position.z = kep(cam.position.z, H[2], H[3]); } cam.lookAt(q.T); }
   /** Lia tới một góc nhìn (toạ độ thế giới). */
-  function lia(C, T, giay = 1.1, het) { bay.on = true; bay.t = 0; bay.g = IT ? 0.01 : giay; bay.C0 = cam.position.clone(); bay.C1 = C.clone(); bay.T0 = q.T.clone(); bay.T1 = T.clone(); bay.het = het; }
+  function lia(C, T, giay = 1.8, het) { bay.on = true; bay.t = 0; bay.g = IT ? 0.01 : giay * 1.6; bay.C0 = cam.position.clone(); bay.C1 = C.clone(); bay.T0 = q.T.clone(); bay.T1 = T.clone(); bay.het = het; }
   function khop() { const w = khung.clientWidth || 1, hh = khung.clientHeight || 1; R.setSize(w, hh, false); cam.aspect = w / hh; const rong = st.soDo ? 1.2 : TRAM[st.i].rong || 1.25, t = Math.tan(56 * PI / 360) * max(1, rong / cam.aspect); cam.fov = min(st.soDo ? 62 : 78, 2 * Math.atan(t) * 180 / PI); cam.updateProjectionMatrix(); veLai = true; if (st.soDo) gocSoDo(); }
   let veLai = true; const ro = new ResizeObserver(khop); ro.observe(khung);
 
@@ -57,15 +57,19 @@ export async function moNhaMay(root, { xong: xongHet = () => {} } = {}) {
     const C = W(p, T.cam), N = W(p, T.nhin), toiNoi = () => { hien([id, 'hl', ...(T.ke || [])]); for (const k in D) D[k].mo(0); hop(id); tuCam(C, N); q.a0 = q.a; q.rMax = max(q.r + 1.2, 4); datCam(); chieu(id); if (R.shadowMap.enabled) bongMoi(); vaoViec(T, p); };
     for (const k of T.ke || []) phong(k);
     if (ngay || tuSoDo || !cu || IT) { bay.on = false; if (tuSoDo && !IT) { hien(Object.keys(P), false); q.hop = null; lia(C, N, 1.5, toiNoi); } else toiNoi(); return; }
-    if (cu.phong === id) { hop(id); hien([id, 'hl', ...(T.ke || [])]); lia(C, N, 1.2, toiNoi); return; }
+    if (cu.phong === id) { hop(id); hien([id, 'hl', ...(T.ke || [])]); lia(C, N, 1.5, toiNoi); return; }
     // đường đi: ra cửa phòng cũ, dọc hành lang, vào cửa phòng mới
     const a = cu.phong === 'hl' ? [] : cuaCua(cu.phong), b = id === 'hl' ? [] : cuaCua(id).slice().reverse(), ds = [cam.position.clone(), ...a.map(([x, z]) => V3(x, 1.62, z)), ...b.map(([x, z]) => V3(x, 1.62, z)), C]; if (a.length && b.length && abs(ds[2].x - ds[3].x) < 0.6) ds.splice(3, 1);
     const dg = new THREE.CatmullRomCurve3(ds, false, 'centripetal', 0.5), L = dg.getLength(); hien(CAM_UNG ? [cu.phong, id, 'hl'] : Object.keys(P)); q.hop = null; chieu('hl'); const hd = cam.getWorldDirection(V3());
-    st.di = { dg, t: 0, g: kep(L / 6.5, 1.8, 4.2), N, hd, cua: [cu.phong, id].filter((x) => D[x]), het: toiNoi };
+    st.di = { dg, t: 0, g: kep(L / 1.6 + 1, 3.5, 20), L, nhanh: 1, N, yaw: Math.atan2(hd.x, hd.z), ng: Math.asin(kep(hd.y, -1, 1)), w: 0, cham: 0.3, cua: [cu.phong, id].filter((x) => D[x]), het: toiNoi }; viecE.textContent = 'Chạm vào màn hình để đi nhanh hơn.';
   }
+  /** Đi bộ: nhấc chân, đi đều, chậm lại rồi dừng. f: phần đường thời gian dùng để lấy đà. */
+  const nhipDi = (t, f) => { const v = 1 / (1 - f); return t < f ? v * t * t / (2 * f) : t > 1 - f ? 1 - v * (1 - t) * (1 - t) / (2 * f) : v * (t - f / 2); };
   function buocDi(dt) {
-    const d = st.di; d.t = min(1, d.t + dt / d.g); const u = muot(d.t); d.dg.getPointAt(u, cam.position); d.dg.getTangentAt(min(0.999, u + 0.05), v1); v1.y *= 0.3; v1.normalize(); if (u < 0.16) v1.lerp(d.hd, 1 - muot(u / 0.16)).normalize(); if (u > 0.72) { v2.subVectors(d.N, cam.position).normalize(); v1.lerp(v2, muot((u - 0.72) / 0.28)).normalize(); }
-    v2.copy(cam.position).add(v1); cam.lookAt(v2); for (const id of d.cua) { const e = D[id], k = Math.hypot(cam.position.x - e.position.x, cam.position.z - e.position.z); e.mo(muot(kep((3.4 - k) / 1.9, 0, 1))); } if (d.t >= 1) { st.di = null; d.het(); }
+    const d = st.di; d.t = min(1, d.t + dt * d.nhanh * d.cham / d.g); const u = nhipDi(d.t, min(0.3, 1.1 / d.g)); d.dg.getPointAt(u, cam.position); cam.position.y += 0.008 * sin(u * d.L * 4.4) * min(1, 8 * u, 8 * (1 - u)); d.dg.getTangentAt(min(0.999, u + min(0.12, 1.1 / d.L)), v1); v1.y *= 0.3; v1.normalize(); if (u > 0.72) { v2.subVectors(d.N, cam.position).normalize(); v1.lerp(v2, muot((u - 0.72) / 0.28)).normalize(); }
+    // quay người từ từ: tối đa 90 độ mỗi giây, đang quay nhiều thì bước chậm lại
+    const g0 = Math.atan2(v1.x, v1.z), c0 = Math.asin(kep(v1.y, -1, 1)); let e0 = (g0 - d.yaw) % TAU; if (e0 > PI) e0 -= TAU; if (e0 < -PI) e0 += TAU; d.w += (kep(e0 * 3.2, -1.57, 1.57) * d.nhanh - d.w) * min(1, dt * 7); d.yaw += d.w * dt; d.ng += (c0 - d.ng) * min(1, dt * 3 * d.nhanh); d.cham += (kep(1.25 - abs(e0) * 0.85, 0.12, 1) - d.cham) * min(1, dt * 5);
+    v2.set(sin(d.yaw) * cos(d.ng), sin(d.ng), cos(d.yaw) * cos(d.ng)).add(cam.position); cam.lookAt(v2); for (const id of d.cua) { const e = D[id], k = Math.hypot(cam.position.x - e.position.x, cam.position.z - e.position.z); e.mo(muot(kep((3.4 - k) / 1.9, 0, 1))); } if (d.t >= 1 && abs(e0) < 0.012 && abs(c0 - d.ng) < 0.012) { st.di = null; d.het(); }
   }
   // ── sơ đồ bỏ mái
   let nhanSD = null, dungDan = [];
@@ -104,7 +108,7 @@ export async function moNhaMay(root, { xong: xongHet = () => {} } = {}) {
   const trung = (e) => { if (!A?.bam) return null; const b = el.getBoundingClientRect(); nd.set((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2); ray.setFromCamera(nd, cam); let kq = null, gan = 1e9; for (const o of A.bam()) { const x = ray.intersectObject(o, true)[0]; if (x && x.distance < gan) { gan = x.distance; kq = o; } } return kq; };
   el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); tay.set(e.pointerId, [e.clientX, e.clientY]); keo = 0; cach = 0; });
   el.addEventListener('pointermove', (e) => { const c = tay.get(e.pointerId); if (!c) { if (!CAM_UNG && A?.bam) el.style.cursor = trung(e) ? 'pointer' : 'grab'; return; } const dx = e.clientX - c[0], dy = e.clientY - c[1]; c[0] = e.clientX; c[1] = e.clientY; keo += abs(dx) + abs(dy); if (st.soDo || st.di || bay.on) return; if (tay.size > 1) { const [a, b] = [...tay.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (cach) q.r = kep(q.r * cach / d, q.rMin, q.rMax); cach = d; } else if (keo > 5) { const k = 2.6 / max(320, khung.clientWidth); q.a = kep(q.a - dx * k, q.a0 - 1.25, q.a0 + 1.25); q.b -= dy * k * 0.8; } datCam(); });
-  const nha = (e) => { if (!tay.has(e.pointerId)) return; tay.delete(e.pointerId); cach = 0; if (keo < 8 && e.type === 'pointerup' && !st.di && !bay.on) { const o = trung(e); if (o) A.cham(o); } }; el.addEventListener('pointerup', nha); el.addEventListener('pointercancel', nha);
+  const nha = (e) => { if (!tay.has(e.pointerId)) return; tay.delete(e.pointerId); cach = 0; if (st.di && keo < 8 && e.type === 'pointerup') st.di.nhanh = 4; if (keo < 8 && e.type === 'pointerup' && !st.di && !bay.on) { const o = trung(e); if (o) A.cham(o); } }; el.addEventListener('pointerup', nha); el.addEventListener('pointercancel', nha);
   el.addEventListener('wheel', (e) => { e.preventDefault(); if (st.soDo || st.di || bay.on) return; q.r = kep(q.r * Math.exp(e.deltaY * 0.0011), q.rMin, q.rMax); datCam(); }, { passive: false });
   const phim = (e) => { if (e.target.closest?.('input, button')) return; if (e.key === 'ArrowRight') toi(st.i + 1); else if (e.key === 'ArrowLeft') toi(st.i - 1); }; window.addEventListener('keydown', phim);
 

@@ -1,5 +1,5 @@
 // Vỏ nhà máy: mặt bằng, tường panel, cửa, cửa kính, trần, sàn. Toạ độ thật bằng mét; hành lang sạch chạy dọc trục x.
-import { THREE, M, Xay, cum, anh, V3, PI, TAU, min, max, abs, floor, cos, sin, kep, ng, bienPhong, dongHoAp } from './vat.js?v=1';
+import { THREE, M, Xay, cum, anh, V3, PI, TAU, min, max, abs, floor, cos, sin, kep, ng, bienPhong, dongHoAp } from './vat.js?v=2';
 
 // [x0, x1, z0, z1, cao]
 export const MB = {

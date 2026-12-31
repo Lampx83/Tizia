@@ -78,3 +78,10 @@ export function xetVi(tao, han, nhip) {
 export const NUOC = ['da', 'than', 'mem', 'ro', 'edi', 'bon'];
 export const DIEM = { dau: 100, tru: 15, thap: 40 };
 export const diemTram = (loi) => kep(DIEM.dau - DIEM.tru * loi, DIEM.thap, 100);
+// ── động tác xúc khi cân
+/** Khối lượng từng muỗng đầy (kg): người thật không xúc hai muỗng bằng nhau. */
+export const MUONG = [0.61, 0.58, 0.63, 0.6, 0.57, 0.66];
+/** Một lượt xúc, đưa sang, đổ (giây). */
+export const CHU_KY = 2.4;
+/** Tốc độ rắc (kg/s) sau khi giữ nút t giây: đầu chậm để dừng đúng số, càng giữ càng nhanh. */
+export const tocRac = (t) => Math.min(0.16, 0.035 + 0.06 * Math.max(0, t));

@@ -23,3 +23,7 @@ test('bao phim và ép vỉ có vùng làm việc đạt', () => {
   assert.deepEqual([Q.xetVi(125, 165, 30).hinh, Q.xetVi(125, 165, 30).kin], ['dat', 'dat']); assert.equal(Q.xetVi(125, 140, 30).kin, 'ho');
 });
 test('điểm trạm không âm', () => { for (const n of [0, 1, 5, 50]) assert.ok(Q.diemTram(n) >= 0 && Q.diemTram(n) <= 100); });
+test('cân: năm muỗng đầy vẫn còn thiếu, phần còn lại rắc được trong vài giây và dừng kịp trong sai số', () => {
+  const nam = Q.MUONG.slice(0, 5).reduce((a, b) => a + b, 0); assert.ok(nam < Q.CAN.dich && !Q.canDat(nam)); assert.ok(!Q.canDat(nam + Q.MUONG[5]));
+  let kg = nam, t = 0; while (!Q.canDat(kg) && t < 20) { kg += Q.tocRac(t) * 0.05; t += 0.05; } assert.ok(t < 8, `${t}`); assert.ok(Q.tocRac(0) * 0.3 < Q.CAN.dich * 0.005 * 2);
+});

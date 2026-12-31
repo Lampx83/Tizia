@@ -23,7 +23,7 @@ function napDongCo(): Promise<Mo> {
   return new Promise((ok, loi) => {
     window.addEventListener('tizia-gmp', () => ok(window.TiziaGmp!), { once: true });
     const sc = document.createElement('script'); sc.type = 'module';
-    sc.textContent = "import { moNhaMay } from '/sim3d/gmp/nha-may.js?v=1'; window.TiziaGmp = moNhaMay; window.dispatchEvent(new Event('tizia-gmp'));";
+    sc.textContent = "import { moNhaMay } from '/sim3d/gmp/nha-may.js?v=2'; window.TiziaGmp = moNhaMay; window.dispatchEvent(new Event('tizia-gmp'));";
     sc.onerror = () => loi(new Error('tai')); document.head.appendChild(sc);
   });
 }

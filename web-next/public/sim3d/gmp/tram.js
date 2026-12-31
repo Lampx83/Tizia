@@ -1,6 +1,7 @@
 // Mười ba khu của nhà máy: góc nhìn, người, bộ phận bấm được và việc phải làm. Toạ độ theo hệ của từng phòng (gốc ở tâm sàn, máy ở phía −z).
-import { THREE, M, V3, PI, TAU, sin, cos, min, max, abs, floor, kep, muot, ng, vuaChu, CHU } from './vat.js?v=1';
-import * as Q from './quy-trinh.js?v=1';
+import { THREE, M, V3, PI, TAU, sin, cos, min, max, abs, floor, kep, muot, ng, vuaChu, CHU } from './vat.js?v=2';
+import * as Q from './quy-trinh.js?v=2';
+import { taoTayXuc } from './tay-xuc.js?v=2';
 const so = (x, n = 1) => x.toLocaleString('vi-VN', { minimumFractionDigits: n, maximumFractionDigits: n }), tron = (ds) => { const a = ds.slice(); for (let i = a.length - 1; i > 0; i--) { const j = floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const MAU = { trang: new THREE.Color('#f8f6f0'), cam: new THREE.Color('#e98f4a') };
 
@@ -17,7 +18,7 @@ export const TRAM = [
   } },
 
 { id: 'thayDo', phong: 'thayDo', ten: 'Thay đồ', cam: [1.35, 1.6, 3.0], nhin: [-1.0, 1.0, 0.4], rong: 1.15,
-  nguoi: [{ x: -0.9, z: -2.0, ry: 0.35, thay: true, xong: (n) => { for (const k of ['ao', 'gang', 'mu', 'khau']) if (n.lop[k]) n.lop[k].visible = !!n.mac?.[k]; } }],
+  nguoi: [{ x: -0.9, z: -2.0, ry: 0.35, thay: true, xong: (n) => { const m = n.mac || {}, L = n.lop; for (const k of ['ao', 'gang', 'mu', 'khau']) if (L[k]) L[k].visible = !!m[k]; if (L.than) { L.than.visible = !m.ao; L.giay.visible = !!m.ao; L.tay.visible = !!m.ao && !m.gang; } } }],
   diem: [[-1.75, 0.5, -0.7, 'Ghế bước qua', 'Vạch đỏ chia bên ngoài và bên sạch', 1.8], [3.0, 1.2, -0.1, 'Bồn rửa tay', 'Vòi cảm ứng, không chạm tay', 1.6], [2.2, 2.3, 3.4, 'Đèn liên động', 'Hai cửa không mở cùng lúc', 1.4]],
   vao(S) {
     const n = S.nguoi[0], { H } = S, T = { ghe: 'Qua ghế, đổi dép', rua: 'Rửa tay, sấy khô', mu: 'Mũ trùm', khau: 'Khẩu trang', ao: 'Bộ áo quần', gang: 'Găng tay, sát khuẩn' }; let b = 0, ngoai = true; n.mac = {}; n.o.xong(n); n.position.set(-0.9, 0, -2.0); n.dich = null; n.ve = 0.35; n.rotation.y = 0.35; H.mo(1); H.den[0].dat(true); H.den[1].dat(false); for (const k in H.doDung) H.doDung[k].visible = true;
@@ -28,19 +29,19 @@ export const TRAM = [
     S.dk(S.hang(...nut)); const ten = Object.entries(H.doDung).map(([k, o]) => { o.ma = k; return o; }); return { bam: () => (b >= 2 && b < 6 ? ten : []), cham: (o) => nut.find((e) => e.ma === o.ma).click(), ra() { S.D.thayDo.mo(0); } };
   } },
 
-{ id: 'can', phong: 'can', ten: 'Cân nguyên liệu', ngan: 'Cân', cam: [0.75, 1.6, 0.9], nhin: [0.1, 1.05, -2.3], rong: 1.1,
-  nguoi: [{ x: -0.74, z: -1.88, ry: 2.5, tay: [[0.1, 1.2, 0.4], [-0.14, 1.14, 0.38]], dau: [0.35, 0] }, { x: 2.35, z: -0.2, ry: -2.3, dau: [0.1, 0] }],
+{ id: 'can', phong: 'can', ten: 'Cân nguyên liệu', ngan: 'Cân', cam: [1.45, 1.66, 0.2], nhin: [0.05, 1.12, -2.1], rong: 1.1,
+  nguoi: [{ x: -0.17, z: -1.74, ry: PI }, { x: 2.35, z: -0.2, ry: -2.3, nu: 1, dau: [0.1, 0] }],
   diem: [[-1.24, 2.3, -2.2, 'Màng lọc HEPA', 'Gió sạch thổi thẳng xuống', 1.3], [0.9, 0.6, -3.1, 'Miệng hút bụi', 'Kéo bụi thuốc ra khỏi chỗ người đứng', 1.5], [-1.2, 0.3, -1.7, 'Cân sàn', 'Dùng cho bao, thùng lớn', 1.4]],
   vao(S) {
-    const { H } = S; let kg = 0, bi = 0, xuc = 0, tru = false, xongCan = false, het = false, dong = 0; H.nhan.visible = false; S.viec('Cân 3,60 kg PVP K30 cho lô 120 kg. Sai số cho phép 0,5 %.');
-    const doc = () => (kg + Q.CAN.bi - bi), veSo = () => H.so.so('PVP K30', [['', so(doc(), 3), 'kg']], tru ? '#2fe07a' : '#f3c60a'); S.nhin([0.75, 1.55, -0.85], [0.18, 1.12, -2.4], 1.1);
-    const o = S.so([['Màn hình cân', 'k'], ['Cần cân', 'd']]); o.dat({ d: '3,600 kg' }); const nTru = S.nut('Trừ bì', () => { if (kg > 0) return S.sai('Phải trừ bì khi túi còn rỗng.'); bi = Q.CAN.bi; tru = true; nTru.classList.add('ok'); S.bao(''); }), kt = S.nut('Mời người thứ hai kiểm', () => { if (!tru) return S.sai('Màn hình đang tính cả vỏ túi 0,18 kg. Đổ ra, trừ bì rồi cân lại.'); if (!Q.canDat(kg)) return S.sai(kg < Q.CAN.dich ? 'Còn thiếu. Xúc từng ít một.' : 'Thừa rồi. Bớt ra cho đủ.'); xongCan = true; S.dk(); S.bao('Người thứ hai đọc nhãn, đọc số cân và ký.'); const n = S.nguoi[1]; n.nghi = true; n.dich = [1.0, 0, -1.55]; n.ve = PI + 0.35; n.den = () => { n.nghi = false; n.o.tay = [[0.12, 1.03, 0.36], [-0.12, 1.03, 0.36]]; H.nhan.visible = true; het = true; S.xong('Cân đúng, có người kiểm tra độc lập và nhãn dán lên túi.'); }; }, true);
-    S.dk(o, nTru, S.hang(S.giu('Giữ để xúc', (b) => { xuc = b ? 0.9 : 0; }), S.giu('Xúc từng ít', (b) => { xuc = b ? 0.045 : 0; })), S.giu('Bớt ra', (b) => { xuc = b ? -0.045 : 0; }), kt);
-    return { ra() { const n = S.nguoi[1]; n.position.set(2.35, 0, -0.2); n.rotation.y = -2.3; n.dich = null; n.nghi = false; n.o.tay = null; n.userData.arms.forEach(([a], i) => { a.rotation.set(0, 0, i ? -0.13 : 0.13); }); }, tick(dt, t) { if (!xongCan) kg = max(0, kg + xuc * dt); veSo(); o.dat({ k: `${so(doc(), 3)} kg` }); const f = kep(kg / 3.6, 0.001, 1.15); H.botCan.scale.set(0.5 + 0.5 * min(1, f * 3), f, 0.5 + 0.5 * min(1, f * 3)); H.botCan.visible = kg > 0.004; dong += ((xuc > 0 ? 1 : 0) - dong) * min(1, dt * 6); H.xeng.position.set(-0.32 + 0.52 * dong, 1.28 + 0.06 * dong, -2.36); H.xeng.rotation.z = -0.55 * dong; H.xeng.rotation.y = -0.6 * dong; H.botX.visible = dong > 0.3; const r = H.roi; r.visible = xuc > 0 && dong > 0.7; if (r.visible) { const a = r.geometry.attributes.position; for (let i = 0; i < 80; i++) { const u = (t * 3 + i / 80) % 1; a.setXYZ(i, 0.3 + 0.05 * u + 0.02 * sin(i * 7), 1.3 - u * 0.2, -2.38 + 0.02 * cos(i * 5)); } a.needsUpdate = true; } } };
+    const { H } = S; let kg = 0, bi = 0, tru = false, xongCan = false; H.nhan.visible = false; S.viec('Cân 3,60 kg PVP K30 cho lô 120 kg. Sai số cho phép 0,5 %.'); const tayXuc = taoTayXuc(S.nguoi[0], S.p.r, H, (m) => { if (!xongCan) kg = max(0, kg + m); return kg; });
+    const doc = () => (kg + Q.CAN.bi - bi), veSo = () => H.so.so('PVP K30', [['', so(doc(), 3), 'kg']], tru ? '#2fe07a' : '#f3c60a'); S.nhin([1.5, 1.66, -1.62], [0.0, 1.2, -2.1], 1.1);
+    const o = S.so([['Màn hình cân', 'k'], ['Cần cân', 'd']]); o.dat({ d: '3,600 kg' }); const nTru = S.nut('Trừ bì', () => { if (kg > 0) return S.sai('Phải trừ bì khi túi còn rỗng.'); bi = Q.CAN.bi; tru = true; nTru.classList.add('ok'); S.bao(''); }), kt = S.nut('Mời người thứ hai kiểm', () => { if (tayXuc.ban()) return S.sai('Chờ người cân xúc xong đã.'); if (!tru) return S.sai('Màn hình đang tính cả vỏ túi 0,18 kg. Đổ ra, trừ bì rồi cân lại.'); if (!Q.canDat(kg)) return S.sai(kg < Q.CAN.dich ? 'Còn thiếu. Rắc từng ít một.' : 'Thừa rồi. Bớt ra cho đủ.'); xongCan = true; S.dk(); S.bao('Người thứ hai đọc nhãn, đọc số cân và ký.'); const n = S.nguoi[1]; n.nghi = true; n.dich = [1.0, 0, -1.55]; n.ve = PI + 0.35; n.den = () => { n.nghi = false; n.o.tay = [null, [-0.1, 1.1, 0.38]]; H.nhan.visible = true; S.xong('Cân đúng, có người kiểm tra độc lập và nhãn dán lên túi.'); }; }, true);
+    S.dk(o, nTru, S.hang(S.giu('Xúc một muỗng', (b) => tayXuc.lenh('xuc', b)), S.giu('Rắc từng ít', (b) => tayXuc.lenh('rac', b))), S.giu('Bớt ra', (b) => tayXuc.lenh('bot', b)), kt);
+    return { ra() { const n = S.nguoi[1]; n.position.set(2.35, 0, -0.2); n.rotation.y = -2.3; n.dich = null; n.nghi = false; n.o.tay = null; n.userData.arms.forEach(([a, f, h], i) => { a.rotation.set(0, 0, i ? -0.13 : 0.13); f.rotation.set(-0.12, 0, 0); h.quaternion.identity(); }); }, tick(dt, t) { tayXuc.tick(dt, t); veSo(); o.dat({ k: `${so(doc(), 3)} kg` }); const f = kep(kg / 3.6, 0.001, 1.15); H.botCan.scale.set(0.5 + 0.5 * min(1, f * 3), f, 0.5 + 0.5 * min(1, f * 3)); H.botCan.visible = kg > 0.004; } };
   } },
 
 { id: 'com', phong: 'com', ten: 'Làm cốm 120 kg', ngan: 'Làm cốm', cam: [0.2, 1.7, 3.1], nhin: [0.1, 1.5, -1.9], rong: 1.5,
-  nguoi: [{ x: -1.75, z: 0.35, ry: PI + 0.55, tay: [[0.14, 1.04, 0.32], [-0.08, 1.24, 0.4]], dau: [0.1, 0.2] }],
+  nguoi: [{ x: -4.0, z: -0.28, ry: 2.6, tay: [null, [-0.1, 1.24, 0.42]], dau: [0.1, 0.2] }],
   diem: [[-2.75, 1.15, -1.2, 'Máy trộn cao tốc', 'Cánh đảo đáy và dao phá cục', 1.7], [-1.55, 0.95, -2.4, 'Bình dịch dính', 'PVP hoà trong nước', 1.4], [0.35, 1.0, -1.35, 'Thùng chứa cốm', 'Đáy lưới cho gió nóng đi lên', 1.6], [0.35, 2.75, -1.15, 'Túi lọc', 'Giữ bụi thuốc lại, rũ định kỳ', 2.2], [3.55, 1.95, -1.65, 'Máy sửa hạt', 'Chà qua lưới, hạt đều cỡ', 1.6]],
   vao(S) {
     const { H } = S; let pha = 1, chay = false, phun = false, x = 0, t0 = 0, ds = [], am = Q.SAY.dau, T = 60, gio = 30, say = false, nhiet = 24, ph = 0, nhac = false; H.khoi.visible = true; H.khoi.material.color.set('#fbfaf6'); H.hat.visible = false;
@@ -55,7 +56,7 @@ export const TRAM = [
   } },
 
 { id: 'tron', phong: 'tron', ten: 'Trộn hoàn tất', ngan: 'Trộn', cam: [0.9, 1.65, 3.0], nhin: [0.1, 1.75, -1.2], rong: 1.15,
-  nguoi: [{ x: 2.6, z: 0.3, ry: PI - 0.15, tay: [[0.14, 1.04, 0.32], [-0.08, 1.24, 0.4]], dau: [0.1, 0] }],
+  nguoi: [{ x: 2.6, z: 0.3, ry: PI - 0.15, nu: 1, tay: [null, [-0.1, 1.24, 0.42]], dau: [0.1, 0] }],
   diem: [[-0.35, 2.4, -0.7, 'Thùng BIN-03', 'Trộn ngay trong thùng, không phải đổ ra', 2], [-2.0, 1.1, 0.55, 'Rèm quang', 'Bước vào vùng quay là máy dừng', 1.4], [-2.75, 1.0, 0.6, 'Que lấy mẫu', 'Lấy cốm ở mười chỗ trong thùng', 1.2]],
   vao(S) {
     const { H } = S; let pha = 1, v = 0, chay = false, goc = 0, tocDo = 0; S.viec('Trộn cốm với tá dược rã cho đều: RSD hàm lượng không quá 5 %.');
@@ -65,7 +66,7 @@ export const TRAM = [
   } },
 
 { id: 'dap', phong: 'dap', ten: 'Dập viên', cam: [0.35, 1.62, 1.35], nhin: [0.1, 1.3, -1.4], rong: 1.2,
-  nguoi: [{ x: -1.62, z: 0.02, ry: 2.64, tay: [[0.14, 1.04, 0.32], [-0.08, 1.24, 0.4]], dau: [0.1, 0.1] }],
+  nguoi: [{ x: -1.62, z: 0.02, ry: 2.64, tay: [null, [-0.1, 1.24, 0.42]], dau: [0.1, 0.1] }],
   diem: [[-0.35, 1.27, -0.98, 'Khung cấp cốm', 'Cốm chảy vào cối', 0.9], [0.05, 1.45, -1.2, 'Bánh ép', 'Đẩy chày trên và chày dưới ép viên', 1], [-0.63, 2.35, -1.2, 'Phễu cốm', 'Có ô kính nhìn mức cốm', 1.3], [1.15, 1.05, -0.8, 'Máy làm sạch viên', 'Rung bỏ bụi và ba via', 1.2], [1.85, 1.15, -0.8, 'Máy dò kim loại', 'Tự gạt viên có mảnh kim loại', 1.1]],
   vao(S) {
     const { H } = S, m = S.st.may; let sau = 8.4, luc = 7, toc = 25, goc = 0, nho = 0, i = 0, ds = []; S.viec('Chỉnh máy để viên nặng 600 mg ± 5 % và cứng 70–120 N.');
@@ -74,7 +75,7 @@ export const TRAM = [
   } },
 
 { id: 'ipc', phong: 'ipc', ten: 'Kiểm tra trong quá trình', ngan: 'Kiểm viên', cam: [0, 1.62, 0.15], nhin: [0, 1.05, -2.85], rong: 1.75, ke: ['dap'],
-  nguoi: [{ x: 2.92, z: -2.18, ry: PI, tay: [[0.16, 0.99, 0.42], [-0.14, 0.99, 0.42]], dau: [0.2, 0] }],
+  nguoi: [{ x: 2.92, z: -2.18, ry: PI, nu: 1, tay: [[0.16, 0.99, 0.42], [-0.14, 0.99, 0.42]], dau: [0.2, 0] }],
   diem: [],
   vao(S) {
     const { H } = S, dau = { sau: 10, luc: 15, tocDo: 25, tron: 0.9 }, MAU2 = [S.st.may.dap || dau, { sau: 10, luc: 3, tocDo: 25, tron: 0.8 }]; let i = 0, da = {}, dang = null, t = 0, mon = 0;
@@ -85,7 +86,7 @@ export const TRAM = [
   } },
 
 { id: 'bao', phong: 'bao', ten: 'Bao phim', cam: [0.25, 1.6, 1.35], nhin: [0.05, 1.18, -1.6], rong: 1.15,
-  nguoi: [{ x: -1.62, z: -0.74, ry: 2.4, tay: [[0.12, 1.05, 0.28], [-0.06, 1.42, 0.42]], dau: [0.0, 0] }],
+  nguoi: [{ x: -1.62, z: -0.74, ry: 2.4, tay: [null, [-0.06, 1.42, 0.42]], dau: [0.0, 0] }],
   diem: [[-0.25, 1.35, -1.1, 'Súng phun', 'Phun sương dịch bao lên lớp viên', 1.2], [0.1, 2.6, -2.2, 'Ống gió', 'Gió nóng vào, hút hơi nước ra', 1.6], [1.13, 0.95, -0.75, 'Bơm nhu động', 'Đẩy dịch bao qua ống silicon', 1.2], [1.75, 0.95, -1.0, 'Bình dịch bao', 'Khuấy liên tục cho bột màu không lắng', 1.2]],
   vao(S) {
     const { H } = S; let T = 50, phun = 200, v = 4, chay = false, g = 0, xau = 0, tot = 0, ts = 0, cu = ''; H.mau.color.copy(MAU.trang); S.viec('Phủ lớp phim tới 3 % khối lượng viên. Giữ mặt viên nhẵn suốt mẻ.'); S.nhin([-0.1, 1.5, 0.35], [-0.38, 1.12, -1.7], 1.2);
@@ -95,7 +96,7 @@ export const TRAM = [
   } },
 
 { id: 'vi', phong: 'vi', ten: 'Ép vỉ', cam: [0.6, 1.62, 2.6], nhin: [0.2, 1.1, -0.4], rong: 1.75, ke: ['dong'],
-  nguoi: [{ x: -2.5, z: 0.95, ry: 2.3, tay: [[0.14, 1.04, 0.32], [-0.08, 1.24, 0.4]], dau: [0.1, 0.1] }],
+  nguoi: [{ x: -2.5, z: 0.95, ry: 2.3, nu: 1, tay: [null, [-0.1, 1.24, 0.42]], dau: [0.1, 0.1] }],
   diem: [[-3.15, 1.52, -0.25, 'Cuộn màng PVC', '', 1.3], [-2.3, 1.1, -0.25, 'Bàn gia nhiệt', 'Làm mềm màng', 1.1], [-1.35, 1.12, -0.22, 'Khuôn tạo hình', 'Khí nén ép màng thành ổ viên', 1.1], [-0.28, 1.6, -0.2, 'Phễu rải viên', '', 1.2], [0.4, 1.42, -0.2, 'Camera', 'Soi ổ thiếu viên', 1], [1.0, 1.78, -0.25, 'Cuộn nhôm', '', 1.2], [1.0, 1.1, -0.2, 'Bàn hàn', 'Ép nóng nhôm vào PVC', 1], [1.92, 1.1, -0.2, 'Dập cắt', 'Cắt thành từng vỉ', 1]],
   vao(S) {
     const { H } = S; let tao = 105, han = 140, nhip = 30, chay = false, s = 0, ph = 0, gat = 0, kin = false, thu = 0, tt = 0; H.vi.forEach((m) => { m.userData.id = undefined; }); S.viec('Chỉnh nhiệt để ổ viên đủ sâu và vỉ kín, rồi gạt hai vỉ thiếu viên trên băng.'); H.xanh.position.y = 0.985; H.viThu.material.color.set('#fff');
@@ -105,7 +106,7 @@ export const TRAM = [
   } },
 
 { id: 'dong', phong: 'dong', ten: 'Đóng gói cấp 2', ngan: 'Đóng gói', cam: [0.2, 1.75, 2.75], nhin: [0.1, 1.0, -0.4], rong: 1.95, ke: ['vi'],
-  nguoi: [{ x: -2.45, z: -1.1, ry: 0, trang: 1, k: 0.9, tay: [[0.12, 1.03, 0.36], [-0.12, 1.03, 0.36]], dau: [0.4, 0] }, { x: -1.0, z: -1.1, ry: 0, trang: 1, k: 0.88, tay: [[0.12, 1.03, 0.36], [-0.12, 1.03, 0.36]], dau: [0.4, 0] }, { x: 4.35, z: -1.1, ry: 0.1, trang: 1, k: 0.93, tay: [[0.12, 1.03, 0.36], [-0.12, 1.03, 0.36]], dau: [0.35, 0] }],
+  nguoi: [{ x: -2.45, z: -1.1, ry: 0, trang: 1, nu: 1, k: 0.95, tay: [[0.12, 1.03, 0.36], [-0.12, 1.03, 0.36]], dau: [0.4, 0] }, { x: -1.0, z: -1.1, ry: 0, trang: 1, nu: 1, k: 0.93, tay: [[0.12, 1.03, 0.36], [-0.12, 1.03, 0.36]], dau: [0.4, 0] }, { x: 4.35, z: -1.1, ry: 0.1, trang: 1, k: 0.93, tay: [[0.12, 1.03, 0.36], [-0.12, 1.03, 0.36]], dau: [0.35, 0] }],
   diem: [[-5.2, 0.98, -0.4, 'Băng từ phòng ép vỉ', 'Vỉ chui qua lỗ tường, người không qua lại', 1.6], [1.05, 1.42, -0.4, 'Máy in, camera', 'Đọc lại số lô và hạn dùng', 1.2], [2.35, 1.3, -0.5, 'Cân kiểm hộp', 'Hộp thiếu vỉ sẽ nhẹ hơn', 1.2]],
   vao(S) {
     const { H } = S; let con = H.sot.slice(), s = 0, chay = false; for (const m of H.sot) m.visible = true; H.man.so('Kiểm in', [['Trạng thái', 'Chờ', '']], '#f3c60a'); H.bang.so('DÂY CHUYỀN ĐÓNG GÓI 01', [['Sản phẩm', 'Paracetamol 500 mg'], ['Số lô', 'PA-0127'], ['HD', '01/2030'], ['Tình trạng', 'Chờ dọn quang']], '#f3c60a');
@@ -125,7 +126,7 @@ export const TRAM = [
   } },
 
 { id: 'nuoc', phong: 'nuoc', ten: 'Nước tinh khiết', ngan: 'Nước', cam: [0.2, 1.75, 2.9], nhin: [0, 1.35, -2.1], rong: 2.1,
-  nguoi: [{ x: 3.45, z: 0.05, ry: -2.28, tay: [[0.14, 1.04, 0.32], [-0.08, 1.24, 0.4]], dau: [0.1, 0] }],
+  nguoi: [{ x: 3.45, z: 0.05, ry: -2.28, tay: [null, [-0.1, 1.24, 0.42]], dau: [0.1, 0] }],
   diem: [],
   vao(S) {
     const { H } = S, T = { da: ['Lọc đa tầng', 'giữ cặn, cát'], than: ['Than hoạt tính', 'khử clo và mùi'], mem: ['Làm mềm', 'giữ calci, magnesi'], ro: ['Thẩm thấu ngược', 'loại muối, vi khuẩn'], edi: ['Khử ion bằng điện', 'loại nốt ion còn lại'], bon: ['Bồn chứa, vòng tuần hoàn', 'nước chảy liên tục, không đọng'] }; let b = 0; S.viec('Chạm các thiết bị theo đường nước đi, từ nước cấp tới bồn chứa.');
@@ -135,7 +136,7 @@ export const TRAM = [
   } },
 
 { id: 'voTrung', phong: 'voTrung', ten: 'Khu vô trùng', ngan: 'Vô trùng', cam: [-4.2, 1.62, 2.7], nhin: [-4.6, 1.15, -1.9], rong: 1.05,
-  nguoi: [{ x: -5.4, z: -1.42, ry: PI, tay: [[0.12, 1.12, 0.4], [-0.12, 1.12, 0.4]], dau: [0.2, 0] }, { x: -2.3, z: -0.98, ry: PI + 0.1, trang: 2, tay: [[0.14, 1.04, 0.32], [-0.08, 1.24, 0.4]], dau: [0.2, 0] }, { x: 1.78, z: 0.14, ry: PI, trang: 2, tay: [[0.2, 1.36, 0.44], [-0.2, 1.36, 0.44]], dau: [0.3, 0] }],
+  nguoi: [{ x: -5.4, z: -1.42, ry: PI, nu: 1, tay: [null, [-0.12, 1.2, 0.44]], dau: [0.2, 0] }, { x: -2.3, z: -0.98, ry: PI + 0.1, trang: 2, tay: [null, [-0.1, 1.24, 0.42]], dau: [0.2, 0] }, { x: 1.78, z: 0.14, ry: PI, trang: 2, tay: [[0.2, 1.36, 0.44], [-0.2, 1.36, 0.44]], dau: [0.3, 0] }],
   diem: [[-4.7, 1.35, -1.85, 'Máy rửa lọ', '', 1.4], [-1.5, 1.2, -1.8, 'Bồn pha chế', '', 1.4], [-0.75, 1.0, -2.2, 'Lọc vô trùng 0,22 µm', '', 1], [3.0, 2.3, -0.7, 'Gió một chiều', '0,36 đến 0,54 m/s, đẩy hạt xuống', 1.3], [3.6, 1.38, -0.1, 'Găng qua vách', 'Người không thò tay vào vùng A', 1.2]],
   vao(S) {
     const { H } = S, V = [['Phòng rửa lọ', 'D', 5.6e6, [-4.2, 1.62, 2.7], [-4.6, 1.15, -1.9], [-3.75, 0.7]], ['Phòng pha chế trước lọc', 'C', 1.9e6, [-1.0, 1.62, 2.6], [-1.4, 1.15, -1.9], [-0.55, 0.6]], ['Nền quanh máy đóng lọ', 'B', 148000, [4.3, 1.65, 2.6], [3.0, 1.35, -0.7], [4.3, 0.75]], ['Trong lõi máy, chỗ lọ hở', 'A', 1200, [3.35, 1.55, 0.75], [3.0, 1.08, -0.85], [4.3, 0.75]]]; let i = 0, dem = 0, x = 0, s = 0; S.st.may.dem = 0; H.do.forEach((d) => d.remove?.());
