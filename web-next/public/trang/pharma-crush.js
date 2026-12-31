@@ -1,7 +1,7 @@
-import * as G from '/js/gpp/crush.js?v=gpp1229f';
-import { ruotVien, vienNho, mauVien } from '/js/gpp/vien.js?v=gpp1229f';
+import * as G from '/js/gpp/crush.js?v=gpp1231a';
+import { ruotVien, vienNho, mauVien } from '/js/gpp/vien.js?v=gpp1231a';
 import { sfx, unlock, setMuted, isMuted } from '/js/gpp/sfx.js?v=gpp0728b';
-import * as T from '/js/gpp/tro-choi.js?v=gpp1229f';
+import * as T from '/js/gpp/tro-choi.js?v=gpp1231a';
 const { $, cho, ic, gon } = T;
 
 /* Pharma Crush: ghép ba viên cùng nhóm, như Candy Crush. Màn chơi chỉ có mục tiêu, số lượt, bàn thuốc và nút Gợi ý.

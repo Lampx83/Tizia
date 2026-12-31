@@ -371,7 +371,7 @@
     const others = shuf([...new Set(allRecords.filter(x => x['Tên hoạt chất'] && !ksdbKind(x)).map(x => nice(groupName(x))))].filter(g => g && g !== right && g !== r['Thẻ'])).slice(0, 3);
     const Q = [
       { q: 'Thuốc này thuộc nhóm dược lý nào?', a: right, o: shuf([right, ...others]) },
-      { q: 'Sản phẩm này được xếp vào đâu?', a: !laThuoc(r) ? 'Kệ sản phẩm không phải là thuốc' : drugClass(r) === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn', o: ['Tủ thuốc kê đơn', 'Tủ thuốc không kê đơn', 'Kệ sản phẩm không phải là thuốc'] },
+      { q: 'Sản phẩm này được xếp vào đâu?', a: m1IsCold(r) ? 'Tủ lạnh 2–8°C' : !laThuoc(r) ? 'Kệ sản phẩm không phải là thuốc' : drugClass(r) === 'rx' ? 'Tủ thuốc kê đơn' : 'Tủ thuốc không kê đơn', o: ['Tủ thuốc kê đơn', 'Tủ thuốc không kê đơn', 'Kệ sản phẩm không phải là thuốc', 'Tủ lạnh 2–8°C'] },
     ];
     const body = overlay('quyAlb', '🧠 Tự kiểm tra phân nhóm', `${head}
       ${Q.map((x, i) => `<div class="qc-q"><b>Câu ${i + 1}. ${H(x.q)}</b>${x.o.map(o => `<label><input type="radio" name="qq${i}" value="${H(o)}"> ${H(o)}</label>`).join('')}</div>`).join('')}

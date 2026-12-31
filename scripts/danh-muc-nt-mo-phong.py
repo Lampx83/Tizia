@@ -104,6 +104,20 @@ def ksdb(d):
 # 30/12/2026 (thầy Lâm): sáu thuốc đặt âm đạo này dán thẻ "Phụ khoa"; bốn thuốc có metronidazol, cloramphenicol vẫn đứng ở tủ kiểm soát đặc biệt
 PHU_KHOA = {'Canvey', 'Gynoternan', 'Menystin', 'Neo-penotran', 'Polygynax', 'Vigisup'}
 
+# 31/12/2026 (thầy Lâm): bảng ghi Rx nhưng hộp thật không in "Thuốc kê đơn" → không kê đơn, đứng ở ngăn Mắt-Mũi-Tai của tủ không kê đơn.
+# Osla: số đăng ký mới 893100929924 cũng có chữ số thứ năm là 0. New V. rohto hộp in "Rx Thuốc kê đơn" nên vẫn là kê đơn.
+KHONG_KE_DON = {'Osla': ('3', '8')}
+
+# 31/12/2026 (thầy Lâm): thuốc phải để tủ lạnh, không có trong bảng của trường. Điều kiện bảo quản chép theo nhãn hộp; chưa có số lô, hạn dùng nên để trống
+THEM_LANH = [
+    {'id': 'NT mô phỏng|Oculat', 'STT Buổi': 'NT mô phỏng', 'Tên hoạt chất': 'Oculat', 'Tên biệt dược': 'Oculat', 'Hoạt chất, hàm lượng/nồng độ': 'Latanoprost 0,005% (0,125mg/2,5ml)', 'Nhóm dược lý': 'Mắt',
+     'Dạng bào chế': 'Dung dịch nhỏ mắt', 'Nơi sản xuất': 'Remington Pharmaceutical Industries (Pvt.) Ltd., Pakistan', 'Số đăng ký': 'VN-19524-15', 'Rx/OTC': 'Rx', 'Tủ': '2', 'Ngăn': '6', 'Thẻ': 'Mắt-Mũi-Tai',
+     'Quy cách': 'Hộp 1 lọ 2,5 ml', 'Đóng gói': 'hộp|lọ|1', 'Điều kiện bảo quản': 'Tủ lạnh 2–8°C, không để đông lạnh, tránh ánh sáng. Sau khi mở nắp: dưới 30°C, dùng trong 4 tuần'},
+    {'id': 'NT mô phỏng|Gynoflor', 'STT Buổi': 'NT mô phỏng', 'Tên hoạt chất': 'Gynoflor', 'Tên biệt dược': 'Gynoflor', 'Hoạt chất, hàm lượng/nồng độ': 'Lactobacillus acidophilus 100 triệu + Estriol 0,03mg', 'Nhóm dược lý': 'Phụ khoa',
+     'Dạng bào chế': 'Viên đặt âm đạo', 'Nơi sản xuất': 'Rottendorf Pharma GmbH, Đức', 'Số đăng ký': 'VN-13115-11', 'Rx/OTC': 'Rx', 'Tủ': '1', 'Ngăn': '7', 'Thẻ': 'Phụ khoa',
+     'Quy cách': 'Hộp 1 vỉ × 6 viên', 'Đóng gói': 'hộp|viên|6', 'Điều kiện bảo quản': 'Tủ lạnh 2–8°C'},
+]
+
 # 30/12/2026 (thầy Lâm): một nhóm không để ra hai tủ. Nhóm nằm rải rác thì dồn về một ngăn (loại, thẻ) → (tủ, ngăn)
 DON = {('Rx', 'Tim mạch'): ('1', '1'), ('Rx', 'Nội tiết'): ('1', '2'), ('Rx', 'Tiêu hóa'): ('1', '6'), ('Rx', 'Tiết niệu'): ('1', '8'), ('Rx', 'Xương khớp'): ('2', '3'),
        ('OTC', 'Đông dược'): ('5', '3'), ('Thực phẩm', 'Thực phẩm'): ('4', '6'), ('Mỹ phẩm', 'Mỹ phẩm'): ('4', '7')}
@@ -194,6 +208,8 @@ def main(tep):
         if re.fullmatch(r'893\d{9}', s) and d['loai'] in THUOC:
             dung = 'Rx' if s[4] == '1' else 'OTC'
             if dung != d['loai']: print(f"SỬA LOẠI dòng {d['dong']} {d['ten']}: {d['loai']} → {dung} (SĐK {d['sdk']})"); d['loai'] = dung; d['doi'] = 1
+    for d in ds:
+        if d['ten'] in KHONG_KE_DON: d['loai'] = 'OTC'; print(f"SỬA LOẠI THEO NHÃN dòng {d['dong']} {d['ten']}: OTC")
     # 2) mỗi tên một dòng; hai dòng cùng số đăng ký và cùng hoạt chất (tên gõ lệch) cũng là một
     nhom = {}
     for d in ds:
@@ -236,7 +252,8 @@ def main(tep):
             d['tu'], d['ngan'] = t, n
         the = re.sub(r' (Rx|OTC)$', '', d['the'])
         d['truoc_don'] = f"{d['tu']}.{d['ngan']}"
-        if (d['loai'], the) in DON: d['tu'], d['ngan'] = DON[d['loai'], the]
+        if d['ten'] in KHONG_KE_DON: d['tu'], d['ngan'] = KHONG_KE_DON[d['ten']]
+        elif (d['loai'], the) in DON: d['tu'], d['ngan'] = DON[d['loai'], the]
         elif the == 'Thuốc tiêm truyền' and d['ngan'] == '6': d['ngan'] = '8'   # 2.6 chỉ còn nhóm Mắt-Mũi-Tai
         elif the == 'TPBVSK' and d['tu'] == '5': d['tu'], d['ngan'] = '4', '5'
         if d['goc'] != f"{d['tu']}.{d['ngan']}": print(f"CHUYỂN dòng {d['dong']} {d['ten']}: {d['goc']} → {d['tu']}.{d['ngan']}")
@@ -259,6 +276,7 @@ def main(tep):
              'Rx/OTC': d['loai'], 'KSĐB': d['ks'], 'Tủ': d['tu'], 'Ngăn': d['ngan'], 'Thẻ': re.sub(r' (Rx|OTC)$', '', d['the']), 'Quy cách': g[3] if g else '',
              'Đóng gói': f'{g[0]}|{g[1]}|{g[2]}' if g else '', 'Điều kiện bảo quản': c.get('Điều kiện bảo quản', ''), 'Ảnh theo': c.get('Tên biệt dược', '')}
         ra.append({k: v for k, v in o.items() if v != ''})
+    ra += THEM_LANH
     thu = {'1': 1, '2': 2, '3': 3, '4': 4, '5': 5, 'KSĐB': 6}
     ra.sort(key=lambda o: (thu[o['Tủ']], int(o['Ngăn'])))   # sort ổn định: trong ngăn giữ thứ tự của bảng
     assert len({o['id'] for o in ra}) == len(ra)

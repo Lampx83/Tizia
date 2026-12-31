@@ -4,7 +4,7 @@
 //  - "bang": hộp chạy trên băng chuyền, chọn tủ cho từng hộp (từ thuốc nhớ ra nhóm).
 // Thuốc lấy từ kho.js, dùng chung với Pharma Crush.
 // =====================================================================
-import { nhomCuaMan, chonThuoc } from './kho.js?v=gpp1229f';
+import { nhomCuaMan, chonThuoc } from './kho.js?v=gpp1231a';
 
 /** Số thuốc mỗi nhóm trong một màn: ít thì gặp lại nhiều lần, dễ nhớ; tăng dần theo màn. */
 export const soThuoc = (level) => Math.min(9, 4 + Math.floor((level - 1) / 2));

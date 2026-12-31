@@ -1,15 +1,15 @@
 {
-  "app.js": "dm80",
-  "m45.js": "24",
+  "app.js": "dm81",
+  "m45.js": "25",
   "ngu-canh.js": "2",
   "notifications-bell.js": "url1",
   "map3d.js": "7",
   "mat-tien.js": "4",
-  "quy.js": "16",
+  "quy.js": "17",
   "ca.js": "4",
   "gop-y.js": "5",
   "tt-access.js": "19",
   "tutor-floating.js": "tt3",
   "auth-header.js": "url2",
-  "style.css": "dm64"
+  "style.css": "dm65"
 }

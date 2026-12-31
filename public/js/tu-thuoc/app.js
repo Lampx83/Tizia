@@ -44,8 +44,8 @@ const allRecords = CATALOG.filter(r=>r['STT Buổi']).map(r=>{
    sinh đường toàn thân đều là thuốc kê đơn. Khóa = "STT Buổi|Tên hoạt chất" (Aspirin
    bài giảm đau là OTC, Aspirin 81mg bài tim mạch là kê đơn). */
 const OTC_NAMES = new Set(["Buổi 2|Xylomethazolin nhỏ mắt", "Buổi 4|Paracetamol vỉ", "Buổi 4|Pallas ống", "Buổi 4|Hapacol gói", "Buổi 4|Decolgen vỉ", "Buổi 4|Efferalgan viên đặt", "Buổi 4|Voltaren tuyp", "Buổi 4|Mofen hoặc Ibudor vỉ", "Buổi 4|Nurofen siro", "Buổi 4|Aspirin vỉ", "Buổi 4|Alaxan vỉ", "Buổi 4|Pharmaton vỉ", "Buổi 4|Uniferon B9 vỉ", "Buổi 4|Folacid vỉ", "Buổi 4|Vitamin B6 vỉ", "Buổi 4|Vitamin PP vỉ", "Buổi 4|Vitamin B2 lọ", "Buổi 4|Vitamin E vỉ", "Buổi 4|Vitamin B1-B6-B12 vỉ", "Buổi 4|Vitamin C vỉ", "Buổi 4|Vitamin C lọ", "Buổi 4|Vitamin B1 vỉ", "Buổi 5|Loratadin vỉ", "Buổi 5|Cetirizine vỉ", "Buổi 5|Clorpheniramin vỉ", "Buổi 5|Theralene vỉ", "Buổi 5|Theralene lọ siro", "Buổi 5|Promethazin tuyp", "Buổi 5|Halodimenal vỉ", "Buổi 5|Erolin lọ siro", "Buổi 5|Xyral vỉ", "Buổi 5|Acyclovir tuyp", "Buổi 7|Newchoice vỉ", "Buổi 7|Postinor vỉ", "Buổi 10|Nước uống Hye lyte lọ", "Buổi 10|Berberin lọ", "Buổi 10|Oresol gói cam", "Buổi 10|Oresol gói 27,9g", "Buổi 10|Edoper vỉ", "Buổi 10|Maloox vỉ", "Buổi 10|Yumangel gói", "Buổi 10|Phosphaslugel gói", "Buổi 10|Noigel gói", "Buổi 10|Gastrolpulgit gói", "Buổi 10|Bisacodyl vỉ", "Buổi 10|Biosubtyl gói", "Buổi 10|Sorbitol gói", "Buổi 11|Mekocitrin viêm ngậm", "Buổi 11|Acemuc gói", "Buổi 11|Acetyl stein vỉ", "Buổi 11|Bromhexin vỉ", "Buổi 11|Terpin – codein vỉ", "Buổi 12|Calcrem tuyp", "Buổi 12|Nystatin tuyp"]);
-const TU_MODE = (t => ['otc','ks','kt'].includes(t) ? t : 'rx')(new URLSearchParams(location.search).get('tu'));   // ks = tủ thuốc kiểm soát đặc biệt, kt = kệ sản phẩm không phải là thuốc
-const TU_TEN = { rx:'Tủ thuốc kê đơn', otc:'Tủ thuốc không kê đơn', ks:'Tủ thuốc kiểm soát đặc biệt', kt:'Sản phẩm không phải là thuốc' }, TU_NAME = TU_TEN[TU_MODE];
+const TU_MODE = (t => ['otc','ks','kt','lanh'].includes(t) ? t : 'rx')(new URLSearchParams(location.search).get('tu'));   // ks = tủ thuốc kiểm soát đặc biệt, kt = kệ sản phẩm không phải là thuốc, lanh = tủ lạnh 2–8°C
+const TU_TEN = { rx:'Tủ thuốc kê đơn', otc:'Tủ thuốc không kê đơn', ks:'Tủ thuốc kiểm soát đặc biệt', kt:'Sản phẩm không phải là thuốc', lanh:'Tủ lạnh 2–8°C' }, TU_NAME = TU_TEN[TU_MODE];
 // 21/12 (thầy Lâm): hộp ghi Rx là thuốc kê đơn → cột "Rx/OTC" của danh mục quyết định trước; thuốc chưa ghi cột này mới tra OTC_NAMES.
 const drugClass = rec => {
   const f = String(rec['Rx/OTC'] || '').trim().toLowerCase();
@@ -72,13 +72,15 @@ const KS_ORDER = ['narc','psy','pre','combo','toxic','banned'];
 const laThuoc = r => !/tpbvsk|thực phẩm|mỹ phẩm|thiết bị y tế|vật tư y tế|sản phẩm khác/i.test(r['Rx/OTC'] || '');   // cột Rx/OTC của danh mục ghi rõ khi sản phẩm không phải thuốc
 // 29/12/2026 (thầy Lâm): sản phẩm không phải là thuốc đứng ở kệ riêng (?tu=kt), không nằm trong tủ thuốc không kê đơn.
 // Ở màn không kê đơn vẫn tính chúng vào nhóm (units) để số thứ tự nhóm khớp với các nhóm người học đã mua, nhưng không bày.
-const records = allRecords.filter(rec => ksdbKind(rec) ? TU_MODE === 'ks' : TU_MODE === 'kt' ? !laThuoc(rec) : drugClass(rec) === TU_MODE);
+// 31/12/2026 (thầy Lâm): thuốc nhãn ghi bảo quản lạnh chỉ đứng trong tủ lạnh (?tu=lanh), kể cả thuốc kiểm soát đặc biệt. Ở hai tủ thuốc vẫn tính vào
+// nhóm như sản phẩm không phải thuốc (số thứ tự nhóm đã mua không đổi) nhưng không bày.
+const records = allRecords.filter(rec => TU_MODE === 'lanh' ? m1IsCold(rec) : ksdbKind(rec) ? TU_MODE === 'ks' && !m1IsCold(rec) : TU_MODE === 'kt' ? !laThuoc(rec) : drugClass(rec) === TU_MODE);
 // Nhóm thuốc mở bằng Quỹ: danh mục 1 theo nhóm dược lý, tối đa 20 thuốc một nhóm; danh mục 2 mỗi ngăn thật là một nhóm.
 const nhomMo = r => DM2 ? `Tủ ${r['Tủ']} · Ngăn ${r['Ngăn']}` : (r['Nhóm dược lý'] || '').trim() || r['Tên Bài'];
 const NHOM_TOI_DA = DM2 ? Infinity : 20;
-const bayO = rec => TU_MODE !== 'otc' || laThuoc(rec);
+const bayO = rec => TU_MODE === 'lanh' || (!m1IsCold(rec) && (TU_MODE !== 'otc' || laThuoc(rec)));
 /* thuốc của nhiệm vụ đang nằm ở màn tủ nào */
-function noiDat(it){ const r = m1RecOf(it.key); return r && !ksdbKind(r) && !laThuoc(r) ? 'kt' : it.cabinet; }
+function noiDat(it){ const r = m1RecOf(it.key); return !r ? it.cabinet : m1IsCold(r) ? 'lanh' : !ksdbKind(r) && !laThuoc(r) ? 'kt' : it.cabinet; }
 
 /* group by "Nhóm dược lý" (pharmacology class, column D of the sheet)
    rather than by teaching session, preserving first-seen order */
@@ -92,7 +94,7 @@ const byGroup = {};
 // KSĐB xếp SAU mọi nhóm dược lý để số thứ tự (mã) các tủ cũ giữ nguyên.
 const ksLast = r => ksdbKind(r) ? 1 + KS_ORDER.indexOf(ksdbKind(r)) : 0;
 records.slice().sort((a,b)=> ksLast(a) - ksLast(b)).forEach(rec=>{
-  const kind = ksdbKind(rec);
+  const kind = TU_MODE === 'lanh' ? null : ksdbKind(rec);   // trong tủ lạnh xếp theo nhóm thuốc
   const key = kind ? `🔒 ${M3_KIND[kind]} · ngăn tủ kiểm soát đặc biệt (có khoá)`
                    : nhomMo(rec);
   if(!byGroup[key]){
@@ -201,7 +203,7 @@ function xepNganThat(ngan, g, cot = 4, maxHang = 5){
 }
 /*HET-XEP-KE*/
 const KHONG_THUOC = r => /bổ sung/i.test(r['Rx/OTC']) ? 'THỰC PHẨM BỔ SUNG' : 'THỰC PHẨM BẢO VỆ SỨC KHOẺ';
-const SO_TU = TU_MODE === 'kt' ? [{ loai:'khac', nhom:[/./] }] : TU_MODE === 'ks' ? [
+const SO_TU = TU_MODE === 'lanh' ? [{ loai:'lanh', nhom:[/./] }] : TU_MODE === 'kt' ? [{ loai:'khac', nhom:[/./] }] : TU_MODE === 'ks' ? [
   { loai:'ks', nhom:[new RegExp('^(' + ['narc','psy','pre','combo','toxic'].map(k => M3_KIND[k]).join('|') + ')$')] },
   { loai:'ks', nhom:[new RegExp('^' + M3_KIND.banned)] },
 ] : TU_MODE === 'rx' ? [
@@ -229,7 +231,7 @@ const cabinets = [];
 const theCua = it => it['Thẻ'] || nhomMo(it);   // danh mục 2: đúng nguyên văn cột "Thẻ dán tủ" (bỏ Rx, OTC vì tủ đã chia theo loại)
 const mauNhom = it => { if(!DM2) return it._unit.hue; let h = 7; for(const c of theCua(it)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 function xepLaiTu(moRoi){
-  if(DM2 && TU_MODE !== 'ks'){
+  if(DM2 && TU_MODE !== 'ks' && TU_MODE !== 'lanh'){
     units.forEach(u => u.items.forEach(it => { it._cabinetId = it._cabIdx = null; }));
     cabinets.length = 0;
     xepNganThat(units.map(u => ({ tu: u.items[0]['Tủ'], ngan: u.items[0]['Ngăn'], items: u.items.filter(moRoi) })), theCua, COLS, CAPACITY / COLS).forEach((c, i) => {
@@ -241,15 +243,16 @@ function xepLaiTu(moRoi){
     return;
   }
   const by = new Map(), them = (g, it) => { if(!by.has(g)) by.set(g, []); by.get(g).push(it); };
-  units.forEach(u => u.items.forEach(it => { it._cabinetId = it._cabIdx = null; if(moRoi(it)) them(u.ks ? M3_KIND[ksdbKind(it)] : laThuoc(it) ? u.topic : KHONG_THUOC(it), it); }));
+  units.forEach(u => u.items.forEach(it => { it._cabinetId = it._cabIdx = null; if(moRoi(it)) them(TU_MODE === 'lanh' ? it['Thẻ'] || u.topic : u.ks ? M3_KIND[ksdbKind(it)] : laThuoc(it) ? u.topic : KHONG_THUOC(it), it); }));
   const cuoi = c => c.loai === 'ks' || c.loai === 'khac' ? 1 : 0;   // tủ kiểm soát đặc biệt, kệ không phải thuốc luôn đứng cuối dãy
   const lam = cot => gopTu(xepTu([...by].map(([g, items]) => ({ g, items })), SO_TU, cot, CAPACITY / COLS).sort((a, b) => cuoi(a) - cuoi(b)), CAPACITY / COLS);
   let xs = lam(COLS);
-  if(DM2){ const x5 = lam(COLS + 1); if(x5.length < xs.length) xs = x5; }   // tủ kiểm soát đặc biệt của danh mục 2: xếp 5 hộp một hàng nếu nhờ vậy bớt được một tủ
+  if(DM2 && TU_MODE === 'ks'){ const x5 = lam(COLS + 1); if(x5.length < xs.length) xs = x5; }   // tủ kiểm soát đặc biệt của danh mục 2: xếp 5 hộp một hàng nếu nhờ vậy bớt được một tủ
+  if(TU_MODE === 'lanh') xs.forEach(c => { const ng = c.ngan.flat(); if(ng.length <= 3) c.ngan = ng.map(sg => [sg]); });   // tủ lạnh: mỗi nhóm một ngăn
   cabinets.length = 0;
   xs.forEach((c, i) => {
     const gs = [...new Set(c.ngan.flatMap(ng => ng.map(sg => sg.g)))], id = 'tu-' + (i + 1);
-    const ten = c.loai === 'ks' ? (gs.length === 1 && gs[0] === M3_KIND.banned ? 'Thuốc có chất bị cấm trong một số ngành' : 'Thuốc kiểm soát đặc biệt') : [...new Set(gs.map(tenGon))].join(' · ');
+    const ten = c.loai === 'lanh' ? TU_NAME : c.loai === 'ks' ? (gs.length === 1 && gs[0] === M3_KIND.banned ? 'Thuốc có chất bị cấm trong một số ngành' : 'Thuốc kiểm soát đặc biệt') : [...new Set(gs.map(tenGon))].join(' · ');
     const cab = { id, ten, nhom: gs, loai: c.loai, ks: c.loai === 'ks', ngan: c.ngan, items: c.ngan.flatMap(ng => ng.flatMap(sg => sg.items)) };
     cab.items.forEach(it => { it._cabinetId = id; it._cabIdx = i; it._cabinetLabel = `${it._unit.buoi} · Tủ ${i + 1}: ${ten}`; });
     cabinets.push(cab);
@@ -338,10 +341,10 @@ function photoSlugOfRec(r){
 /* 29/12/2026: ảnh hộp tách nền để đứng trên kệ (hop-thuoc/ke/*.webp, nhẹ). Có hai nguồn:
    · hộp có ảnh chụp thật: cắt từ ảnh đó;
    · hộp chưa có ảnh: MÔ PHỎNG theo ảnh hộp tham khảo trên mạng (scripts/hop-thuoc), khoá theo tên biệt dược, luôn ghi rõ là hình mô phỏng. */
-const ANH_KE_V = '2';
-const MO_PHONG = new Set(('hydrocortison-lidocain-richter-125mg-5ml-ti-l5ml-gedeon-richter testosterone-propionate-1ml-ti-h10o-rotexmedica aciclovir-mkp-200-h25v-mekophar acyclovir-400mg-h30v-tv-pharm a-t-acyclovir-200mg-5ml-h20o-an-thien a-t-acyclovir-250mg-10ml-ti-h1lo-an-thien tamiflu-75na-h10v-roche oselow-45na-h10v-msn molnupiravir-200na-h40v-stella meyerciavir-500ne-h30v-meyer-bpc facivir-500ne-h30v-us-pharma-usa lamivudine-100ne-h30v-vidipha alakavir-300ne-h30v-pharbaco acypes-5-tu5g-bv-pharma voltaren-50ne-h100v-novartis voltaren-100d-h5v-novartis mobic-15ne-h20v-boehringer celecoxib-100na-h30v-europa enalapril-5mg-h30v-stella savi-amlodipin-10ne-h30v-savipharm micardis-80-h30v-boehringer vinzix-20mg-2ml-ti-h10o-vinh-phuc levothyrox-100mcgne-h30v-merck medrol-16ne-h30v-pfizer glucophage-850ne-h100v-merck amoxicillin-250g-h12g-imexpharm augmentin-625ne-h14v-gsk cephalexin-250na-h100v-pymepharco zinnat-250ne-h10v-gsk cefixim-100g-h10g-vidipha zitromax-200mg-5ml-l15ml-pfizer pantostad-20ne-h28v-stella omcapraz-o-40mg-ti-h1lo-kamla pantoprazole-imp-40mg-ti-h1lo-imexpharm rifampicin-150na-h100v-mekophar meko-inh-300ne-l100v-mekophar flucozal-50na-h14v-delorbis wintrazol-100na-h28v-liconsa nystatin-500-000iu-ne-h16v-phuc-vinh nizoral-2-tu10g-janssen clotrimazol-500d-h6v-ba-dinh acyclovir-800mg-h50v-stella aginalxic-500ne-h100v-agimexpharm alvesin-40-ti-l500ml-berlin-chemie amoxicilin-500na-h100v-vidiphar ampicillin-1g-ti-h50lo-mekophar aspirin-81-h56v-stada babycanyl-l60ml-ha-tay berodual-xit-l10ml-boehringer betaloc-zok-25ne-h14v-astra betaloc-zok-50ne-h28v-astrazeneca biosubtyl-ii-g-h25g-biopharco bisacodyl-ne-h100v-hau-giang bisolvon-8ne-h30v-opella cafunten-1-tu10g-medipharco captopril-25ne-h100v-stada carbamazepin-200mg-l100v-danaphar ceelin-l60ml-united cefixim-200-h20v-cuu-long cefotaxim-ti-an chloramphenicol-250na-h100v-mekophar cimetidin-200-h100v-mekophar ciprofloxacin-500ne-h100v-an clarithromycine-500-h28v-stada cloramphenicol-0-4-l8ml-thephaco collydexa-gold-l5ml-ha-noi coxileb-200mg-h30v-glomed dexamethason-0-5mg-h600v-armephaco dexamethason-0-5ne-h200v-mekophar dexamethason-h10o-vinh-phuc diamicronmr-30ne-h60v-servier digoxine-h30v-thanh-nam diltiazem-stella-60ne-h30v-stellapharm dimedrol-ti-h100o-vinh-phuc doxycyclin-100na-h100v-domesco efferalgan-80d-h10v-phap eldoper-2na-h100v-micro-labs enalapril-10mg-h100v-stella ethambutol-400ne-h100v-mekophar falcidin-40-320ne-h8v-mekophar famotidin-40ne-h100v-hataphar fansidar-vi felodipin-stella-5-retard-5ne-h100v-stellapharm fenofibrate-200na-h30v-domesco fluconazol-h1v-stada gastropulgite-2-5g-h30g-ipsen gentamicin-80mg-2ml-ti-h100o-vidipha glucose-5-l500ml-fresenius-kabi-bidiphar glucovance-500mg-5mg-h30v-phap glumerif-2ne-h30v-dhg-pharma gofen-400mg-h50v-mega griseofulvin-5-tu10g-mekophar griseofulvin-500ne-h20v-mekophar hanodimenal-50ne-h500v-ha-noi heptaminol-h20v-ne-dong-thap hydrite-h30g-united hydrocortison-100ti-h1lo-bidiphar ketoconazol-200ne-h20v-mekophar klamentin-500-62-5-h24g-hau-giang lansoprazol-30-h30v-stada levothyrox-50ne-h30v-duc lidocain-h100o-vinh-phuc lincomycin-600-h10o-vinh-phuc lorastad-sp-5mg-5ml-si-l60ml-stellapharm maalox-400-400ne-h48v-sanofi marcaine-spinal-heavy-0-5-20mg-4ml-ti-h5o-astrazeneca mekotricin-1mgdt-h24v-mekophar meritintab-100ne-h100v-dae-hwa metformin-500mg-h60v-stella methyldopa-h100v-ne-tpc metronidazol-250ne-h500v-ha-tay micardis-40-h30v-duc mifestad-10ne-h1v-stada misoclear-200mcgne-h30v-stada mitisalz-500ne-h30v-phapharco mixtard-30-100iu-ml-ti-l10ml-novo-nordisk mixtard-30-flexpen-100iu-ml-ti-h5but-novo-nordisk morihepamin-ti-tui200ml-ay-pharmaceuticals nacl-0-9-l500ml-binh-dinh natrilix-rs-1-5ne-h30v-servier newchoice-ne-h28v-nam-ha nitromint-0-4mg-lieu-kd-l10g-egis noigel-15ml-g-h30g-il-yang novocain-3-h100o-hai-duong nurofen-for-children-100mg-5ml-l60ml-reckitt nystafar-100-000iu-g-h10g-pharmedic oresol-245-4-1g-h20g-dhg-pharma oresol-27-9g-h20g-bidiphar oxytocin-5iu-1ml-ti-h100o-gedeon-richter pallas-250mg-5ml-h30o-an-thien panadol-500ne-h120v-gsk papaverin-40mg-h100v-vidipha piroxicam-20ne-h100v-an postinor-h1v-hung prednisolon-5mg-h40v-nam-ha progesterone-25mg-1ml-ti-h10o-rotexmedica progestogel-1-tu80g-besins promethazin-15ne-h100v-nadyphar promethazine-tu-mediphar propranolol-40ne-h100v-tv-pharm pyme-sezipam-5mg-h100v-pymepharco pyrazinamide-500ne-h100v-mekophar rifampicin-300na-h100v-mekophar ringer-lactate-l500ml-binh-dinh rosuvastatin-10ne-h30v-stellapharm rosuvastatin-20ne-h30v-stellapharm salbutamol-2ne-h100v-tw2 salbutamol-4ne-h100v-tw2 scanneuron-h100v-stada seretide-accuhaler-50-250kd-h1-gsk simvastatin-20-h30v-stada sorbitol-5g-h20g-hau-giang spasmaverine-40ne-h60v-sanofi stacytine-200-h100v-stada stadnolol-50ne-h100v-stellapharm stadnolon-50mg-h100v-stada stadovas-5mg-h30v-stada sustanon-250-ti-h1o-aspen symbicort-160-4-5-l120lieu-astrazeneca tatanol-ultra tavanic-500-h5v-sanofi terpin-codein-10mg-h80v-dp-cuu-long tetracyclin-500na-h100v-mekophar theralene-0-05-l90ml-sanofi theralene-5ne-h40v-sanofi thevinin-10mg-2mlti-h10o-thephaco thyrozol-5mg-duc tobrex-l5ml-alcon trepmycin-1g-ti-h50lo-pharbaco ventoline-xit-l200lieu-gsk vinfadin-20mg-2ml-ti-h10o-vinphaco vit-b12-bong-ti-vinh-phuc vit-b6-250mg-l100v-dai-uy vit-b6-h100o-vinh-phuc vit-c-500mg-h100v-quang-binh vit-k-ti-h10o-vinh-phuc vitamin-a-5000iu-na-h100v-mekophar vitamin-b1-250-h100v-mekophar vitamin-b2-2mgne-h180v-traphaco vitamin-c-500-5ml-ti-h100o-pharbaco voltaren-75mg-3ml-ti-h5o-novartis xyzal-5mg-h10v-gsk yumangel-1g-15ml-g-h20g-yuhan zaromax-500mg-h30v-hau-giang zidocin-750-000iu-125ne-h20v-dhg').split(' '));
+const ANH_KE_V = '3';
+const MO_PHONG = new Set(('gynoflor-d-h6v-medinova hydrocortison-lidocain-richter-125mg-5ml-ti-l5ml-gedeon-richter testosterone-propionate-1ml-ti-h10o-rotexmedica aciclovir-mkp-200-h25v-mekophar acyclovir-400mg-h30v-tv-pharm a-t-acyclovir-200mg-5ml-h20o-an-thien a-t-acyclovir-250mg-10ml-ti-h1lo-an-thien tamiflu-75na-h10v-roche oselow-45na-h10v-msn molnupiravir-200na-h40v-stella meyerciavir-500ne-h30v-meyer-bpc facivir-500ne-h30v-us-pharma-usa lamivudine-100ne-h30v-vidipha alakavir-300ne-h30v-pharbaco acypes-5-tu5g-bv-pharma voltaren-50ne-h100v-novartis voltaren-100d-h5v-novartis mobic-15ne-h20v-boehringer celecoxib-100na-h30v-europa enalapril-5mg-h30v-stella savi-amlodipin-10ne-h30v-savipharm micardis-80-h30v-boehringer vinzix-20mg-2ml-ti-h10o-vinh-phuc levothyrox-100mcgne-h30v-merck medrol-16ne-h30v-pfizer glucophage-850ne-h100v-merck amoxicillin-250g-h12g-imexpharm augmentin-625ne-h14v-gsk cephalexin-250na-h100v-pymepharco zinnat-250ne-h10v-gsk cefixim-100g-h10g-vidipha zitromax-200mg-5ml-l15ml-pfizer pantostad-20ne-h28v-stella omcapraz-o-40mg-ti-h1lo-kamla pantoprazole-imp-40mg-ti-h1lo-imexpharm rifampicin-150na-h100v-mekophar meko-inh-300ne-l100v-mekophar flucozal-50na-h14v-delorbis wintrazol-100na-h28v-liconsa nystatin-500-000iu-ne-h16v-phuc-vinh nizoral-2-tu10g-janssen clotrimazol-500d-h6v-ba-dinh acyclovir-800mg-h50v-stella aginalxic-500ne-h100v-agimexpharm alvesin-40-ti-l500ml-berlin-chemie amoxicilin-500na-h100v-vidiphar ampicillin-1g-ti-h50lo-mekophar aspirin-81-h56v-stada babycanyl-l60ml-ha-tay berodual-xit-l10ml-boehringer betaloc-zok-25ne-h14v-astra betaloc-zok-50ne-h28v-astrazeneca biosubtyl-ii-g-h25g-biopharco bisacodyl-ne-h100v-hau-giang bisolvon-8ne-h30v-opella cafunten-1-tu10g-medipharco captopril-25ne-h100v-stada carbamazepin-200mg-l100v-danaphar ceelin-l60ml-united cefixim-200-h20v-cuu-long cefotaxim-ti-an chloramphenicol-250na-h100v-mekophar cimetidin-200-h100v-mekophar ciprofloxacin-500ne-h100v-an clarithromycine-500-h28v-stada cloramphenicol-0-4-l8ml-thephaco collydexa-gold-l5ml-ha-noi coxileb-200mg-h30v-glomed dexamethason-0-5mg-h600v-armephaco dexamethason-0-5ne-h200v-mekophar dexamethason-h10o-vinh-phuc diamicronmr-30ne-h60v-servier digoxine-h30v-thanh-nam diltiazem-stella-60ne-h30v-stellapharm dimedrol-ti-h100o-vinh-phuc doxycyclin-100na-h100v-domesco efferalgan-80d-h10v-phap eldoper-2na-h100v-micro-labs enalapril-10mg-h100v-stella ethambutol-400ne-h100v-mekophar falcidin-40-320ne-h8v-mekophar famotidin-40ne-h100v-hataphar fansidar-vi felodipin-stella-5-retard-5ne-h100v-stellapharm fenofibrate-200na-h30v-domesco fluconazol-h1v-stada gastropulgite-2-5g-h30g-ipsen gentamicin-80mg-2ml-ti-h100o-vidipha glucose-5-l500ml-fresenius-kabi-bidiphar glucovance-500mg-5mg-h30v-phap glumerif-2ne-h30v-dhg-pharma gofen-400mg-h50v-mega griseofulvin-5-tu10g-mekophar griseofulvin-500ne-h20v-mekophar hanodimenal-50ne-h500v-ha-noi heptaminol-h20v-ne-dong-thap hydrite-h30g-united hydrocortison-100ti-h1lo-bidiphar ketoconazol-200ne-h20v-mekophar klamentin-500-62-5-h24g-hau-giang lansoprazol-30-h30v-stada levothyrox-50ne-h30v-duc lidocain-h100o-vinh-phuc lincomycin-600-h10o-vinh-phuc lorastad-sp-5mg-5ml-si-l60ml-stellapharm maalox-400-400ne-h48v-sanofi marcaine-spinal-heavy-0-5-20mg-4ml-ti-h5o-astrazeneca mekotricin-1mgdt-h24v-mekophar meritintab-100ne-h100v-dae-hwa metformin-500mg-h60v-stella methyldopa-h100v-ne-tpc metronidazol-250ne-h500v-ha-tay micardis-40-h30v-duc mifestad-10ne-h1v-stada misoclear-200mcgne-h30v-stada mitisalz-500ne-h30v-phapharco mixtard-30-100iu-ml-ti-l10ml-novo-nordisk mixtard-30-flexpen-100iu-ml-ti-h5but-novo-nordisk morihepamin-ti-tui200ml-ay-pharmaceuticals nacl-0-9-l500ml-binh-dinh natrilix-rs-1-5ne-h30v-servier newchoice-ne-h28v-nam-ha nitromint-0-4mg-lieu-kd-l10g-egis noigel-15ml-g-h30g-il-yang novocain-3-h100o-hai-duong nurofen-for-children-100mg-5ml-l60ml-reckitt nystafar-100-000iu-g-h10g-pharmedic oresol-245-4-1g-h20g-dhg-pharma oresol-27-9g-h20g-bidiphar oxytocin-5iu-1ml-ti-h100o-gedeon-richter pallas-250mg-5ml-h30o-an-thien panadol-500ne-h120v-gsk papaverin-40mg-h100v-vidipha piroxicam-20ne-h100v-an postinor-h1v-hung prednisolon-5mg-h40v-nam-ha progesterone-25mg-1ml-ti-h10o-rotexmedica progestogel-1-tu80g-besins promethazin-15ne-h100v-nadyphar promethazine-tu-mediphar propranolol-40ne-h100v-tv-pharm pyme-sezipam-5mg-h100v-pymepharco pyrazinamide-500ne-h100v-mekophar rifampicin-300na-h100v-mekophar ringer-lactate-l500ml-binh-dinh rosuvastatin-10ne-h30v-stellapharm rosuvastatin-20ne-h30v-stellapharm salbutamol-2ne-h100v-tw2 salbutamol-4ne-h100v-tw2 scanneuron-h100v-stada seretide-accuhaler-50-250kd-h1-gsk simvastatin-20-h30v-stada sorbitol-5g-h20g-hau-giang spasmaverine-40ne-h60v-sanofi stacytine-200-h100v-stada stadnolol-50ne-h100v-stellapharm stadnolon-50mg-h100v-stada stadovas-5mg-h30v-stada sustanon-250-ti-h1o-aspen symbicort-160-4-5-l120lieu-astrazeneca tatanol-ultra tavanic-500-h5v-sanofi terpin-codein-10mg-h80v-dp-cuu-long tetracyclin-500na-h100v-mekophar theralene-0-05-l90ml-sanofi theralene-5ne-h40v-sanofi thevinin-10mg-2mlti-h10o-thephaco thyrozol-5mg-duc tobrex-l5ml-alcon trepmycin-1g-ti-h50lo-pharbaco ventoline-xit-l200lieu-gsk vinfadin-20mg-2ml-ti-h10o-vinphaco vit-b12-bong-ti-vinh-phuc vit-b6-250mg-l100v-dai-uy vit-b6-h100o-vinh-phuc vit-c-500mg-h100v-quang-binh vit-k-ti-h10o-vinh-phuc vitamin-a-5000iu-na-h100v-mekophar vitamin-b1-250-h100v-mekophar vitamin-b2-2mgne-h180v-traphaco vitamin-c-500-5ml-ti-h100o-pharbaco voltaren-75mg-3ml-ti-h5o-novartis xyzal-5mg-h10v-gsk yumangel-1g-15ml-g-h20g-yuhan zaromax-500mg-h30v-hau-giang zidocin-750-000iu-125ne-h20v-dhg').split(' '));
 /* Hộp dựng riêng cho danh mục 2 (tệp nt-*.webp, vẽ ở scripts/hop-thuoc/nt-*.mjs) */
-const MO_PHONG_NT = new Set(('9b-with-ginseng acc-200 aceclonac acemuc acetylcystein acetylcystein-stada acetylcystein-stada-200mg acirax actelsar-hct-40mg-12-5mg active-thymo-glykan acyclovir-stella-200-mg aerius aikido akudinir-300 alaxan albendazole allopurinol-300mg allopurinol-stella alpha-dhg alphachymotrypsin alverin-citrat ambroxol ambroxol-boston ambroxol-h aminazin-25mg amitriptylin amoxicillin-500mg amoxycillin-500mg an-thao an-tri-vuong andriol-testocaps anginovag antibio-pro anzonium apivit apo-hydro aprovel aquadetrim-vitamin-d3 arclenxyl arginine-b-400 artlanzo asa aspirin-100 aspirin-mkp-81 aspirin-stella-81mg asthmqtin-10 atocib-60 atorpa-e-40-10 atovze-10-10 atussin atussin-cough-syrup avamys avircrem avodart azizi aztor bach-dia-can-hose bach-long-thuy bang-ron-em-be banupyl-kit bao-khi-nhi-plus bao-xinh becberzine begesic benzosali bepanthen-balm betadine-vaginal-douche betamethason betex-tables bicefnir-125 big-bb bilodes binh-vi-thai-minh bio-acimin-gold bio-meracine-2-bil-zinc biolac biolactovin biosubtyl-dl biotin biovital biscodyl-dhg biseptol bo-gan-tieu-doc-livsin-94 bom-tiem-sd-1lan bong-gac-dap-vet-thuong bong-vien boricetam brufen-100mg-5ml bupivacain-kabi calci-clorid calci-clorid-10 calcium-corbiere-extra calcrem cali-zinc-kid cam-xuyen-huong cametan canesten canvey cao-tan carmotop-25mg cataflan-25 cefadroxil cefixim-100 cefixim-mkp-100 central-vita-plus cetaphill cevit-500 chamcromus-0-1 che-thanh-nhiet-thai-binh cidetuss cifa cilidammin-10 cilnidopine-5 cinnarizine cisteine-100 citicoline clarithromycin claritra codobye coldacmin coldacmin-flu coldi-b com-nhuan-trang-sorbitol com-nhuan-trang-sorbitol-5g combivent-unit-dose-vials con-70 contussin cot-thoai-vuong cotilam coveram-5mg-5mg coversyl-5mg crila d-e-p da-huong da-huong-100ml-xanh-nuoc da-huong-120ml da-huong-tim da-huong-xanh-la daflon dai-trang-hoan-ph dai-trang-tam-binh dailivit-syrup daily-multiple-vitamins-with-minerals dalacin-c daleston-d dapagliflozin-10mg-danapha dau-toi-tue-linh decolgen-60ml dibetalic diclofenac diep-ha-chau-van-xuan differi dilitazem-stella60mg dipalen-gel-15g dipolac diuresin-sr dolfenal dona-berin doxycycline dung-dich-tiem-lidocain-hcl-40mg-2ml dung-dich-tiem-truyen-tinh-mach-glucose-5 dung-dich-tiem-truyen-tinh-mach-ringer-lactat duong-tam-an-than e-cap400-iu easylax efferalgan-150mg efferalgan-250mg efferalgan-500mg efferalgan-80mg efferalgan-codeine elossy entero-biogin erymekophar esomeprazol-40-hv exomuc eyelight famiga ferrovit flixonase-aqueous-nasal-spray flixotide-evohaler fogyma forlax-10g fucicort fysoline gabapentin gac-cau-da-khoa gang-phau-thuat gastro-nb gaviscon gel-nghe-nano gentamicin-80mg gentamicin-kabi gingcolin ginkgo-390 gliatilin glirit-dhg glucophage glucophage-xr-750mg glucosamin gupnapax gynoternan ha-ap-ich-nhan hadocort-d haginat-125 haginat-500 halixol haloperidol-0-5 hanodimenal hapacol-150 hapacol-250 hapacol-650-extra hapacol-blue hiruscar ho-tang-duong hoan-bo-than-am hoat-huyet-duong-nao hoat-huyet-nhat-nhat homtamin-gineng hotta hyelyte hypolip-20 ibudolor ilcolen inore-kit janumet johnson-s kamistad-gel-n kary-uni kedermfa kem-boi-sulfadiazin-bac-u-s-p kem-duong-chong-ne-hoa-hong kem-nghe-vitamin-thai-duong kem-oxyd-10 keo-thao-duoc khau-trang kim-mien-khang klacid klamentin-250-31-25 klamentin-875-125 klenzit-c klenzit-ms kooconam kremil-s lactacyd lactomin-plus lansoprazole larfix lasota levigatus lic lidocain-10 lincomycin-600mg-2ml lomac-20 long-huyet-ph lopran-capsules loravidi magnesi-sulfat-kabi-15 mama-lady markbio-x6 marvelon mat-na-tay-thi mat-ong-nghe-den-ban-me-thuat mat-ong-nghe-vang-ban-me-thuot maxittrol mebilax-7-5 mebisita-100 medrol-4mg meloxicam-tablets-bp menystin metformin-stella-1000mg methorphan-bee methylprednisolon-16mg methylprednisolon-4mg metrima metronidazol-250 mexcold-imp-150 micro-celecoxib-200 migrin-plus misoprostol-stella-200mcg molnupiravir-stella-400-mg morbic moriamin-s-2 motilium motilium-m multivitamin myonal-50mg nabicar-ac nabifar nacurgo nanocal-kid naomy naphacogyl naphazolin-0-05 naphazolin-0-05-danapha natri-bicarbonat-1-4 natri-clorid-0-9 natri-clorid-1 nattospes naupastad-10 nemydexan neo-fluocin-cream neo-penotran neopeptine neutrivit-5000 new-choi new-v-rohto newlevo nexium-mups-esomeprazole nga-phu-khang nieu-bao nikepha-inj noi-tiet-to-33 nuoc-cat-ong-nhua nuoc-muoi-sinh-ly nuoc-suc-mieng-an-thao nuoc-xuc-mieng-tb nurofen-100mg-ml nystatin ofloxacin-0-3 olesom-s-syrup omeprazol omeprazole-delayed-release-capsules-us on-call-advanced ondansetron-bfs ondansetron-kabi ophazidon orange-plus oresol osla otilin ovalax pacemin paparin paracetamol-kabi-1000 paracetamol-kabi-ap partamol-250 pediakid perisavi-5 pharcoter pharnaraton pharterpin phenergan phong-te-thap-pv phong-thap-nam-ha physiomer-bayby piracetam piroxicam-capsules-bp-20-mg plendil-plus polygynax povidone-iodine pro-osyter procoralan-5mg promethazin promethazin-cream purifiante pvflox-500mg pvp-iodine-10 que-de-luoi quincef-125 refresh-tears regulon remos-ib rigevidon-21-7 ritana-skin-whitening ro-luoi-dong-fa rocket rodogyl rosutrox roswera rotunda rovas rutin-super-c rutin-vitamin-c sac-ngoc-khang sadapron-100 sadetabs salicylic-5 salonpas sang-mat sansvigyl savi-fluvastatin-40 seeruvite semirad seretide-evohaler-dc-25-250mcg siro-an-ngon-abipha-new siro-fitenka siro-ho-bao-thanh siro-ho-cam-ichnhi siro-honudin siro-ich-mau siro-mat-gan siro-pqa smecta smectago solu-medrol-40mg sos-cough sp-ambroxol sporal st-nano-bac stadnex-40 standmazol-100 stavscor strepsils-cool subac sucarare-gel synapain-75mg syrup-ambroxol tam-that-xa-den tanganil telfast-bd telfast-hd tetracyclin-500mg thermodol thien-su-ho-tam-dan tieu-khiet-thanh tiffi-30ml tinfodozin tinfohexin tinizol tobramycin-0-3 tominfast toplexil torexvis-d torixib tra-day-lava tra-day-thia-canh-lava tra-gung tra-gung-que tra-rau-ngo tramsamin-injection-250mg-5mg tranggala-qm traphaco trifeme-72h trinh-nu-hoang-cung trivitamin-b1-b6-b12 tugalen tzide unasyn-375mg unihy urgo usdeslor utrogestan v-rohto-lycee valsarfast-plus vastarel-mr velial ventolin viem-khop-tam-binh vien-ngam-bo-phe vien-tieu-dem-rocker vien-tieu-dem-thai-minh vien-vai-gay-thai-duong vien-xong vien-xong-huong-tram-tia-to-gung-gio vigentin-250-62-5 vigisup vinaho vinocerate vinphyton-10mg vinpocetin vintex vintrypsine vistamin-b6 vit-a-d vitamin-3b vitamin-b1 vitamin-b1-b6-b12 vitamin-b2 vitamin-b6 vitamin-b6-125mg vitamin-b6-kabi vitamin-c vitamin-c-100 vitamin-c-50mg vitamin-c-dna vitamin-c-injection vitamin-e vitamin-e-400iu vitamin-k vitamin-pp volhasan-creamgel vomina-plus vuong-lao-kien xanh-methylen-1 xisat-nguoi-lon-75ml xisat-nho-mui-15ml xisat-tre-em-75ml xoangbachphuc xuong-khop-nhat-nhat xylometazolin-0-5 yoosun-rau-ma yspuripax zentobiso-10mg zentocor-40mg zestril-10mg zestril-20mg zikafix zuchi zytee').split(' '));
+const MO_PHONG_NT = new Set(('9b-with-ginseng acc-200 aceclonac acemuc acetylcystein acetylcystein-stada acetylcystein-stada-200mg acirax actelsar-hct-40mg-12-5mg active-thymo-glykan acyclovir-stella-200-mg aerius aikido akudinir-300 alaxan albendazole allopurinol-300mg allopurinol-stella alpha-dhg alphachymotrypsin alverin-citrat ambroxol ambroxol-boston ambroxol-h aminazin-25mg amitriptylin amoxicillin-500mg amoxycillin-500mg an-thao an-tri-vuong andriol-testocaps anginovag antibio-pro anzonium apivit apo-hydro aprovel aquadetrim-vitamin-d3 arclenxyl arginine-b-400 artlanzo asa aspirin-100 aspirin-mkp-81 aspirin-stella-81mg asthmqtin-10 atocib-60 atorpa-e-40-10 atovze-10-10 atussin atussin-cough-syrup avamys avircrem avodart azizi aztor bach-dia-can-hose bach-long-thuy bang-ron-em-be banupyl-kit bao-khi-nhi-plus bao-xinh becberzine begesic benzosali bepanthen-balm betadine-vaginal-douche betamethason betex-tables bicefnir-125 big-bb bilodes binh-vi-thai-minh bio-acimin-gold bio-meracine-2-bil-zinc biolac biolactovin biosubtyl-dl biotin biovital biscodyl-dhg biseptol bo-gan-tieu-doc-livsin-94 bom-tiem-sd-1lan bong-gac-dap-vet-thuong bong-vien boricetam brufen-100mg-5ml bupivacain-kabi calci-clorid calci-clorid-10 calcium-corbiere-extra calcrem cali-zinc-kid cam-xuyen-huong cametan canesten canvey cao-tan carmotop-25mg cataflan-25 cefadroxil cefixim-100 cefixim-mkp-100 central-vita-plus cetaphill cevit-500 chamcromus-0-1 che-thanh-nhiet-thai-binh cidetuss cifa cilidammin-10 cilnidopine-5 cinnarizine cisteine-100 citicoline clarithromycin claritra codobye coldacmin coldacmin-flu coldi-b com-nhuan-trang-sorbitol com-nhuan-trang-sorbitol-5g combivent-unit-dose-vials con-70 contussin cot-thoai-vuong cotilam coveram-5mg-5mg coversyl-5mg crila d-e-p da-huong da-huong-100ml-xanh-nuoc da-huong-120ml da-huong-tim da-huong-xanh-la daflon dai-trang-hoan-ph dai-trang-tam-binh dailivit-syrup daily-multiple-vitamins-with-minerals dalacin-c daleston-d dapagliflozin-10mg-danapha dau-toi-tue-linh decolgen-60ml dibetalic diclofenac diep-ha-chau-van-xuan differi dilitazem-stella60mg dipalen-gel-15g dipolac diuresin-sr dolfenal dona-berin doxycycline dung-dich-tiem-lidocain-hcl-40mg-2ml dung-dich-tiem-truyen-tinh-mach-glucose-5 dung-dich-tiem-truyen-tinh-mach-ringer-lactat duong-tam-an-than e-cap400-iu easylax efferalgan-150mg efferalgan-250mg efferalgan-500mg efferalgan-80mg efferalgan-codeine elossy entero-biogin erymekophar esomeprazol-40-hv exomuc eyelight famiga ferrovit flixonase-aqueous-nasal-spray flixotide-evohaler fogyma forlax-10g fucicort fysoline gabapentin gac-cau-da-khoa gang-phau-thuat gastro-nb gaviscon gel-nghe-nano gentamicin-80mg gentamicin-kabi gingcolin ginkgo-390 gliatilin glirit-dhg glucophage glucophage-xr-750mg glucosamin gupnapax gynoflor gynoternan ha-ap-ich-nhan hadocort-d haginat-125 haginat-500 halixol haloperidol-0-5 hanodimenal hapacol-150 hapacol-250 hapacol-650-extra hapacol-blue hiruscar ho-tang-duong hoan-bo-than-am hoat-huyet-duong-nao hoat-huyet-nhat-nhat homtamin-gineng hotta hyelyte hypolip-20 ibudolor ilcolen inore-kit janumet johnson-s kamistad-gel-n kary-uni kedermfa kem-boi-sulfadiazin-bac-u-s-p kem-duong-chong-ne-hoa-hong kem-nghe-vitamin-thai-duong kem-oxyd-10 keo-thao-duoc khau-trang kim-mien-khang klacid klamentin-250-31-25 klamentin-875-125 klenzit-c klenzit-ms kooconam kremil-s lactacyd lactomin-plus lansoprazole larfix lasota levigatus lic lidocain-10 lincomycin-600mg-2ml lomac-20 long-huyet-ph lopran-capsules loravidi magnesi-sulfat-kabi-15 mama-lady markbio-x6 marvelon mat-na-tay-thi mat-ong-nghe-den-ban-me-thuat mat-ong-nghe-vang-ban-me-thuot maxittrol mebilax-7-5 mebisita-100 medrol-4mg meloxicam-tablets-bp menystin metformin-stella-1000mg methorphan-bee methylprednisolon-16mg methylprednisolon-4mg metrima metronidazol-250 mexcold-imp-150 micro-celecoxib-200 migrin-plus misoprostol-stella-200mcg molnupiravir-stella-400-mg morbic moriamin-s-2 motilium motilium-m multivitamin myonal-50mg nabicar-ac nabifar nacurgo nanocal-kid naomy naphacogyl naphazolin-0-05 naphazolin-0-05-danapha natri-bicarbonat-1-4 natri-clorid-0-9 natri-clorid-1 nattospes naupastad-10 nemydexan neo-fluocin-cream neo-penotran neopeptine neutrivit-5000 new-choi new-v-rohto newlevo nexium-mups-esomeprazole nga-phu-khang nieu-bao nikepha-inj noi-tiet-to-33 nuoc-cat-ong-nhua nuoc-muoi-sinh-ly nuoc-suc-mieng-an-thao nuoc-xuc-mieng-tb nurofen-100mg-ml nystatin oculat ofloxacin-0-3 olesom-s-syrup omeprazol omeprazole-delayed-release-capsules-us on-call-advanced ondansetron-bfs ondansetron-kabi ophazidon orange-plus oresol osla otilin ovalax pacemin paparin paracetamol-kabi-1000 paracetamol-kabi-ap partamol-250 pediakid perisavi-5 pharcoter pharnaraton pharterpin phenergan phong-te-thap-pv phong-thap-nam-ha physiomer-bayby piracetam piroxicam-capsules-bp-20-mg plendil-plus polygynax povidone-iodine pro-osyter procoralan-5mg promethazin promethazin-cream purifiante pvflox-500mg pvp-iodine-10 que-de-luoi quincef-125 refresh-tears regulon remos-ib rigevidon-21-7 ritana-skin-whitening ro-luoi-dong-fa rocket rodogyl rosutrox roswera rotunda rovas rutin-super-c rutin-vitamin-c sac-ngoc-khang sadapron-100 sadetabs salicylic-5 salonpas sang-mat sansvigyl savi-fluvastatin-40 seeruvite semirad seretide-evohaler-dc-25-250mcg siro-an-ngon-abipha-new siro-fitenka siro-ho-bao-thanh siro-ho-cam-ichnhi siro-honudin siro-ich-mau siro-mat-gan siro-pqa smecta smectago solu-medrol-40mg sos-cough sp-ambroxol sporal st-nano-bac stadnex-40 standmazol-100 stavscor strepsils-cool subac sucarare-gel synapain-75mg syrup-ambroxol tam-that-xa-den tanganil telfast-bd telfast-hd tetracyclin-500mg thermodol thien-su-ho-tam-dan tieu-khiet-thanh tiffi-30ml tinfodozin tinfohexin tinizol tobramycin-0-3 tominfast toplexil torexvis-d torixib tra-day-lava tra-day-thia-canh-lava tra-gung tra-gung-que tra-rau-ngo tramsamin-injection-250mg-5mg tranggala-qm traphaco trifeme-72h trinh-nu-hoang-cung trivitamin-b1-b6-b12 tugalen tzide unasyn-375mg unihy urgo usdeslor utrogestan v-rohto-lycee valsarfast-plus vastarel-mr velial ventolin viem-khop-tam-binh vien-ngam-bo-phe vien-tieu-dem-rocker vien-tieu-dem-thai-minh vien-vai-gay-thai-duong vien-xong vien-xong-huong-tram-tia-to-gung-gio vigentin-250-62-5 vigisup vinaho vinocerate vinphyton-10mg vinpocetin vintex vintrypsine vistamin-b6 vit-a-d vitamin-3b vitamin-b1 vitamin-b1-b6-b12 vitamin-b2 vitamin-b6 vitamin-b6-125mg vitamin-b6-kabi vitamin-c vitamin-c-100 vitamin-c-50mg vitamin-c-dna vitamin-c-injection vitamin-e vitamin-e-400iu vitamin-k vitamin-pp volhasan-creamgel vomina-plus vuong-lao-kien xanh-methylen-1 xisat-nguoi-lon-75ml xisat-nho-mui-15ml xisat-tre-em-75ml xoangbachphuc xuong-khop-nhat-nhat xylometazolin-0-5 yoosun-rau-ma yspuripax zentobiso-10mg zentocor-40mg zestril-10mg zestril-20mg zikafix zuchi zytee').split(' '));
 function moPhongSlug(r){ if(DM2 && r && r['Tủ']){ const n = slugify(r['Tên hoạt chất']); if(!r['Ảnh theo'] && MO_PHONG_NT.has(n)) return 'nt-' + n; r = banAnh(r); } const s = r && !photoSlugOfRec(r) ? slugify(r['Tên hoạt chất']) : ''; return MO_PHONG.has(s) ? s : null; }
 function keUrl(r){ const s = photoSlugOfRec(r) || moPhongSlug(r); return s ? PHOTO_DIR + 'ke/' + s + '.webp?v=' + ANH_KE_V : null; }
 function anhGhiChu(r){ return photoSlugOfRec(r) ? '' : '<div class="anh-mp">Hình hộp mô phỏng, không phải ảnh chụp</div>'; }
@@ -459,9 +462,24 @@ const statsBar = document.getElementById('statsBar');
 const totalDrugs = records.filter(bayO).length;
 document.getElementById('tuTitle').textContent = TU_NAME.toUpperCase();
 if(new URLSearchParams(location.search).has('tu')) document.title = TU_NAME + ' · Nhà thuốc thực hành';
+document.body.classList.toggle('tu-chi-xem', ['ks','kt','lanh'].includes(TU_MODE));
 { const sw = document.getElementById('tuSwitch');
-  const sang = TU_MODE === 'rx' ? 'otc' : 'rx'; sw.href = '?tu=' + sang; sw.textContent = 'Sang ' + TU_TEN[sang].toLowerCase() + ' →';
-  document.body.classList.toggle('tu-chi-xem', TU_MODE === 'ks' || TU_MODE === 'kt'); }
+  if(sw && sw.querySelector('.tv-ten')){   // khung trang bản cũ (đang đưa bản mới lên) chưa có bộ chuyển tủ này
+  // 31/12/2026 (thầy Lâm): quay vòng qua năm tủ, hoặc bấm vào tên để chọn thẳng một tủ
+  const VONG = ['ks','rx','otc','kt','lanh'], i = VONG.indexOf(TU_MODE), ke = d => VONG[(i + d + VONG.length) % VONG.length];
+  const nut = (m, cls, chu, ten) => `<a class="${cls}" data-tu="${m}" href="?tu=${m}" aria-label="${ten} ${TU_TEN[m].toLowerCase()}" title="${TU_TEN[m]}">${chu}</a>`;
+  const mui = d => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg>`;
+  sw.querySelector('.tv-truoc').outerHTML = nut(ke(-1), 'tv-mui tv-truoc', mui('M15 5l-7 7 7 7'), 'Về');
+  sw.querySelector('.tv-sau').outerHTML = nut(ke(1), 'tv-mui tv-sau', mui('M9 5l7 7-7 7'), 'Sang');
+  const ds = sw.querySelector('.tv-ds'), ten = sw.querySelector('.tv-ten');
+  ds.innerHTML = VONG.map(m => `<a data-tu="${m}" href="?tu=${m}"${m === TU_MODE ? ' aria-current="page"' : ''}><i class="tv-${m}"></i>${TU_TEN[m]}</a>`).join('');
+  const mo = v => { ds.hidden = !v; ten.setAttribute('aria-expanded', String(v)); };
+  ten.addEventListener('click', e => { e.stopPropagation(); mo(ds.hidden); });
+  document.addEventListener('click', e => { if(!ds.contains(e.target)) mo(false); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && !ds.hidden){ mo(false); ten.focus(); } });
+  // đổi tủ thì thay mục lịch sử hiện tại, không thêm mục mới: bấm "Sơ đồ" vẫn về thẳng sơ đồ
+  sw.addEventListener('click', e => { const a = e.target.closest('a[data-tu]'); if(!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if(a.dataset.tu === TU_MODE) mo(false); else { try{ sessionStorage.setItem('tt:doi-tu', '1'); }catch(er){} location.replace(a.href); } });
+  } }
 statsBar.innerHTML = `
   <span class="chip">${TU_MODE === 'kt' ? 'Số sản phẩm' : 'Tổng số thuốc'}: <b>${totalDrugs}</b></span>
   <span class="chip">Số tủ: <b id="chipSoTu">${cabinets.length}</b></span>
@@ -485,7 +503,7 @@ function scrollToCabinet(id){
 function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
 
 /* màu bảng hiệu theo loại tủ: kê đơn xanh lam, không kê đơn xanh lá, kiểm soát đặc biệt đỏ, không phải thuốc cam */
-const MAU_TU = { rx:['#1d5f94','#0f3d63'], otc:['#1f7d4d','#0f4f2e'], ks:['#a32a2a','#6b1414'], khac:['#b86a10','#7a4305'] };
+const MAU_TU = { rx:['#1d5f94','#0f3d63'], otc:['#1f7d4d','#0f4f2e'], ks:['#a32a2a','#6b1414'], khac:['#b86a10','#7a4305'], lanh:['#2b86b8','#125a83'] };
 const O_KHOA = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 
 /* mỗi thuốc có đúng một hộp (nút) dùng suốt phiên; xếp lại tủ chỉ chuyển hộp sang ngăn khác nên tồn kho, lô, hạn dùng giữ nguyên */
@@ -551,7 +569,7 @@ function dungTu(){
     tu.style.setProperty('--hieu', mau[0]); tu.style.setProperty('--hieu-dam', mau[1]);
     tu.innerHTML = `<div class="tu-plaque" title="${esc((cab.noi ? cab.noi + ': ' : '') + cab.ten)}"><b>${cab.so || cabIdx+1}</b><span>${esc(cab.ten)}</span>${cab.ks ? `<button type="button" class="khoa-lai">${O_KHOA} Khoá tủ</button>` : ''}</div>
       <div class="tu-frame"><div class="tu-glass"></div></div><div class="tu-base"></div>`;
-    const glass = tu.querySelector('.tu-glass'), coBien = cab.nhom.length > 1 || cab.ks || cab.loai === 'khac';
+    const glass = tu.querySelector('.tu-glass'), coBien = cab.nhom.length > 1 || cab.ks || cab.loai === 'khac' || cab.loai === 'lanh';
     cab.ngan.forEach(ng => {
       const row = document.createElement('div'); row.className = 'shelf-row';
       const tong = ng.reduce((a, sg) => a + sg.items.length, 0); if(tong > COLS) row.dataset.n = tong;
@@ -568,7 +586,8 @@ function dungTu(){
     });
     // tủ ít ngăn thì phần dưới là cánh tủ đóng, như tủ quầy thuốc thật, không để ngăn trống
     const du = CAPACITY / COLS - cab.ngan.length;
-    if(du > 0){ const c = document.createElement('div'); c.className = 'tu-canh'; c.style.flexGrow = du; c.innerHTML = '<i></i><i></i>'; glass.appendChild(c); }
+    if(cab.loai === 'lanh'){ for(let k = cab.ngan.length; k < 3; k++){ const c = document.createElement('div'); c.className = 'shelf-row'; glass.appendChild(c); } }   // tủ lạnh kính suốt, ngăn trống vẫn thấy kệ
+    else if(du > 0){ const c = document.createElement('div'); c.className = 'tu-canh'; c.style.flexGrow = du; c.innerHTML = '<i></i><i></i>'; glass.appendChild(c); }
     cab._tu = tu;
     if(cab.ks) dungCuaKhoa(cab, tu, glass);
     cabinetsRow.appendChild(tu);
@@ -664,13 +683,13 @@ function m1CabNeed(){
   }catch(e){ return 0; }
 }
 // Tủ kiểm soát đặc biệt (req #235) là tủ riêng cố định như tủ lạnh: luôn mở ở mọi mức, không tính vào số tủ theo mức.
-const moRoi = it => !!it._unit && bayO(it) && (TU_MODE === 'kt' || it._unit.ks || it._unit.idx < cartWindow);   // nhóm của thuốc này đã mở chưa
+const moRoi = it => !!it._unit && bayO(it) && (TU_MODE === 'kt' || TU_MODE === 'lanh' || it._unit.ks || it._unit.idx < cartWindow);   // nhóm của thuốc này đã mở chưa
 function cabOpen(i){ return !!cabinets[i]; }   // cabinets chỉ gồm các nhóm đã mở
 /* 08/12/2026 (thầy Lâm): bỏ "2 lượt tự lên mức" — số tủ mở = số tủ người học đã MUA bằng tiền trong Quỹ nhà thuốc (quy.js).
    quy.js chưa nạp (trang khác) thì giữ cách cũ theo mức. */
 function quyCabs(cls){ return window.QUY && window.QUY.ready ? window.QUY.cabs(cls) : m1TierCabs()[m1SharedTier()]; }
 function quyCabsChanged(){ try{ cartWindow = tierCabinets(); applyCabinetVisibility(); renderGameUI(); }catch(e){} try{ window.refreshMissionsList?.(); }catch(e){} }
-function tierCabinets(){ return TU_MODE === 'ks' || TU_MODE === 'kt' ? units.length : Math.min(Math.max(quyCabs(TU_MODE), m1CabNeed()), units.length); }
+function tierCabinets(){ return ['ks','kt','lanh'].includes(TU_MODE) ? units.length : Math.min(Math.max(quyCabs(TU_MODE), m1CabNeed()), units.length); }
 let cartWindow = tierCabinets();
 function drugSlugOf(it){ return slugify(it._gen||it['Tên hoạt chất']); }
 function currentTitle(){ let t=TITLES[0]; for(const x of TITLES){ if(game.stars>=x.min) t=x; } return t; }
@@ -1788,8 +1807,7 @@ function applyM1Highlight(){
   if(st.step === 'done') return;
   if(st.step === 'checking'){
     const pend = getM1Items().filter(it => !st.confirmed[it.key]);
-    if(pend.some(it => it.cabinet === 'rx')) document.querySelector('.pm-zone.z-rx')?.classList.add('m1-next');
-    if(pend.some(it => it.cabinet === 'otc')) document.querySelector('.pm-zone.z-otc')?.classList.add('m1-next');
+    pend.forEach(it => document.querySelector(`.pm-zone[data-zone="tu-${noiDat(it)}"]`)?.classList.add('m1-next'));
   } else {
     document.getElementById('zCashier')?.classList.add('m1-next');
   }
@@ -1906,7 +1924,7 @@ function m1GenerateKeys(){
   const nRx = total === 2 ? 1 : total === 4 ? 2 : (Math.random() < .5 ? 1 : 2), nOtc = total - nRx;
   const pick = (cls, n) => {
     let pool = m1ClassPool(cls, quyCabs(cls));
-    if(pool.length < n) pool = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && laThuoc(r));
+    if(pool.length < n) pool = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && laThuoc(r) && !ksdbKind(r));
     const out = [];
     while(out.length < n && pool.length){ out.push(pool.splice(Math.floor(Math.random()*pool.length), 1)[0]); }
     return out.map(m1KeyOf);
@@ -2014,6 +2032,31 @@ function getM1Ksdb(){
   })()] : [];
   return M1_KS;
 }
+/* 31/12/2026 (thầy Lâm, cô Lý): trước khi dự trù phải TỰ XÁC ĐỊNH thuốc nào là thuốc thường, thuốc nào phải kiểm soát đặc biệt.
+   Thuốc thường tính số lượng theo lịch sử bán, thuốc kiểm soát đặc biệt sang hồ sơ dự trù riêng (renderKsdbBranch). */
+function m1CanLoai(st){ return st.step === 'return' && !st.loaiOk && !st.formulaOk && getM1Ksdb().length > 0; }
+function m1DsLoai(){ return [...getM1Items(), ...getM1Ksdb()].sort((a, b) => m1HashNum(a.key + 'pl', 0, 9999) - m1HashNum(b.key + 'pl', 0, 9999)); }
+const m1LaKs = it => !!ksdbKind(m1RecOf(it.key));
+function renderPhanLoai(st){
+  const ds = m1DsLoai();
+  posPanel.innerHTML = `<div class="pos-task">📝 <b>Phân loại thuốc trước khi dự trù.</b> Mỗi thuốc dưới đây là thuốc thường hay thuốc kiểm soát đặc biệt?<br>
+      <small class="goi-y">Xem hoạt chất và hàm lượng. Thuốc gây nghiện, hướng thần, tiền chất và thuốc dạng phối hợp có chứa các chất đó là thuốc kiểm soát đặc biệt, phải dự trù theo cách riêng.</small></div>
+    <table class="pos-table"><thead><tr><th>Thuốc cần dự trù</th><th>Phân loại</th></tr></thead><tbody>
+      ${ds.map(it => `<tr><td>${dn(it)}</td><td><select class="m1-loai" data-k="${esc(it.key)}" aria-label="Phân loại ${esc(it.name)}"><option value="">— chọn —</option><option value="thuong">Thuốc thường</option><option value="ks">Thuốc kiểm soát đặc biệt</option></select></td></tr>`).join('')}</tbody></table>
+    <button type="button" class="pos-btn" id="loaiOk">✅ Kiểm tra</button><div class="pos-err" id="posErr"></div>`;
+  document.getElementById('loaiOk').addEventListener('click', () => {
+    const err = document.getElementById('posErr'), v = it => posPanel.querySelector(`.m1-loai[data-k="${CSS.escape(it.key)}"]`).value;
+    if(ds.some(it => !v(it))){ err.textContent = '⚠️ Còn thuốc chưa phân loại.'; return; }
+    const bad = ds.filter(it => (v(it) === 'ks') !== m1LaKs(it));
+    if(bad.length){ err.textContent = `⚠️ Có ${bad.length} thuốc phân loại chưa đúng — xem lại hoạt chất của: ${bad.map(it => it.name).join(', ')}.`; return; }
+    st.loaiOk = true; saveM1State(st); window.refreshMissionsList?.();
+    const ten = l => l.map(it => `<b>${esc(it.name)}</b>`).join(', ');
+    posPanel.innerHTML = `<div class="pos-soon" style="color:#1f7a3d">✅ Phân loại đúng.<br>Thuốc thường: ${ten(ds.filter(it => !m1LaKs(it)))}.<br>Thuốc kiểm soát đặc biệt: ${ten(ds.filter(m1LaKs))}.
+      <span class="goi-y"><br>Tính số lượng cho thuốc thường trước, sau đó lập hồ sơ dự trù riêng cho thuốc kiểm soát đặc biệt.</span></div>
+      <button type="button" class="pos-btn" id="loaiTiep">➡️ Bắt đầu dự trù</button>`;
+    document.getElementById('loaiTiep').addEventListener('click', renderDuTruTab);
+  });
+}
 function m1KsNext(st){ return getM1Ksdb().length ? 'ksdb' : 'supplier'; }
 /* req #263 (ThS Hương Lý): đơn hàng theo Mẫu số 12 và báo cáo theo Mẫu số 13 cô gửi. Tên cơ sở, số liệu, ngày tháng đều giả định;
    mọi biểu mẫu có dấu mờ MẪU MINH HOẠ, không dựng chữ ký hay con dấu. */
@@ -2056,11 +2099,11 @@ function ksReportDoc(st, ks, edit){
   return `<div class="m2-inv ks-doc">${KS_WM}<div class="ks-no">Mẫu số 13</div>${KS_ORG}
     <div class="ks-title">Báo cáo xuất - nhập - tồn thuốc gây nghiện/thuốc hướng thần/thuốc tiền chất/thuốc dạng phối hợp có chứa tiền chất/nguyên liệu làm thuốc là dược chất gây nghiện/dược chất hướng thần/tiền chất dùng làm thuốc</div>
     <div class="ks-center"><i>(Từ ngày ${edit ? '<input type="text" id="ksFrom" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" autocomplete="off" style="width:110px;text-align:center">' : per.prevTo} đến ngày ${per.to})</i></div>
-    <div class="ks-center">Kính gửi: ${esc(st.ks.to || 'Sở Y tế')}</div>
+    <div class="ks-center">Kính gửi: ${esc(st.ks.to || '………………')}</div>
     <div class="ks-scroll"><table class="pos-table"><thead><tr><th>TT</th><th>Nguyên liệu/Tên thuốc, dạng bào chế, nồng độ/hàm lượng, quy cách đóng gói, số GĐKLH hoặc GPNK</th><th>Đơn vị tính</th><th>Số lượng tồn kho kỳ báo cáo trước chuyển sang</th><th>Số lượng nhập trong kỳ báo cáo</th><th>Tổng số</th><th>Số lượng xuất trong kỳ báo cáo</th><th>Tồn kho cuối kỳ báo cáo</th><th>Tên/Địa chỉ khách hàng</th><th>Ghi chú</th></tr>
       <tr>${[1,2,3,4,5,6,7,8,9,10].map(n => `<th>(${n})</th>`).join('')}</tr></thead><tbody>
       ${ks.map((it, i) => `<tr><td style="text-align:center">${i+1}</td><td>${ksDrugCell(it)}</td><td style="text-align:center">${esc(it.unit)}</td><td style="text-align:center">${it.tonDau}</td><td style="text-align:center">${it.nhap}</td><td style="text-align:center">${edit ? num('ks-tong', it) : it.tonDau + it.nhap}</td><td style="text-align:center">${it.xuat}</td><td style="text-align:center">${edit ? num('ks-t', it) : it.tonCuoi}</td><td>Theo bảng thống kê khách hàng kèm theo (minh hoạ)</td><td></td></tr>`).join('')}</tbody></table></div>
-    <div>* Báo cáo gửi kèm Đơn hàng của cơ sở gửi ${esc(st.ks.to || 'Sở Y tế')}.</div>
+    <div>* Báo cáo gửi kèm Đơn hàng của cơ sở gửi ${esc(st.ks.to || '………………')}.</div>
     <div class="ks-sign"><div><b>Nơi nhận:</b><br>- Như trên;<br>- Lưu tại cơ sở.</div>
       <div class="c">…, ngày ${st.ks.sentAt || '…'}<br><b>NGƯỜI ĐẠI DIỆN THEO PHÁP LUẬT/NGƯỜI ĐƯỢC ỦY QUYỀN</b><br><i>(Ký, ghi rõ họ tên, chức danh, đóng dấu nếu có — mẫu)</i></div></div>
     <div class="ks-notes"><b>Ghi chú:</b><br><mark>- Kỳ báo cáo: ngày đầu của kỳ là ngày kết thúc của kỳ báo cáo nộp kèm Đơn hàng liền trước được phê duyệt.</mark><br>- Số liệu chốt ngày 30/6 hoặc 31/12 (Thông tư 18/2026/TT-BYT).<br>- Cột (9): chỉ áp dụng đối với cơ sở kinh doanh; có bảng thống kê danh sách khách hàng kèm theo số lượng và thời điểm xuất hàng tương ứng.</div></div>`;
@@ -2070,8 +2113,8 @@ function renderKsdbBranch(st){
   const U = it => it.unit[0].toUpperCase() + it.unit.slice(1);
   const banner = '<div style="background:#fff4d6;border:1px solid #e3c36b;border-radius:8px;padding:6px 10px;font-size:.74rem;margin:6px 0">⚠️ Biểu mẫu dưới đây là <b>MẪU MINH HOẠ – KHÔNG CÓ GIÁ TRỊ PHÁP LÝ</b>; số liệu là giả định để luyện tập.</div>';
   const kindOf = it => M3_KIND[it.kind] || 'Thuốc kiểm soát đặc biệt';
-  const head = `<p class="pos-note">🔒 Trong danh sách có <b>thuốc kiểm soát đặc biệt</b>: <b>${ks.map(it => dn(it)).join(', ')}</b> (${esc(kindOf(ks[0]))}).
-    Loại này <b>không đặt thẳng nhà cung ứng</b>: phải <b>dự trù 1 lần/năm</b> bằng <b>Đơn hàng mua thuốc</b> kèm <b>Báo cáo xuất – nhập – tồn</b>, <b>gửi Sở Y tế</b> và <b>chỉ được mua sau khi được phê duyệt</b>.</p>${banner}`;
+  const head = `<p class="pos-note">🔒 Dự trù <b>thuốc kiểm soát đặc biệt</b>: <b>${ks.map(it => dn(it)).join(', ')}</b>.
+    <span class="goi-y">${esc(kindOf(ks[0]))}. Loại này <b>không đặt thẳng nhà cung ứng</b>: phải <b>dự trù 1 lần/năm</b> bằng <b>Đơn hàng mua thuốc</b> kèm <b>Báo cáo xuất – nhập – tồn</b>, <b>gửi Sở Y tế</b> và <b>chỉ được mua sau khi được phê duyệt</b>.</span></p>${banner}`;
   const done = st.ks.sent && st.ks.approved;
   if(!ks.every(it => st.ks.qty[it.key] != null)){
     posPanel.innerHTML = head + `<p class="pos-note"><b>Bước 1 — Tính số lượng dự trù.</b> <span class="goi-y">Số lượng đề nghị mua <b>không quá 150% so với năm trước</b>. </span>Điền <b>số lượng tối đa</b> được phép đề nghị cho từng thuốc:</p>
@@ -2100,7 +2143,7 @@ function renderKsdbBranch(st){
     document.getElementById('ksXntOk').addEventListener('click', () => {
       const err = document.getElementById('ksErr');
       const fm = document.getElementById('ksFrom').value.trim().match(/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*[\/.-]\s*(\d{4})$/);
-      if(!fm){ err.textContent = '⚠️ Ghi ngày đầu kỳ theo dạng ngày/tháng/năm (dd/mm/yyyy), ví dụ 31/12/2025.'; return; }
+      if(!fm){ err.textContent = '⚠️ Ghi ngày đầu kỳ theo dạng ngày/tháng/năm (dd/mm/yyyy).'; return; }
       if(`${fm[3]}-${fm[2].padStart(2,'0')}-${fm[1].padStart(2,'0')}` !== per.prevToIso){ err.textContent = '⚠️ Chưa đúng ngày đầu kỳ — ngày đầu của kỳ là ngày KẾT THÚC của kỳ báo cáo nộp kèm đơn hàng liền trước được phê duyệt.'; return; }
       const badTong = [], badCuoi = [];
       ks.forEach(it => {
@@ -2315,7 +2358,7 @@ function renderDuTruTab(){
     posPanel.innerHTML = `
       <p class="pos-note">📦 Phần mềm phát hiện <b>${items.length} mặt hàng</b> cần kiểm tra trước khi lập dự trù.<span class="goi-y"> Số ngày dự trù <b>tuỳ nhóm hàng</b>: hàng bán nhanh đặt thường xuyên (chu kỳ ngắn), hàng bán chậm đặt thưa hơn (chu kỳ dài).</span></p>
       <table class="pos-table"><thead><tr><th>Tên thuốc</th><th>Tồn kho (PM)</th><th>Số ngày cần dự trù</th><th class="goi-y">Vị trí</th></tr></thead><tbody>
-        ${items.map(it => `<tr><td>${dn(it)}</td><td>${it.tonKho} ${it.unit}</td><td>${m1Days(it)} ngày <span class="pos-hint">(${m1Group(it)})</span></td><td class="goi-y">${it.cabinet==='rx'?'Tủ thuốc kê đơn':'Tủ thuốc không kê đơn'}</td></tr>`).join('')}
+        ${items.map(it => `<tr><td>${dn(it)}</td><td>${it.tonKho} ${it.unit}</td><td>${m1Days(it)} ngày <span class="pos-hint">(${m1Group(it)})</span></td><td class="goi-y">${TU_TEN[noiDat(it)] || ''}</td></tr>`).join('')}
       </tbody></table>
       <p class="pos-note goi-y">👉 Rời máy tính, đến đúng tủ kiểm tra thực tế từng mặt hàng trước khi lên đơn.</p>
       <button type="button" class="pos-btn" id="posGoCheck">🚶 Rời máy tính<span class="goi-y">, đi kiểm tủ →</span></button>`;
@@ -2329,6 +2372,8 @@ function renderDuTruTab(){
   } else if(st.step === 'checking'){
     const left = items.filter(it => !st.confirmed[it.key]).length;
     posPanel.innerHTML = `<p class="pos-note">🔍 Còn <b>${left} mặt hàng</b> chưa kiểm xong.<span class="goi-y"> Đến tủ tương ứng (xem thẻ nổi góc màn hình khi ở trong tủ) để kiểm và xác nhận từng mặt hàng.</span></p>`;
+  } else if(m1CanLoai(st)){
+    renderPhanLoai(st);
   } else if(st.step === 'return'){
     // req #179: hỏi CÔNG THỨC dạng điền khuyết; trả lời đúng thì phần mềm tự tính luôn
     // số lượng cần đặt (không còn chọn đáp số trắc nghiệm).
@@ -2346,7 +2391,7 @@ function renderDuTruTab(){
       posPanel.innerHTML = `
         <div class="pos-task">📝 <b>Yêu cầu: Lập công thức tính số lượng cần đặt (SL đặt).</b><br>
           <small class="goi-y">Bước 1 — điền vào chỗ trống để hoàn thành công thức. Bước 2 — tự thay số của từng mặt hàng vào công thức.</small></div>
-        <p class="pos-note">✅ Đã kiểm xong thực tế. Dựa vào bảng <b>lịch sử bán 1 tuần</b> dưới đây để lập công thức.</p>
+        <p class="pos-note">✅ Đã kiểm xong thực tế. Với <b>thuốc thường</b>, dựa vào bảng <b>lịch sử bán 1 tuần</b> dưới đây để lập công thức.</p>
         ${table(false)}
         <p class="pos-note" style="line-height:2.4" id="fmLine"></p>
         <p class="pos-note goi-y" style="font-size:.76rem;opacity:.75">Gợi ý: lấy lượng bán 1 tuần chia cho số ngày trong tuần, nhân với số ngày cần dự trù, rồi trừ đi lượng đang còn ở tủ.</p>
@@ -2841,12 +2886,12 @@ function m2RenderQty(){
   const x = getM2State();
   const body = m2Modal('📦 Kiểm tra số lượng trong thùng', `
     <p class="pos-note">✅ Đã đối chiếu xong công ty. Kiểm tra hàng từng mặt hàng: so <b>số hộp trong thùng</b> với <b>hoá đơn</b> rồi tick <b>Khớp hoá đơn</b> hoặc <b>Không khớp hoá đơn</b>. Tick xong mới sang mặt hàng tiếp theo.</p>
-    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
-      <div style="flex:1 1 380px;min-width:0">
+    <div class="m2-hai">
+      <div>
         <div id="m2Closed" style="text-align:center"><button type="button" class="pos-btn" id="m2OpenBox" style="font-size:1rem;padding:14px 26px">📦 Bấm vào thùng để mở</button></div>
         <div id="m2OpenWrap" class="m2-openbox" hidden></div>
       </div>
-      <div style="flex:1 1 380px;min-width:0"><div style="font:800 .8rem Nunito,sans-serif;margin-bottom:4px">🧾 Hoá đơn để đối chiếu</div>${m2InvoiceHtml(x)}</div>
+      <div><div style="font:800 .8rem Nunito,sans-serif;margin-bottom:4px">🧾 Hoá đơn để đối chiếu</div>${m2InvoiceHtml(x)}</div>
     </div><div class="pos-err" id="m2Err"></div>`);
   const err = body.querySelector('#m2Err'), wrap = body.querySelector('#m2OpenWrap');
   let cur = 0;
@@ -2859,7 +2904,7 @@ function m2RenderQty(){
   const showItem = () => {
     const it = x.items[cur];
     wrap.innerHTML = `<div class="m2-tile"><div style="font:800 .9rem Nunito,sans-serif;color:#5c3a0a;margin-bottom:4px">Mặt hàng ${cur+1}/${x.items.length}: 💊 ${dn(it)}</div>
-      <div style="line-height:0">${Array.from({length: it.recv}, () => `<img class="m2-mb-img" alt="Hộp ${esc(it.name)}" src="${drugImgUrl(recOfName(it.name), it.name)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'m2-mb'}))">`).join('')}</div>
+      <div class="m2-hops">${Array.from({length: it.recv}, () => `<img class="m2-mb-img" alt="Hộp ${esc(it.name)}" src="${drugImgUrl(recOfName(it.name), it.name)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'m2-mb'}))">`).join('')}</div>
       <div style="margin:8px 0">Tổng số hộp trong thùng: <b>${it.recv} ${it.unit}</b></div>
       <label style="margin-right:18px;cursor:pointer;font-weight:800"><input type="checkbox" data-v="1"> Khớp hoá đơn</label>
       <label style="cursor:pointer;font-weight:800"><input type="checkbox" data-v="0"> Không khớp hoá đơn</label></div>`;
@@ -3505,19 +3550,21 @@ function mcSteps(n){
   if(n === 1){
     const st = getM1State(), items = getM1Items();
     const hasKs = getM1Ksdb().length > 0;   // req #250: có thuốc kiểm soát đặc biệt → thêm 1 bước gửi Sở Y tế
-    const ord = { dutru:0, checking:1, return:2, ksdb:3, supplier:3 + (hasKs?1:0), order: (st.orderSent ? 5 : 4) + (hasKs?1:0), done:5 + (hasKs?1:0) };
+    const them = hasKs ? 2 : 0;             // 31/12/2026: có thêm bước phân loại trước khi dự trù và bước hồ sơ riêng
+    const ord = { dutru:0, checking:1, return: hasKs && !m1CanLoai(st) ? 3 : 2, ksdb:4, supplier:3 + them, order: (st.orderSent ? 5 : 4) + them, done:5 + them };
     let cur = ord[st.step] != null ? ord[st.step] : 0;
-    if(st.step === 'supplier' && st.supplier) cur = 4 + (hasKs?1:0);
+    if(st.step === 'supplier' && st.supplier) cur = 4 + them;
     const ok = items.filter(it => st.confirmed && st.confirmed[it.key]).length;
-    const ksStep = hasKs ? [[`Thuốc kiểm soát đặc biệt (${getM1Ksdb().map(x => x.name).join(', ')}): lập đơn mua + báo cáo xuất–nhập–tồn, gửi Sở Y tế chờ phê duyệt`, 'Tab Dự trù — SL tối đa 150% năm trước; chỉ mua sau khi Sở Y tế duyệt']] : [];
+    const ksStep = hasKs ? [['Dự trù thuốc kiểm soát đặc biệt: lập đơn mua + báo cáo xuất–nhập–tồn, gửi Sở Y tế chờ phê duyệt', 'Tab Dự trù — SL tối đa 150% năm trước; chỉ mua sau khi Sở Y tế duyệt']] : [];
     return step([
       ['Mở phần mềm ở Quầy thu ngân, xem danh sách mặt hàng cần kiểm', 'Đi tới máy tính ở Quầy thu ngân → tab Dự trù'],
       [`Đến tủ kiểm tra tồn kho thực tế từng mặt hàng (${ok}/${items.length})`, 'Đối chiếu số hộp trên tủ với số trong phần mềm'],
-      ['Quay lại máy tính, lập công thức rồi tự thay số để tính số lượng cần đặt', 'SL đặt = Bán/tuần ÷ 7 × số ngày dự trù − tồn thực tế'],
+      ...(hasKs ? [['Quay lại máy tính, phân loại thuốc cần dự trù: thuốc thường hay thuốc kiểm soát đặc biệt', 'Tab Dự trù — xem hoạt chất của từng thuốc']] : []),
+      [`${hasKs ? 'Thuốc thường: ' : 'Quay lại máy tính, '}lập công thức rồi tự thay số để tính số lượng cần đặt`, 'SL đặt = Bán/tuần ÷ 7 × số ngày dự trù − tồn thực tế'],
       ...ksStep,
       ['Chọn nhà cung ứng đủ giấy tờ hợp pháp, giá và thời gian giao tốt nhất', 'Tab Quản lý nhà cung ứng'],
       ['Kiểm tra và gửi đơn đặt hàng cho nhà cung ứng', 'Tick xác nhận rồi bấm Gửi đơn'],
-    ], st.step === 'done' ? 5 + (hasKs?1:0) : cur);
+    ], st.step === 'done' ? 5 + them : cur);
   }
   if(n === 2){
     const x = getM2State();
@@ -3569,7 +3616,7 @@ function ttJumpIdle(except){
   try{ window.m45Idle?.(except); }catch(e){}
 }
 function ttJumpM1(idx){
-  const hasKs = getM1Ksdb().length > 0, base = hasKs ? 1 : 0, items = getM1Items();
+  const hasKs = getM1Ksdb().length > 0, pl = hasKs ? 1 : 0, items = getM1Items();
   const fresh = { step:'dutru', confirmed:{}, actual:{}, orders:{}, supplier:null, formulaOk:false, fmBlanks:null, substOk:false };
   const st = { ...fresh };
   if(idx >= 1) st.step = 'checking';
@@ -3577,12 +3624,13 @@ function ttJumpM1(idx){
     st.step = 'return';
     items.forEach(it => { st.confirmed[it.key] = true; if(it.tonThuc !== it.tonKho) st.actual[it.key] = it.tonThuc; });
   }
-  if(idx >= 3){
+  if(hasKs && idx >= 3) st.loaiOk = true;
+  if(idx >= 3 + pl){
     st.formulaOk = true; st.substOk = true;
     items.forEach(it => { st.orders[it.key] = String(m1OrderQty(it, st.actual[it.key] != null ? st.actual[it.key] : it.tonKho)); });
-    st.step = hasKs && idx === 3 ? 'ksdb' : 'supplier';
+    st.step = hasKs && idx === 4 ? 'ksdb' : 'supplier';
   }
-  if(idx >= 4 + base){ st.supplier = M1_SUPPLIERS[2].id; st.step = 'supplier'; }
+  if(idx >= 4 + 2 * pl){ st.supplier = M1_SUPPLIERS[2].id; st.step = 'supplier'; }
   saveM1State(st);
 }
 function ttJumpM2(idx){
@@ -4272,7 +4320,7 @@ function pDungCanh(z){
 const LS_TU_VUA_XEM = 'tt:tu-vua-xem';
 function pTuVuaXem(){
   let m = ''; try{ m = sessionStorage.getItem(LS_TU_VUA_XEM) || ''; sessionStorage.removeItem(LS_TU_VUA_XEM); }catch(e){}
-  if(/^(rx|otc|ks|kt)$/.test(m)) pDungCanh(pMap.querySelector(`.pm-zone[data-zone="tu-${m}"]`));
+  if(/^(rx|otc|ks|kt|lanh)$/.test(m)) pDungCanh(pMap.querySelector(`.pm-zone[data-zone="tu-${m}"]`));
 }
 window.addEventListener('pageshow', e => { if(e.persisted && document.body.classList.contains('view-map')) pTuVuaXem(); });
 function pKhuGan(ccx, ccy){
@@ -4314,6 +4362,8 @@ function renderMapAction(){
     html = '<button class="act-btn" data-act="go">⏎ Mở tủ thuốc kiểm soát đặc biệt</button>';
   } else if(hz === 'tu-kt'){
     html = '<button class="act-btn" data-act="go">⏎ Xem kệ sản phẩm không phải là thuốc</button>';
+  } else if(hz === 'tu-lanh'){
+    html = '<button class="act-btn" data-act="go">⏎ Mở tủ lạnh</button>';
   } else if(hz === 'door'){
     html = '<button class="act-btn" data-act="go">🚪 Ra ngoài mặt tiền</button>';
   }
@@ -4551,7 +4601,7 @@ function showPharmacy(){
 function leaveCabinetToMap(){
   try{
     const ref = document.referrer && new URL(document.referrer);
-    if(ref && ref.origin === location.origin && ref.pathname === location.pathname && ref.search === '?view=map' && history.length > 1){ history.back(); return; }
+    if(ref && ref.origin === location.origin && ref.pathname === location.pathname && (ref.search === '?view=map' || sessionStorage.getItem('tt:tu-so-do') === '1') && history.length > 1){ history.back(); return; }
   }catch(e){}
   showMap();
 }
@@ -5045,7 +5095,14 @@ applyLocks();
 // req #164 (phản hồi): vào bằng ?view=map (đã qua cửa) thì F5 vẫn ở lại sơ đồ, không bị đẩy ra mặt tiền.
 {
   const bootParams = new URLSearchParams(location.search);
-  if(bootParams.has('tu')) showPharmacy();
+  if(bootParams.has('tu')){
+    // vào từ sơ đồ rồi chuyển qua các tủ: nhớ rằng mục lịch sử ngay trước vẫn là sơ đồ
+    try{
+      const ref = document.referrer && new URL(document.referrer), doi = sessionStorage.getItem('tt:doi-tu') === '1'; sessionStorage.removeItem('tt:doi-tu');
+      if(!doi && performance.getEntriesByType('navigation')[0]?.type !== 'reload') sessionStorage.setItem('tt:tu-so-do', ref && ref.pathname === location.pathname && ref.search === '?view=map' ? '1' : '');
+    }catch(e){}
+    showPharmacy();
+  }
   else if(bootParams.get('view') === 'map') showMap();
   else showFacade();
 }

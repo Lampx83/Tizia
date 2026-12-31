@@ -200,7 +200,7 @@ export const HTML = `
     <div class="pm-zone z-receive" data-zone="info" data-name="Khu vực chờ kiểm nhập (hàng mới về, chờ kiểm tra)" data-short="Khu vực chờ kiểm nhập" data-ico="📦" title="Khu vực chờ kiểm nhập" style="left:122px;top:370px;width:192px;height:122px;"></div>
     <div class="pm-zone z-process" data-zone="info" data-name="Khu vực hàng chờ xử lý (hàng cận hạn, hỏng, thu hồi, hủy bỏ)" data-short="Khu vực hàng chờ xử lý" data-ico="⚠️" title="Khu vực hàng chờ xử lý" style="left:135px;top:178px;width:175px;height:176px;"></div>
     <div class="pm-zone z-cashier" id="zCashier" data-zone="info" data-name="Quầy thu ngân: máy tính, máy quét mã vạch, máy in hóa đơn" data-short="Quầy thu ngân" data-ico="💵" title="Quầy thu ngân" style="left:405px;top:255px;width:392px;height:130px;"></div>
-    <div class="pm-zone z-fridge" data-zone="info" data-name="Tủ lạnh (bảo quản 2–8°C: vắc xin, insulin…)" data-short="Tủ lạnh" data-ico="❄️" title="Tủ lạnh" style="left:888px;top:175px;width:125px;height:160px;"></div>
+    <div class="pm-zone z-fridge" data-zone="tu-lanh" data-name="Tủ lạnh (bảo quản 2–8°C: vắc xin, insulin…)" data-short="Tủ lạnh" data-ico="❄️" title="Tủ lạnh" style="left:888px;top:175px;width:125px;height:160px;"></div>
     <div class="pm-zone z-fire" data-zone="info" data-name="Bình chữa cháy" data-short="Bình chữa cháy" data-ico="🧯" title="Bình chữa cháy" style="left:1022px;top:190px;width:88px;height:172px;"></div>
     <div class="pm-zone z-dispense" data-zone="info" data-name="Khu vực ra lẻ thuốc" data-short="Khu vực ra lẻ thuốc" data-ico="⚖️" title="Khu vực ra lẻ thuốc" style="left:880px;top:432px;width:272px;height:140px;"></div>
     <div class="pm-zone z-consult" data-zone="info" data-name="Phòng tư vấn" data-short="Phòng tư vấn" data-ico="🧑‍⚕️" title="Phòng tư vấn" style="left:978px;top:542px;width:190px;height:150px;"></div>
@@ -294,8 +294,12 @@ export const HTML = `
 <button class="mobile-map-btn" id="mobileMapBtn" type="button" title="Ra sơ đồ toàn cảnh nhà thuốc">🗺️</button>
 <div class="side-panel">
   <div class="page-head">
-    <h1><span class="mascot" aria-hidden="true"></span><span id="tuTitle">TỦ THUỐC KÊ ĐƠN</span></h1>
-    <a class="tu-switch" id="tuSwitch" href="?tu=otc">Sang tủ thuốc không kê đơn →</a>
+    <nav class="tu-vong" id="tuSwitch" aria-label="Chuyển tủ">
+      <a class="tv-truoc"></a>
+      <h1><button type="button" class="tv-ten" aria-expanded="false" aria-haspopup="true"><span id="tuTitle">TỦ THUỐC KÊ ĐƠN</span><i class="tv-xo" aria-hidden="true"></i></button></h1>
+      <a class="tv-sau"></a>
+      <div class="tv-ds" hidden></div>
+    </nav>
   </div>
 
   <div class="toolbar">

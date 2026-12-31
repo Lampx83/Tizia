@@ -237,5 +237,6 @@ export default {
 "Buổi 12|Ketoconazol tuyp|Ketoconazol 2%":["nizoral-2-tu10g-janssen","otc"],
 "Buổi 12|Clotrimazol viên đặt|Clotrimazol 500mg":["clotrimazol-500d-h6v-ba-dinh","otc"],
 "Buổi 7|Hydrocortison-Lidocain lọ tiêm|Hydrocortison acetat 125mg/5ml, Lidocain hydroclorid 25mg/5ml":["hydrocortison-lidocain-richter-125mg-5ml-ti-l5ml-gedeon-richter","rx"],
-"Buổi 7|Testosteron propionat ống tiêm|Testosteron propionat (ống 1ml)":["testosterone-propionate-1ml-ti-h10o-rotexmedica","rx"]
+"Buổi 7|Testosteron propionat ống tiêm|Testosteron propionat (ống 1ml)":["testosterone-propionate-1ml-ti-h10o-rotexmedica","rx"],
+"Buổi 7|Estriol, Lactobacillus viên đặt|Lactobacillus acidophilus 100 triệu, Estriol 0,03mg":["gynoflor-d-h6v-medinova","rx"]
 };

@@ -53,7 +53,10 @@ test('viên nổ: ghép bốn thì được một viên, nổ vùng 3×3 và n�
   assert.equal(p.clear.size, 4); assert.deepEqual(p.creates.map((x) => [x.r, x.c, x.sp]), [[0, 1, 'no']]);
   b[1][1].sp = 'no'; assert.equal(G.triggerSpecial(b, 1, 1).size, 9); b[1][2].sp = 'no'; assert.equal(G.triggerSpecial(b, 1, 1).size, 12); assert.equal(G.triggerSpecial(b, 0, 0), null); G.setGrid(5, 5);
 });
-test('nhóm nào cũng có hình riêng', () => { const h = NHOM.map((n) => hinh(n.name, 24)); assert.equal(new Set(h).size, NHOM.length); });
+test('nhóm nào cũng có biểu tượng riêng, cố định để nhớ nhóm: kháng sinh là cái khiên', () => {
+  const h = NHOM.map((n) => hinh(n.name, 24).replace(/<defs>[\s\S]*?<\/defs>/, '').replace(/#[gh]i\d+/g, '').replace(/#[0-9a-f]{6}/g, '')); assert.equal(new Set(h).size, NHOM.length);
+  assert.ok(h[NHOM.findIndex((n) => n.name === 'Kháng sinh')].includes('M20 4.5l12.5 4.6v10.4c0 8.2-5.6 13.3-12.5 16'));
+});
 test('Pharma Sort: năm tủ, số lượt dư, cứ ba màn có một màn băng chuyền', () => {
   for (let l = 1; l <= 40; l++) for (const k of [kho, G.buildGroups()]) {
     const c = sortLevelConfig(l, k); assert.equal(c.lanes.length, 5, 'màn ' + l); assert.equal(new Set(c.lanes.map((g) => g.hex)).size, 5, 'trùng màu ở màn ' + l); motDapAn(c.lanes); assert.ok(c.moves >= c.target + 5); assert.equal(c.kieu, l % 3 ? 'quay' : 'bang'); assert.equal(cardOfGroup(c.lanes[0]).group, c.lanes[0].name);

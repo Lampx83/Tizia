@@ -295,13 +295,13 @@ const ICONS = {
     <circle cx="13.6" cy="15.4" r="2.6" fill="#fff" opacity=".92"/><circle cx="22.4" cy="11.6" r="2.1" fill="#fff" opacity=".92"/><circle cx="27.6" cy="17.4" r="2.4" fill="#ffd44d"/>`,
 };
 
-/** SVG icon của một nhóm dược lý (kích thước px). */
-export function groupIcon(groupName, color, size) {
+/** SVG icon của một nhóm dược lý (kích thước px). bong=false: không đổ bóng, để bàn 25 viên chạy nhẹ trên điện thoại. */
+export function groupIcon(groupName, color, size, bong = true) {
   const id = 'i' + (iid++);
   const g = gdefs(id, color);
   const f = ICONS[groupName];
   const body = f ? f(color, id, g)
     : `<circle cx="20" cy="20" r="13" fill="url(#g${id})" ${W}/>`;
   return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"
-    style="display:block;overflow:visible;filter:drop-shadow(0 1.5px 1.5px rgba(20,40,80,.28))">${g.defs}${body}</svg>`;
+    aria-hidden="true" style="display:block;overflow:visible${bong ? ';filter:drop-shadow(0 1.5px 1.5px rgba(20,40,80,.28))' : ''}">${g.defs}${body}</svg>`;
 }

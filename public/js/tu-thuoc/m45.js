@@ -35,8 +35,8 @@
   }
   // Bốc thuốc theo mức độ chung (như nhiệm vụ 1–3), bỏ thuốc kiểm soát đặc biệt (cất ở tủ riêng có khoá).
   function pool(cls){
-    let p = m1ClassPool(cls, quyCabs(cls)).filter(r => !ksdbKind(r));
-    if(p.length < 4) p = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && !ksdbKind(r) && laThuoc(r));
+    let p = m1ClassPool(cls, quyCabs(cls)).filter(r => !ksdbKind(r) && !m1IsCold(r));   // thuốc bảo quản lạnh ở tủ lạnh, không thuộc tủ đang kiểm
+    if(p.length < 4) p = allRecords.filter(r => r['Tên hoạt chất'] && drugClass(r) === cls && !ksdbKind(r) && !m1IsCold(r) && laThuoc(r));
     return shuffle(p);
   }
   const itemOf = r => { const it = { key: m1KeyOf(r), name: r['Tên hoạt chất'], cabinet: drugClass(r) }; it.unit = bigUnit(it); return it; };

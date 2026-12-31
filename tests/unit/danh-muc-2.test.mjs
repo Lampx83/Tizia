@@ -11,7 +11,8 @@ const { xepNganThat, xepTu, gopTu } = new Function(doan('XEP-KE', 'HET-XEP-KE') 
 const { doiTienDo } = new Function(doan('DOI-DM', 'HET-DOI-DM') + '; return { doiTienDo };')();
 const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9%.,/]+/g, ' ').trim();
 const thuoc = (r) => ['Rx', 'OTC'].includes(r['Rx/OTC']);
-const MAN = { rx: (r) => !r['KSĐB'] && r['Rx/OTC'] === 'Rx', otc: (r) => !r['KSĐB'] && r['Rx/OTC'] === 'OTC', kt: (r) => !thuoc(r) };
+const lanh = (r) => /^(bảo quản lạnh|tủ lạnh)/i.test(r['Điều kiện bảo quản'] || '');
+const MAN = { rx: (r) => !r['KSĐB'] && !lanh(r) && r['Rx/OTC'] === 'Rx', otc: (r) => !r['KSĐB'] && r['Rx/OTC'] === 'OTC', kt: (r) => !thuoc(r) };
 const ngan = (ds) => { const m = new Map(); ds.forEach((r) => { const k = r['Tủ'] + '.' + r['Ngăn']; if (!m.has(k)) m.set(k, { tu: r['Tủ'], ngan: r['Ngăn'], items: [] }); m.get(k).items.push(r); }); return [...m.values()]; };
 
 test('mỗi tên chỉ có một mặt hàng, đủ các cột cần dùng', () => {
@@ -26,6 +27,7 @@ test('mỗi tên chỉ có một mặt hàng, đủ các cột cần dùng', () 
   }
 });
 test('phân loại khớp số đăng ký: chữ số thứ năm là 1 thì kê đơn', () => {
+  assert.deepEqual(['New V. rohto', 'Osla'].map((t) => DM.find((r) => r['Tên biệt dược'] === t)['Rx/OTC']), ['Rx', 'OTC']);   // theo nhãn hộp, 31/12/2026
   for (const r of DM) { const s = (r['Số đăng ký'] || '').replace(/\s/g, ''); if (/^893\d{9}$/.test(s) && s[4] === '1') assert.equal(r['Rx/OTC'], 'Rx', r.id); }
 });
 test('thuốc kiểm soát đặc biệt chỉ ở tủ KSĐB; thuốc kê đơn không lẫn vào tủ khác', () => {
@@ -96,4 +98,11 @@ test('biển ngăn ghi đúng cột "Thẻ dán tủ", không kèm Rx hay OTC, k
   assert.ok(DM.every((r) => !/\b(Rx|OTC)\b/.test(r['Thẻ'])));
   const src = readFileSync(new URL('../../public/js/tu-thuoc/app.js', import.meta.url), 'utf8');
   assert.match(src, /const theCua = it => it\['Thẻ'\] \|\| nhomMo\(it\);/);
+});
+test('thuốc bảo quản lạnh: cả hai danh mục đều có, đứng trong tủ lạnh, không bày ở tủ khác', () => {
+  for (const ds of [DM1, DM]) assert.ok(ds.filter((r) => lanh(r) && !/độc/i.test(r['KSĐB'] || '')).length >= 2);
+  assert.deepEqual(DM.filter(lanh).map((r) => r['Tên biệt dược']).sort(), ['Gynoflor', 'Oculat']);
+  assert.match(src, /TU_MODE === 'lanh' \? m1IsCold\(rec\)/);
+  assert.match(src, /const bayO = rec => TU_MODE === 'lanh' \|\| \(!m1IsCold\(rec\)/);
+  assert.match(src, /const VONG = \['ks','rx','otc','kt','lanh'\]/);
 });

@@ -2,10 +2,10 @@
 // Phần dùng chung của Pharma Crush và Pharma Sort: tải kho thuốc, vẽ hộp, sổ tay sưu tập, câu đố, bản đồ màn.
 // Tiến độ học (thuốc đã thuộc, thuốc hay nhầm) lưu ngay trên máy người học, hai trò chơi dùng chung.
 // =====================================================================
-import { taoKho, NHOM } from './kho.js?v=gpp1229f';
-import { buildGroups } from './crush.js?v=gpp1229f';
-import { drugArt } from './artwork.js?v=gpp1229f';
-import { vienNho } from './vien.js?v=gpp1229f';
+import { taoKho, NHOM } from './kho.js?v=gpp1231a';
+import { buildGroups } from './crush.js?v=gpp1231a';
+import { drugArt } from './artwork.js?v=gpp1231a';
+import { vienNho } from './vien.js?v=gpp1231a';
 
 export const $ = (id) => document.getElementById(id);
 export const cho = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,7 +32,7 @@ export function ganIcon(goc = document) { goc.querySelectorAll('[data-ic]').forE
 /** Danh mục thật của Nhà thuốc thực hành; không tải được thì dùng danh mục nhỏ đi kèm để vẫn chơi được. */
 export async function taiKho() {
   try {
-    const [dm, ds] = await Promise.all([fetch('/api/content/tu-thuoc-catalog').then((r) => r.json()), import('./ds.js?v=gpp1229f').then((m) => m.default)]);
+    const [dm, ds] = await Promise.all([fetch('/api/content/tu-thuoc-catalog').then((r) => r.json()), import('./ds.js?v=gpp1231a').then((m) => m.default)]);
     const kho = taoKho(dm.items || [], ds);
     if (kho.length >= 8) return kho;
   } catch (e) { console.warn('[pharma] chưa tải được danh mục, dùng danh mục dự phòng', e); }
