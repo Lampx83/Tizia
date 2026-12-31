@@ -14,7 +14,7 @@
  * Nếu thêm/sửa entry, bump CATALOG_VERSION để force re-seed.
  */
 
-export const CATALOG_VERSION = '2026-12-30-v25-khoa-hoc-tu-nhien-5';
+export const CATALOG_VERSION = '2026-12-31-v26-nha-may-gmp';
 
 export const BUILTIN_APPS = [
   // ─────── Mầm non / Lớp 2 ───────
@@ -123,7 +123,7 @@ export const BUILTIN_APPS = [
     description: 'Tình huống cấp cứu mô phỏng — chọn thuốc, liều, đường dùng theo phác đồ.',
     target_url: '/PS01-er', category: 'sim', domain: 'pharmacy' },
   { alias: 'PS15-gmp-factory', name: 'Nhà máy GMP', icon: '🏭',
-    description: 'Mô phỏng dây chuyền sản xuất dược phẩm chuẩn GMP. Đi qua từng workstation.',
+    description: 'Đi trong nhà máy dược 3D, tự vận hành dây chuyền viên nén bao phim từ kho tới đóng gói.',
     target_url: '/PS15-gmp-factory', category: 'sim', domain: 'pharmacy' },
   { alias: 'antibiogram-2d', name: 'Kháng sinh đồ', icon: '🦠',
     description: 'Mô phỏng kháng sinh đồ Kirby–Bauer — đo vùng ức chế, phân loại kháng/nhạy.',

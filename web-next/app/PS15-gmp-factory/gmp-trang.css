@@ -1,0 +1,3 @@
+/* Khung trang; phần còn lại nằm ở public/sim3d/gmp/gmp.css, đi cùng động cơ 3D. */
+.gm-page { position: fixed; inset: 57px 0 0; z-index: 30; background: #d3dbdf; color: #14303c; overflow: hidden; }
+.gm-loi { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; }

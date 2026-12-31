@@ -15,7 +15,7 @@ const NOI = '/sim3d/nguoi/', BAN = '2', V = (x, y, z) => new THREE.Vector3(x, y,
 const NU = { vai: [0.172, 1.38, -0.061], khuyu: [0.359, 1.21, -0.063], tay: [0.524, 1.063, 0.031], hang: [0.088, 0.923, 0], goi: [0.104, 0.499, -0.032], co: [0.118, 0.1, -0.063], dau: [0, 1.522, -0.056], cao: 1.736 };
 const NAM = { vai: [0.21, 1.428, -0.025], khuyu: [0.416, 1.23, -0.019], tay: [0.588, 1.046, 0.081], hang: [0.088, 0.895, 0], goi: [0.109, 0.497, 0.016], co: [0.117, 0.102, -0.015], dau: [0, 1.587, 0.008], cao: 1.826 };
 const BE = { vai: [0.166, 1.128, -0.02], khuyu: [0.329, 0.972, -0.015], tay: [0.464, 0.826, 0.064], hang: [0.07, 0.707, 0], goi: [0.086, 0.393, 0.013], co: [0.092, 0.08, -0.011], dau: [0.0, 1.254, 0.006], cao: 1.434 };
-const BO = { 'tiep-vien': NU, 'le-tan': NU, 'ban-hang': NU, 'bac-si': NU, 'sinh-vien': NU, 'me-bau': NU, 'phuc-vu': NAM, 'du-khach': NAM, 'phong-van': NAM, 'cap-cuu': NAM, 'thanh-nien': NAM, 'benh-nhan': NAM, 'coi-ao': NAM, tho: NAM, 'duoc-si': NAM, 'be-trai': BE };
+const BO = { 'tiep-vien': NU, 'le-tan': NU, 'ban-hang': NU, 'bac-si': NU, 'sinh-vien': NU, 'me-bau': NU, 'phuc-vu': NAM, 'du-khach': NAM, 'phong-van': NAM, 'cap-cuu': NAM, 'thanh-nien': NAM, 'benh-nhan': NAM, 'coi-ao': NAM, tho: NAM, 'duoc-si': NAM, 'phong-sach': NAM, 'be-trai': BE };
 const kho = new Map(), nap = (ten) => { if (!kho.has(ten)) kho.set(ten, fetch(`${NOI}${ten}.glb?v=${BAN}`).then((r) => { if (!r.ok) throw new Error(`thiếu mẫu người ${ten}`); return r.arrayBuffer(); }).catch((e) => { kho.delete(ten); throw e; })); return kho.get(ten); };
 const xa = (a, b) => V(...a).distanceTo(V(...b)), XUOI = V(0, -1, 0), q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e0 = new THREE.Euler();
 

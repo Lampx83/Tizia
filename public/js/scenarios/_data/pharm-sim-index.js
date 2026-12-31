@@ -49,8 +49,8 @@ export const PHARM_SIM_INDEX = [
     rd: 'Chọn một trong các đơn pha chế rồi vào phòng bào chế làm theo công thức.', href: '/bao-che-hub' },
   { id: 'compounding-lab', ic: '🥣', name: 'Bàn pha chế tự do', b: 'gmp', year: 3, tag: '3d',
     rd: 'Cân hoạt chất, đong dung môi, trộn và đóng gói theo đúng thứ tự thao tác.', href: '/compounding-lab' },
-  { id: 'PS15-gmp-factory', ic: '🏭', name: 'Tham quan nhà máy GMP', b: 'gmp', year: 4, tag: '3d',
-    rd: 'Đi qua bốn cấp phòng sạch, xem dây chuyền và trả lời các tình huống thực hành tốt sản xuất.', href: '/PS15-gmp-factory' },
+  { id: 'PS15-gmp-factory', ic: '🏭', name: 'Nhà máy GMP', b: 'gmp', year: 4, tag: '3d',
+    rd: 'Tự vận hành dây chuyền viên nén: cân, làm cốm, dập viên, bao phim, ép vỉ, đóng gói.', href: '/PS15-gmp-factory' },
   { id: 'do-on-dinh', ic: '🌡️', name: 'Độ ổn định và tuổi thọ thuốc', b: 'gmp', year: 4, tag: 'moi',
     rd: 'Đặt mẫu vào buồng vi khí hậu, tua thời gian rồi suy hạn dùng từ dữ liệu phân huỷ.', href: '/do-on-dinh' },
 

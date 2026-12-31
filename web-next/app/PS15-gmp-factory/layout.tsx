@@ -4,8 +4,8 @@ import { pageMeta } from '@/lib/seo';
 // Trang này là Client Component nên KHÔNG tự export được metadata.
 // Layout bọc ngoài giữ phần SEO (title, description, canonical, thẻ chia sẻ).
 export const metadata: Metadata = pageMeta({
-  title: 'Tham quan nhà máy GMP 3D — 4 phòng sạch',
-  description: 'Tour nhà máy dược phẩm đạt GMP bằng 3D: đi qua 4 cấp phòng sạch (ISO class), quan sát dây chuyền sản xuất và quy tắc kiểm soát nhiễm chéo.',
+  title: 'Nhà máy GMP 3D: vận hành dây chuyền viên nén',
+  description: 'Đi trong nhà máy dược 3D: từ kho, thay đồ, cân, làm cốm, dập viên, bao phim, ép vỉ tới đóng gói. Tự vận hành 13 khu, xem chênh áp và phân cấp phòng sạch.',
   path: '/PS15-gmp-factory',
 });
 

@@ -101,7 +101,7 @@ Trường có nội dung đầy đủ nhất hiện tại:
 | **3D Sắc ký TLC** | `/sac-ky-3d` | 6 bước TLC · UV inspection · đo Rf |
 | **A-Frame VR Sắc ký** | `/sac-ky-vr-web` | Declarative WebXR cho Meta Quest browser |
 | **3D Cấp cứu phản vệ** | `/PS01-er` | ER monitor động · ADRENALIN 0.5mg IM · BYT 51/2017 |
-| **3D Tour nhà máy GMP** | `/PS15-gmp-factory` | Tour 4 phòng ISO 5/7/8/9 · 12 challenges |
+| **Nhà máy GMP 3D** | `/PS15-gmp-factory` | Vận hành 13 khu của dây chuyền viên nén bao phim |
 | **OSCE Championship** | `/GC07-osce-championship` | 10 trạm × 5-10' · timer · chứng chỉ in được |
 | **🌐 Metaverse** | `/metaverse` | WebSocket multiplayer (`/ws`) · Quest + Vision Pro |
 | **🧠 Quiz nhanh** | `/quiz` | 10 MCQ · 15s/câu · streak bonus |
