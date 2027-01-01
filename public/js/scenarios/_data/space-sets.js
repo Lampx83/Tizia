@@ -190,7 +190,7 @@ const SPACES_PHARMACY = {
   gmp:{emoji:'🏭',name:'Xưởng Bào chế – GMP',accent:'#9aa6b2',intro:'Bào chế thuốc và tham quan dây chuyền sản xuất đạt GMP.',
     rooms:[{ic:'🧴',name:'Hub Bào chế',rd:'Danh mục bài bào chế (cao, cồn, viên…).',href:'/bao-che-hub'},
       {ic:'🫙',name:'Bào chế: Cao gừng ngâm',rd:'Quy trình chiết – cô đặc.',href:'/compounding-lab?recipe=cao-gung-ngam'},
-      {ic:'🏭',name:'Nhà máy GMP',rd:'Vận hành dây chuyền viên nén qua 13 khu.',href:'/PS15-gmp-factory'},
+      {ic:'🏭',name:'Nhà máy GMP',rd:'Vận hành dây chuyền viên nén qua 14 khu.',href:'/PS15-gmp-factory'},
       {ic:'💊',name:'8 dạng bào chế',rd:'Lật thẻ nhận diện dạng thuốc.',panel:[
         {p:'Lật thẻ để ôn đặc điểm 8 dạng bào chế thường gặp.'},
         {flash:[{e:'⚪',f:'Viên nén',b:'Bột nén — phổ biến, liều chính xác, dễ bảo quản'},

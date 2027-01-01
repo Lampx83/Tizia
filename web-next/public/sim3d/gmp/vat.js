@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export { THREE };
-export const { PI, sin, cos, abs, min, max, floor, sqrt, random } = Math, TAU = PI * 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+export const { PI, sin, cos, abs, min, max, floor, sqrt, random, round } = Math, TAU = PI * 2, V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const kep = (x, a, b) => min(b, max(a, x)), muot = (t) => t * t * (3 - 2 * t);
 let hat = 7; export const ng = (a = 0, b = 1) => { hat = (hat * 16807) % 2147483647; return a + (b - a) * hat / 2147483647; };
 export const anh = (w, h, ve, { mau = true, lap = false } = {}) => { const c = document.createElement('canvas'); c.width = w; c.height = h; ve(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (mau) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (lap) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
@@ -18,8 +18,8 @@ const luoi = lapMet(anh(64, 64, (k) => { k.fillStyle = '#fff'; k.fillRect(0, 0, 
 const S = (color, roughness = 0.6, metalness = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...o });
 const met = (color, roughness, o = {}) => S(color, roughness, 1, { roughnessMap: lapMet(soc.clone(), 0.9), envMapIntensity: 1.12, ...o });
 export const M = {
-  inox: met('#ced4d8', 0.5), inoxBong: met('#dfe4e7', 0.24), inoxToi: met('#8d979d', 0.56), nhom: S('#c3cbd0', 0.42, 0.85), thep: S('#59636a', 0.45, 0.8), den: S('#1b1f22', 0.5), denBong: S('#101315', 0.18), xam: S('#8b959b', 0.6),
-  tuong: S('#f3f6f6', 0.44, 0, { map: tuong }), bo: S('#e4eaeb', 0.42), tran: S('#f1f4f4', 0.7, 0, { map: tuong, emissive: '#dfe6e8', emissiveIntensity: 0.3 }), san: S('#cbd4d7', 0.17, 0, { map: san, envMapIntensity: 0.85 }), sanKho: S('#a9b1b0', 0.36, 0, { map: beTong, envMapIntensity: 0.7 }), tuongKho: S('#e2e6e5', 0.85),
+  inox: met('#b4babe', 0.47), inoxBong: met('#ccd1d4', 0.2), inoxToi: met('#737c82', 0.52), nhom: S('#c3cbd0', 0.42, 0.85), thep: S('#59636a', 0.45, 0.8), den: S('#1b1f22', 0.5), denBong: S('#101315', 0.18), xam: S('#8b959b', 0.6),
+  tuong: S('#e3e8e7', 0.42, 0, { map: tuong }), bo: S('#c9d2d1', 0.42), tran: S('#f1f4f4', 0.7, 0, { map: tuong, emissive: '#dfe6e8', emissiveIntensity: 0.3 }), san: S('#9aaeab', 0.16, 0, { map: san }), sanKho: S('#a9b1b0', 0.36, 0, { map: beTong, envMapIntensity: 0.7 }), tuongKho: S('#e2e6e5', 0.85),
   cua: S('#2670ae', 0.36), khungCua: S('#d4dadd', 0.4, 0.6), trang: S('#f4f6f6', 0.5), kem: S('#e9e5d8', 0.8), bot: S('#fbfaf6', 0.95), vai: S('#eef0ee', 0.95), nhua: S('#1c66b4', 0.42), nhuaTrang: S('#f1f3f2', 0.42), pallet: S('#2a63b8', 0.55), keXanh: S('#1f4f9c', 0.42, 0.25), keCam: S('#e8651c', 0.45, 0.2), vang: S('#f2c300', 0.5), do: S('#cf2b26', 0.45), xanhLa: S('#239a57', 0.45), giay: S('#c99c69', 0.88), bang: S('#1f9c86', 0.5), caoSu: S('#26292b', 0.85), dong: S('#c98a4a', 0.35, 0.9), luc: S('#2aa47a', 0.5), go: S('#c59d6a', 0.7),
   canhBao: S('#ffffff', 0.55, 0, { map: canhBao }), luoi: S('#eef1f2', 0.45, 0.3, { map: luoi }), lo: S('#dfe5e8', 0.4, 0.7, { map: luoi }),
   kinh: new THREE.MeshPhysicalMaterial({ color: '#dcecf2', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.13, depthWrite: false, envMapIntensity: 1.6, side: THREE.DoubleSide }),
@@ -100,8 +100,8 @@ export function manHinh(w, h, cha, x, y, z, ry = 0, rx = 0, px = 512) {
   m.ve = (fn) => { cu = ''; fn(k, c.width, c.height); t.needsUpdate = true; }; return m;
 }
 const TT = { dat: ['ĐẠT', '#1f9a52', '#fff'], bietTru: ['BIỆT TRỮ', '#f3c60a', '#1d1d1d'], loai: ['LOẠI', '#cf2b26', '#fff'] };
-/** Nhãn nguyên liệu: tên, số lô, hạn dùng, dải màu trạng thái. */
-export const nhanKien = (a) => anh(384, 288, (k) => { k.fillStyle = '#fff'; k.fillRect(0, 0, 384, 288); const [s, n, c] = TT[a.tt]; k.fillStyle = n; k.fillRect(0, 0, 384, 92); k.fillStyle = c; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = `800 54px ${CHU}`; k.fillText(s, 192, 48); k.fillStyle = '#111'; vuaChu(k, a.ten, 350, 46); k.fillText(a.ten, 192, 128); k.font = `600 40px ${CHU}`; k.fillText(`Lô ${a.lo}`, 192, 186); k.fillText(`HD ${a.hd}`, 192, 242); k.strokeStyle = '#333'; k.lineWidth = 4; k.strokeRect(2, 2, 380, 284); });
+/** Nhãn nguyên liệu đủ bốn mục tối thiểu (mục 14.13): tên và mã nội bộ; số lô nhà cung cấp và số kiểm soát; tình trạng; hạn dùng. */
+export const nhanKien = (a) => anh(384, 288, (k) => { k.fillStyle = '#fff'; k.fillRect(0, 0, 384, 288); const [s, n, c] = TT[a.tt]; k.fillStyle = n; k.fillRect(0, 0, 384, 78); k.fillStyle = c; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = `800 48px ${CHU}`; k.fillText(s, 192, 41); k.fillStyle = '#111'; vuaChu(k, a.ten, 350, 42); k.fillText(a.ten, 192, 108); k.textAlign = 'left'; [['Mã', a.ma, 'KS', a.ks], ['Lô', a.lo, '', ''], ['HD', a.hd, '', '']].forEach(([p, q, u, v], i) => { const y = 156 + i * 46; k.font = `500 27px ${CHU}`; k.fillStyle = '#4b5f6b'; k.fillText(p, 18, y); if (u) k.fillText(u, 202, y); k.fillStyle = '#111'; k.font = `700 ${i ? 38 : 30}px ${CHU}`; k.fillText(q, 64, y); if (v) { vuaChu(k, v, 130, 30); k.fillText(v, 244, y); } }); k.strokeStyle = '#333'; k.lineWidth = 4; k.strokeRect(2, 2, 380, 284); });
 
 /** Ảnh phản chiếu của một phòng sạch: trần sáng, dải đèn, cửa kính tối, cửa xanh. */
 export function moiTruong(R) {

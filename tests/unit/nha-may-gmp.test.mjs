@@ -27,3 +27,8 @@ test('cân: năm muỗng đầy vẫn còn thiếu, phần còn lại rắc đư
   const nam = Q.MUONG.slice(0, 5).reduce((a, b) => a + b, 0); assert.ok(nam < Q.CAN.dich && !Q.canDat(nam)); assert.ok(!Q.canDat(nam + Q.MUONG[5]));
   let kg = nam, t = 0; while (!Q.canDat(kg) && t < 20) { kg += Q.tocRac(t) * 0.05; t += 0.05; } assert.ok(t < 8, `${t}`); assert.ok(Q.tocRac(0) * 0.3 < Q.CAN.dich * 0.005 * 2);
 });
+test('kiểm cân trước khi dùng bằng quả chuẩn 2 kg', () => { assert.ok(Q.canChuanDat(2) && Q.canChuanDat(2.002) && Q.canChuanDat(1.998)); assert.ok(!Q.canChuanDat(2.01) && !Q.canChuanDat(1.99)); });
+test('đối chiếu hộp đã in: tìm ra đúng số hộp còn thiếu, tìm thấy thì khớp', () => { const d = Q.thieuHop(Q.HOP); assert.equal(d, 7); assert.equal(Q.thieuHop({ ...Q.HOP, hong: Q.HOP.hong + d }), 0); });
+test('duyệt xuất xưởng: đủ năm hồ sơ và sai lệch đã khép mới được ký', () => { assert.ok(Q.duocXuat(Q.HO_SO, true)); assert.ok(!Q.duocXuat(Q.HO_SO, false)); for (const k of Q.HO_SO) assert.ok(!Q.duocXuat(Q.HO_SO.filter((x) => x !== k), true)); });
+test('thay đồ: cất đồ cá nhân trước, rửa tay rồi mới đeo găng', () => { const v = (k) => Q.MAC.indexOf(k); assert.equal(v('do'), 0); assert.ok(v('rua') > v('ghe') && v('rua') < v('gang')); });
+test('nhãn kiện đủ các mục tối thiểu', () => { for (const k of Q.KIEN) for (const m of ['ten', 'ma', 'lo', 'ks', 'hd', 'tt']) assert.ok(k[m], `${k.id} thiếu ${m}`); });

@@ -13,7 +13,7 @@ declare global { interface Window { TiziaGmp?: Mo } }
 function napDongCo(): Promise<Mo> {
   if (window.TiziaGmp) return Promise.resolve(window.TiziaGmp);
   if (!document.querySelector('link[data-gmp]')) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/sim3d/gmp/gmp.css?v=1'; l.dataset.gmp = '1'; document.head.appendChild(l);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/sim3d/gmp/gmp.css?v=3'; l.dataset.gmp = '1'; document.head.appendChild(l);
   }
   if (!document.querySelector('script[type="importmap"]')) {
     const im = document.createElement('script'); im.type = 'importmap';
@@ -23,7 +23,7 @@ function napDongCo(): Promise<Mo> {
   return new Promise((ok, loi) => {
     window.addEventListener('tizia-gmp', () => ok(window.TiziaGmp!), { once: true });
     const sc = document.createElement('script'); sc.type = 'module';
-    sc.textContent = "import { moNhaMay } from '/sim3d/gmp/nha-may.js?v=2'; window.TiziaGmp = moNhaMay; window.dispatchEvent(new Event('tizia-gmp'));";
+    sc.textContent = "import { moNhaMay } from '/sim3d/gmp/nha-may.js?v=3'; window.TiziaGmp = moNhaMay; window.dispatchEvent(new Event('tizia-gmp'));";
     sc.onerror = () => loi(new Error('tai')); document.head.appendChild(sc);
   });
 }

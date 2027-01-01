@@ -17,15 +17,18 @@ export function xetChenhAp(hanhLang, phong) {
 
 // ── Kho: chỉ lấy lô ĐẠT, hạn dùng gần nhất xuất trước (FEFO)
 export const KIEN = [
-  { id: 'k1', ten: 'Paracetamol', lo: '2611A', hd: '11/2029', tt: 'dat' }, { id: 'k2', ten: 'Paracetamol', lo: '2602C', hd: '02/2029', tt: 'dat' },
-  { id: 'k3', ten: 'Paracetamol', lo: '2512B', hd: '12/2028', tt: 'bietTru' }, { id: 'k4', ten: 'Paracetamol', lo: '2510D', hd: '10/2028', tt: 'loai' },
+  { id: 'k1', ten: 'Paracetamol', ma: 'NL-012', lo: '2611A', ks: '26-0418', hd: '11/2029', tt: 'dat' }, { id: 'k2', ten: 'Paracetamol', ma: 'NL-012', lo: '2602C', ks: '26-0097', hd: '02/2029', tt: 'dat' },
+  { id: 'k3', ten: 'Paracetamol', ma: 'NL-012', lo: '2512B', ks: '26-0455', hd: '12/2028', tt: 'bietTru' }, { id: 'k4', ten: 'Paracetamol', ma: 'NL-012', lo: '2510D', ks: '25-0871', hd: '10/2028', tt: 'loai' },
 ];
 const thang = (hd) => { const [m, y] = hd.split('/').map(Number); return y * 12 + m; };
 export const chonKien = (ds) => ds.filter((k) => k.tt === 'dat').sort((a, b) => thang(a.hd) - thang(b.hd))[0]?.id;
-// ── Thay đồ khu viên uống: qua ghế, rửa tay, rồi mặc từ trên xuống dưới, găng sau cùng
-export const MAC = ['ghe', 'rua', 'mu', 'khau', 'ao', 'gang'];
+// ── Thay đồ khu viên uống: cất đồ cá nhân, qua ghế, rửa tay, rồi mặc từ trên xuống dưới, găng sau cùng
+export const MAC = ['do', 'ghe', 'rua', 'mu', 'khau', 'ao', 'gang'];
 
 // ── Cân: đúng khi lệch không quá 0,5 %
+/** Kiểm cân trước khi dùng bằng quả cân chuẩn (mục 16.23). Giới hạn lệch là số minh hoạ. */
+export const CHUAN = { kg: 2, lech: 0.002 };
+export const canChuanDat = (doc) => abs(doc - CHUAN.kg) <= CHUAN.lech + 1e-9;
 export const CAN = { dich: 3.6, bi: 0.18, lech: 0.005 };
 export const canDat = (kg) => abs(kg - CAN.dich) <= CAN.dich * CAN.lech + 1e-9;
 
@@ -85,3 +88,10 @@ export const MUONG = [0.61, 0.58, 0.63, 0.6, 0.57, 0.66];
 export const CHU_KY = 2.4;
 /** Tốc độ rắc (kg/s) sau khi giữ nút t giây: đầu chậm để dừng đúng số, càng giữ càng nhanh. */
 export const tocRac = (t) => Math.min(0.16, 0.035 + 0.06 * Math.max(0, t));
+
+// ── Đối chiếu hộp đã in cuối lô (mục 16.34, 16.35): số phát ra phải bằng tổng số dùng, hỏng, lấy mẫu và còn thừa
+export const HOP = { phat: 2060, dung: 1982, hong: 21, mau: 12, thua: 38 };
+export const thieuHop = (h) => h.phat - h.dung - h.hong - h.mau - h.thua;
+// ── Duyệt xuất xưởng (mục 9.11–9.14, 16.36, 17.18): đủ hồ sơ, mọi mục đạt, sai lệch đã điều tra xong
+export const HO_SO = ['sanXuat', 'dongGoi', 'kiemNghiem', 'saiLech', 'mauLuu'];
+export const duocXuat = (daXem, saiLechDong) => HO_SO.every((k) => daXem.includes(k)) && saiLechDong;

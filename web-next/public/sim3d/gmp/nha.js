@@ -1,5 +1,5 @@
 // Vỏ nhà máy: mặt bằng, tường panel, cửa, cửa kính, trần, sàn. Toạ độ thật bằng mét; hành lang sạch chạy dọc trục x.
-import { THREE, M, Xay, cum, anh, V3, PI, TAU, min, max, abs, floor, cos, sin, kep, ng, bienPhong, dongHoAp } from './vat.js?v=2';
+import { THREE, M, Xay, cum, anh, V3, PI, TAU, min, max, abs, floor, cos, sin, kep, ng, bienPhong, dongHoAp } from './vat.js?v=3';
 
 // [x0, x1, z0, z1, cao]
 export const MB = {
@@ -46,16 +46,16 @@ function tuong(k, mat, truc, o, a, b, h, vao) {   // vao: hướng vào phòng
 }
 /** Vỏ một phòng, hình tĩnh theo toạ độ thật. Trả { nhom, tran }. */
 export function vo(id) {
-  const [x0, x1, z0, z1, h] = MB[id], kho = id === 'kho', k = new Xay(), t = new Xay(), m = kho ? M.tuongKho : M.tuong, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const [x0, x1, z0, z1, h] = MB[id], kho = id === 'kho', k = new Xay(), t = new Xay(), sn = new Xay(), m = kho ? M.tuongKho : M.tuong, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   tuong(k, m, 'z', z0, x0, x1, h, 1); tuong(k, m, 'z', z1, x0, x1, h, -1); tuong(k, m, 'x', x0, z0, z1, h, 1); tuong(k, m, 'x', x1, z0, z1, h, -1);
-  k.hop(kho ? M.sanKho : M.san, w, 0.1, d, cx, -0.05, cz);
+  sn.hop(kho ? M.sanKho : M.san, w, 0.1, d, cx, -0.05, cz);
   t.hop(kho ? M.xam : M.tran, w, 0.06, d, cx, h + 0.03, cz);
   if (kho) { for (let i = 0; i < 6; i++) { const x = x0 + 1.4 + i * 2.7; t.hop(M.xam, 0.16, 0.34, d, x, h - 0.18, cz); for (let j = 0; j < 4; j++) { const z = z0 + 2.1 + j * 4.1; t.hop(M.trang, 0.16, 0.06, 1.5, x + 1.3, h - 0.5, z); t.hop(M.den2, 0.07, 0.03, 1.44, x + 1.3, h - 0.545, z); } } }
   else if (id === 'hl') for (let i = 0; i < 20; i++) { const x = x0 + 1.25 + i * 2.5; t.hop(M.khungCua, 0.66, 0.02, 1.26, x, h - 0.008, 0); t.hop(M.den2, 0.6, 0.02, 1.2, x, h - 0.014, 0); if (i % 2) t.hop(M.luoi, 0.55, 0.02, 0.55, x + 1.25, h - 0.01, 0); }
   else { const nx = max(2, Math.round(w / 2.4)), nz = max(2, Math.round(d / 2.4)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = x0 + (i + 0.5) * w / nx, z = z0 + (j + 0.5) * d / nz; t.hop(M.khungCua, 1.26, 0.02, 0.66, x, h - 0.008, z); t.hop(M.den2, 1.2, 0.02, 0.6, x, h - 0.014, z); if (i < nx - 1) { t.hop(M.khungCua, 0.62, 0.02, 0.62, x + w / nx / 2, h - 0.006, z); t.hop(M.luoi, 0.56, 0.02, 0.56, x + w / nx / 2, h - 0.012, z); } } for (const [x, z] of [[x0 + 0.6, z0 + 0.6], [x1 - 0.6, z1 - 0.6]]) { t.tru(M.trang, 0.055, 0.035, x, h - 0.017, z); t.tru(M.do, 0.02, 0.04, x, h - 0.04, z); } }
   // miệng gió hồi sát sàn, ổ điện, ống khí nén
   if (!kho && id !== 'hl') { const b = z0 < 0 ? z0 : z1, s = z0 < 0 ? 1 : -1; for (const x of [x0 + 0.5, x1 - 0.5]) { k.hop(M.khungCua, 0.56, 0.46, 0.03, x, 0.42, b + s * 0.055); k.hop(M.lo, 0.5, 0.4, 0.034, x, 0.42, b + s * 0.057); } if (id !== 'thayDo') for (const [x, m2] of [[x0 + 1.15, M.nhua], [x0 + 1.25, M.inox]]) { k.ong(m2, [[x, h, b + s * 0.09], [x, 1.25, b + s * 0.09]], 0.016); k.bo(M.den, 0.045, 0.08, 0.05, x, 1.22, b + s * 0.09, 0.01); } k.bo(M.trang, 0.24, 0.12, 0.05, x1 - 1.2, 0.95, b + s * 0.07, 0.01); }
-  const nhom = k.xong(new THREE.Group()), tran = t.xong(new THREE.Group(), { bong: false }); nhom.add(tran); return { nhom, tran };
+  const nhom = sn.xong(new THREE.Group()), cao = k.xong(new THREE.Group()), tran = t.xong(new THREE.Group(), { bong: false }); nhom.add(cao, tran); return { nhom, tran, cao };
 }
 /** Bóng tiếp xúc: viền phòng và chân máy, vẽ thô rồi phóng lên cho mềm. */
 export function bongSan(id, chan) {
@@ -75,4 +75,31 @@ export function cua(id) {
   g.mo = (t) => { v = kep(t, 0, 1); ds.forEach((q, i) => { q.rotation.y = (i ? 1 : -1) * huong * v * 1.5; }); }; Object.defineProperty(g, 'v', { get: () => v }); g.mo(0);
   // biển và đồng hồ chênh áp ở phía hành lang
   const b = bienPhong(c.vi, c.en), a = dongHoAp(c.ap), n = c.t === 'z' ? -huong : 1; b.parent.remove(b); const o = new THREE.Group(); o.add(b, a); b.position.set(0, 2.335, 0); a.position.set(0, 2.555, 0); o.rotation.y = n > 0 ? 0 : PI; o.position.z = n * 0.056; g.add(o); g.ap = a; g.bien = o; return g;
+}
+
+// ── Sơ đồ bỏ mái: tường thấp cho cả nhà, để lộ máy trong phòng
+const THAP = 0.8, CAM_ = [['x', -16, -4.9, -2.3], ['x', -16, 2.1, 4.7]];
+export function tuongThap() {
+  const k = new Xay(), than = new THREE.MeshStandardMaterial({ color: '#f1f4f4', roughness: 0.8 }), dinh = new THREE.MeshStandardMaterial({ color: '#3f5665', roughness: 0.8 }), lo = [...LO.filter((l) => l[4] < 0.8), ...CAM_];
+  const t = (truc, o, a, b) => { let p = a; const doan = (u, v) => { if (v - u < 0.02) return; const c = (u + v) / 2, L = v - u; truc === 'z' ? (k.hop(than, L, THAP, 0.14, c, THAP / 2, o), k.hop(dinh, L, 0.03, 0.15, c, THAP + 0.015, o)) : (k.hop(than, 0.14, THAP, L, o, THAP / 2, c), k.hop(dinh, 0.15, 0.03, L, o, THAP + 0.015, c)); }; for (const [, , u, v] of lo.filter((l) => l[0] === truc && abs(l[1] - o) < 0.01 && l[2] >= a - 0.01 && l[3] <= b + 0.01).sort((x, y) => x[2] - y[2])) { doan(p, u); p = v; } doan(p, b); };
+  for (const z of [-8.3, 8.3]) t('z', z, -16, 50); for (const z of [-1.3, 1.3]) t('z', z, 0, 50); for (const x of [-16, 0, 50]) t('x', x, -8.3, 8.3); for (const x of [7, 14, 24, 31, 38]) t('x', x, -8.3, -1.3); for (const x of [14, 24, 31, 38]) t('x', x, 1.3, 8.3);
+  return k.xong(new THREE.Group());
+}
+/** Đường đi một chiều: nguyên liệu vào cửa nhận, vòng qua từng phòng theo thứ tự công đoạn, ra cửa xuất; không đi ngược. */
+export const DUONG = [
+  { id: 'hang', ten: 'Nguyên liệu → thành phẩm', mau: '#e8761a', ds: [[-18.2, -3.6], [-14.9, -3.6], [-14.9, -5.1], [-5.2, -5.1], [-5.2, -0.5], [12.35, -0.5], [12.35, -3.4], [13.05, -3.4], [13.05, -0.5], [15.6, -0.5], [15.6, -3.9], [21.6, -3.9], [21.6, -2.6], [16.4, -2.6], [16.4, -0.5], [25, -0.5], [25, -3.6], [25.8, -3.6], [25.8, -0.5], [32.25, -0.5], [32.25, -3.4], [33, -3.4], [33, 0.35], [30.15, 0.35], [30.15, 3.6], [29.45, 3.6], [29.45, 0.35], [22.8, 0.35], [22.8, 2.6], [15.2, 2.6], [15.2, 5.2], [12.8, 5.2], [1.4, 5.2], [1.4, 6.5], [-1.2, 6.5], [-4.9, 6.5], [-4.9, 3.4], [-18.4, 3.4]] },
+  { id: 'nguoi', ten: 'Người', mau: '#2670ae', ds: [[1.5, -9.8], [1.5, -5], [5.7, -5], [5.7, -1.05]] },
+  { id: 'mau', ten: 'Mẫu kiểm', mau: '#7a3fb0', ds: [[33.9, -2.6], [33.9, 0.1], [36.9, 0.1], [36.9, 2.9]] },
+];
+/** Bo góc rồi chia đều: trả danh sách [x, z, quãng đường]. */
+export function chiaDuong(ds, bo = 0.55, buoc = 0.2) {
+  const q = [ds[0]]; for (let i = 1; i < ds.length - 1; i++) { const [a, b, c] = [ds[i - 1], ds[i], ds[i + 1]], l1 = Math.hypot(a[0] - b[0], a[1] - b[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), r = min(bo, l1 / 2, l2 / 2), u = [b[0] + (a[0] - b[0]) * r / l1, b[1] + (a[1] - b[1]) * r / l1], v = [b[0] + (c[0] - b[0]) * r / l2, b[1] + (c[1] - b[1]) * r / l2]; for (let j = 0; j <= 6; j++) { const t = j / 6, s = 1 - t; q.push([s * s * u[0] + 2 * s * t * b[0] + t * t * v[0], s * s * u[1] + 2 * s * t * b[1] + t * t * v[1]]); } } q.push(ds.at(-1));
+  const kq = [[...q[0], 0]]; let L = 0; for (let i = 1; i < q.length; i++) { const [a, b] = [q[i - 1], q[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = max(1, Math.ceil(l / buoc)); if (l < 1e-6) continue; for (let j = 1; j <= n; j++) { const t = j / n; kq.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, L + l * t]); } L += l; } return kq;
+}
+/** Dải sơn trên sàn có mũi tên chỉ chiều, máy đứng trước thì che dải như thật. */
+export function daiDuong(d, rong) {
+  const q = chiaDuong(d.ds, max(0.5, rong)), p = [], uv = [], ix = [], n = q.length, L = q[n - 1][2]; q.forEach(([x, z, l], i) => { const a = q[max(0, i - 1)], b = q[min(n - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], m = Math.hypot(dx, dz) || 1, nx = -dz / m * rong / 2, nz = dx / m * rong / 2; p.push(x - nx, 0, z - nz, x + nx, 0, z + nz); uv.push(l / (rong * 2.6), 0, l / (rong * 2.6), 1); if (i) { const k = (i - 1) * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix);
+  const t = anh(166, 64, (k) => { k.fillStyle = d.mau; k.fillRect(0, 0, 166, 64); k.strokeStyle = '#fff'; k.lineWidth = 15; k.lineJoin = 'miter'; k.beginPath(); k.moveTo(62, 9); k.lineTo(92, 32); k.lineTo(62, 55); k.stroke(); }); t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
+  const o = new THREE.Group(), vl = new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide }); o.add(new THREE.Mesh(g, vl)); const [a, b] = [q[n - 2], q[n - 1]], h = new THREE.Shape([[0, -1.05], [1.5, 0], [0, 1.05]].map(([x, y]) => new THREE.Vector2(x * rong, y * rong))), mui = new THREE.Mesh(new THREE.ShapeGeometry(h), new THREE.MeshBasicMaterial({ color: d.mau, toneMapped: false, side: THREE.DoubleSide })); mui.rotation.set(-PI / 2, 0, -Math.atan2(b[1] - a[1], b[0] - a[0])); mui.position.set(b[0], 0, b[1]); o.add(mui); o.position.y = 0.03; o.renderOrder = 2; o.q = q; return o;
 }

@@ -1,6 +1,6 @@
 // Người cân cầm muỗng inox xúc bột từ thùng, đổ vào túi trên cân. Bấm một lần là xúc trọn một muỗng; giữ thì xúc tiếp.
-import { THREE, V3, PI, sin, cos, min, max, kep } from './vat.js?v=2';
-import { MUONG, CHU_KY, tocRac } from './quy-trinh.js?v=2';
+import { THREE, V3, PI, sin, cos, min, max, kep } from './vat.js?v=3';
+import { MUONG, CHU_KY, tocRac } from './quy-trinh.js?v=3';
 import { voi, banTay } from '../nguoi/nguoi.js?v=3';
 
 const N = (...a) => V3(...a).normalize();
