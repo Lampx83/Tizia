@@ -1,6 +1,6 @@
 // Chi tiết cơ khí dùng chung cho các máy: cánh tủ, bu lông, kẹp nối ống, van, đồng hồ áp, đèn tháp, nút dừng khẩn, xi lanh khí, nhãn tình trạng.
 // Mọi hàm nhận k (bộ gộp hình) nên không thêm lượt vẽ; riêng nhãn, biển là tấm ảnh nhỏ.
-import { THREE, M, cum, tam, anh, vuaChu, CHU, PI, TAU, sin, cos, max, gBo, gTien, gHop } from './vat.js?v=3';
+import { THREE, M, cum, tam, anh, vuaChu, CHU, PI, TAU, sin, cos, max, gBo, gTien, gHop } from './vat.js?v=4';
 const mk = (c, r = 0.35, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
 export const MC = { den: [mk('#d8352c', 0.25, { emissive: '#5a0d08' }), mk('#f0b21c', 0.25, { emissive: '#4a3200' }), mk('#25b964', 0.25, { emissive: '#0c5a2c' })], mat: mk('#fbfbf8', 0.3), khe: mk('#2b3135', 0.9), ron: mk('#e8e6df', 0.7), xanhDam: mk('#1d4f86', 0.4), ongGan: mk('#3a4147', 0.55), pc: M.kinhDam };
 

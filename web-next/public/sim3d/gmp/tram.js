@@ -1,7 +1,7 @@
 // Mười bốn khu của nhà máy: góc nhìn, người, bộ phận bấm được và việc phải làm. Toạ độ theo hệ của từng phòng (gốc ở tâm sàn, máy ở phía −z).
-import { THREE, M, V3, PI, TAU, sin, cos, min, max, abs, floor, kep, muot, ng, vuaChu, CHU } from './vat.js?v=3';
-import * as Q from './quy-trinh.js?v=3';
-import { taoTayXuc } from './tay-xuc.js?v=3';
+import { THREE, M, V3, PI, TAU, sin, cos, min, max, abs, floor, kep, muot, ng, vuaChu, CHU } from './vat.js?v=4';
+import * as Q from './quy-trinh.js?v=4';
+import { taoTayXuc } from './tay-xuc.js?v=4';
 const so = (x, n = 1) => x.toLocaleString('vi-VN', { minimumFractionDigits: n, maximumFractionDigits: n }), tron = (ds) => { const a = ds.slice(); for (let i = a.length - 1; i > 0; i--) { const j = floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const MAU = { trang: new THREE.Color('#f8f6f0'), cam: new THREE.Color('#e98f4a') };
 
@@ -16,14 +16,14 @@ export const TRAM = [
   nguoi: [{ x: 1.75, z: -5.0, ry: -1.2, dau: [0.12, 0] }],
   diem: [[-7.8, 1.9, -3.6, 'Cửa nhận hàng', 'Tách riêng với cửa xuất', 2.2], [-5.95, 1.5, 0, 'Lồng hàng loại', 'Có khoá: hàng loại, trả về, thu hồi', 2.2], [-5.6, 3.5, -6.7, 'Kệ pa-lét', 'Hàng không đặt trực tiếp xuống sàn'], [-2.2, 2.0, -6.5, 'Nhiệt ẩm kế', 'Theo dõi và ghi lại hằng ngày', 1.1], [5.6, 0.9, -4.2, 'Ô biệt trữ', 'Chỉ người có phận sự được vào'], [7.0, 1.4, -2.4, 'Buồng lấy mẫu', 'Lấy mẫu riêng, tránh nhiễm chéo'], [7.3, 1.2, 2.25, 'Tủ bao bì đã in', 'Khoá lại để không lấy nhầm', 1.7]],
   vao(S) {
-    const { H } = S; let chon = null, di = null, t = 0, nhan = true; S.viec('Lô Paracetamol mới tới. Chạm thùng bị hở niêm phong.'); for (const r of H.kien) r.position.copy(r.ve0); H.xe.position.set(3.2, 0, -3.4);
+    const { H } = S; let chon = null, di = null, t = 0, nhan = true; S.viec('Lô Paracetamol mới tới. Chạm thùng bị hở niêm phong.'); for (const r of H.kien) r.position.copy(r.ve0); H.xe.position.set(1.7, 0, -3.4);
     const xemKe = (g) => S.nhin([-1.9, 1.65, -2.9], [-2.15, 1.0, -7.2], g);
     const xet = (o) => { if (!o.ho) return S.sai('Thùng này nắp kín, vòng đai và niêm phong còn nguyên.'); nhan = false; S.bao('Đúng. Ghi lại và báo kiểm tra chất lượng. Cả lô dán nhãn vàng, vào biệt trữ chờ lấy mẫu.', 'dat'); S.dk(S.nut('Ra kệ lấy hàng cho lô mới', ke, true)); };
     const ke = () => { S.bao(''); S.viec('Lấy một kiện Paracetamol để làm viên. Chạm kiện để đọc nhãn.'); xemKe(1.4); chonKhac(); };
     const xem = (r) => { if (nhan) return xet(r); chon = r; const p = r.position; S.nhin([p.x, 1.15, p.z + 2.1], [p.x, 0.62, p.z + 0.45], 0.8); S.bao(''); S.dk(S.hinh((k) => k.drawImage(r.children.at(-1).material.map.image, 0, 0), 384, 288, `Nhãn: ${r.kien.ten}, lô ${r.kien.lo}, hạn dùng ${r.kien.hd}`), (() => { const g = S.hang(S.nut('Lấy kiện này', lay, true), S.nut('Xem kiện khác', () => { xemKe(); chonKhac(); })); g.classList.add('cot'); return g; })()); };
     const chonKhac = () => S.dk(S.hang(...H.kien.slice().sort((a, b) => a.position.x - b.position.x).map((r, i) => S.nut(`Kiện ${i + 1}`, () => xem(r)))));
     const lay = () => { const a = chon.kien; if (a.tt === 'bietTru') return S.sai('Nhãn vàng: còn biệt trữ, chưa có kết quả kiểm nghiệm. Chưa được dùng.'); if (a.tt === 'loai') return S.sai('Nhãn đỏ: đã bị loại. Phải đưa vào lồng có khoá.'); if (a.id !== Q.chonKien(Q.KIEN)) return S.sai('Lô này đạt, nhưng còn lô đạt khác hết hạn sớm hơn. Hết hạn trước thì xuất trước (FEFO).'); xemKe(); di = chon; t = 0; S.dk(); S.bao('Đang chuyển kiện ra cửa kho.'); };
-    S.dk(S.hang(...H.thung.map((o, i) => S.nut(`Thùng ${i + 1}`, () => xet(o))))); return { bam: () => (nhan ? H.thung : di || !chon && !H.kien.length ? [] : H.kien), cham: xem, tick(dt) { if (!di) return; t += dt; const x = di.ve0.x, z0 = -7.2; if (t < 1.4) { const u = muot(t / 1.4); H.xe.position.set(3.2 + (x - 3.2) * u, 0, -3.4 + (-5.3 + 3.4) * u); } else if (t < 2.4) H.xe.position.z = -5.3 + (z0 + 5.3) * muot(t - 1.4); else if (t < 4.4) { const u = muot((t - 2.4) / 2); H.xe.position.z = z0 + 2.3 * u; di.position.z = z0 + 2.3 * u; di.position.y = 0.13 + 0.05 * min(1, u * 8); } else { di = null; S.xong('Đúng: nhãn xanh ĐẠT và hết hạn sớm nhất.'); } } };
+    S.dk(S.hang(...H.thung.map((o, i) => S.nut(`Thùng ${i + 1}`, () => xet(o))))); return { bam: () => (nhan ? H.thung : di || !chon && !H.kien.length ? [] : H.kien), cham: xem, tick(dt) { if (!di) return; t += dt; const x = di.ve0.x, z0 = -7.2; if (t < 1.4) { const u = muot(t / 1.4); H.xe.position.set(1.7 + (x - 1.7) * u, 0, -3.4 + (-5.3 + 3.4) * u); } else if (t < 2.4) H.xe.position.z = -5.3 + (z0 + 5.3) * muot(t - 1.4); else if (t < 4.4) { const u = muot((t - 2.4) / 2); H.xe.position.z = z0 + 2.3 * u; di.position.z = z0 + 2.3 * u; di.position.y = 0.13 + 0.05 * min(1, u * 8); } else { di = null; S.xong('Đúng: nhãn xanh ĐẠT và hết hạn sớm nhất.'); } } };
   } },
 
 { id: 'thayDo', phong: 'thayDo', ten: 'Thay đồ', nguon: '11.2–11.7', cam: [1.35, 1.6, 3.0], nhin: [-1.0, 1.0, 0.4], rong: 1.15,

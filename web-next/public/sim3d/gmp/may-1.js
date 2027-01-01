@@ -1,7 +1,7 @@
 // Máy và đồ đạc: kho, thay đồ, cân, làm cốm, trộn thùng. Mỗi hàm nhận k (bộ gộp hình tĩnh) và g (nhóm của phòng, gốc ở tâm sàn).
-import { THREE, M, Xay, cum, tam, anh, manHinh, luoiNhieu, nhanKien, bienPhong, V3, PI, TAU, sin, cos, min, max, abs, floor, sqrt, ng, kep, gHop, gBo, gTru, gTien, gCau, vuaChu, CHU } from './vat.js?v=3';
-import { KIEN } from './quy-trinh.js?v=3';
-import * as C from './chi-tiet.js?v=3';
+import { THREE, M, Xay, cum, tam, anh, manHinh, luoiNhieu, nhanKien, bienPhong, V3, PI, TAU, sin, cos, min, max, abs, floor, sqrt, ng, kep, gHop, gBo, gTru, gTien, gCau, vuaChu, CHU } from './vat.js?v=4';
+import { KIEN } from './quy-trinh.js?v=4';
+import * as C from './chi-tiet.js?v=4';
 const O = new THREE.Object3D(), dat = (m, i, x, y, z, rx = 0, ry = 0, rz = 0, s = 1, sy = s, sz = s) => { O.position.set(x, y, z); O.rotation.set(rx, ry, rz); O.scale.set(s, sy, sz); O.updateMatrix(); m.setMatrixAt(i, O.matrix); };
 export { dat };
 
@@ -43,7 +43,7 @@ export function kho(k, g) {   // 16 × 16,6 m, cửa sang hành lang ở x = +8,
   // sàn: lối đi sơn vàng, ô biệt trữ, xe nâng tay
   for (const z of [-6.35, 5.1]) k.hop(M.vang, 11.4, 0.004, 0.09, -2.2, 0.003, z); for (const z of [-1.3, 1.3]) k.hop(M.vang, 12, 0.004, 0.09, 2, 0.003, z); k.hop(M.vang, 0.09, 0.004, 11.4, -4, 0.003, -0.6);
   k.tai(5.6, 0, -5.4, 0, () => { for (const s of [-1, 1]) { k.hop(M.do, 3.6, 0.004, 0.09, 0, 0.003, s * 1.7); k.hop(M.do, 0.09, 0.004, 3.49, s * 1.755, 0.003, 0); } for (const x of [-1.7, 0, 1.7]) for (const y of [0.55, 1.05]) k.ong(M.vang, [[x, 0, 1.7], [x, 1.1, 1.7]], 0.03); k.hop(M.vang, 3.4, 0.05, 0.03, 0, 0.55, 1.7); k.hop(M.vang, 3.4, 0.05, 0.03, 0, 1.05, 1.7); pallet(k, -0.8, 0, -0.5); pallet(k, 0.8, 0, -0.5); for (let j = 0; j < 4; j++) thungNhua(k, -0.8 + (j % 2 ? 0.27 : -0.27), 0.15, -0.5 + (j > 1 ? 0.24 : -0.24), 1, M.kem); });
-  const xe = cum((h) => { h.bo(M.vang, 0.34, 0.5, 0.26, 0, 0.42, 0.72, 0.05); for (const s of [-1, 1]) { h.bo(M.vang, 0.16, 0.055, 1.18, s * 0.2, 0.09, 0, 0.02); h.tru(M.caoSu, 0.04, 0.1, s * 0.2, 0.04, -0.5, { rz: PI / 2 }); } h.tru(M.caoSu, 0.085, 0.14, 0, 0.085, 0.74, { rz: PI / 2 }); h.ong(M.den, [[0, 0.6, 0.78], [0, 1.16, 1.12]], 0.022); h.vong(M.den, 0.12, 0.016, 0, 1.27, 1.19, { rx: 0.6 }); }, g, 3.2, 0, -3.4);
+  const xe = cum((h) => { h.bo(M.vang, 0.34, 0.5, 0.26, 0, 0.42, 0.72, 0.05); for (const s of [-1, 1]) { h.bo(M.vang, 0.16, 0.055, 1.18, s * 0.2, 0.09, 0, 0.02); h.tru(M.caoSu, 0.04, 0.1, s * 0.2, 0.04, -0.5, { rz: PI / 2 }); } h.tru(M.caoSu, 0.085, 0.14, 0, 0.085, 0.74, { rz: PI / 2 }); h.ong(M.den, [[0, 0.6, 0.78], [0, 1.16, 1.12]], 0.022); h.vong(M.den, 0.12, 0.016, 0, 1.27, 1.19, { rx: 0.6 }); }, g, 1.7, 0, -3.4);
   // bàn lấy mẫu có chụp hút, quầy nhận hàng, bình chữa cháy
   k.tai(7.3, 0, -2.4, -PI / 2, () => { banInox(k, 0, 0, 1.8, 0.75); k.bo(M.trang, 1.9, 0.35, 0.8, 0, 2.05, 0, 0.03); k.hop(M.den2, 1.5, 0.02, 0.2, 0, 1.87, 0.1); for (const s of [-1, 1]) k.hop(M.nhom, 0.05, 1.15, 0.05, s * 0.9, 1.45, 0.34); k.hop(M.rem, 1.85, 0.9, 0.01, 0, 1.45, 0.38); thungNhua(k, 0, 0, 0.95, 0.9); });
   for (const z of [-1.2, 1.2]) { k.tru(M.do, 0.075, 0.42, 7.85, 0.55, z); k.tru(M.den, 0.02, 0.1, 7.85, 0.81, z); k.hop(M.do, 0.02, 0.3, 0.3, 7.94, 1.5, z); }

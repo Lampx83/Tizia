@@ -1,13 +1,13 @@
 // Nhà máy GMP làm viên nén bao phim: đi trong nhà máy, vận hành từng khu. Mở bằng moNhaMay(root, { xong }).
-import { THREE, M, Xay, V3, PI, TAU, sin, cos, min, max, abs, floor, kep, muot, ng, moiTruong, tam, anh, CHU } from './vat.js?v=3';
-import { MB, CUA, DUONG, tamPhong, vo, bongSan, cua, tuongThap, daiDuong } from './nha.js?v=3';
-import * as M1 from './may-1.js?v=3';
-import * as M2 from './may-2.js?v=3';
+import { THREE, M, Xay, V3, PI, TAU, sin, cos, min, max, abs, floor, kep, muot, ng, moiTruong, tam, anh, CHU } from './vat.js?v=4';
+import { MB, CUA, DUONG, tamPhong, vo, bongSan, cua, tuongThap, daiDuong } from './nha.js?v=4';
+import * as M1 from './may-1.js?v=4';
+import * as M2 from './may-2.js?v=4';
 import { nguoi, songNguoi, voi, banTay } from '../nguoi/nguoi.js?v=3';
 import { tuHaDoNet } from '../lab/do-net.js?v=1';
 import { CAM_UNG, nheMay } from '/js/3d/may-doc.js?v=2';
-import { TRAM } from './tram.js?v=3';
-import { ganSang, mayChup, dungPhong } from './anh-sang.js?v=3';
+import { TRAM } from './tram.js?v=4';
+import { ganSang, mayChup, dungPhong } from './anh-sang.js?v=4';
 const DUNG = { ...M1, ...M2 }, NAM = (id) => MB[id][2] >= 1, IT = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const h = (the, lop, con, thuoc = {}) => { const e = document.createElement(the); if (lop) e.className = lop; for (const [k, v] of Object.entries(thuoc)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); for (const c of [con].flat()) if (c !== undefined && c !== null) e.append(c); return e; };
 
@@ -51,6 +51,11 @@ export async function moNhaMay(root, { xong: xongHet = () => {} } = {}) {
   const theoPhong = () => { const { x, z } = cam.position; for (const id in P) { const [a, b, c, d] = MB[id]; if (x > a && x < b && z > c && z < d) { if (id !== trongPhong && P[id].anh) vaoAnh(id); return; } } };
   // ── đi lại
   const cuaCua = (id) => { const c = CUA[id === 'hl' ? 'dap' : id]; return id === 'kho' ? [[-1.6, 0], [1.2, 0]] : [[c.c, c.o + Math.sign(c.o) * 1.3], [c.c, c.o * 0.15]]; };
+  /** Lối đi riêng giữa hai khu, không qua hành lang: viên bao sang ép vỉ, thành phẩm về kho, người vào phòng thay đồ từ bên ngoài. */
+  function loiRieng(a, b) {
+    const k = `${a}>${b}`, dao = (x) => x.slice().reverse(), BV = [[25.3, 2.75], [22.9, 2.75]], DK = [[1, 2.6], [0.95, 6.4], [-1.1, 6.5], [-4.5, 6.1], [-4.55, 2.2]];
+    return { 'bao>vi': { ds: BV, cua: ['baoVi'] }, 'vi>bao': { ds: dao(BV), cua: ['baoVi'] }, 'dong>kho': { ds: DK, cua: ['raKho'] }, 'kho>dong': { ds: dao(DK), cua: ['raKho'] }, 'kho>thayDo': { dau: [1.5, -7.9], ds: [[1.5, -6.6]], cua: [] } }[k];
+  }
   function hien(ds, tran = true) { for (const id in P) { P[id].g.visible = ds.includes(id); P[id].tran.visible = tran; P[id].cao.visible = tran; } nen.visible = !tran; for (const id in D) D[id].visible = tran; if (nhaThap) nhaThap.visible = !tran; for (const d of dai) d.visible = !tran && st.soDo; }
   let nhaThap = null, dai = [];
   function chieu(id) { const [a, b, , , y] = MB[id], [cx, cz] = tamPhong(id), n = max(b - a, 7.5) / 2 + 0.6; den.position.set(cx + 1.4, y + 7, cz + 2.2); den.target.position.set(cx, 0, cz); const s = den.shadow.camera; s.left = s.bottom = -min(n, 9.5); s.right = s.top = min(n, 9.5); s.near = 0.5; s.far = 18; s.updateProjectionMatrix(); bongMoi(); }
@@ -58,16 +63,16 @@ export async function moNhaMay(root, { xong: xongHet = () => {} } = {}) {
   let A = null;   // khu đang làm
   function roi() { if (A) { A.ra?.(); for (const n of A.diemE) n.remove(); A = null; } dk.replaceChildren(); bao.textContent = ''; bao.className = 'gm-bao'; }
   function toi(i, ngay = false) {
-    if (i < 0 || i >= TRAM.length) return; const T = TRAM[i], id = T.phong, cu = st.soDo ? null : TRAM[st.i]; roi(); st.i = i; const tuSoDo = st.soDo; st.soDo = false; root.dataset.che = 'phong'; lopNhan.replaceChildren(); nhanSD = null; const p = phong(id); phong('hl'); st.di = null; veBang(i); viecE.textContent = ''; khop();
+    if (i < 0 || i >= TRAM.length) return; const T = TRAM[i], id = T.phong, cu = st.soDo ? null : TRAM[st.i]; roi(); bay.on = false; st.i = i; const tuSoDo = st.soDo; st.soDo = false; root.dataset.che = 'phong'; lopNhan.replaceChildren(); nhanSD = null; const p = phong(id); phong('hl'); st.di = null; veBang(i); viecE.textContent = ''; khop();
     if (!p.theo[T.id]) p.theo[T.id] = (T.nguoi || []).map((o) => them(p, o));
     const C = W(p, T.cam), N = W(p, T.nhin), toiNoi = () => { hien([id, 'hl', ...(T.ke || [])]); for (const k in D) D[k].mo(0); vaoAnh(id); hop(id); tuCam(C, N); q.a0 = q.a; q.rMax = max(q.r + 1.2, 4); datCam(); chieu(id); if (R.shadowMap.enabled) bongMoi(); vaoViec(T, p); };
     for (const k of T.ke || []) phong(k);
     if (ngay || tuSoDo || !cu || IT) { bay.on = false; if (tuSoDo && !IT && !CAM_UNG) { hien(Object.keys(P), false); q.hop = null; lia(C, N, 1.5, toiNoi); } else toiNoi(); return; }
     if (cu.phong === id) { hop(id); hien([id, 'hl', ...(T.ke || [])]); lia(C, N, 1.5, toiNoi); return; }
     // đường đi: ra cửa phòng cũ, dọc hành lang, vào cửa phòng mới
-    const a = cu.phong === 'hl' ? [] : cuaCua(cu.phong), b = id === 'hl' ? [] : cuaCua(id).slice().reverse(), ds = [cam.position.clone(), ...a.map(([x, z]) => V3(x, 1.62, z)), ...b.map(([x, z]) => V3(x, 1.62, z)), C]; if (a.length && b.length && abs(ds[2].x - ds[3].x) < 0.6) ds.splice(3, 1);
+    const a = cu.phong === 'hl' ? [] : cuaCua(cu.phong), b = id === 'hl' ? [] : cuaCua(id).slice().reverse(), lr = loiRieng(cu.phong, id), ds = [cam.position.clone(), ...(lr ? lr.ds : [...a, ...b]).map(([x, z]) => V3(x, 1.62, z)), C]; if (lr?.dau) { cam.position.set(lr.dau[0], 1.62, lr.dau[1]); cam.lookAt(ds[1]); ds[0].copy(cam.position); } if (!lr && a.length && b.length && abs(ds[2].x - ds[3].x) < 0.6) ds.splice(3, 1);
     for (const x of ['hl', id]) vaoAnh(x); theoPhong(); const dg = new THREE.CatmullRomCurve3(ds, false, 'centripetal', 0.5), L = dg.getLength(); hien(CAM_UNG ? [cu.phong, id, 'hl'] : Object.keys(P)); q.hop = null; chieu('hl'); const hd = cam.getWorldDirection(V3());
-    st.di = { dg, t: 0, g: kep(L / 1.6 + 1, 3.5, 20), L, nhanh: 1, N, yaw: Math.atan2(hd.x, hd.z), ng: Math.asin(kep(hd.y, -1, 1)), w: 0, cham: 0.3, cua: [cu.phong, id].filter((x) => D[x]), het: toiNoi }; viecE.textContent = 'Chạm vào màn hình để đi nhanh hơn.';
+    st.di = { dg, t: 0, g: kep(L / 1.6 + 1, 3.5, 20), L, nhanh: 1, N, yaw: Math.atan2(hd.x, hd.z), ng: Math.asin(kep(hd.y, -1, 1)), w: 0, cham: 0.3, cua: lr ? lr.cua : [cu.phong, id, ...([cu.phong, id].includes('kho') ? ['chot'] : [])].filter((x) => D[x]), het: toiNoi }; viecE.textContent = 'Chạm vào màn hình để đi nhanh hơn.';
   }
   /** Đi bộ: nhấc chân, đi đều, chậm lại rồi dừng. f: phần đường thời gian dùng để lấy đà. */
   const nhipDi = (t, f) => { const v = 1 / (1 - f); return t < f ? v * t * t / (2 * f) : t > 1 - f ? 1 - v * (1 - t) * (1 - t) / (2 * f) : v * (t - f / 2); };
@@ -93,7 +98,7 @@ export async function moNhaMay(root, { xong: xongHet = () => {} } = {}) {
   /** Chấm chạy dọc đường cho thấy chiều đi; lớp riêng nên cảnh 3D không phải vẽ lại. */
   function veCham(t) { kD.clearRect(0, 0, lopDuong.width, lopDuong.height); if (IT) return; for (const { mau, L, ds } of duongVe) { const n = max(1, Math.round(L / 11)), g = L / n; for (let i = 0; i < n; i++) { const l = (i * g + t * 2.4) % L; let a = 0, b = ds.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (ds[m][2] > l) b = m; else a = m; } const u = (l - ds[a][2]) / (ds[b][2] - ds[a][2] || 1), x = ds[a][0] + (ds[b][0] - ds[a][0]) * u, y = ds[a][1] + (ds[b][1] - ds[a][1]) * u; kD.globalAlpha = min(1, l / 1.2, (L - l) / 1.2); kD.beginPath(); kD.arc(x, y, 5, 0, TAU); kD.fillStyle = '#fff'; kD.fill(); kD.lineWidth = 2.5; kD.strokeStyle = mau; kD.stroke(); } } kD.globalAlpha = 1; }
   function soDo() {
-    roi(); st.soDo = true; st.di = null; bay.on = false; root.dataset.che = 'sodo'; trongPhong = ''; dungPhong(S, null, null, anhChung); if (!nhaThap) { nhaThap = tuongThap(); S.add(nhaThap); } veBang(st.i); ten.textContent = 'Nhà máy viên nén bao phim'; viecE.textContent = 'Chạm một khu để vào.'; nguonE.textContent = ''; dk.replaceChildren(h('div', 'gm-chugiai', DUONG.map((d) => h('span', '', [h('i', '', undefined, { style: `--m:${d.mau}` }), d.ten])))); dungDan = Object.keys(MB).filter((x) => !P[x]);
+    roi(); st.soDo = true; st.di = null; bay.on = false; root.dataset.che = 'sodo'; trongPhong = ''; dungPhong(S, null, null, anhChung); if (!nhaThap) { nhaThap = tuongThap(); S.add(nhaThap); } veBang(st.i); ten.textContent = 'Nhà máy viên nén bao phim'; viecE.replaceChildren('Chạm một khu để vào.', h('small', '', 'GMP-WHO, Thông tư 28/2025/TT-BYT: mục 12.10, 12.17, 12.25')); nguonE.textContent = ''; dk.replaceChildren(h('div', 'gm-chugiai', DUONG.filter((d, i) => DUONG.findIndex((x) => x.id === d.id) === i).map((d) => h('span', '', [h('i', '', undefined, { style: `--m:${d.mau}` }), d.ten])))); dungDan = Object.keys(MB).filter((x) => !P[x]);
     nhanSD = TRAM.map((t, i) => h('button', `gm-sd${st.xong[t.id] ? ' ok' : ''}${i === tiep() ? ' on' : ''}`, [h('b', '', String(i + 1)), h('span', '', t.ngan || t.ten)], { type: 'button', onclick: () => toi(i) })); lopNhan.replaceChildren(lopDuong, ...nhanSD);
     den.position.set(6, 42, 16); den.target.position.set(17, 0, 0); const s = den.shadow.camera; s.left = -37; s.right = 37; s.bottom = -20; s.top = 20; s.near = 5; s.far = 80; s.updateProjectionMatrix(); khop(); hien(Object.keys(P), false); bongMoi();
   }

@@ -1,37 +1,8 @@
 // Vỏ nhà máy: mặt bằng, tường panel, cửa, cửa kính, trần, sàn. Toạ độ thật bằng mét; hành lang sạch chạy dọc trục x.
-import { THREE, M, Xay, cum, anh, V3, PI, TAU, min, max, abs, floor, cos, sin, kep, ng, bienPhong, dongHoAp } from './vat.js?v=3';
+import { THREE, M, Xay, cum, anh, V3, PI, TAU, min, max, abs, floor, cos, sin, kep, ng, bienPhong, dongHoAp } from './vat.js?v=4';
 
-// [x0, x1, z0, z1, cao]
-export const MB = {
-  kho: [-16, 0, -8.3, 8.3, 6.4], hl: [0, 50, -1.3, 1.3, 2.8],
-  thayDo: [0, 7, -8.3, -1.3, 2.8], can: [7, 14, -8.3, -1.3, 2.9], com: [14, 24, -8.3, -1.3, 4.6], tron: [24, 31, -8.3, -1.3, 4.2], dap: [31, 38, -8.3, -1.3, 3.0], nuoc: [38, 50, -8.3, -1.3, 4.2],
-  dong: [0, 14, 1.3, 8.3, 3.0], vi: [14, 24, 1.3, 8.3, 3.0], bao: [24, 31, 1.3, 8.3, 3.4], ipc: [31, 38, 1.3, 8.3, 2.9], voTrung: [38, 50, 1.3, 8.3, 3.0],
-};
-export const tamPhong = (id) => { const [a, b, c, d] = MB[id]; return [(a + b) / 2, (c + d) / 2]; };
-const CAO = 2.15;
-// cửa: phòng, trục tường, vị trí tường, tâm, rộng, biển
-export const CUA = {
-  kho: { t: 'x', o: 0, c: 0, r: 1.9, vi: 'KHO NGUYÊN LIỆU', en: 'WAREHOUSE', ap: 5 },
-  thayDo: { t: 'z', o: -1.3, c: 5.7, r: 1.0, vi: 'THAY ĐỒ', en: 'GOWNING ROOM', ap: 20 },
-  can: { t: 'z', o: -1.3, c: 12.7, r: 1.2, vi: 'CÂN NGUYÊN LIỆU', en: 'WEIGHING & DISPENSING ROOM', ap: 15 },
-  com: { t: 'z', o: -1.3, c: 16, r: 1.7, vi: 'DÂY CHUYỀN|LÀM CỐM 120 KG', en: '120 KG GRANULATION LINE', ap: 15 },
-  tron: { t: 'z', o: -1.3, c: 25.4, r: 1.7, vi: 'TRỘN HOÀN TẤT', en: 'FINAL BLENDING', ap: 15 },
-  dap: { t: 'z', o: -1.3, c: 32.6, r: 1.2, vi: 'DẬP VIÊN', en: 'TABLET COMPRESSION', ap: 15 },
-  nuoc: { t: 'z', o: -1.3, c: 39.4, r: 1.2, vi: 'NƯỚC TINH KHIẾT', en: 'PURIFIED WATER SYSTEM', ap: 10 },
-  dong: { t: 'z', o: 1.3, c: 12.6, r: 1.7, vi: 'ĐÓNG GÓI CẤP 2', en: 'SECONDARY PACKAGING', ap: 15 },
-  vi: { t: 'z', o: 1.3, c: 22.8, r: 1.2, vi: 'ÉP VỈ', en: 'BLISTER PACKING', ap: 15 },
-  bao: { t: 'z', o: 1.3, c: 29.8, r: 1.2, vi: 'BAO PHIM', en: 'FILM COATING', ap: 15 },
-  ipc: { t: 'z', o: 1.3, c: 36.9, r: 1.0, vi: 'KIỂM TRA|TRONG QUÁ TRÌNH', en: 'IN PROCESS CONTROL', ap: 18 },
-  voTrung: { t: 'z', o: 1.3, c: 39.2, r: 1.0, vi: 'KHU VÔ TRÙNG', en: 'STERILE AREA', ap: 30 },
-};
-// lỗ trên tường: [trục, vị trí tường, từ, đến, y dưới, y trên, có kính]
-const LO = [
-  ...Object.values(CUA).map((c) => [c.t, c.o, c.c - c.r / 2, c.c + c.r / 2, 0, CAO, 0]),
-  ['z', -8.3, 1, 2, 0, CAO, 0], ['x', 0, 5.6, 7.4, 0, 2.4, 0],
-  ...[[9.6, 1.9], [20.4, 3], [28.6, 2.2], [35.7, 2.6], [45, 3.4]].map(([c, r]) => ['z', -1.3, c - r / 2, c + r / 2, 1, 2.05, 1]),
-  ...[[5.5, 4.4], [18.2, 3.4], [26.6, 2.4], [33.6, 2.2], [44.6, 4.6]].map(([c, r]) => ['z', 1.3, c - r / 2, c + r / 2, 1, 2.05, 1]),
-  ['x', 14, 2.1, 4.6, 0.95, 2.1, 1], ['x', 14, 4.8, 5.6, 0.72, 1.35, 0], ['x', 14, 5.8, 7.8, 0.95, 2.1, 1], ['x', 31, 3.4, 6.6, 0.95, 2.05, 1], ['x', 31, -7, -4, 0.95, 2.05, 1],
-];
+import { MB, CUA, LO, CUON, CAO, tamPhong } from './mat-bang.js?v=4';
+export { MB, CUA, DUONG, tamPhong } from './mat-bang.js?v=4';
 const D = 0.05;
 function tuong(k, mat, truc, o, a, b, h, vao) {   // vao: hướng vào phòng
   const dat = (p, q, y0, y1, m = mat, day = D) => { if (q - p < 0.004 || y1 - y0 < 0.004) return; const c = (p + q) / 2, y = (y0 + y1) / 2, e = o + vao * D / 2; truc === 'z' ? k.hop(m, q - p, y1 - y0, day, c, y, e) : k.hop(m, day, y1 - y0, q - p, e, y, c); };
@@ -47,7 +18,7 @@ function tuong(k, mat, truc, o, a, b, h, vao) {   // vao: hướng vào phòng
 /** Vỏ một phòng, hình tĩnh theo toạ độ thật. Trả { nhom, tran }. */
 export function vo(id) {
   const [x0, x1, z0, z1, h] = MB[id], kho = id === 'kho', k = new Xay(), t = new Xay(), sn = new Xay(), m = kho ? M.tuongKho : M.tuong, w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  tuong(k, m, 'z', z0, x0, x1, h, 1); tuong(k, m, 'z', z1, x0, x1, h, -1); tuong(k, m, 'x', x0, z0, z1, h, 1); tuong(k, m, 'x', x1, z0, z1, h, -1);
+  tuong(k, m, 'z', z0, x0, x1, h, 1); tuong(k, m, 'z', z1, x0, x1, h, -1); tuong(k, m, 'x', x0, z0, z1, h, 1); tuong(k, m, 'x', x1, z0, z1, h, -1); if (id === 'hl') for (const e of [1, -1]) tuong(k, m, 'x', 3, z0, z1, h, e);   // vách chốt gió hàng
   sn.hop(kho ? M.sanKho : M.san, w, 0.1, d, cx, -0.05, cz);
   t.hop(kho ? M.xam : M.tran, w, 0.06, d, cx, h + 0.03, cz);
   if (kho) { for (let i = 0; i < 6; i++) { const x = x0 + 1.4 + i * 2.7; t.hop(M.xam, 0.16, 0.34, d, x, h - 0.18, cz); for (let j = 0; j < 4; j++) { const z = z0 + 2.1 + j * 4.1; t.hop(M.trang, 0.16, 0.06, 1.5, x + 1.3, h - 0.5, z); t.hop(M.den2, 0.07, 0.03, 1.44, x + 1.3, h - 0.545, z); } } }
@@ -74,23 +45,17 @@ export function cua(id) {
   g.position.set(c.t === 'z' ? c.c : c.o, 0.01, c.t === 'z' ? c.o : c.c); if (c.t === 'x') g.rotation.y = PI / 2; const huong = c.t === 'z' ? Math.sign(c.o) : -1; let v = 0;
   g.mo = (t) => { v = kep(t, 0, 1); ds.forEach((q, i) => { q.rotation.y = (i ? 1 : -1) * huong * v * 1.5; }); }; Object.defineProperty(g, 'v', { get: () => v }); g.mo(0);
   // biển và đồng hồ chênh áp ở phía hành lang
-  const b = bienPhong(c.vi, c.en), a = dongHoAp(c.ap), n = c.t === 'z' ? -huong : 1; b.parent.remove(b); const o = new THREE.Group(); o.add(b, a); b.position.set(0, 2.335, 0); a.position.set(0, 2.555, 0); o.rotation.y = n > 0 ? 0 : PI; o.position.z = n * 0.056; g.add(o); g.ap = a; g.bien = o; return g;
+  const b = bienPhong(c.vi, c.en), a = c.ap ? dongHoAp(c.ap) : new THREE.Group(), n = c.t === 'z' ? -huong : 1; b.parent.remove(b); const o = new THREE.Group(); o.add(b, a); b.position.set(0, 2.335, 0); a.position.set(0, 2.555, 0); o.rotation.y = n > 0 ? 0 : PI; o.position.z = n * 0.056; g.add(o); g.ap = a; g.bien = o; return g;
 }
 
 // ── Sơ đồ bỏ mái: tường thấp cho cả nhà, để lộ máy trong phòng
-const THAP = 0.8, CAM_ = [['x', -16, -4.9, -2.3], ['x', -16, 2.1, 4.7]];
+const THAP = 0.8;
 export function tuongThap() {
-  const k = new Xay(), than = new THREE.MeshStandardMaterial({ color: '#f1f4f4', roughness: 0.8 }), dinh = new THREE.MeshStandardMaterial({ color: '#3f5665', roughness: 0.8 }), lo = [...LO.filter((l) => l[4] < 0.8), ...CAM_];
+  const k = new Xay(), than = new THREE.MeshStandardMaterial({ color: '#f1f4f4', roughness: 0.8 }), dinh = new THREE.MeshStandardMaterial({ color: '#3f5665', roughness: 0.8 }), lo = [...LO.filter((l) => l[4] < 0.8), ...CUON];
   const t = (truc, o, a, b) => { let p = a; const doan = (u, v) => { if (v - u < 0.02) return; const c = (u + v) / 2, L = v - u; truc === 'z' ? (k.hop(than, L, THAP, 0.14, c, THAP / 2, o), k.hop(dinh, L, 0.03, 0.15, c, THAP + 0.015, o)) : (k.hop(than, 0.14, THAP, L, o, THAP / 2, c), k.hop(dinh, 0.15, 0.03, L, o, THAP + 0.015, c)); }; for (const [, , u, v] of lo.filter((l) => l[0] === truc && abs(l[1] - o) < 0.01 && l[2] >= a - 0.01 && l[3] <= b + 0.01).sort((x, y) => x[2] - y[2])) { doan(p, u); p = v; } doan(p, b); };
-  for (const z of [-8.3, 8.3]) t('z', z, -16, 50); for (const z of [-1.3, 1.3]) t('z', z, 0, 50); for (const x of [-16, 0, 50]) t('x', x, -8.3, 8.3); for (const x of [7, 14, 24, 31, 38]) t('x', x, -8.3, -1.3); for (const x of [14, 24, 31, 38]) t('x', x, 1.3, 8.3);
+  for (const z of [-8.3, 8.3]) t('z', z, -16, 50); for (const z of [-1.3, 1.3]) t('z', z, 0, 50); for (const x of [-16, 0, 50]) t('x', x, -8.3, 8.3); t('x', 3, -1.3, 1.3); for (const x of [7, 14, 24, 31, 38]) t('x', x, -8.3, -1.3); for (const x of [14, 24, 31, 38]) t('x', x, 1.3, 8.3);
   return k.xong(new THREE.Group());
 }
-/** Đường đi một chiều: nguyên liệu vào cửa nhận, vòng qua từng phòng theo thứ tự công đoạn, ra cửa xuất; không đi ngược. */
-export const DUONG = [
-  { id: 'hang', ten: 'Nguyên liệu → thành phẩm', mau: '#e8761a', ds: [[-18.2, -3.6], [-14.9, -3.6], [-14.9, -5.1], [-5.2, -5.1], [-5.2, -0.5], [12.35, -0.5], [12.35, -3.4], [13.05, -3.4], [13.05, -0.5], [15.6, -0.5], [15.6, -3.9], [21.6, -3.9], [21.6, -2.6], [16.4, -2.6], [16.4, -0.5], [25, -0.5], [25, -3.6], [25.8, -3.6], [25.8, -0.5], [32.25, -0.5], [32.25, -3.4], [33, -3.4], [33, 0.35], [30.15, 0.35], [30.15, 3.6], [29.45, 3.6], [29.45, 0.35], [22.8, 0.35], [22.8, 2.6], [15.2, 2.6], [15.2, 5.2], [12.8, 5.2], [1.4, 5.2], [1.4, 6.5], [-1.2, 6.5], [-4.9, 6.5], [-4.9, 3.4], [-18.4, 3.4]] },
-  { id: 'nguoi', ten: 'Người', mau: '#2670ae', ds: [[1.5, -9.8], [1.5, -5], [5.7, -5], [5.7, -1.05]] },
-  { id: 'mau', ten: 'Mẫu kiểm', mau: '#7a3fb0', ds: [[33.9, -2.6], [33.9, 0.1], [36.9, 0.1], [36.9, 2.9]] },
-];
 /** Bo góc rồi chia đều: trả danh sách [x, z, quãng đường]. */
 export function chiaDuong(ds, bo = 0.55, buoc = 0.2) {
   const q = [ds[0]]; for (let i = 1; i < ds.length - 1; i++) { const [a, b, c] = [ds[i - 1], ds[i], ds[i + 1]], l1 = Math.hypot(a[0] - b[0], a[1] - b[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), r = min(bo, l1 / 2, l2 / 2), u = [b[0] + (a[0] - b[0]) * r / l1, b[1] + (a[1] - b[1]) * r / l1], v = [b[0] + (c[0] - b[0]) * r / l2, b[1] + (c[1] - b[1]) * r / l2]; for (let j = 0; j <= 6; j++) { const t = j / 6, s = 1 - t; q.push([s * s * u[0] + 2 * s * t * b[0] + t * t * v[0], s * s * u[1] + 2 * s * t * b[1] + t * t * v[1]]); } } q.push(ds.at(-1));

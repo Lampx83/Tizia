@@ -63,6 +63,7 @@
 .gm-chugiai { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14.5px; }
 .gm-chugiai span { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .gm-chugiai i { position: relative; width: 26px; height: 8px; background: var(--m); clip-path: polygon(0 20%, 66% 20%, 66% 0, 100% 50%, 66% 100%, 66% 80%, 0 80%); transform: scaleY(1.7); }
+.gm-viec small { margin-left: 14px; font-weight: 400; font-size: 13px; color: #4b6472; }
 .gm-cho { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: #d3dbdf; font-size: 17px; }
 @media (min-width: 821px) {
   .gm-root[data-che='sodo'] :is(.gm-khung, .gm-lop) { right: 0; }
@@ -81,7 +82,7 @@
   .gm-ve { top: 10px; left: 10px; } .gm-dau { top: 10px; left: 60px; right: 10px; } .gm-ten { font-size: 15.5px; width: fit-content; }
   .gm-root[data-che='sodo'] { --cao: 156px; }
   .gm-sd { gap: 5px; font-size: 13px; padding: 3px 9px 3px 4px; } .gm-sd b { width: 24px; height: 24px; font-size: 12.5px; }
-  .gm-chugiai { font-size: 13px; gap: 3px 12px; } .gm-chugiai i { width: 20px; }
+  .gm-viec small { display: none; } .gm-chugiai { font-size: 13px; gap: 3px 12px; } .gm-chugiai i { width: 20px; }
   .gm-viec { font-size: 15.5px; line-height: 1.35; }
   .gm-cacso { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 0 10px; } .gm-so { padding: 4px 0 0; } .gm-so span { font-size: 12.5px; } .gm-so b { font-size: 16px; }
   .gm-truot { grid-template-columns: 8.4em 1fr; align-items: center; } .gm-truot span { flex-direction: column; gap: 0; line-height: 1.25; font-size: 14px; }

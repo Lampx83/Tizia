@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as Q from '../../web-next/public/sim3d/gmp/quy-trinh.js';
+import * as B from '../../web-next/public/sim3d/gmp/mat-bang.js';
 
 test('cấp sạch theo EU GMP Annex 1 (2022), hạt ≥ 0,5 µm', () => {
   assert.deepEqual([Q.HAT.A.nghi, Q.HAT.A.chay], [3520, 3520]); assert.deepEqual([Q.HAT.B.nghi, Q.HAT.B.chay], [3520, 352000]);
@@ -32,3 +33,28 @@ test('đối chiếu hộp đã in: tìm ra đúng số hộp còn thiếu, tìm
 test('duyệt xuất xưởng: đủ năm hồ sơ và sai lệch đã khép mới được ký', () => { assert.ok(Q.duocXuat(Q.HO_SO, true)); assert.ok(!Q.duocXuat(Q.HO_SO, false)); for (const k of Q.HO_SO) assert.ok(!Q.duocXuat(Q.HO_SO.filter((x) => x !== k), true)); });
 test('thay đồ: cất đồ cá nhân trước, rửa tay rồi mới đeo găng', () => { const v = (k) => Q.MAC.indexOf(k); assert.equal(v('do'), 0); assert.ok(v('rua') > v('ghe') && v('rua') < v('gang')); });
 test('nhãn kiện đủ các mục tối thiểu', () => { for (const k of Q.KIEN) for (const m of ['ten', 'ma', 'lo', 'ks', 'hd', 'tt']) assert.ok(k[m], `${k.id} thiếu ${m}`); });
+
+// ── đường đi một chiều: Phụ lục I Thông tư 28/2025/TT-BYT mục 12.10, 12.17, 12.25, 14.4, 14.26
+const doan = (ds) => ds.slice(1).map((b, i) => [ds[i], b]);
+const phongCua = (x, z) => Object.keys(B.MB).find((id) => { const [a, b, c, d] = B.MB[id]; return x > a && x < b && z > c && z < d; });
+const rai = (ds, b = 0.05) => doan(ds).flatMap(([p, q]) => { const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / b); return Array.from({ length: n }, (_, i) => [p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, Math.sign(q[0] - p[0])]); });
+const cat = ([p, q], [r, s]) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); return d(p, q, r) * d(p, q, s) < 0 && d(r, s, p) * d(r, s, q) < 0; };
+const hang = B.DUONG.find((d) => d.id === 'hang').ds;
+test('hàng đi qua các phòng đúng thứ tự công đoạn, mỗi phòng một lần', () => {
+  const kq = []; for (const [x, z] of rai(hang)) { const p = phongCua(x, z); if (p && p !== 'hl' && p !== kq.at(-1)) kq.push(p); }
+  assert.deepEqual(kq, ['kho', 'can', 'com', 'tron', 'dap', 'bao', 'vi', 'dong', 'kho']);
+});
+test('hàng vào ô biệt trữ rồi lấy mẫu trước khi cân, thành phẩm vào ô chờ duyệt trước khi xuất', () => {
+  const q = rai(hang), vao = (o) => q.findIndex(([x, z]) => { const [a, b, c, d] = B.O_SAN[o]; return x > a && x < b && z > c && z < d; }), can = q.findIndex(([x, z]) => phongCua(x, z) === 'can'), dong = q.findIndex(([x, z]) => phongCua(x, z) === 'dong');
+  assert.ok(vao('bietTru') > 0 && vao('bietTru') < vao('layMau') && vao('layMau') < can); assert.ok(vao('choDuyet') > dong);
+});
+test('trong hành lang hàng và bao bì chỉ đi một hướng; viên nhân chỉ băng ngang sang phòng bao phim', () => {
+  for (const d of B.DUONG.filter((x) => x.id === 'hang' || x.id === 'baoBi')) for (const [x, z, h] of rai(d.ds)) if (phongCua(x, z) === 'hl' && h < 0) assert.ok(x > 29.5 && x <= 33, `đi ngược ở x = ${x}`);
+});
+test('các đường không cắt nhau và không tự cắt', () => {
+  const t = B.DUONG.flatMap((d, i) => doan(d.ds).map((s, j) => ({ i, j, s, ten: d.id }))); for (const a of t) for (const b of t) if (a.i < b.i || a.i === b.i && a.j + 1 < b.j) assert.ok(!cat(a.s, b.s), `${a.ten} ${JSON.stringify(a.s)} cắt ${b.ten} ${JSON.stringify(b.s)}`);
+});
+test('đường chỉ xuyên tường ở chỗ có cửa', () => {
+  const tuong = Object.values(B.MB).flatMap(([a, b, c, d]) => [['x', a, c, d], ['x', b, c, d], ['z', c, a, b], ['z', d, a, b]]), lo = [...B.LO.filter((l) => l[4] < 0.8), ...B.CUON];
+  for (const d of B.DUONG) for (const [p, q] of doan(d.ds)) for (const [t, o, u, v] of tuong) { const k = t === 'x' ? 0 : 1, a = p[k], b = q[k]; if ((a - o) * (b - o) >= 0) continue; const m = p[1 - k] + (q[1 - k] - p[1 - k]) * (o - a) / (b - a); if (m < u || m > v) continue; assert.ok(lo.some((l) => l[0] === t && Math.abs(l[1] - o) < 0.01 && m > l[2] && m < l[3]), `${d.id} xuyên tường ${t} = ${o} ở ${m}`); }
+});

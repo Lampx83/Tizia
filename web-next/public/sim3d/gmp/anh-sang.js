@@ -1,6 +1,6 @@
 // Ánh sáng trong phòng: mỗi phòng tự chụp ảnh phản chiếu của chính nó, phản chiếu chỉnh theo vị trí trong phòng (sàn bóng soi đúng dải đèn trần),
 // và tối dần ở chân tường, góc phòng, gầm máy. Gắn một lần cho mỗi vật liệu, không thêm lượt vẽ khi chạy.
-import { THREE, M } from './vat.js?v=3';
+import { THREE, M } from './vat.js?v=4';
 
 /** Hộp phòng đang đứng: [thấp, cao], tâm chụp ảnh phản chiếu, và công tắc. */
 export const U = { uThap: { value: new THREE.Vector3() }, uCao: { value: new THREE.Vector3() }, uTam: { value: new THREE.Vector3() }, uHop: { value: 0 } };

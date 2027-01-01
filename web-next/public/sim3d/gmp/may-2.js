@@ -1,7 +1,7 @@
 // Máy và đồ đạc: dập viên, kiểm tra trong quá trình, bao phim, ép vỉ, đóng gói, nước tinh khiết, khu vô trùng, hành lang.
-import { THREE, M, Xay, cum, tam, anh, manHinh, luoiNhieu, V3, PI, TAU, sin, cos, min, max, abs, floor, sqrt, round, ng, kep, gHop, gBo, gTru, gTien, gCau, vuaChu, CHU } from './vat.js?v=3';
-import { dat, hmi, kep_, thang, binTinh, nhanBin, banInox } from './may-1.js?v=3';
-import * as C from './chi-tiet.js?v=3';
+import { THREE, M, Xay, cum, tam, anh, manHinh, luoiNhieu, V3, PI, TAU, sin, cos, min, max, abs, floor, sqrt, round, ng, kep, gHop, gBo, gTru, gTien, gCau, vuaChu, CHU } from './vat.js?v=4';
+import { dat, hmi, kep_, thang, binTinh, nhanBin, banInox } from './may-1.js?v=4';
+import * as C from './chi-tiet.js?v=4';
 const mo = (ds, ho, seg = 50) => { const l = new THREE.LatheGeometry(ds.map((p) => new THREE.Vector2(...p)), seg, ho / 2, TAU - ho); l.attributes.uv.array.forEach((_, i, a) => { a[i] *= 2; }); return l; };
 const gVien = (r = 0.006, h = 0.0045) => gTien([[0, -h / 2 - r * 0.16], [r * 0.6, -h / 2 - r * 0.1], [r, -h / 2 + 0.0004], [r, h / 2 - 0.0004], [r * 0.6, h / 2 + r * 0.1], [0, h / 2 + r * 0.16]], 14);
 const thungNho = (k, x, y, z, m = M.nhuaTrang, s = 1) => { k.tru(m, 0.2 * s, 0.42 * s, x, y + 0.21 * s, z, { r2: 0.17 * s }); };
